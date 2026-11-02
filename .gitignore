@@ -1,3 +1,2 @@
-# Local Codex skills cloned from a separate upstream repository.
-/.agents/skills/
-/skills/
+# Git repository metadata stays local; source and skills are versioned.
+**/.git/

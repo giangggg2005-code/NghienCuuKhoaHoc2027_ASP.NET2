@@ -45,3 +45,12 @@ Tài liệu bổ trợ: [câu hỏi cần xác nhận](docs/20_open_questions.md
 MVP bao phủ tài khoản/học phần, đề tài/nhóm, kế hoạch/nhiệm vụ, báo cáo/phản hồi, minh chứng riêng tư, rubric/đóng góp, khảo sát và dashboard. Audit và khả năng phục hồi là đề xuất nền tảng để vận hành MVP. Thông báo tự động và xuất CSV/Excel/PDF là giai đoạn sau; AI không thuộc MVP.
 
 Các nhãn được dùng tại chỗ: **[SOURCE]** = nội dung đã được chép trong nguồn hiện có; **[PROPOSED]** = phương án thiết kế; **[ASSUMPTION]** = giả định lập hồ sơ; **[NEEDS CONFIRMATION]** = phải xác nhận với người có thẩm quyền; **[NOT APPLICABLE]** = không áp dụng. Dữ liệu gắn **SAMPLE** là giả lập.
+
+## Nội dung công cụ đi kèm
+
+Repository lưu toàn bộ tệp hiện có của dự án, gồm bộ hồ sơ thiết kế và hai bản công cụ Codex skills:
+
+- [Bản skills trong .agents](.agents/skills/README.md).
+- [Bản skills trong thư mục skills](skills/README.md).
+
+Hai bản skills có nguồn từ [openai/skills](https://github.com/openai/skills), checkout gốc 49f948faa9258a0c61caceaf225e179651397431; nội dung là snapshot hiện có trong workspace, giữ các tệp license và attribution đi kèm. Git metadata được giữ cục bộ. Mã công cụ skills được đưa vào repository theo yêu cầu; mã ứng dụng Project Design chưa được triển khai trong giai đoạn tài liệu này.
