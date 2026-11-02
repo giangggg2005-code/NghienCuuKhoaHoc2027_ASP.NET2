@@ -1,0 +1,138 @@
+# 16. Architecture Decision Records
+
+[PROPOSED] Các quyết định dưới đây là bản thiết kế để review, **chưa được giảng viên/UEF phê duyệt**. Trạng thái dùng `proposed`, `pending`, `accepted`; hiện không có ADR kỹ thuật nào được ghi accepted. Khi chấp thuận phải bổ sung người quyết định, ngày, điều kiện và bằng chứng; thay đổi sau đó tạo ADR mới hoặc ghi supersedes, không xóa lịch sử.
+
+## 1. Sổ quyết định
+
+| ADR | Quyết định | Trạng thái | Phụ trách duyệt đề xuất |
+|---|---|---|---|
+| ADR-001 | Modular monolith | proposed | Technical Lead |
+| ADR-002 | .NET 10 / EF Core 10 / SQL Server | proposed | Technical Lead và vận hành |
+| ADR-003 | Identity và phân quyền theo tài nguyên học phần | proposed | Security reviewer và chủ nghiệp vụ |
+| ADR-004 | Kho evidence riêng, quarantine và quét | pending | Vận hành và chủ nghiệp vụ |
+| ADR-005 | Survey có chế độ định danh/ẩn danh và token một lượt | pending | Giảng viên và người phụ trách dữ liệu |
+| ADR-006 | Rubric version, decimal và công bố có thẩm quyền | pending | Giảng viên phụ trách |
+| ADR-007 | Nhóm 3–5, membership độc nhất và giao dịch | pending | Giảng viên phụ trách |
+| ADR-008 | Razor MVC và JSON actions dùng chung use case | proposed | Technical Lead |
+| ADR-009 | ReportPeriods và phiên bản báo cáo bất biến | pending | Giảng viên phụ trách |
+| ADR-010 | Release có migration review, backup và restore rehearsal | pending | Vận hành và chủ nhiệm |
+| ADR-011 | Không dùng AI cho MVP | proposed | Chủ nhiệm dự án |
+| ADR-012 | Hoãn exports và notifications mở rộng | pending | Chủ nghiệp vụ |
+
+## ADR-001 — Modular monolith
+
+- **Bối cảnh:** Các module nhóm, nhiệm vụ, report, điểm và survey có nhiều giao dịch chung. Quy mô MVP và nhân lực thực tế chưa xác nhận.
+- **Quyết định đề xuất:** Một ứng dụng deploy, một SQL Server database, module tách namespace/quyền sở hữu dữ liệu. Web/Application/Domain/Infrastructure theo [04](04_system_architecture.md) và [09](09_codebase_structure.md).
+- **Thay thế:** Microservices hoặc một project không ranh giới. Chưa có yêu cầu vận hành độc lập để bù chi phí giao dịch phân tán; một project vẫn có thể dùng cho prototype nhưng dễ trộn policy.
+- **Hệ quả:** Triển khai và atomic consistency đơn giản hơn; phải kiểm phụ thuộc để không biến module thành truy cập DB tùy tiện.
+- **Điều kiện xem lại:** Nhiều đội phát hành độc lập hoặc module có nhu cầu tải/độ sẵn sàng khác biệt được đo, không chỉ vì số bảng tăng.
+- **Liên quan:** FR-001 đến FR-018; M1–M7.
+
+## ADR-002 — Stack .NET và SQL Server
+
+- **Bối cảnh:** Prompt ưu tiên ASP.NET Core MVC/Web API, EF Core và SQL Server nhưng ghi rõ là công nghệ đề xuất.
+- **Quyết định đề xuất:** net10.0, EF Core 10 cùng SQL Server provider/Identity EF tương thích; Razor Views và Bootstrap 5.3.x.
+- **Kiểm chứng:** Dòng .NET 10 LTS, EF10 yêu cầu .NET10 và Bootstrap MIT đã được tra nguồn chính thức tại [03](03_research_and_references.md). SDK feature band/patch, package patch, công cụ test và server edition **VERIFY** ở M1.
+- **Thay thế:** MVC5/.NET Framework khi buộc legacy; Laravel khi đội PHP phù hợp; Node.js khi đội JavaScript có lợi thế thực tế. Không khóa version/thư viện thay thế khi chưa research.
+- **Hệ quả:** Cần kỹ năng C#, SQL và quản lý dependency. Developer edition chỉ dev/test; production license phải được duyệt.
+- **Điều kiện xem lại:** Hạ tầng/cấp phép hoặc năng lực đội không đáp ứng; ghi đánh giá mới trước khi scaffold.
+
+## ADR-003 — Identity và resource policies
+
+- **Bối cảnh:** Role toàn cục không đủ ngăn truy cập nhóm khác, điểm hoặc file bằng ID.
+- **Quyết định đề xuất:** Identity cookie cho web; Admin kỹ thuật tách khỏi Instructor/Student/Reviewer theo Enrollments. Reviewer còn cần ReviewerAssignments đúng nhóm. Trưởng nhóm là GroupMembers.IsLeader.
+- **Policy:** Kiểm scope server ở mọi use case, DTO và download; actor/owner lấy từ server. 401 cho JSON chưa login, 403 sai role, 404 tài nguyên ngoài scope; MVC redirect login an toàn. Cookie mutations có antiforgery.
+- **Thay thế:** Chỉ role attributes hoặc chỉ ẩn nút UI không đủ bảo vệ tài nguyên; tự viết password store tăng rủi ro.
+- **Hệ quả:** Phải kiểm quyền cả list/detail/export/dashboard; Admin không mặc định đọc điểm/nội dung. Quy trình hỗ trợ có quyền tạm thời cần xác nhận.
+- **Liên quan:** RULE-14, FR-001/002/010/012/015/016/017 và [14](14_security_privacy_and_responsible_ai.md).
+
+## ADR-004 — Evidence storage và quét
+
+- **Bối cảnh:** Minh chứng là dữ liệu nhóm, có thể chứa thông tin cá nhân hoặc mã độc; DB cần metadata, không có yêu cầu public link.
+- **Quyết định đề xuất:** File ngoài app/wwwroot với storage key do server sinh; DB giữ size/hash/MIME/owner và ScanStatus Quarantined/Clean/Rejected. Chỉ Clean được gắn vào bản nộp và tải bằng controller kiểm quyền.
+- **Cấu hình đề xuất:** PDF/PNG/JPEG; 20 MiB/file và 100 MiB/nhóm theo [06](06_dataset_and_data_pipeline.md), [NEEDS CONFIRMATION].
+- **Thay thế:** File trong wwwroot gây bỏ qua scope; blob trực tiếp SQL tăng nhu cầu backup DB; object storage riêng có thể chọn sau nếu hạ tầng phù hợp.
+- **Hệ quả:** Cần scanner và xử lý nhất quán DB/file; scanner lỗi giữ Quarantined. Backup phải gồm cả file và metadata.
+- **Điều kiện duyệt:** Người vận hành xác nhận scanner, quota, ACL và retention trước pilot; không giảm bảo vệ để tiếp tục demo.
+
+## ADR-005 — Privacy và một lượt survey
+
+- **Bối cảnh:** Nguồn yêu cầu nhiều loại người trả lời nhưng chưa quy định ẩn danh, định danh, thời hạn hoặc quyền đọc phản hồi.
+- **Quyết định đề xuất:** Cấu hình Identified/Anonymous ở Draft; Instructor duyệt Open, đóng băng câu hỏi/chính sách; Draft/Open/Closed/Archived, không reopen.
+- **Thiết kế:** Token ngẫu nhiên đủ entropy chỉ lưu hash, expiry/consume server-side. Consume token + insert response/answers cùng transaction. Anonymous response không có FK user/invitation và không lưu mapping trong audit/log; không hứa ẩn danh tuyệt đối.
+- **Quyền xem:** Student owner xem aggregate đã bảo vệ nhóm nhỏ; mặc định ngưỡng đề xuất 5, nên 4 phản hồi SAMPLE không công bố aggregate. Reviewer/External không đọc kết quả survey nếu không có cấp quyền riêng.
+- **Thay thế:** Link public không giới hạn lượt hoặc lưu user ID rồi chỉ ẩn tên không đáp ứng mục tiêu một lượt và giảm liên kết định danh.
+- **Hệ quả:** Quản trị token và chống retry/replay cần transaction/idempotency; không thể cung cấp mapping tìm danh tính cho anonymous response. Timing/nội dung tự tiết lộ vẫn có rủi ro.
+- **Cần xác nhận:** Ai được tạo/mở, disclosure/consent notice, ngưỡng aggregate, retention và quyền xem identified/raw responses.
+- **Liên quan:** FR-014/015, API-014/015 và [06](06_dataset_and_data_pipeline.md).
+
+## ADR-006 — Rubric và công bố điểm
+
+- **Bối cảnh:** Không có trọng số chính thức hoặc công thức điểm tổng kết UEF trong nguồn.
+- **Quyết định đề xuất:** Rubric version với trọng số tổng đúng 1, max score >0. Engine dùng decimal, S=10×Σ(weight×score/max), làm tròn một lần 2 số theo AwayFromZero.
+- **Quy trình:** Evaluation Draft → Finalized → Published; chỉ Instructor đúng học phần chốt/công bố. Đính chính bằng revision; bản Published cũ chỉ chuyển Superseded khi publish bản thay thế atomically.
+- **Tổng hợp:** G, I, C hiển thị riêng theo quyền. F và FinalResultSnapshots mặc định disabled cho tới khi công thức được người có thẩm quyền duyệt. Peer reviews là đầu vào; Instructor duyệt C, không tự động nhân điểm nhóm bằng hệ số đóng góp.
+- **Thay thế:** Trọng số hard-code, sửa rubric đã dùng hoặc AI sinh điểm không đáp ứng truy vết/giải thích.
+- **Hệ quả:** Lưu snapshot rubric, thành viên và engine version; cần test oracle tính tay, midpoint và bản thay thế.
+- **Cần xác nhận:** Thang/tiêu chí, G/I/C, làm tròn, người duyệt, số round và công thức chính thức. SAMPLE 40/35/25 và 7.90 không phải chính sách UEF.
+- **Liên quan:** RULE-20, FR-011/012/013, [05](05_ai_model_design.md).
+
+## ADR-007 — Nhóm 3–5 và cạnh tranh
+
+- **Bối cảnh:** [SOURCE] Nhóm 3–5 từ bản chép ảnh; cách xử lý Draft/thiếu người/quá người chưa có.
+- **Quyết định đề xuất:** Draft 1–5, Active 3–5, Archived chỉ Instructor. Người tạo là leader; invitation Pending không giữ chỗ; không cho member tham gia hai nhóm chưa Archived trong một offering kể cả Draft.
+- **Thiết kế:** Unique active membership, khóa nhóm và count trong accept/activate transaction; rowversion cho conflict chỉnh sửa. Group archive không cascade lịch sử; leader không tự hủy nhóm.
+- **Đề tài:** Một nhóm có một đề tài hiện hành; Topics.MaxGroups mặc định đề xuất 1, cấu hình khác phải được Instructor duyệt, kiểm quota atomically.
+- **Thay thế:** Chỉ validate UI/count trước transaction có thể tạo người thứ 6; giới hạn Draft tối thiểu 3 sẽ khiến không thể bắt đầu nhóm.
+- **Hệ quả:** Cần quy trình xử lý Draft bỏ dở, thay leader và member rời làm Active dưới 3; không tự xóa membership đã ảnh hưởng điểm.
+- **Cần xác nhận:** Quyền rời/thay thành viên, thời điểm khóa nhóm và MaxGroups. Chi tiết ở [01](01_requirements.md), [06](06_dataset_and_data_pipeline.md).
+
+## ADR-008 — Razor MVC và JSON contracts
+
+- **Bối cảnh:** Web theo vai trò, form CRUD, bảng tiến độ và chấm điểm; chưa có nhu cầu client độc lập.
+- **Quyết định đề xuất:** Razor Views + Bootstrap, JS tối thiểu; JSON actions cho thao tác cần thiết và hợp đồng thiết kế API-001…API-020 dùng chung Application use cases.
+- **Thay thế:** SPA/API tách deploy tăng build/state/auth cần quản lý. MVC thuần vẫn khả thi nhưng cần contract rõ cho integration tests và future client.
+- **Hệ quả:** Cookie/CSRF thống nhất; request DTO khác entity. API-018 là operations contract không HTTP; FR/API-019/020 future chưa cung cấp route MVP.
+- **Điều kiện xem lại:** Có app mobile/client độc lập hoặc tương tác client phức tạp được chứng minh; không chuyển vì sở thích.
+- **Liên quan:** [13](13_api_and_interface_contracts.md).
+
+## ADR-009 — ReportPeriod và phiên bản bất biến
+
+- **Bối cảnh:** Nguồn cần báo cáo định kỳ và minh chứng nhưng không quy định chu kỳ/hạn hoặc sửa sau nộp.
+- **Quyết định đề xuất:** Instructor cấu hình ReportPeriods, deadline/AllowLate; mỗi group/period một ProgressReport, ReportVersions nhiều phiên bản, ReportEvidences gắn phiên bản cụ thể.
+- **Quy trình:** Draft → Submitted → Reviewed → RevisionRequested hoặc Approved. Chỉ khi RevisionRequested mới tạo Draft revision; SubmittedAt đóng băng nội dung/attachments cũ. Feedback append-only.
+- **Thay thế:** Ghi đè một report duy nhất gây mất lịch sử và sai minh chứng khi đánh giá; tự đặt báo cáo tuần là chính sách chính thức không có nguồn.
+- **Hệ quả:** Có thêm bảng version và điều hướng lịch sử; cần concurrency và kiểm file Clean trước submit.
+- **Cần xác nhận:** Chu kỳ, deadline, nộp trễ, grace window và cách xử lý khi đóng học phần. Không tự trừ điểm vì IsLate.
+- **Liên quan:** FR-008/009/010; [04](04_system_architecture.md), [06](06_dataset_and_data_pipeline.md).
+
+## ADR-010 — Deployment, backup và restore
+
+- **Bối cảnh:** DB chứa metadata còn file ở kho riêng; deploy/migration không được làm mất minh chứng hoặc khóa đọc dữ liệu.
+- **Quyết định đề xuất:** Artifact bất biến, staging trước production, migration review bằng principal riêng, backup DB/file/keys với manifest và restore rehearsal.
+- **Thay thế:** Auto-migrate runtime hoặc chỉ backup DB không chứng minh khả năng phục hồi toàn bộ hệ thống.
+- **Hệ quả:** Cần người chịu trách nhiệm, lịch backup và diễn tập; rollback app chỉ khi schema tương thích. Restore không là thao tác HTTP tùy ý.
+- **Cần xác nhận:** Host, SQL edition, license, RPO/RTO/retention và cửa sổ bảo trì; số tham khảo ở [12](12_deployment_and_mlops.md) không phải SLA.
+- **Liên quan:** FR-018, API-018, M7.
+
+## ADR-011 — AI ngoài MVP
+
+- **Bối cảnh:** Nguồn là hệ thống quản lý quy trình; tên mẫu tài liệu có AI không tạo thêm yêu cầu model.
+- **Quyết định đề xuất:** Không training, LLM, ML, RAG, dataset pipeline hoặc MLOps trong MVP. Điểm do rule engine xác định và người có quyền duyệt.
+- **Thay thế:** AI tự chấm hoặc sinh hệ số đóng góp thêm rủi ro giải thích và dữ liệu mà không có yêu cầu nguồn.
+- **Hệ quả:** Các file mẫu AI vẫn giữ nhưng ghi NOT APPLICABLE và chuyển thành thiết kế scoring/data/operations phù hợp.
+- **Điều kiện xem lại:** Có nhu cầu được chấp thuận, đánh giá lợi ích, privacy, consent và test riêng. AI tương lai không tự thay quyền công bố hoặc quyết định điểm.
+- **Liên quan:** [05](05_ai_model_design.md), [14](14_security_privacy_and_responsible_ai.md).
+
+## ADR-012 — Hoãn tính năng mở rộng
+
+- **Bối cảnh:** Dashboard và quản lý quá trình là nguồn; exports/notifications/backup/audit là bổ sung thiết kế.
+- **Quyết định đề xuất:** Audit tối thiểu và backup vận hành vào MVP vì bảo vệ thay đổi nhạy cảm/phục hồi. Export CSV/Excel/PDF và thông báo email/push ở giai đoạn sau, chưa cài thư viện hoặc tích hợp nhà cung cấp.
+- **Thay thế:** Xây toàn bộ định dạng/thông báo ngay làm tăng phạm vi và đường lộ dữ liệu khi chưa xác nhận nhu cầu.
+- **Hệ quả:** MVP hiển thị dashboard trên web; link khảo sát không mặc định được hệ thống gửi email. Quyền export phải được thiết kế cùng scope khi mở tính năng.
+- **Cần xác nhận:** Định dạng cần thiết, đối tượng nhận, trigger, lưu dữ liệu, quota và license thư viện.
+- **Liên quan:** FR-017/018 MVP đề xuất; FR-019/020 future; [10](10_implementation_roadmap.md).
+
+## 2. Cách duy trì ADR
+
+Khi phê duyệt một ADR: ghi ngày theo timezone dự án, người duyệt, phạm vi áp dụng và link biên bản. Khi thay đổi: xác định requirement/rule/schema/API/test/milestone bị ảnh hưởng; cập nhật [bảng rà soát](21_cross_document_review.md). Không dùng trạng thái accepted để biểu thị “đã viết xong tài liệu”.

@@ -1,0 +1,93 @@
+# 00 — Tổng quan dự án
+
+> Phiên bản thiết kế: 0.1, ngày 02/11/2026. Trạng thái: **DRAFT — NEEDS CONFIRMATION**. Bộ hồ sơ chỉ mô tả thiết kế; chưa có ứng dụng, cơ sở dữ liệu, kiểm thử ứng dụng hay triển khai.
+
+## 1. Đề tài và mục tiêu
+
+[SOURCE] **Xây dựng hệ thống hỗ trợ quản lý và đánh giá quá trình thực hiện dự án trong học phần Project Design tại UEF**.
+
+[SOURCE] Sản phẩm là hệ thống web hỗ trợ giảng viên và sinh viên quản lý trọn quá trình thực hiện dự án: giao đề tài, lập nhóm, lập kế hoạch, phân công, thực hiện, báo cáo, khảo sát, phản hồi, đánh giá thành viên, đánh giá nhóm và tổng hợp kết quả. Hệ thống cần lưu được minh chứng và cung cấp giao diện phù hợp vai trò.
+
+[PROPOSED] Mục tiêu thiết kế là tạo một hồ sơ nhất quán để xây dựng MVP có thể kiểm tra được quyền truy cập, lịch sử nộp bài và cách tính điểm. Hệ thống hỗ trợ người có thẩm quyền đánh giá; không tự ra quyết định điểm bằng AI.
+
+## 2. Nguồn thực sự có và giới hạn bằng chứng
+
+| Mã nguồn | Tài liệu/bằng chứng | Tình trạng và cách sử dụng |
+|---|---|---|
+| SRC-01 | [File hướng dẫn được người dùng chỉ định](Codex_Prompt_Tai_Lieu_Project_Design_UEF.md) | Đã đọc toàn bộ bản UTF-8. Mục 2 chứa phần yêu cầu chép lại từ ảnh; các nhãn [SOURCE] trong hồ sơ chỉ dẫn tới phần chép lại này. |
+| SRC-02 | Ảnh gốc đề tài, kể cả đường dẫn dự kiến references/uef_project_design.png | Không tìm thấy trong workspace tại thời điểm khảo sát. Chưa xem ảnh, chưa đối chiếu trực tiếp nội dung ảnh. |
+| SRC-03 | Master prompt riêng, kể cả references/master_prompt.txt hoặc “Văn bản đã dán (1).txt” | Không tìm thấy. Chỉ có file SRC-01 hướng dẫn cấu trúc/chất lượng. |
+| SRC-04 | Code, README, mô hình hoặc tài liệu dự án trước đó | Trước khi lập hồ sơ, repo chỉ có SRC-01 và thư mục .git. Không có code ứng dụng để kiểm chứng hành vi. |
+| SRC-05 | Nguồn kỹ thuật chính thức | Liệt kê cùng phạm vi kiểm chứng tại [nghiên cứu và tham khảo](03_research_and_references.md); không dùng làm quy định nghiệp vụ UEF. |
+
+[SOURCE] Theo yêu cầu trong SRC-01, thiếu ảnh/master prompt không làm dừng việc lập tài liệu. Khi có ảnh, ưu tiên ảnh đề bài → thông tin bổ sung của người dùng → master prompt về cấu trúc → đề xuất kỹ thuật. Nếu có mâu thuẫn, ghi quyết định thay đổi và cập nhật traceability trước khi triển khai.
+
+[NEEDS CONFIRMATION] Chưa có quy định chính thức về cách tính điểm, trọng số, hạn nộp, lịch học, ẩn danh, lưu trữ dữ liệu hoặc tài khoản tích hợp của UEF. Các giá trị thiết kế bên dưới là đề xuất và dữ liệu minh họa.
+
+## 3. Đối chiếu phần yêu cầu chép lại
+
+Đây là đối chiếu với **bản chép trong SRC-01**, không phải kết quả đọc ảnh gốc.
+
+| Nội dung [SOURCE] | Thiết kế đáp ứng | Giới hạn chưa được nguồn quy định |
+|---|---|---|
+| Quản lý đề tài và nhóm | Danh sách đề tài trong học phần, giao đề tài, nhóm và thành viên | Một đề tài được dùng cho bao nhiêu nhóm; quyền tự đăng ký |
+| Nhóm 3–5 thành viên | Nhóm Draft có thể đang tuyển; chỉ kích hoạt khi đủ 3–5 người | Ai duyệt nhóm, xử lý thiếu người sau khi kích hoạt |
+| Phân công nhiệm vụ | Kế hoạch, mốc, nhiệm vụ, người phụ trách và tiến độ | Quyền trưởng nhóm và công thức tổng hợp tiến độ |
+| Theo dõi tiến độ, báo cáo định kỳ | Báo cáo theo kỳ, phiên bản bất biến sau nộp, phản hồi | Chu kỳ, hạn nộp, chính sách nộp muộn |
+| Lưu minh chứng | Metadata trong DB, file riêng tư, kiểm tra quyền tải | Loại file, dung lượng và thời gian giữ |
+| Đóng góp thành viên | Đánh giá trong phạm vi nhóm, chống trùng và tự chấm theo chế độ | Đồng đẳng/tự đánh giá/giảng viên; có quy đổi điểm hay không |
+| Đánh giá theo rubric | Rubric có phiên bản, tiêu chí, trọng số và phép tính xác định | Thang điểm, trọng số, người chốt/công bố |
+| Khảo sát nhiều đối tượng | Câu hỏi, lời mời, một lần phản hồi, tổng hợp theo quyền | Ẩn danh, nhóm người được xem dữ liệu thô, ngưỡng thống kê |
+| Dashboard tổng hợp kết quả | Bộ lọc học phần/nhóm/đề tài/thời gian; số liệu theo vai trò | Bộ KPI chuẩn và hình thức xuất báo cáo |
+
+## 4. Phạm vi và người dùng
+
+| Actor | Căn cứ | Phạm vi dự kiến |
+|---|---|---|
+| Giảng viên phụ trách học phần — Instructor | [SOURCE] | Quản lý đề tài, nhóm, phản hồi, rubric, đánh giá, khảo sát và dashboard trong học phần được phân công |
+| Sinh viên — Student | [SOURCE] | Tham gia nhóm, kế hoạch/nhiệm vụ, báo cáo/minh chứng, khảo sát và xem kết quả được công bố |
+| Giảng viên chuyên môn/người phản biện — Reviewer | [SOURCE] Có đối tượng giảng viên chuyên môn cung cấp phản hồi; [PROPOSED] tách quyền Reviewer | Chỉ đọc/nhận xét nhóm qua ReviewerAssignments và trả lời khảo sát được mời; không chấm tiêu chí/công bố |
+| Đối tượng khảo sát bên ngoài — Respondent | [SOURCE] | Chỉ trang khảo sát từ lời mời còn hiệu lực, không vào học phần/nhóm |
+| Quản trị viên — Admin | [PROPOSED] [NEEDS CONFIRMATION] | Cấp tài khoản, học phần, danh sách tham gia, phân công; quyền quản trị kỹ thuật không mặc nhiên được xem điểm/khảo sát thô |
+
+[PROPOSED] Trưởng nhóm là quyền gắn với một nhóm, không phải global role. Một tài khoản có thể giữ nhiều vai trò nhưng mọi hành động phải kiểm tra học phần, nhóm và bản ghi cụ thể.
+
+## 5. MVP và giai đoạn sau
+
+**MVP nghiệp vụ [SOURCE]:** đề tài/nhóm 3–5, kế hoạch và nhiệm vụ, báo cáo/phiên bản/phản hồi, minh chứng, rubric/đánh giá, đóng góp thành viên, khảo sát và dashboard.
+
+**MVP hỗ trợ [PROPOSED]:** đăng nhập và quản lý phạm vi học phần, lời mời nhóm, audit thao tác nhạy cảm, sao lưu/khôi phục và triển khai có kiểm soát. Đây là điều kiện vận hành an toàn cho chức năng nguồn, không phải yêu cầu xác nhận đã có từ ảnh.
+
+**Giai đoạn sau [PROPOSED] [NEEDS CONFIRMATION]:** xuất CSV/Excel/PDF theo nhu cầu, email/push, SSO/SIS/LMS, SPA/mobile, kho mẫu rubric nâng cao, quản lý nhiều người phản biện. Chỉ thêm khi có nhu cầu và khả năng vận hành.
+
+**Ngoài MVP:** thanh toán, quản lý đào tạo toàn trường, chấm điểm tự động bằng AI, huấn luyện mô hình, RAG, MLOps, microservices. [NOT APPLICABLE] AI không cần thiết để thực hiện các phép tính rubric xác định.
+
+## 6. Luồng sử dụng xuyên suốt
+
+[PROPOSED] Giảng viên công bố danh mục đề tài trong học phần trước khi nhóm được lập; giao đề tài cụ thể cho nhóm hợp lệ sau khi nhóm kích hoạt. Cách này thể hiện được luồng “giảng viên giao đề tài → sinh viên lập nhóm” từ nguồn mà không tạo FK tới một nhóm chưa tồn tại.
+
+1. Admin chuẩn bị học phần, giảng viên và danh sách sinh viên; người dùng đăng nhập.
+2. Giảng viên tạo/công bố đề tài và cấu hình quy tắc học phần.
+3. Sinh viên lập nhóm Draft, mời thành viên; đủ 3–5 người mới kích hoạt. Giảng viên giao đề tài.
+4. Nhóm lập kế hoạch và các mốc, phân công nhiệm vụ; người được giao cập nhật tiến độ.
+5. Nhóm nộp báo cáo với phiên bản và minh chứng sạch; giảng viên phản hồi/yêu cầu sửa/duyệt.
+6. Nhóm hoặc giảng viên tạo khảo sát theo quyền; người được mời phản hồi; chỉ thống kê được phép được chia sẻ.
+7. Thành viên/giảng viên đánh giá đóng góp theo cấu hình đã duyệt; giảng viên chấm rubric, rà soát, chốt và công bố.
+8. Dashboard tổng hợp theo quyền; sinh viên chỉ xem điểm của mình/nhóm đã công bố.
+
+## 7. Giả định và điều kiện thành công
+
+| Nội dung | Phân loại | Cách kiểm chứng |
+|---|---|---|
+| Có đầu mối giảng viên phê duyệt nghiệp vụ và người quản trị vận hành | [ASSUMPTION] | Xác nhận người chịu trách nhiệm trước M1 |
+| Có danh sách tham gia học phần được phép sử dụng | [ASSUMPTION] | Chủ dữ liệu duyệt mẫu nhập và mục đích xử lý |
+| .NET/SQL Server phù hợp kỹ năng và môi trường triển khai | [PROPOSED] | Kiểm tra năng lực nhóm, license và staging; chưa cam kết chi phí |
+| Kế hoạch bảo mật phù hợp dữ liệu sinh viên | [PROPOSED] | UAT phân quyền, kiểm tra truy cập chéo, xác nhận retention |
+| MVP đạt luồng đầu cuối và điểm tính tay khớp tuyệt đối | [PROPOSED] | Các test tương ứng trong [chiến lược kiểm thử](11_testing_strategy.md) |
+| Mục tiêu hiệu năng và khả dụng có thể đo được | [PROPOSED] [NEEDS CONFIRMATION] | Đo trên môi trường được ghi cấu hình; xem [kế hoạch đánh giá](07_experiment_and_evaluation.md) |
+
+Chưa có baseline thực đo, ngân sách được duyệt hoặc lịch triển khai cam kết. Không coi việc hoàn tất tài liệu là bằng chứng ứng dụng đã hoạt động.
+
+## 8. Đọc tiếp và quản lý thay đổi
+
+Đọc [yêu cầu và traceability](01_requirements.md), [kiến trúc](04_system_architecture.md), [thiết kế dữ liệu](06_dataset_and_data_pipeline.md), [lộ trình](10_implementation_roadmap.md), [câu hỏi chờ xác nhận](20_open_questions.md). Mọi quyết định nghiệp vụ thay đổi cần nêu người duyệt, ngày hiệu lực, ảnh hưởng tới yêu cầu/API/test/dữ liệu và ADR liên quan.
