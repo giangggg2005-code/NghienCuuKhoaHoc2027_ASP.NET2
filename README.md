@@ -29,7 +29,7 @@ Nguồn nghiệp vụ hiện có là phần chép lại đề bài trong [file h
 | [16 — ADR](docs/16_architecture_decision_records.md) | Quyết định thiết kế và phần cần phê duyệt |
 | [17 — Readiness](docs/17_project_readiness_checklist.md) | Checklist có trạng thái và chứng cứ |
 
-Tài liệu bổ trợ: [câu hỏi cần xác nhận](docs/20_open_questions.md), [rà soát chéo và kiểm tra hồ sơ](docs/21_cross_document_review.md). File hướng dẫn gốc được giữ nguyên; “18 file” là bộ chính 00–17, không tính hướng dẫn và tài liệu bổ trợ.
+Tài liệu bổ trợ: [câu hỏi cần xác nhận](docs/20_open_questions.md), [rà soát chéo và kiểm tra hồ sơ](docs/21_cross_document_review.md), [bối cảnh dự án và cách chọn skill](docs/22_project_context_and_skills.md). File hướng dẫn gốc được giữ nguyên; “18 file” là bộ chính 00–17, không tính hướng dẫn và tài liệu bổ trợ.
 
 ## Cách dùng hồ sơ
 
