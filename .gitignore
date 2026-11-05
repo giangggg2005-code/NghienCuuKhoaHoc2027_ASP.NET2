@@ -1,2 +1,6 @@
-# Git repository metadata stays local; source and skills are versioned.
+# Local Codex skills are development tools, not project deliverables.
+/.agents/skills/
+/skills/
+
+# Keep nested Git repository metadata local.
 **/.git/

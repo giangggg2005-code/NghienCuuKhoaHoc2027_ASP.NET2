@@ -46,11 +46,6 @@ MVP bao phủ tài khoản/học phần, đề tài/nhóm, kế hoạch/nhiệm 
 
 Các nhãn được dùng tại chỗ: **[SOURCE]** = nội dung đã được chép trong nguồn hiện có; **[PROPOSED]** = phương án thiết kế; **[ASSUMPTION]** = giả định lập hồ sơ; **[NEEDS CONFIRMATION]** = phải xác nhận với người có thẩm quyền; **[NOT APPLICABLE]** = không áp dụng. Dữ liệu gắn **SAMPLE** là giả lập.
 
-## Nội dung công cụ đi kèm
+## Công cụ hỗ trợ phát triển
 
-Repository lưu toàn bộ tệp hiện có của dự án, gồm bộ hồ sơ thiết kế và hai bản công cụ Codex skills:
-
-- [Bản skills trong .agents](.agents/skills/README.md).
-- [Bản skills trong thư mục skills](skills/README.md).
-
-Hai bản skills có nguồn từ [openai/skills](https://github.com/openai/skills), checkout gốc 49f948faa9258a0c61caceaf225e179651397431; nội dung là snapshot hiện có trong workspace, giữ các tệp license và attribution đi kèm. Git metadata được giữ cục bộ. Mã công cụ skills được đưa vào repository theo yêu cầu; mã ứng dụng Project Design chưa được triển khai trong giai đoạn tài liệu này.
+Các bộ skills của Codex được dùng cục bộ và được bỏ qua khi đẩy dự án lên GitHub. Hướng dẫn làm việc được lưu trong [AGENTS.md](AGENTS.md); bảng chọn skill nằm trong tài liệu bối cảnh dự án. Các công cụ này không phải mã ứng dụng Project Design.
