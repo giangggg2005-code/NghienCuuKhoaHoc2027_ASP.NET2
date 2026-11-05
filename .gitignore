@@ -1,6 +1,2 @@
-# Local Codex skills are development tools, not project deliverables.
-/.agents/skills/
-/skills/
-
-# Keep nested Git repository metadata local.
+# Git metadata stays local; this snapshot includes project files and skills.
 **/.git/

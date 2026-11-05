@@ -48,4 +48,4 @@ Các nhãn được dùng tại chỗ: **[SOURCE]** = nội dung đã được c
 
 ## Công cụ hỗ trợ phát triển
 
-Các bộ skills của Codex được dùng cục bộ và được bỏ qua khi đẩy dự án lên GitHub. Hướng dẫn làm việc được lưu trong [AGENTS.md](AGENTS.md); bảng chọn skill nằm trong tài liệu bối cảnh dự án. Các công cụ này không phải mã ứng dụng Project Design.
+Theo yêu cầu đồng bộ toàn bộ thư mục dự án, repository bao gồm hồ sơ, hướng dẫn và các bản công cụ trong .agents/ và skills/. Metadata .git được giữ cục bộ. Hướng dẫn làm việc nằm trong [AGENTS.md](AGENTS.md); bảng chọn skill nằm trong tài liệu bối cảnh dự án. Các bộ skills là công cụ hỗ trợ, không phải mã ứng dụng Project Design.

@@ -4,7 +4,7 @@ Lần đọc lại: **05/11/2026**, Asia/Saigon. Đây là bản nhớ trong rep
 
 [AGENTS.md](../AGENTS.md) là hướng dẫn ngắn tại Git root. Khi tiếp tục, dùng bản nhớ này để định hướng rồi kiểm tra code/tài liệu thực tế; yêu cầu mới và dữ liệu mới có thể thay đổi baseline dưới đây.
 
-**Phạm vi GitHub đã điều chỉnh:** các bộ skills được giữ cục bộ và không được lưu trong Git của dự án. Danh mục 39 skill dưới đây là kết quả kiểm kê trên máy lúc đọc lại, không bảo đảm có sẵn trong bản clone mới. Tên skill và đường dẫn được nhắc đến dùng để tra tại máy; không liên kết tới tệp công cụ trên GitHub.
+**Phạm vi GitHub theo yêu cầu mới nhất:** đồng bộ toàn bộ nội dung thư mục dự án trong ảnh, gồm cả .agents/ và skills/; metadata .git giữ cục bộ. Danh mục 39 skill dưới đây là kết quả kiểm kê lúc đọc lại. Sự hiện diện của các snapshot trong bản clone không bảo đảm runtime, công cụ hoặc dịch vụ của từng skill đã sẵn sàng. Khi yêu cầu mới thay đổi phạm vi rõ ràng, thực hiện theo yêu cầu đó thay vì tự áp lại quy tắc của lượt trước.
 
 
 ## 1. Những gì đã đọc và xác minh
@@ -58,7 +58,7 @@ SAMPLE để tính tay: rubric40/35/25%, max10, score8/7/9 → **7.90**; năm ta
 
 1. Xác định đầu ra của yêu cầu: tài liệu, code, browser test, PDF, thiết kế, GitHub hay deploy.
 2. Ưu tiên skill cụ thể phù hợp. Đọc SKILL.md thật trước khi làm, rồi reference cần thiết; không chạy script chỉ vì file tồn tại.
-3. Ưu tiên bản .agents/skills của chính Git root; không nạp trùng bản trong thư mục cha hoặc skills/skills/.curated. Các bản công cụ này được giữ cục bộ và bị Git bỏ qua; không tự đưa chúng lại vào index.
+3. Ưu tiên bản .agents/skills của chính Git root; không nạp trùng bản trong thư mục cha hoặc skills/skills/.curated. Các bản công cụ này được đưa vào lần đồng bộ đầy đủ theo yêu cầu mới nhất; không tự thay đổi phạm vi đó khi chưa có yêu cầu mới.
 4. Kiểm tra catalog/runtime của phiên. Có file không đồng nghĩa tool, browser, CLI, auth hoặc dịch vụ ngoài đã sẵn sàng. Nếu chưa được liệt kê, kiểm tra hướng dẫn cục bộ và trạng thái nhận diện, không tuyên bố đã kích hoạt.
 5. Người dùng nêu tên skill thì đọc và đưa vào cách làm phù hợp. Nếu thiếu file cần thiết, tìm bản tương ứng trước khi báo thiếu.
 6. Lưu bằng chứng thực thi riêng: đã đọc, đã áp dụng vào thiết kế, đã chạy script và đã test thành công là các trạng thái khác nhau.
@@ -138,7 +138,7 @@ Skill hệ thống/plugin khác, như imagegen, skill-creator hoặc skill-insta
 - **“Sửa tài liệu/thiết kế”**: đối chiếu nguồn và Q còn mở; cập nhật nhất quán ID/rule/DB/API/test/ADR; kiểm file/link/JSON/Mermaid ở mức thật sự có công cụ.
 - **“Bắt đầu viết ứng dụng”**: dùng aspnet-core, xác minh SDK/SQL/solution; triển khai theo module/M0–M7 và phạm vi mới. Không copy scripts của skills thành sản phẩm UEF.
 - **“Kiểm thử”**: đọc [11](11_testing_strategy.md); phân biệt test thiết kế và test thực thi; concurrency/constraints cần SQL Server phù hợp. Browser test cần app chạy được và Playwright/tool được phép.
-- **“Đưa lên GitHub”**: stage tài liệu/hướng dẫn/mã nguồn thuộc tác vụ; giữ .agents/skills/ và skills/ ở máy và trong .gitignore. Không tự đưa các công cụ đó lên cùng mã dự án. Kiểm secrets/diff/remote; không force-push/reset hoặc thêm .git metadata. Không tự tạo PR nếu chỉ yêu cầu push.
+- **“Đưa lên GitHub”**: làm theo phạm vi mới nhất người dùng chỉ rõ. Yêu cầu hiện tại bao gồm toàn bộ nội dung thư mục trong ảnh, kể cả .agents/ và skills/. Kiểm secrets/diff/remote; không force-push/reset hoặc thêm .git metadata. Không tự tạo PR nếu chỉ yêu cầu push.
 - **“Deploy”**: xác minh môi trường, TLS/secrets, schema/file/keys/backup/rollback theo12; chọn đúng skill của host nếu phù hợp, không cam kết production trước evidence.
 - **“Áp dụng tất cả skill”**: chọn các workflow phù hợp yêu cầu; giải thích phần không liên quan, không chạy đồng loạt scripts hoặc gọi mọi dịch vụ.
 

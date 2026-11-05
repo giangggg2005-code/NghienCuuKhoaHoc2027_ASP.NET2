@@ -11,7 +11,7 @@
 
 Đề tài: “Xây dựng hệ thống hỗ trợ quản lý và đánh giá quá trình thực hiện dự án trong học phần Project Design tại UEF”.
 
-Tại lần đọc lại 05/11/2026, repo có bộ thiết kế docs/00–17 và tài liệu bổ trợ; các skill hỗ trợ được giữ cục bộ; chưa có solution, mã ứng dụng, database/migration hoặc kết quả kiểm thử ứng dụng. Stack **đề xuất** là modular monolith, ASP.NET Core MVC/.NET 10, EF Core 10, SQL Server, Identity, Razor và Bootstrap.
+Tại lần đọc lại 05/11/2026, repo có bộ thiết kế docs/00–17 và tài liệu bổ trợ; các bản công cụ skills được đồng bộ theo yêu cầu mới nhất; chưa có solution, mã ứng dụng, database/migration hoặc kết quả kiểm thử ứng dụng. Stack **đề xuất** là modular monolith, ASP.NET Core MVC/.NET 10, EF Core 10, SQL Server, Identity, Razor và Bootstrap.
 
 Nguồn nghiệp vụ hiện có là phần chép trong prompt; ảnh/master gốc chưa có. Giữ nhãn [SOURCE], [PROPOSED], [ASSUMPTION], [NEEDS CONFIRMATION], [NOT APPLICABLE]. Không biến trọng số, deadline, quota, retention hoặc ví dụ SAMPLE thành quy định UEF.
 
@@ -26,7 +26,7 @@ Prompt ban đầu yêu cầu documentation trước. Với tác vụ đọc/vi�
 - security-best-practices chỉ hỗ trợ Python/JS/TS/Go; bảo mật backend C# dùng aspnet-core và nguồn Microsoft/OWASP. Threat model/ownership chỉ khi có yêu cầu tương ứng.
 - Hosting, AI/OpenAI, notebook, pet, âm thanh và các dịch vụ ngoài: chỉ chọn khi nhiệm vụ cần. Kiểm tra runtime/tool/auth thực tế; sự hiện diện của skill không chứng minh dịch vụ đã kết nối.
 
-Ưu tiên skill cục bộ đã có trong .agents/skills của workspace. skills/ và các cây lồng là bản nguồn/tham khảo; hai cây này không được versioned trên GitHub. Bản clone mới không mặc nhiên có các công cụ đó. Không nạp/chạy lặp bản trùng hoặc tự cài lại/di chuyển/xóa skill. Nếu phiên hiện tại chưa liệt kê skill, kiểm tra file và hướng dẫn thực tế; không nhận là đã kích hoạt hoặc chạy khi chỉ mới đọc.
+Ưu tiên skill trong .agents/skills của workspace. skills/ và các cây lồng là bản nguồn/tham khảo; lần đồng bộ theo yêu cầu mới nhất bao gồm cả hai cây. Bản clone nhận các snapshot đã versioned, nhưng điều đó không chứng minh mọi skill/tool đã hoạt động. Không nạp/chạy lặp bản trùng hoặc tự cài lại/di chuyển/xóa skill. Nếu phiên hiện tại chưa liệt kê skill, kiểm tra file và hướng dẫn thực tế; không nhận là đã kích hoạt hoặc chạy khi chỉ mới đọc.
 
 ## Các quy tắc cần giữ nhất quán
 
@@ -41,4 +41,4 @@ Prompt ban đầu yêu cầu documentation trước. Với tác vụ đọc/vi�
 
 Các lệnh .NET/EF/test trong docs/08 là kế hoạch khi project tương lai tồn tại. Trước khi chạy, kiểm tra solution, SDK, DB và phạm vi được yêu cầu. Kiểm tra tài liệu không phải bằng chứng app/test/deploy đã thành công.
 
-GitHub chỉ lưu tài liệu, hướng dẫn và mã nguồn của dự án. Các thư mục .agents/skills/ và skills/ là công cụ cục bộ, phải giữ trong .gitignore và không tự đưa lại vào index khi người dùng nói đẩy đầy đủ dự án. Giữ nguyên các bản trên máy để tiếp tục dùng skill. Trước commit/push kiểm tra diff, secrets, file ngoài tác vụ và remote; không force-push hoặc cuốn thay đổi chưa được giao. Không biến yêu cầu push thành yêu cầu mở PR.
+Phạm vi đồng bộ theo yêu cầu mới nhất của người dùng. Lần cập nhật này bao gồm toàn bộ nội dung workspace trong ảnh, cả .agents/ và skills/; metadata .git vẫn giữ cục bộ. Không tự loại hoặc thêm lại thư mục dựa trên quy tắc của lượt trước khi yêu cầu mới đã rõ. Trước commit/push kiểm tra diff, secrets, file ngoài tác vụ và remote; không force-push hoặc cuốn thay đổi chưa được giao. Không biến yêu cầu push thành yêu cầu mở PR.
