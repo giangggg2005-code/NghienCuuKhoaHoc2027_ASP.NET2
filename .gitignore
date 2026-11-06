@@ -1,2 +1,9 @@
-# Git metadata stays local; this snapshot includes project files and skills.
+# Project sources, UI kit and skills are versioned. Git metadata stays local.
 **/.git/
+
+# Dependencies and generated frontend/MCP artifacts.
+**/node_modules/
+**/dist/
+**/.vite/
+/.playwright-cli/
+/output/playwright/

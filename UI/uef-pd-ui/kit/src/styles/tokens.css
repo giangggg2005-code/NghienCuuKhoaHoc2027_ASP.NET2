@@ -1,0 +1,106 @@
+/*
+ * UEF Project Design — design tokens (nguồn chuẩn duy nhất cho màu, chữ, bo góc, khoảng cách).
+ * Mọi component đọc từ các biến này. Không dùng mã màu hex rời trong component/màn hình.
+ * Đây là lựa chọn visual ĐỀ XUẤT, không phải UEF brand guideline chính thức.
+ */
+:root {
+  /* Font: Be Vietnam Pro — thiết kế cho tiếng Việt */
+  --pd-font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Nền & bề mặt */
+  --pd-bg: #f5f7fb;
+  --pd-surface: #ffffff;
+  --pd-surface-2: #f8f9fc;
+  --pd-muted-bg: #f3f5f9;
+  --pd-track: #eef1f6;
+  --pd-column-bg: #edf0f5;
+  --pd-border: #e6e9f0;
+  --pd-border-strong: #d9dee8;
+  --pd-border-dashed: #c3cad8;
+
+  /* Chữ */
+  --pd-ink: #14213d;
+  --pd-ink-2: #3b4660;
+  --pd-ink-3: #5b6478; /* >= 4.5:1 trên nền trắng */
+
+  /* Màu chính (xanh blueprint) */
+  --pd-primary: #2a5bd7;
+  --pd-primary-strong: #1f47b5;
+  --pd-primary-soft: #eaf0ff;
+  --pd-primary-tint: #f5f8ff;
+  --pd-primary-line: #c9d3ee;
+  --pd-primary-line-strong: #9db6ee; /* viền nét đứt vùng tải lên */
+  --pd-on-primary: #ffffff; /* chữ/icon trên nền primary, success, final */
+  --pd-on-dark-track: rgba(255, 255, 255, 0.18); /* rãnh vòng tiến độ trên hero */
+  --pd-on-hero: #dce5ff;
+
+  /* Hổ phách: "hôm nay", bước hiện tại, focus */
+  --pd-accent: #f2a33a;
+  --pd-focus: #f2a33a;
+
+  /* Sắc thái trạng thái (chữ / nền nhạt) — luôn đi kèm chữ, không dùng màu đơn lẻ */
+  --pd-success: #0f7a5a;
+  --pd-success-ink: #0b6b4c;
+  --pd-success-soft: #ddf4ec;
+  --pd-success-tint: #f2fbf7;
+  --pd-warning-ink: #8a5300;
+  --pd-warning-soft: #fff4de;
+  --pd-warning-line: #e9b65c;
+  --pd-danger: #b42318;
+  --pd-danger-soft: #fdecea;
+  --pd-danger-line: #f3b8b2;
+  --pd-overdue-ink: #9a3412;
+  --pd-overdue-soft: #ffede3;
+  --pd-revise-ink: #6a2a8c;
+  --pd-revise-soft: #f4e9fb;
+  --pd-todo-ink: #4a3aa7;
+  --pd-todo-soft: #efedfd;
+  --pd-final: #14213d;
+
+  /* Màu biểu đồ — đã kiểm tra CVD theo thứ tự cạnh nhau (done, review, progress, blocked, todo) */
+  --pd-chart-done: #1baf7a;
+  --pd-chart-review: #eda100;
+  --pd-chart-progress: #2a78d6;
+  --pd-chart-blocked: #e34948;
+  --pd-chart-todo: #6250d6;
+  --pd-chart-series: #2a78d6;
+  --pd-chart-current: #9ec5f4; /* cột của kỳ đang diễn ra */
+  --pd-chart-late: #eb6834;
+  --pd-chart-late-line: #f5b38f; /* viền mốc trễ */
+  --pd-chart-upcoming-line: #6e9be0; /* viền mốc/giai đoạn sắp tới */
+  --pd-chart-upcoming-bg: #dce8fb;
+
+  /* Bo góc */
+  --pd-r-sm: 8px;
+  --pd-r-md: 12px;
+  --pd-r-lg: 16px;
+  --pd-r-xl: 20px;
+  --pd-r-2xl: 24px;
+  --pd-r-pill: 999px;
+
+  /* Cỡ chữ */
+  --pd-fs-xs: 12.5px;
+  --pd-fs-sm: 13.5px;
+  --pd-fs-md: 14.5px;
+  --pd-fs-lg: 17px;
+  --pd-fs-xl: 20px;
+  --pd-fs-2xl: 28px;
+  --pd-fs-hero: 30px;
+
+  /* Khoảng cách */
+  --pd-s-1: 4px;
+  --pd-s-2: 8px;
+  --pd-s-3: 12px;
+  --pd-s-4: 16px;
+  --pd-s-5: 20px;
+  --pd-s-6: 24px;
+  --pd-s-8: 32px;
+
+  /* Bóng — chỉ cho lớp nổi (drawer, dialog) */
+  --pd-shadow-pop: 0 12px 32px rgba(20, 33, 61, 0.08);
+  --pd-shadow-dialog: 0 20px 48px rgba(20, 33, 61, 0.25);
+  --pd-overlay: rgba(20, 33, 61, 0.45);
+
+  /* Vùng chạm tối thiểu */
+  --pd-hit: 44px;
+}

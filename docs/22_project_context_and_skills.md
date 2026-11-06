@@ -7,6 +7,15 @@ Lần đọc lại: **05/11/2026**, Asia/Saigon. Đây là bản nhớ trong rep
 **Phạm vi GitHub theo yêu cầu mới nhất:** đồng bộ toàn bộ nội dung thư mục dự án trong ảnh, gồm cả .agents/ và skills/; metadata .git giữ cục bộ. Danh mục 39 skill dưới đây là kết quả kiểm kê lúc đọc lại. Sự hiện diện của các snapshot trong bản clone không bảo đảm runtime, công cụ hoặc dịch vụ của từng skill đã sẵn sàng. Khi yêu cầu mới thay đổi phạm vi rõ ràng, thực hiện theo yêu cầu đó thay vì tự áp lại quy tắc của lượt trước.
 
 
+## Cập nhật triển khai UI — 06/11/2026
+
+Người dùng đã cung cấp UI kit và MCP trong UI/uef-pd-ui, đồng thời yêu cầu thiết lập và làm giao diện theo nguồn này. Frontend hiện dùng **React/Vite/TypeScript**, kit/ là canonical; mcp/kit/ là bản sao sinh khi build. Các ghi nhận “chưa có frontend/package.json” bên dưới là baseline của lần đọc ngày 05/11, không phải trạng thái sau cập nhật UI.
+
+Khi sửa UI, ưu tiên MCP uef-pd-ui: lấy guidelines, màn mẫu gần nhất, business rules và component; chạy review_code trước bàn giao. Giữ mock/http adapter và nhãn demo; không suy quyền thật từ persona demo. Backend .NET/SQL Server, SSO và endpoint production vẫn chưa được triển khai. Không tự đổi UI này thành Razor chỉ dựa trên đề xuất lịch sử.
+
+Dependencies, dist, MCP mirror và ảnh/log QA là sản phẩm sinh cục bộ được Git bỏ qua. Source UI, lockfile, script, config project và các bộ skills đã versioned vẫn được giữ. Xem [23 — Thiết lập và kiểm tra UI](23_ui_setup_and_validation.md).
+
+
 ## 1. Những gì đã đọc và xác minh
 
 Đã đọc lại README, prompt nguồn, toàn bộ **18 tài liệu 00–17** và hai tài liệu bổ trợ **20/21**. Đã kiểm kê metadata của **39 skill trực tiếp** trong .agents/skills, đọc kỹ các workflow liên quan đến ASP.NET, UI/browser, PDF, GitHub, bảo mật và hosting. Các bản skills lồng và script công cụ không được xem như mã ứng dụng hoặc kết quả đã chạy.

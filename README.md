@@ -2,9 +2,23 @@
 
 **Xây dựng hệ thống hỗ trợ quản lý và đánh giá quá trình thực hiện dự án trong học phần Project Design tại UEF**
 
-Bản thiết kế ngày **02/11/2026**, trạng thái **[PROPOSED] / [NEEDS CONFIRMATION]**. Đây là hồ sơ để phát triển phần mềm; chưa có ứng dụng, migrations, server, kết quả kiểm thử hoặc triển khai.
+Bản thiết kế ngày **02/11/2026**, trạng thái **[PROPOSED] / [NEEDS CONFIRMATION]**. Bộ hồ sơ thiết kế là baseline để phát triển; frontend tham chiếu và MCP hiện nằm trong UI/uef-pd-ui. Backend, database/migration và triển khai production chưa có.
 
 Nguồn nghiệp vụ hiện có là phần chép lại đề bài trong [file hướng dẫn gốc](docs/Codex_Prompt_Tai_Lieu_Project_Design_UEF.md). Không có ảnh gốc và master prompt riêng trong workspace. Các quy định vận hành, công thức điểm, công nghệ và chỉ tiêu chất lượng dưới đây là đề xuất, chưa phải quy định chính thức của UEF.
+
+## Chạy giao diện và MCP
+
+Frontend React/Vite từ UI kit được cung cấp nằm trong [UI/uef-pd-ui](UI/uef-pd-ui/README.md). Giao diện giữ design token và các màn mẫu của kit; mặc định có nhãn **Dữ liệu demo**. Backend ASP.NET/SQL Server và đăng nhập thật chưa được triển khai.
+
+Từ Git root:
+
+```powershell
+npm.cmd --prefix UI/uef-pd-ui run setup
+npm.cmd --prefix UI/uef-pd-ui run dev
+```
+
+Mở http://127.0.0.1:5173/ để xem dashboard; thư viện màn mẫu ở /thu-vien-giao-dien. Hướng dẫn MCP/Codex, điều kiện Node và xử lý chứng chỉ Windows nằm trong README của UI. Kết quả kiểm chứng được ghi tại [23 — Thiết lập và kiểm tra UI](docs/23_ui_setup_and_validation.md).
+
 
 ## Danh mục 18 tài liệu bắt buộc
 

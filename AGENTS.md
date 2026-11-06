@@ -17,6 +17,9 @@ Nguồn nghiệp vụ hiện có là phần chép trong prompt; ảnh/master g�
 
 Prompt ban đầu yêu cầu documentation trước. Với tác vụ đọc/viết tài liệu, không tự scaffold/cài package/chạy server. Khi người dùng yêu cầu triển khai mã rõ ràng ở lượt sau, xử lý theo phạm vi mới đó; trạng thái “chưa có code” không phải lệnh cấm triển khai vĩnh viễn.
 
+**Cập nhật 06/11/2026:** đã có frontend React/Vite/TypeScript và MCP UI trong UI/uef-pd-ui. kit/ là nguồn chuẩn; mcp/kit/ và các dist/ là sản phẩm build. Với yêu cầu UI, đọc nguyên tắc và màn mẫu qua MCP uef-pd-ui, rồi dùng token/component của kit; không tự viết lại sang Razor hoặc thêm một frontend trùng. Backend ASP.NET/SQL Server vẫn là phương án chưa triển khai. Xem docs/23_ui_setup_and_validation.md để biết lệnh chạy và bằng chứng kiểm tra hiện tại.
+
+
 ## Chọn skill
 
 - ASP.NET/C#/MVC/API/EF/Identity/kiểm thử và vận hành .NET: ưu tiên skill aspnet-core tại .agents/skills/aspnet-core/SKILL.md khi đã được cài cục bộ. Đọc stack-selection, rồi reference đúng module; không đọc/chạy mọi tài nguyên mặc định.
@@ -42,3 +45,5 @@ Prompt ban đầu yêu cầu documentation trước. Với tác vụ đọc/vi�
 Các lệnh .NET/EF/test trong docs/08 là kế hoạch khi project tương lai tồn tại. Trước khi chạy, kiểm tra solution, SDK, DB và phạm vi được yêu cầu. Kiểm tra tài liệu không phải bằng chứng app/test/deploy đã thành công.
 
 Phạm vi đồng bộ theo yêu cầu mới nhất của người dùng. Lần cập nhật này bao gồm toàn bộ nội dung workspace trong ảnh, cả .agents/ và skills/; metadata .git vẫn giữ cục bộ. Không tự loại hoặc thêm lại thư mục dựa trên quy tắc của lượt trước khi yêu cầu mới đã rõ. Trước commit/push kiểm tra diff, secrets, file ngoài tác vụ và remote; không force-push hoặc cuốn thay đổi chưa được giao. Không biến yêu cầu push thành yêu cầu mở PR.
+
+Các node_modules/, dist/, cache Vite, MCP mirror và artifact Playwright sinh khi chạy không phải source; giữ chúng trong .gitignore. Không đưa cấu hình cá nhân, trust backup hoặc credential vào commit.

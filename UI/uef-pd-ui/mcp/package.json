@@ -1,0 +1,39 @@
+{
+    "name":  "uef-pd-ui-mcp-server",
+    "version":  "0.1.0",
+    "description":  "MCP server cung cấp design system, component React, quy tắc nghiệp vụ và mã màn hình chuẩn cho UEF Project Design Management System.",
+    "type":  "module",
+    "bin":  {
+                "uef-pd-ui-mcp-server":  "dist/index.js"
+            },
+    "files":  [
+                  "dist",
+                  "kit"
+              ],
+    "scripts":  {
+                    "sync-kit":  "node scripts/sync-kit.mjs",
+                    "build":  "node scripts/sync-kit.mjs \u0026\u0026 tsc",
+                    "start":  "node dist/index.js",
+                    "start:http":  "node dist/index.js --http",
+                    "dev":  "tsx src/index.ts",
+                    "smoke":  "tsx scripts/smoke.ts",
+                    "review":  "node scripts/review-kit.mjs"
+                },
+    "engines":  {
+                    "node":  "\u003e=20.3"
+                },
+    "dependencies":  {
+                         "@modelcontextprotocol/express":  "^2.0.2",
+                         "@modelcontextprotocol/node":  "^2.1.1",
+                         "@modelcontextprotocol/server":  "^2.4.0",
+                         "express":  "^5.1.0",
+                         "zod":  "^4.2.0"
+                     },
+    "devDependencies":  {
+                            "@modelcontextprotocol/client":  "^2.4.0",
+                            "@types/express":  "^5.0.0",
+                            "@types/node":  "^22.0.0",
+                            "tsx":  "^4.19.2",
+                            "typescript":  "~5.9.3"
+                        }
+}
