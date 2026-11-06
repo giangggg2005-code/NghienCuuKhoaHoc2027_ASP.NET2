@@ -1,6 +1,6 @@
 # 16. Architecture Decision Records
 
-[PROPOSED] Các quyết định dưới đây là bản thiết kế để review, **chưa được giảng viên/UEF phê duyệt**. Trạng thái dùng `proposed`, `pending`, `accepted`; hiện không có ADR kỹ thuật nào được ghi accepted. Khi chấp thuận phải bổ sung người quyết định, ngày, điều kiện và bằng chứng; thay đổi sau đó tạo ADR mới hoặc ghi supersedes, không xóa lịch sử.
+[PROPOSED] Các quyết định dưới đây là bản thiết kế để review, **chưa được giảng viên/UEF phê duyệt**. Trạng thái dùng `proposed`, `pending`, `accepted`; ADR-013 ghi accepted riêng cho cấu trúc code theo yêu cầu mới của người dùng; ADR-001–012 vẫn là baseline đề xuất/chờ duyệt. Khi chấp thuận phải bổ sung người quyết định, ngày, điều kiện và bằng chứng; thay đổi sau đó tạo ADR mới hoặc ghi supersedes, không xóa lịch sử.
 
 ## 1. Sổ quyết định
 
@@ -18,6 +18,7 @@
 | ADR-010 | Release có migration review, backup và restore rehearsal | pending | Vận hành và chủ nhiệm |
 | ADR-011 | Không dùng AI cho MVP | proposed | Chủ nhiệm dự án |
 | ADR-012 | Hoãn exports và notifications mở rộng | pending | Chủ nghiệp vụ |
+| ADR-013 | Tách React frontend, Web API backend và MCP phát triển | accepted (cấu trúc repo) | Theo yêu cầu người dùng 06/11/2026 |
 
 ## ADR-001 — Modular monolith
 
@@ -132,6 +133,15 @@
 - **Hệ quả:** MVP hiển thị dashboard trên web; link khảo sát không mặc định được hệ thống gửi email. Quyền export phải được thiết kế cùng scope khi mở tính năng.
 - **Cần xác nhận:** Định dạng cần thiết, đối tượng nhận, trigger, lưu dữ liệu, quota và license thư viện.
 - **Liên quan:** FR-017/018 MVP đề xuất; FR-019/020 future; [10](10_implementation_roadmap.md).
+
+## ADR-013 — Tách frontend, backend và công cụ UI
+
+- **Trạng thái:** accepted cho cấu trúc repository, ngày 06/11/2026; căn cứ yêu cầu người dùng giữ UI kit đã cung cấp rồi tách frontend/backend rõ ràng.
+- **Quyết định:** frontend/ giữ React/Vite/TypeScript; backend/ là ASP.NET Core Web API net10.0; tools/uef-pd-ui-mcp/ là công cụ phát triển. Root package.json điều phối, từng phần có config và README riêng.
+- **Ranh giới:** Không scaffold UI Razor trùng. MCP không xử lý nghiệp vụ người dùng. Frontend/src là nguồn UI duy nhất; MCP kit là bản sinh.
+- **Kết nối local:** Vite proxy /api tới backend 5080; backend chỉ có health và system/status, chưa có Identity/SSO/SQL/endpoint học phần. Mock vẫn là mặc định UI.
+- **Hệ quả:** Thay lựa chọn UI Razor trong ADR-008 cho triển khai hiện tại; nguyên tắc một nguồn use case backend vẫn giữ. Các quyết định quyền, dữ liệu, scoring và triển khai production của ADR khác chưa được tự động phê duyệt.
+- **Bằng chứng:** [Cấu trúc hiện tại](09_codebase_structure.md), [hướng dẫn setup](24_frontend_backend_setup.md), source frontend/backend và kiểm tra build/HTTP/MCP.
 
 ## 2. Cách duy trì ADR
 

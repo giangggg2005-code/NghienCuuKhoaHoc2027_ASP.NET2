@@ -1,0 +1,112 @@
+/** Bộ nguyên tắc sinh UI. Mỗi mục ngắn, có thể đọc riêng qua uefui_get_guidelines(topic). */
+
+export const GUIDELINE_TOPICS = [
+  "workflow",
+  "setup",
+  "visual",
+  "layout",
+  "copy",
+  "accessibility",
+  "data_honesty",
+  "charts",
+  "states",
+  "roles"
+] as const;
+
+export type GuidelineTopic = (typeof GUIDELINE_TOPICS)[number];
+
+export const GUIDELINES: Record<GuidelineTopic, string> = {
+  workflow: `## Quy trình sinh một màn hình (bắt buộc theo thứ tự)
+1. \`uefui_get_guidelines\` (topic=all) — đọc một lần mỗi phiên.
+2. \`uefui_list_screens\` để chọn màn gần nhất với yêu cầu → \`uefui_get_screen\` lấy blueprint + mã tham chiếu.
+3. \`uefui_get_business_rules\` cho đúng khu vực (task, registration, result…) trước khi viết logic trạng thái.
+4. Dùng component có sẵn (\`uefui_list_components\` / \`uefui_get_component\`). KHÔNG tự vẽ lại nút, chip, card, biểu đồ.
+5. Dữ liệu chỉ đi qua \`DataAdapter\` (src/adapters) và \`<Resource>\` (src/hooks/useResource.tsx). Không nhúng mảng dữ liệu trong component.
+6. Viết xong, gọi \`uefui_review_code\` với mã vừa viết; sửa hết lỗi mức "error" và cân nhắc "warn".
+7. Màn mới cần thêm route vào \`ROUTES\` và menu theo vai trò trong \`src/layouts.tsx\`.`,
+
+  setup: `## Thiết lập dự án
+**Dự án mới (React + Vite + TypeScript):**
+1. Gọi \`uefui_list_kit_files\`, rồi \`uefui_get_kit_file\` cho từng file trong \`package.json\`, \`tsconfig.json\`, \`vite.config.ts\`, \`index.html\`, \`src/**\` và ghi đúng đường dẫn.
+2. \`npm install\` → \`npm run dev\` (mặc định dùng mock adapter, có nhãn "Dữ liệu demo").
+3. Nối backend thật: \`VITE_DATA_SOURCE=http\`, \`VITE_API_BASE=/api/v1\` và sửa endpoint trong \`src/adapters/http.ts\` theo docs/13_api_and_interface_contracts.md (endpoint nghiệp vụ hiện là PROPOSED).
+
+**Dự án React có sẵn (Next.js, CRA…):** chép \`src/styles/tokens.css\`, \`src/styles/ui.css\`, \`src/ui/*\`, \`src/domain/*\`, \`src/adapters/*\`, \`src/hooks/*\`. Import \`ui.css\` một lần ở root. Component dùng \`react-router-dom\` (\`Link\`); với Next.js thay \`Link\` bằng \`next/link\` (prop \`to\` → \`href\`) trong AppShell, Basics, Charts.
+
+Phụ thuộc runtime: react ≥ 18, react-dom, react-router-dom. Không cần thư viện UI hay chart nào khác.`,
+
+  visual: `## Phong cách
+- Professional academic SaaS: nền sáng mát \`--pd-bg\`, xanh blueprint \`--pd-primary\` cho hành động chính, hổ phách \`--pd-accent\` chỉ cho "hôm nay"/bước hiện tại/focus.
+- Một điểm nhấn duy nhất mỗi trang: khối Hero xanh (lưới giấy kẻ) với lộ trình 8 bước (\`RouteStepper\`). Mọi thứ khác tiết chế.
+- Font Be Vietnam Pro (\`--pd-font\`), cỡ: tiêu đề trang 28/800, tiêu đề khối 17/700, thân 14.5, chú thích 13. Số dùng tabular-nums.
+- Bo góc theo cấp: hero 24, card 18–20, nút/ô nhập 12, chip tròn.
+- Bóng chỉ cho lớp nổi (drawer, dialog). Card dùng viền \`--pd-border\`.
+- CHỈ dùng biến trong tokens.css (\`var(--pd-…)\`) hoặc class trong ui.css. Không mã hex rời, không gradient trang trí, không emoji, không chữ IN HOA làm nhãn.
+- Không dùng/không vẽ logo UEF khi chưa có asset chính thức — dùng wordmark "Project Design" + ô "PD".`,
+
+  layout: `## Bố cục
+- Mọi trang trong \`AppShell\` (qua \`StudentShell\`/\`LecturerShell\`/\`AdminShell\`): thanh bên (học phần, menu theo vai trò, người dùng) + thanh trên (tìm kiếm hoặc breadcrumb, "Dữ liệu demo", thông báo) + nội dung tối đa 1260px.
+- Dashboard: Hero hoặc PageHeader → hàng 4 KpiCard (\`pd-grid\`, --pd-min 220px) → 2 biểu đồ (--pd-min 440px) → hàng danh sách/hành động (--pd-min 340–360px).
+- Màn thao tác: \`pd-split\` = cột chính + cột phụ 300–420px (tóm tắt điều kiện + nút chính, hoặc drawer chi tiết).
+- Lưới dùng \`repeat(auto-fit, minmax(min(X,100%),1fr))\` để tự xuống 1 cột trên điện thoại. Bảng rộng/kanban bọc trong vùng cuộn ngang.
+- Mobile-first cho khảo sát, chi tiết task, thông báo: nút ≥ 44px (khảo sát ≥ 56px), một câu hỏi mỗi màn.`,
+
+  copy: `## Chữ trên giao diện (tiếng Việt)
+- Ít chữ: mỗi khối tối đa 1 câu hướng dẫn. Không đoạn giải thích chính sách trên màn hình.
+- Nút nói rõ việc sẽ xảy ra và giữ nguyên tên trong cả luồng: "Gửi đăng ký" → toast "Đã gửi đăng ký". Không "Submit", "OK", "Xác nhận" chung chung khi có tên cụ thể hơn.
+- Nhãn trạng thái lấy từ \`src/domain/status.ts\` (vd TASK_STATUS.REVIEW = "Chờ duyệt"). Không tự đặt tên khác.
+- Điểm chưa có chính sách: chip "Chưa chốt" hoặc "Chưa cấu hình" + tối đa 1 câu (\`PolicyNote\`).
+- Lỗi nói chuyện gì xảy ra và cách xử lý, không xin lỗi: "Dữ liệu vừa thay đổi. Tải lại rồi gửi lại."
+- Trống là lời mời hành động: "Chưa có báo cáo nào" + nút "Tạo bản nháp".
+- Ngày dạng 04/11, 04/11/2026; thời hạn tương đối "Còn 2 ngày", "Trễ 2 ngày".`,
+
+  accessibility: `## Truy cập (mục tiêu WCAG AA — chưa audit, không tuyên bố đạt)
+- Dùng phần tử thật: \`<button>\`, \`<a>\`/\`Link\`, \`<input>\` + \`<label>\`. Không \`onClick\` trên div/span/li.
+- Nút chỉ có icon phải có \`aria-label\`. Icon trang trí \`aria-hidden\` (component Icon tự làm).
+- Lỗi form gắn với ô qua \`aria-invalid\` + \`aria-describedby\` (dùng \`ReasonField\`). Banner lỗi role="alert", trạng thái role="status".
+- Trạng thái không chỉ bằng màu: chip luôn có chữ; biểu đồ có chú giải + aria-label tóm tắt số liệu.
+- Focus thấy rõ (outline hổ phách 3px, có sẵn trong ui.css). Dialog: focus vào nút an toàn, Esc để đóng (\`ConfirmDialog\`).
+- Tôn trọng prefers-reduced-motion (đã có trong ui.css). Không chuyển động trang trí.`,
+
+  data_honesty: `## Trung thực dữ liệu & an toàn
+- KHÔNG tự đặt/tính: công thức điểm, trọng số, thang, làm tròn, ngưỡng. Chưa có công thức → \`NotConfigured\` / chip "Chưa cấu hình". Không hiện điểm giả.
+- Kết quả nhóm KHÔNG phải trung bình kết quả cá nhân. Đóng góp cá nhân "Chưa cấu hình" cho tới khi có chính sách.
+- Không dùng một % chung cho các khái niệm khác nhau. Hoàn thành nhiệm vụ = số task DONE / task hiệu lực (đếm, không %), tiến độ lịch = mốc đạt / mốc đến hạn.
+- Thao tác ghi chỉ báo thành công sau khi adapter trả về. Mock trả \`mock: true\` → câu thông báo phải có "bản thử, chưa lưu lên máy chủ".
+- Dữ liệu demo chỉ nằm trong \`src/adapters/mock.ts\` (PD-DEMO, TOP-DEMO, GRP-DEMO, student-demo-*), màn hình hiển thị \`DemoBadge\` khi \`adapter.isDemo\`. Không viết cứng tên, id, nhóm, nội dung mẫu hay bản nháp trong màn hình.
+- Người đang đăng nhập lấy qua \`useViewer()\` (src/hooks/useViewer.ts → \`adapter.getViewer()\`), không hardcode id/tên người dùng.
+- Không hiển thị/log: token, mật khẩu, storage key, bucket/URL công khai, stack trace, danh tính người trả lời khảo sát ẩn danh, điểm chưa công bố.
+- 403 không tiết lộ tài nguyên có tồn tại; 409 yêu cầu tải lại, không tự gửi lại.`,
+
+  charts: `## Biểu đồ (component trong src/ui/Charts.tsx)
+- Chọn dạng theo việc: phần của tổng → \`StackedBar\`; so sánh theo kỳ → \`ColumnChart\`; so sánh theo đối tượng (nhóm, vai trò) → \`HBarList\`; xu hướng nhiều điểm → \`LineChart\`; một tỉ lệ có nghĩa → \`ProgressRing\`; ngưỡng tối thiểu/tối đa → \`Meter\`. Một con số → \`KpiCard\`, không vẽ chart.
+- Màu theo vai trò, đã kiểm tra mù màu theo đúng thứ tự: Hoàn thành \`--pd-chart-done\`, Chờ duyệt \`--pd-chart-review\`, Đang làm \`--pd-chart-progress\`, Bị chặn \`--pd-chart-blocked\`, Chưa bắt đầu \`--pd-chart-todo\` (\`TASK_CHART_GROUPS\`). Một chuỗi số liệu dùng \`--pd-chart-series\`. Kỳ đang diễn ra dùng \`--pd-chart-current\`.
+- Một trục duy nhất; không biểu đồ hai trục; không quá 5 nhóm màu (gộp vào "Khác").
+- Luôn có tiêu đề nói rõ đo cái gì + đơn vị ("Số task xong / tổng"). Chữ dùng màu chữ, không dùng màu chuỗi.
+- Không vẽ biểu đồ cho điểm/kết quả khi chưa có công thức được duyệt.`,
+
+  states: `## Trạng thái bắt buộc ở mọi màn chính
+- Đang tải: \`Skeleton\` theo bố cục (tự có khi dùng \`<Resource>\`).
+- Lỗi: \`ErrorState\` theo \`ApiError.kind\`: unauthenticated(401), forbidden(403), not-found(404), conflict(409), invalid(400/422), server(500), network.
+- Trống: \`EmptyState\` + hành động tiếp theo (chỉ khi người xem có quyền).
+- Thành công/kết quả thao tác: \`Banner\` hoặc \`Toast\` nêu trạng thái mới.
+- Hành động quan trọng (chốt, từ chối, hủy, vô hiệu hóa, gửi bản không sửa được) → \`ConfirmDialog\`. Hành động cần lý do → \`ReasonField\` bắt buộc.
+- Bản đã gửi/đã duyệt/đã chốt: chỉ đọc + nút "Tạo bản sửa đổi"/"Mở lại" (kèm lý do).`,
+
+  roles: `## Vai trò & phạm vi
+- Vai trò hệ thống: student, lecturer, evaluator, admin. Một người có thể nhiều vai trò; nút đổi vai trò chỉ hiện khi có ≥ 2 vai trò (\`ShellUser.canSwitchRole\`).
+- Trưởng nhóm là vai trò theo membership của MỘT nhóm, không phải vai trò hệ thống.
+- Menu theo vai trò: STUDENT_NAV, LECTURER_NAV, ADMIN_NAV trong src/layouts.tsx. Evaluator chỉ thấy phiên/đối tượng được giao.
+- Mọi dữ liệu lọc theo vai trò + phạm vi tài nguyên (học phần, nhóm, phân công, chủ sở hữu). Ẩn nút ở frontend chỉ hỗ trợ UX, máy chủ vẫn quyết định (403).
+- Sinh viên chỉ thấy kết quả của mình/nhóm mình khi đã công bố; giảng viên chỉ thấy học phần được phân công.`
+};
+
+export function guidelinesMarkdown(topic: GuidelineTopic | "all"): string {
+  if (topic !== "all") return `# UEF Project Design — nguyên tắc: ${topic}\n\n${GUIDELINES[topic]}`;
+  return ["# UEF Project Design — nguyên tắc sinh UI", ...GUIDELINE_TOPICS.map((t) => GUIDELINES[t])].join("\n\n");
+}
+
+export const SERVER_INSTRUCTIONS = `MCP này là nguồn chuẩn để sinh giao diện React cho "UEF Project Design Management System" (quản lý đề tài, nhóm, kế hoạch, nhiệm vụ, báo cáo, khảo sát, đánh giá, kết quả).
+Trước khi viết UI: gọi uefui_get_guidelines một lần, rồi uefui_get_screen cho màn gần nhất, uefui_get_business_rules cho khu vực liên quan.
+Luôn dùng tokens (var(--pd-*)), class pd-* và component trong kit thay vì tự vẽ. Dữ liệu chỉ qua DataAdapter. Không tự đặt công thức điểm hay quy định học vụ.
+Viết xong gọi uefui_review_code để kiểm tra trước khi bàn giao. Dự án mới: lấy toàn bộ kit qua uefui_list_kit_files + uefui_get_kit_file.`;

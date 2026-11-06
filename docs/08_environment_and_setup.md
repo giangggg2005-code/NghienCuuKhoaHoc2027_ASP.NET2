@@ -1,5 +1,7 @@
 # 08. Môi trường và hướng dẫn setup dự kiến
 
+**Hướng dẫn chạy hiện tại 06/11/2026:** dùng root README và [24 — Frontend/backend](24_frontend_backend_setup.md). Frontend React/Vite và nền API .NET 10 đã chạy riêng; các lệnh MVC/EF/SQL dưới đây là phương án tích hợp tương lai, chưa phải các thành phần đã cài.
+
 [PROPOSED] Hướng dẫn cho giai đoạn triển khai sau khi duyệt tài liệu. Repository hiện là hồ sơ thiết kế; các project, solution, tool manifest và migration trong ví dụ **chưa tồn tại**. Không chạy lần lượt các lệnh bên dưới ở trạng thái hiện tại.
 
 ## 1. Trạng thái thực tế

@@ -1,24 +1,44 @@
-# Project Design UEF — Bộ tài liệu thiết kế
+# Project Design UEF
 
 **Xây dựng hệ thống hỗ trợ quản lý và đánh giá quá trình thực hiện dự án trong học phần Project Design tại UEF**
 
-Bản thiết kế ngày **02/11/2026**, trạng thái **[PROPOSED] / [NEEDS CONFIRMATION]**. Bộ hồ sơ thiết kế là baseline để phát triển; frontend tham chiếu và MCP hiện nằm trong UI/uef-pd-ui. Backend, database/migration và triển khai production chưa có.
+Bản thiết kế ngày **02/11/2026**, trạng thái **[PROPOSED] / [NEEDS CONFIRMATION]**. Bộ hồ sơ thiết kế là baseline để phát triển. Source hiện tách frontend/, backend/ và tools/; backend mới ở mức nền API, chưa có database/migration, auth hoặc triển khai production.
 
 Nguồn nghiệp vụ hiện có là phần chép lại đề bài trong [file hướng dẫn gốc](docs/Codex_Prompt_Tai_Lieu_Project_Design_UEF.md). Không có ảnh gốc và master prompt riêng trong workspace. Các quy định vận hành, công thức điểm, công nghệ và chỉ tiêu chất lượng dưới đây là đề xuất, chưa phải quy định chính thức của UEF.
 
-## Chạy giao diện và MCP
+## Cấu trúc và chạy từng phần
 
-Frontend React/Vite từ UI kit được cung cấp nằm trong [UI/uef-pd-ui](UI/uef-pd-ui/README.md). Giao diện giữ design token và các màn mẫu của kit; mặc định có nhãn **Dữ liệu demo**. Backend ASP.NET/SQL Server và đăng nhập thật chưa được triển khai.
+| Phần | Vị trí | Chạy riêng từ Git root |
+|---|---|---|
+| [Frontend](frontend/README.md) | frontend/ — React/Vite/TypeScript | npm.cmd run dev:frontend |
+| [Backend](backend/README.md) | backend/ — ASP.NET Core Web API | npm.cmd run dev:backend |
+| [MCP phát triển UI](tools/uef-pd-ui-mcp/README.md) | tools/uef-pd-ui-mcp/ — công cụ cho agent | npm.cmd run --silent mcp |
+| Tài liệu | docs/ | Yêu cầu, thiết kế và bằng chứng kiểm tra |
+| Công cụ/skill | .agents/, skills/, scripts/ | Hỗ trợ phát triển và kiểm tra |
 
-Từ Git root:
+Node yêu cầu ^20.19.0 hoặc >=22.12.0; SDK .NET pin trong global.json. Nếu Windows chưa có SDK phù hợp, chạy powershell -File scripts/install-dotnet.ps1 để cài riêng vào .dotnet (Git bỏ qua).
 
 ```powershell
-npm.cmd --prefix UI/uef-pd-ui run setup
-npm.cmd --prefix UI/uef-pd-ui run dev
+# Cài dependency từng package và restore backend
+npm.cmd run setup
+
+# Terminal 1
+npm.cmd run dev:backend
+
+# Terminal 2
+npm.cmd run dev:frontend
 ```
 
-Mở http://127.0.0.1:5173/ để xem dashboard; thư viện màn mẫu ở /thu-vien-giao-dien. Hướng dẫn MCP/Codex, điều kiện Node và xử lý chứng chỉ Windows nằm trong README của UI. Kết quả kiểm chứng được ghi tại [23 — Thiết lập và kiểm tra UI](docs/23_ui_setup_and_validation.md).
+Frontend: http://127.0.0.1:5173/; thư viện màn mẫu ở /thu-vien-giao-dien. Backend: http://127.0.0.1:5080/health. Khi hai phần cùng chạy, http://127.0.0.1:5173/api/v1/system/status kiểm tra proxy frontend → backend.
 
+Frontend giữ giao diện UI kit và nhãn **Dữ liệu demo**. Backend mới có nền API với health/system status; SQL Server, Identity/SSO và endpoint nghiệp vụ chưa triển khai. MCP là công cụ phát triển riêng, không phải backend. Cần mở lại Codex tại Git root sau khi đổi cấu trúc để nạp config MCP mới.
+
+```powershell
+npm.cmd run build
+npm.cmd run check
+```
+
+Có các lệnh setup:frontend/backend/mcp, build:frontend/backend/mcp và check:frontend/backend/mcp để chạy độc lập. Hướng dẫn: [24 — Frontend/backend](docs/24_frontend_backend_setup.md); bằng chứng UI: [23 — UI/MCP](docs/23_ui_setup_and_validation.md).
 
 ## Danh mục 18 tài liệu bắt buộc
 
@@ -54,7 +74,7 @@ Tài liệu bổ trợ: [câu hỏi cần xác nhận](docs/20_open_questions.md
 
 ## Phương án kỹ thuật và phạm vi
 
-[PROPOSED] Modular monolith, ASP.NET Core MVC trên .NET 10, EF Core 10, SQL Server, ASP.NET Core Identity, Razor Views và Bootstrap. Phiên bản patch/package và license môi trường production phải chốt theo 03, 08 và 16.
+[PROPOSED] Backend modular monolith trên ASP.NET Core/.NET 10, EF Core 10, SQL Server và ASP.NET Core Identity. UI hiện thực tế dùng React/Vite theo yêu cầu mới; phương án Razor/Bootstrap là baseline thiết kế cũ, xem ADR-013. Phiên bản patch/package và license môi trường production phải chốt theo 03, 08 và 16.
 
 MVP bao phủ tài khoản/học phần, đề tài/nhóm, kế hoạch/nhiệm vụ, báo cáo/phản hồi, minh chứng riêng tư, rubric/đóng góp, khảo sát và dashboard. Audit và khả năng phục hồi là đề xuất nền tảng để vận hành MVP. Thông báo tự động và xuất CSV/Excel/PDF là giai đoạn sau; AI không thuộc MVP.
 

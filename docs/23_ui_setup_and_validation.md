@@ -1,114 +1,78 @@
 # 23 — Thiết lập và kiểm tra UI/MCP
 
-Ngày thực hiện: **06/11/2026**, Asia/Saigon. Phạm vi là giao diện dựa trên gói UI/uef-pd-ui do người dùng cung cấp và MCP đi kèm. Đây là frontend demo/reference; backend ASP.NET/SQL Server, SSO và API production chưa được triển khai.
+Ngày thực hiện UI: **06/11/2026**, Asia/Saigon. Cùng ngày đã tách cấu trúc theo [24 — Frontend/backend](24_frontend_backend_setup.md). Source UI được chuyển nguyên từ kit cũ sang frontend/; MCP phát triển nằm riêng trong tools/. Backend hiện chỉ có nền API, chưa có database, Identity/SSO hoặc nghiệp vụ.
 
-## 1. Nguồn chuẩn và cấu trúc
+## 1. Nguồn chuẩn
 
 | Đường dẫn | Vai trò |
 |---|---|
-| [UI README](../UI/uef-pd-ui/README.md) | Cách dùng kit/MCP, Windows, Codex và tình huống demo |
-| [package lệnh chung](../UI/uef-pd-ui/package.json) | setup, dev, build, check, mcp, mcp:http |
-| [kit](../UI/uef-pd-ui/kit/package.json) | Frontend React/Vite/TypeScript; canonical source nằm ở kit/src |
-| [MCP](../UI/uef-pd-ui/mcp/package.json) | Server stdio, các tool/rule/component/screen blueprint |
-| [Codex project config](../.codex/config.toml) | MCP riêng của project; không chứa credential |
-| [Review script](../UI/uef-pd-ui/mcp/scripts/review-kit.mjs) | Gọi uefui_review_code qua SDK stdio để kiểm tra toàn bộ source UI |
+| [Frontend](../frontend/README.md) | React/Vite/TypeScript và hướng dẫn chạy riêng |
+| [Lệnh chung](../package.json) | Điều phối từng phần từ Git root |
+| [MCP](../tools/uef-pd-ui-mcp/README.md) | Tool/rule/component/screen blueprint |
+| [Hướng dẫn kết nối](../tools/uef-pd-ui-mcp/INTEGRATION.md) | Codex/Claude/Cursor và lưu ý Windows |
+| [Codex config](../.codex/config.toml) | MCP theo project, không chứa credential |
+| [Review script](../tools/uef-pd-ui-mcp/scripts/review-kit.mjs) | Review source frontend qua MCP SDK stdio |
 
-Không viết một bản frontend thứ hai. Giữ token xanh blueprint, component và 13 màn mẫu của kit; thư viện mẫu vẫn truy cập riêng. mcp/kit là bản sao sinh bởi sync-kit, phải build lại khi sửa canonical kit. node_modules, dist, MCP mirror và artifact browser được Git bỏ qua; không xóa bản source người dùng cung cấp.
+Giữ token xanh blueprint, component và 13 màn mẫu. frontend/src là canonical; tools/uef-pd-ui-mcp/kit là bản sao sinh khi build, không chỉnh trực tiếp. Source, lockfile, script và config project được versioned; dependency/build output và artifact QA được bỏ qua.
 
-Môi trường đã quan sát: Node v24.13.0, npm11.6.2. Dependency được cài bằng npm ci theo hai lockfile có sẵn. Không tự khóa phiên bản mới hoặc đổi framework.
+Môi trường đã quan sát: Node v24.13.0, npm 11.6.2. Dependency cài bằng npm ci theo lockfile từng package.
 
-## 2. Chạy từ Git root trên Windows
-
-```powershell
-npm.cmd --prefix UI/uef-pd-ui run setup
-npm.cmd --prefix UI/uef-pd-ui run dev
-```
-
-URL local mặc định: http://127.0.0.1:5173/
-
-| URL | Nội dung |
-|---|---|
-| / | Mở dashboard sinh viên demo; HTTP mode chọn khu vực theo quyền trả từ /me |
-| /sinh-vien | Dashboard sinh viên |
-| /giang-vien | Dashboard giảng viên |
-| /quan-tri | Dashboard quản trị |
-| /dang-nhap | Chọn persona demo; đăng nhập thật/SSO chưa kết nối |
-| /thu-vien-giao-dien | Thư viện màn mẫu và kịch bản kiểm tra |
-| /khao-sat | Luồng khảo sát cho điện thoại |
-| /cham | Phiếu rubric |
-| /giang-vien/ket-qua | Kết quả nhóm/cá nhân |
-
-Các trang nhóm, kế hoạch, task, báo cáo và hàng duyệt nằm trong menu tương ứng. Giao diện có nhãn Dữ liệu demo; thao tác mock thông báo rõ chưa lưu lên máy chủ. Demo mutations chưa phải dữ liệu bền vững: tải lại trang có thể trở về fixture.
-
-Lệnh kiểm tra:
+## 2. Chạy từ Git root
 
 ```powershell
-npm.cmd --prefix UI/uef-pd-ui run build
-npm.cmd --prefix UI/uef-pd-ui run check
+npm.cmd run setup:frontend
+npm.cmd run setup:mcp
+npm.cmd run dev:frontend
 ```
 
-build chạy typecheck/Vite rồi đồng bộ và biên dịch MCP. check chạy typecheck, MCP smoke và review UI qua MCP. Nếu muốn chỉ chạy server stdio: npm.cmd --prefix UI/uef-pd-ui run --silent mcp.
+Mặc định http://127.0.0.1:5173/ mở dashboard sinh viên. /giang-vien và /quan-tri mở khu vực persona demo; /thu-vien-giao-dien giữ thư viện màn mẫu; /dang-nhap chưa có đăng nhập thật.
+
+Mock có nhãn Dữ liệu demo. Mutation chỉ ghi bộ nhớ, thông báo rõ chưa lưu máy chủ; tải lại trang có thể về fixture.
+
+```powershell
+npm.cmd run build:frontend
+npm.cmd run build:mcp
+npm.cmd run check:frontend
+npm.cmd run check:mcp
+```
+
+Nếu chỉ chạy stdio, dùng npm.cmd run --silent mcp. Nếu muốn kiểm toàn repo gồm backend, dùng npm.cmd run build và npm.cmd run check.
 
 ## 3. MCP và Codex
 
-Đã xác minh SDK stdio thực tế: gọi guidelines, list_screens, get_screen, get_business_rules và get_component; smoke test sẵn có gọi đủ11tool,2prompt và các resource. Server chỉ đọc; dữ liệu UI vẫn đi qua DataAdapter.
+Server giữ tên uef-pd-ui, có 11 tool và 2 prompt. Config dùng node trực tiếp, args dist/index.js và cwd tools/uef-pd-ui-mcp.
 
-Project config dùng node, args dist/index.js và cwd UI/uef-pd-ui/mcp. **Khởi chạy Codex tại Git root**: binary Codex đang dùng giải cwd này theo thư mục invocation. Đã sửa cách neo vào .codex sau khi doctor chứng minh cwd không tồn tại.
+Mở Codex tại Git root đã được tin cậy. CLI quan sát trong môi trường này giải cwd theo thư mục invocation. Config cá nhân/trust backup không đưa vào Git. Phiên chat đang mở không tự nhận tool mới; mở lại Codex sau khi đổi cấu trúc.
 
-Đã bổ sung trust cho đúng một thư mục project trong cấu hình Codex cá nhân, có backup; không đăng ký server toàn cục cho mọi repo. File cá nhân và backup không đưa vào Git. Tên project trust phải khớp đường dẫn Windows thực tế; không sao chép trust entry sang máy khác.
+Đợt thiết lập ban đầu đã xác minh SDK stdio bằng guidelines, list_screens, get_screen, get_business_rules và get_component. Smoke gọi đủ tool/prompt/resource. codex mcp get nhận enabled=true; doctor có mcp.config=ok. Các warning khác của doctor không được coi là đã xử lý.
 
-Đã kiểm tra không dùng override:
+Nguồn cấu hình: [OpenAI MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli), [Advanced configuration](https://learn.chatgpt.com/docs/config-file/config-advanced). Sau đổi đường dẫn cần build và kiểm lại kết nối.
 
-```powershell
-codex mcp get uef-pd-ui --json
-codex doctor --json
-```
+## 4. Các hành vi UI đã kiểm tra
 
-MCP được nhận diện, enabled=true; doctor có mcp.config=ok,1serverstdio. Những warning khác của doctor không được coi là lỗi MCP hoặc đã xử lý trong tác vụ này. Phiên chat đang mở không tự nhận thêm tool chỉ vì config thay đổi; mở lại Codex tại đúng Git root để nạp kết nối mới.
+- Dashboard mặc định; gallery riêng; chuyển persona SPA cập nhật đúng người dùng/khu vực.
+- Menu điện thoại có Escape và giữ focus; tìm trang theo menu hỗ trợ tiếng Việt không dấu.
+- HTTP guard lấy roles từ adapter, không lấy quyền từ URL; frontend guard không thay authorization backend.
+- Survey/Evaluation/Results có trạng thái chờ và chống gửi lặp tại UI; giữ input khi lỗi.
+- Dialog native giữ focus khi nhập, vòng Tab/Shift+Tab, Escape và trả focus về nút mở.
+- Results rỗng hiển thị EmptyState; danh sách nhóm cuộn ngang trong vùng có nhãn trên mobile.
 
-Nguồn cấu hình đã đối chiếu: [OpenAI Docs — MCP](https://learn.chatgpt.com/docs/extend/mcp?surface=cli), [Advanced configuration](https://learn.chatgpt.com/docs/config-file/config-advanced). Hành vi cwd được kiểm lại bằng CLI thực tế của máy, không chỉ suy từ hướng dẫn đường dẫn chung.
+## 5. Bằng chứng của đợt UI ban đầu
 
-## 4. Những phần UI đã hoàn thiện
+| Kiểm tra | Kết quả và giới hạn |
+|---|---|
+| TypeScript + Vite build | PASS frontend |
+| MCP smoke | PASS 11 tool, 2 prompt, 44 resource qua SDK stdio |
+| MCP review | PASS 38 file, 0 error, 0 warning; pattern-based, không phải audit AppSec/WCAG |
+| Browser 14 trang ở 1440px và 390px | Render không pageerror; Results overflow đã sửa và kiểm lại |
+| Persona, tìm bao cao, menu mobile | PASS trên Chromium |
+| Survey 409/success và Evaluation 422 | PASS giữ nội dung khi lỗi, success chỉ sau adapter resolve |
+| Result 409, nhóm rỗng và dialog focus | PASS trạng thái, EmptyState và keyboard |
 
-- Trang / mở dashboard; gallery tách sang /thu-vien-giao-dien.
-- Menu responsive trên điện thoại có Escape/focus containment; tìm trang theo menu hỗ trợ tiếng Việt không dấu.
-- Persona demo đổi đúng người dùng và khu vực; HTTP mode dùng roles từ adapter, không suy quyền từ URL. Frontend guard không thay thế authorization backend.
-- Học phần chỉ đọc khi chưa có callback; không hiển thị nút thông báo hoặc badge số liệu không có dữ liệu/hành động.
-- Survey, Evaluation và Results có trạng thái chờ, chống gửi lặp tại UI, xử lý lỗi và giữ nội dung để người dùng đối chiếu.
-- Modal dùng dialog native kèm vòng Tab/Shift+Tab, Escape, focus khôi phục; nhập lý do không bị nhảy focus.
-- Results rỗng có EmptyState; danh sách nhóm có vùng cuộn ngang có nhãn trên mobile.
-- Khảo sát luôn hiện nhãn demo; chỉ báo thành công sau khi adapter trả thành công.
-- Bổ sung favicon để loại request404 trong lần tải trang mới.
+Ảnh/log cục bộ nằm ở output/playwright và .playwright-cli. Đây là kiểm tra frontend demo, độc lập với 56 TC nghiệp vụ thiết kế trong docs/11; không đánh toàn bộ TC đó PASS. Kết quả kiểm tra sau khi tách thư mục được ghi riêng ở docs/24.
 
-## 5. Bằng chứng kiểm tra
+## 6. TLS và nối backend
 
-| Kiểm tra đã chạy | Kết quả | Giới hạn |
-|---|---|---|
-| npm ci của kit và MCP | PASS | Theo lockfile; không kết luận toàn bộ dependency đã qua audit bảo mật |
-| TypeScript + Vite build | PASS | Build frontend; không có backend build trong tác vụ |
-| MCP smoke test | PASS:11tool,2prompt,44resource | SDK stdio và contract sẵn có; không đồng nghĩa tool đã được hot-load vào chat |
-| MCP review UI | PASS:38file,0error,0warning | Pattern-based review; không phải audit WCAG/AppSec |
-| Browser14trang ở1440px và390px | Các trang render, không pageerror; mobile Results đã sửa và kiểm lại width390/scroll390 | Kiểm giao diện demo trên Chromium |
-| Chuyển persona SPA | PASS Student→Lecturer→Admin→Student | Không thử đăng nhập thật |
-| Tìm trang không dấu | PASS bao cao→trang báo cáo | Điều hướng trong menu được cấp, không phải tìm kiếm toàn bộ dữ liệu server |
-| Menu mobile | PASS mở, chuyển trang, Escape và đóng lại | Chưa audit với mọi thiết bị/trình đọc màn hình |
-| Survey409 và success | PASS giữ answer khi conflict; success có thông báo bản thử | Lỗi mock qua querystring; không tạo phản hồi trên server |
-| Evaluation422 | PASS giữ level/comment, không báo gửi thành công | Chưa có rubric/điểm thật |
-| Result409 | PASS giữ trạng thái, không chuyển sai sau failure | Mock mutation |
-| Dialog | PASS gõ nguyên câu lý do, Tab nhiều vòng, Escape, focus về nút mở | Chromium và browser QA hiện tại |
-| Results không có group | PASS EmptyState | Mô phỏng adapter rỗng trong phiên browser; không sửa fixture production |
+Lần npm ci ban đầu gặp UNABLE_TO_VERIFY_LEAF_SIGNATURE; Node 24 dùng được kho CA Windows với --use-system-ca. Không tắt strict-ssl hoặc kiểm chứng TLS. Hướng dẫn phiên PowerShell ở tài liệu kết nối MCP.
 
-Ảnh/snapshot kiểm tra nằm cục bộ trong output/playwright và .playwright-cli; không đưa vào source commit. Kiểm tra browser này độc lập với56TC nghiệp vụ thiết kế trong docs/11; không đánh tất cảTC đó PASS.
-
-## 6. Chứng chỉ Windows và việc nối backend
-
-Lần npm ci đầu gặp UNABLE_TO_VERIFY_LEAF_SIGNATURE. Node sử dụng được kho chứng chỉ Windows khi bật --use-system-ca; đã kiểm tra registry trảHTTP200 rồi cài lại thành công. Không tắt strict-ssl hoặc kiểm chứng TLS.
-
-Nếu máy gặp đúng lỗi đó và đang dùng Node hỗ trợ flag này, chạy trong phiên PowerShell hiện tại:
-
-```powershell
-$env:NODE_OPTIONS = ($env:NODE_OPTIONS + ' --use-system-ca').Trim()
-npm.cmd --prefix UI/uef-pd-ui run setup
-```
-
-Frontend hiện dùng adapter mock. VITE_DATA_SOURCE=http và VITE_API_BASE chỉ là điểm nối backend; endpoint trong http.ts và các status của UI kit vẫn PROPOSED. Khi tích hợp ASP.NET cần đối chiếu docs/01,06,13,14 và xác nhận mapping role, trạng thái, deadline và rubric; không tự chuyển UI demo thành quy chế UEF hoặc kết quả học phần chính thức.
+Vite hiện proxy /api tới nền backend cổng 5080. /api/v1/system/status là endpoint kết nối hiện có. VITE_DATA_SOURCE=http và endpoint nghiệp vụ trong HTTP adapter vẫn chưa chạy đủ: cần hiện thực auth/DB/use case và mapping theo docs/01,06,13,14. Không dùng UI demo làm kết quả hoặc quy chế chính thức UEF.

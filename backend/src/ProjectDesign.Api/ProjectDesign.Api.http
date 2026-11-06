@@ -1,0 +1,8 @@
+@api = http://127.0.0.1:5080
+
+GET {{api}}/health
+
+###
+
+GET {{api}}/api/v1/system/status
+Accept: application/json

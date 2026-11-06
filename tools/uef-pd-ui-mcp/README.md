@@ -1,0 +1,20 @@
+# MCP — Công cụ phát triển UI
+
+Server MCP cung cấp design system, component, 13 màn mẫu và review source. Đây là **công cụ phát triển**, không phải backend nghiệp vụ.
+
+Từ Git root:
+
+```powershell
+npm.cmd run setup:mcp
+npm.cmd run build:mcp
+npm.cmd run check:mcp
+npm.cmd run --silent mcp
+```
+
+Có thể chạy riêng trong thư mục này bằng npm ci, npm run build rồi node dist/index.js. HTTP loopback tùy chọn: npm run start:http tại http://127.0.0.1:3333/mcp.
+
+Nguồn UI chuẩn nằm ở [frontend](../../frontend/README.md). Bước build sao chép phần source cần thiết vào kit/ rồi biên dịch dist/. kit/, dist/ và node_modules/ được Git bỏ qua; không chỉnh bản sinh trong kit/. review-kit đọc trực tiếp frontend/src.
+
+Config project ở [.codex/config.toml](../../.codex/config.toml) dùng cwd=tools/uef-pd-ui-mcp. Sau khi chuyển cấu trúc hoặc sửa config, mở lại Codex tại Git root để nạp MCP.
+
+Hướng dẫn kết nối Codex/Claude/Cursor ở [INTEGRATION.md](INTEGRATION.md); file mẫu ở examples/. Giữ nguyên tên server uef-pd-ui và contract 11 tool, 2 prompt.

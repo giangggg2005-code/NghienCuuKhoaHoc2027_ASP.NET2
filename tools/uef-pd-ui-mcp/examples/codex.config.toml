@@ -1,0 +1,14 @@
+# Chép nội dung vào <Git root>/.codex/config.toml.
+# Không dùng file mẫu trong examples làm thư mục gốc của các đường dẫn.
+# Cấu hình MCP dùng chung cho project; không chứa credential.
+# Khởi chạy Codex tại Git root; CLI hiện tại giải MCP cwd từ thư mục đó.
+[mcp_servers.uef-pd-ui]
+command = "node"
+args = ["dist/index.js"]
+cwd = "tools/uef-pd-ui-mcp"
+enabled = true
+startup_timeout_sec = 20
+tool_timeout_sec = 60
+
+[mcp_servers.uef-pd-ui.env]
+TRANSPORT = "stdio"

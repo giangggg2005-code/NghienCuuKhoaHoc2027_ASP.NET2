@@ -1,8 +1,0 @@
-{
-  "mcpServers": {
-    "uef-pd-ui": {
-      "command": "node",
-      "args": ["/DUONG-DAN-TUYET-DOI/uef-pd-ui/mcp/dist/index.js"]
-    }
-  }
-}

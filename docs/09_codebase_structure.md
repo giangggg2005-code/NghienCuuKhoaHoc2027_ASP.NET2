@@ -1,141 +1,81 @@
-# 09. Cấu trúc codebase dự kiến
+# 09. Cấu trúc codebase
 
-[PROPOSED] Thiết kế cho modular monolith; **cây dưới đây chưa được scaffold**. Hiện repo chỉ chứa tài liệu. Mục đích là quy định ranh giới trước khi bắt đầu code theo [10](10_implementation_roadmap.md).
+Cập nhật **06/11/2026** theo yêu cầu tách frontend và backend. React UI hiện có được giữ nguyên; backend ASP.NET Core Web API đã có nền chạy riêng. SQL Server, Identity/SSO và nghiệp vụ vẫn chưa triển khai.
 
-## 1. Cây solution tương lai
+## 1. Cây hiện tại
 
 ```text
-ProjectDesign/
-  README.md
-  docs/
-  ProjectDesign.sln
-  global.json
-  Directory.Packages.props
-  .config/
-    dotnet-tools.json
-  src/
-    ProjectDesign.Web/
-      Controllers/
-      Areas/Identity/
-      Views/
-      ViewModels/
-      Filters/
-      Authorization/
-      wwwroot/
-      Program.cs
-    ProjectDesign.Application/
-      Access/
-      Courses/
-      Projects/
-      WorkTracking/
-      Reporting/
-      Evidence/
-      Assessment/
-      Surveys/
-      Insights/
-      Operations/
-      Common/
-        Authorization/
-        Errors/
-        Persistence/
-        Storage/
-        Time/
-    ProjectDesign.Domain/
-      Courses/
-      Projects/
-      WorkTracking/
-      Reporting/
-      Assessment/
-      Surveys/
-      Common/
-    ProjectDesign.Infrastructure/
-      Identity/
-      Persistence/
-        Configurations/
-        Migrations/
-      Evidence/
-      Auditing/
-      Operations/
-  tests/
-    ProjectDesign.Domain.Tests/
-    ProjectDesign.Application.Tests/
-    ProjectDesign.Integration.Tests/
-    ProjectDesign.Web.Tests/
-    ProjectDesign.E2E.Tests/
-  deploy/
-    README.md
+NghienCuuKhoaHoc2027/
+  frontend/                       React / Vite / TypeScript
+    src/
+      screens/                    Trang theo vai trò
+      ui/                         Component dùng chung
+      styles/                     Token và CSS
+      adapters/                   Mock / HTTP DataAdapter
+      domain/                     Kiểu và quy tắc hiển thị
+      hooks/                      Trạng thái tải dữ liệu
+    .env.example
+    package.json
+    package-lock.json
+    vite.config.ts
+  backend/                        ASP.NET Core Web API
+    ProjectDesign.slnx
+    src/
+      ProjectDesign.Api/
+        Features/System/          Trạng thái nền API
+        Properties/               Launch profile local
+        Program.cs                Composition root và HTTP pipeline
+        appsettings*.json         Cấu hình không nhạy cảm
+  tools/
+    uef-pd-ui-mcp/                 Công cụ phát triển UI
+      src/
+      scripts/
+      examples/
+      kit/                        Sinh từ frontend, Git bỏ qua
+  scripts/                        Lệnh SDK và kiểm tra backend
+  docs/                           Yêu cầu, thiết kế, hướng dẫn và chứng cứ
+  .agents/ và skills/             Công cụ hỗ trợ phát triển
+  .codex/config.toml              Kết nối MCP theo project
+  global.json                     SDK .NET được pin
+  package.json                    Lệnh điều phối từng phần
 ```
 
-global.json, package/tool manifests, migrations và mọi thư mục src/tests/deploy là **artifact tương lai**, không được tạo trong đợt documentation. Evidence và backup không nằm trong cây này; file thật ngoài deploy tree. Không tạo project ML/dataset/model registry.
+Dependencies và output (node_modules, dist, bin, obj, .dotnet, ảnh/log QA) là file cục bộ được Git bỏ qua. Không duy trì bản UI trùng trong thư mục UI cũ.
 
-## 2. Trách nhiệm từng tầng
+## 2. Ranh giới trách nhiệm
 
-| Tầng | Chịu trách nhiệm | Không được làm |
+| Phần | Trách nhiệm | Ranh giới |
 |---|---|---|
-| Web | Route, ModelState, cookie auth, antiforgery, view/JSON, mapping ViewModel | Tính điểm bằng JavaScript làm nguồn chính, ghi DB trực tiếp từ view |
-| Application | Điều phối use case, policy theo tài nguyên, DTO, transaction, validation cần dữ liệu | Phụ thuộc HttpContext/đường dẫn vật lý hoặc thực hiện SQL rải rác |
-| Domain | Invariants, state transitions, value objects, rubric calculation xác định | Tham chiếu EF, ASP.NET, email, file system hoặc session |
-| Infrastructure | EF mapping/repository/query, Identity stores, private storage, audit persistence, clock | Bỏ qua authorization của use case, tự công bố điểm |
-| Tests | Unit domain; integration SQL thật cho constraint/concurrency; HTTP/E2E cho contract | Coi EF in-memory là bằng chứng SQL Server constraint/transaction đúng |
+| frontend | Render, tương tác, trạng thái UI và gọi DataAdapter | Không chứa connection string, secret hoặc quyền học thuật đáng tin |
+| backend | HTTP API, cấu hình, health; nơi sẽ triển khai use case và authorization | Chưa có dữ liệu thật, database, tài khoản hoặc đăng nhập |
+| tools/uef-pd-ui-mcp | Cung cấp token/component/blueprint và review source cho agent | Không phải backend nghiệp vụ và không phục vụ người dùng ứng dụng |
+| scripts | Điều phối SDK/build/check; không chứa nghiệp vụ | Không cài SDK toàn máy hoặc đưa artifact vào Git |
 
-Web là composition root, có thể tham chiếu Infrastructure để đăng ký DI. Controller phải gọi cùng use case như JSON action; không duy trì hai phiên bản nghiệp vụ cho Razor và API.
+frontend/src là nguồn UI chuẩn. MCP build sao chép phần source cần thiết vào kit/; không sửa kit/ sinh. Các endpoint nghiệp vụ trong HTTP adapter chưa được hiện thực bởi nền backend này.
 
-## 3. Quy tắc phụ thuộc
+## 3. Backend khi phát triển thêm
 
-```mermaid
-flowchart LR
-    Web["ProjectDesign.Web"] --> Application["ProjectDesign.Application"]
-    Web -->|composition root only| Infrastructure["ProjectDesign.Infrastructure"]
-    Infrastructure --> Application
-    Application --> Domain["ProjectDesign.Domain"]
-    Infrastructure --> Domain
-    Tests["Tests"] --> Web
-    Tests --> Application
-    Tests --> Domain
-```
+[PROPOSED] Giữ modular monolith. Nền hiện tại chỉ cần một project API. Khi triển khai nghiệp vụ thật, bổ sung các tầng theo use case, không tạo hàng loạt project rỗng:
 
-[PROPOSED] Module bên trong Application là thư mục/namespace thay vì mỗi module một service deploy riêng. Không bắt buộc generic repository, CQRS framework, mediator hoặc message bus khi chưa thấy giá trị. EF DbContext chỉ ở Infrastructure; Application dùng port nhỏ theo nhu cầu, giữ transaction ở use case.
-
-Read dashboard dùng projection có scope và chỉ cột cần. Module sở hữu dữ liệu quy định thao tác ghi; không để Insights cập nhật điểm. Mapping entity → DTO phải có allowlist, đặc biệt anonymous surveys và Published evaluations.
-
-## 4. Phân chia use case và quy tắc đặt tên
-
-| Module | Use case dự kiến | IDs truy vết |
+| Tầng tương lai | Trách nhiệm | Dependency |
 |---|---|---|
-| Access/Courses | SignIn, UpdateEnrollment, ListAccessibleOfferings | FR-001, FR-002 |
-| Projects | AssignTopic, CreateGroup, ActivateGroup, AcceptInvitation, ArchiveGroup | FR-003, FR-004, FR-005 |
-| WorkTracking | SavePlan, SaveMilestone, AssignTask, ChangeTaskState | FR-006, FR-007 |
-| Reporting | SaveDraft, SubmitReportVersion, AddFeedback, RequestRevision, ApproveReport | FR-008, FR-009 |
-| Evidence | UploadEvidence, ScanEvidence, DownloadEvidence | FR-010 |
-| Assessment | VersionRubric, SaveScores, FinalizeEvaluation, PublishEvaluation, SubmitContributionReview | FR-011, FR-012, FR-013 |
-| Surveys | SaveSurveyDraft, IssueInvitation, OpenSurvey, SubmitSurveyResponse, CloseSurvey | FR-014, FR-015 |
-| Insights/Operations | GetScopedDashboard, ReadAudit, BackupRestoreRunbook | FR-016, FR-017, FR-018 |
-| Giai đoạn sau | ExportReport, SendNotification | FR-019, FR-020 |
+| ProjectDesign.Api | Route/controller, mapping request/response, auth boundary, DI | Application; Infrastructure chỉ tại composition root |
+| ProjectDesign.Application | Use case, scope/ownership, DTO, transaction và port | Domain |
+| ProjectDesign.Domain | Invariants, state transitions và tính điểm decimal xác định | Không tham chiếu EF, ASP.NET hoặc UI |
+| ProjectDesign.Infrastructure | EF/SQL Server, Identity store, private file storage và audit | Application, Domain |
 
-- Namespace/class PascalCase; biến/JSON camelCase; constants nghiệp vụ tập trung, không gõ chuỗi trạng thái rải rác.
-- Entity plural ở DB theo [06](06_dataset_and_data_pipeline.md), entity C# singular; Tasks là bảng, Task domain có thể đặt ProjectTask để tránh nhầm System.Threading.Tasks.Task.
-- Thời gian đặt hậu tố Utc trong entity; UI đổi sang timezone hiển thị. Percent và score dùng decimal đúng precision schema.
-- Request/Response DTO tách khỏi entity và ViewModel; input không chứa actor đáng tin, role hệ thống, tổng điểm do client tính hoặc file path.
-- Mỗi use case ghi ID FR/API trong chú thích thiết kế hoặc test description; test names theo behavior, không mirror câu lệnh implementation.
-- Trạng thái nhóm: Draft/Active/Archived; task: Todo/InProgress/Blocked/Done/Cancelled; report: Draft/Submitted/Reviewed/RevisionRequested/Approved; survey: Draft/Open/Closed/Archived; evaluation: Draft/Finalized/Published/Superseded.
-- Group leader là quan hệ thành viên, không tạo role Leader toàn cục. Quyền Instructor/Student/Reviewer lấy từ Enrollment của học phần.
+API dùng ControllerBase và [ApiController]. Không scaffold Razor UI thứ hai: nguồn giao diện hiện tại là React theo yêu cầu mới. Xem [ADR-013](16_architecture_decision_records.md#adr-013--tách-frontend-backend-và-công-cụ-ui).
 
-## 5. Trình tự xử lý một lệnh
+Các module dự kiến: Access/Courses (FR-001/002), Projects (FR-003/004/005), WorkTracking (FR-006/007), Reporting/Evidence (FR-008/009/010), Assessment (FR-011/012/013), Surveys (FR-014/015), Insights/Operations (FR-016/017/018). Export và notifications vẫn là giai đoạn sau.
 
-1. Web kiểm tra xác thực, CSRF với cookie và input syntactic validation.
-2. Application tải tài nguyên theo CourseOfferingId, kiểm tra Enrollment, group ownership, action policy và rowversion.
-3. Domain xác thực trạng thái/quy tắc; Application mở transaction cho thay đổi cần atomic.
-4. Infrastructure ghi dữ liệu và audit tối thiểu cùng transaction; file I/O theo quy trình Quarantined/Clean của [04](04_system_architecture.md).
-5. Sau commit, trả DTO đã lọc quyền và version mới; lỗi có mã/correlationId theo [13](13_api_and_interface_contracts.md).
+## 4. Quy tắc triển khai tiếp
 
-[PROPOSED] Domain unit tests kiểm tra tính điểm, nhóm và state transitions. Integration tests dùng SQL Server riêng để kiểm tra filtered unique index, kiểm tra đồng thời số thành viên, transaction survey và sửa điểm. HTTP tests bảo đảm cả MVC lẫn JSON không bỏ policy.
+- Policy phải kiểm role, enrollment, ownership/assignment và state trên server; persona demo không cấp quyền.
+- Request/response DTO tách entity; không nhận actor, role, tổng điểm hoặc storage path đáng tin từ client.
+- Decimal cho điểm; server UTC; rowversion/ETag cho cập nhật có cạnh tranh theo [contracts](13_api_and_interface_contracts.md).
+- Nhóm, report version, survey anonymous và published evaluations phải giữ invariants trong [yêu cầu](01_requirements.md), [dữ liệu](06_dataset_and_data_pipeline.md) và [bảo mật](14_security_privacy_and_responsible_ai.md).
+- Thêm test có ý nghĩa theo behavior; SQL constraint/concurrency cần SQL Server thật, không suy từ frontend hoặc EF in-memory.
 
-## 6. Quản lý dependency và cấu hình
+## 5. Chạy và kiểm tra
 
-[PROPOSED] Tập trung version ở Directory.Packages.props, SDK ở global.json, CLI tools ở manifest sau khi xác minh. Không pin patch bằng suy đoán. Config không có mật khẩu trong source; dev dùng User Secrets, production dùng cơ chế secrets được duyệt. Dependency được scan vulnerability/license trước merge và nâng cấp có review.
-
-Dữ liệu seed chỉ có nhãn SAMPLE, không tự provisioning admin mật khẩu mặc định. Feature flags cho điểm tổng kết và tính năng sau MVP phải mặc định tắt; không chỉ giấu menu mà còn chặn service/API.
-
-## 7. Điều kiện cho phép tạo code
-
-M0 phê duyệt câu hỏi có tác động cao, ADR công nghệ và quy tắc nghiệp vụ; database/contract được review; có môi trường dev được ghi nhận; bảo mật upload và survey được quyết định. Sau đó bắt đầu M1 theo [roadmap](10_implementation_roadmap.md), không tự suy ra tài liệu hiện tại đã được UEF phê duyệt.
+Lệnh chung và cổng ở [README](../README.md); hướng dẫn riêng ở [frontend](../frontend/README.md), [backend](../backend/README.md), [MCP](../tools/uef-pd-ui-mcp/README.md). Phần thay đổi cấu trúc được ghi trong [24 — Phân chia frontend/backend](24_frontend_backend_setup.md).

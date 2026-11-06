@@ -1,6 +1,8 @@
 # 13 — API/action contracts và giao diện theo vai trò
 
-[PROPOSED] Razor MVC là giao diện chính; các JSON endpoint cùng origin phục vụ tương tác cần thiết và tạo hợp đồng kiểm thử. MVC controller và API controller gọi cùng application use case, không nhân đôi quy tắc. Đây là thiết kế, chưa có endpoint chạy được. Tên API-001–020 là **nhóm hợp đồng**, không phải chỉ một URL.
+**Cập nhật triển khai 06/11/2026:** UI hiện dùng React/Vite, backend tách ASP.NET Core Web API theo ADR-013. Endpoint đã có: GET /health và GET /api/v1/system/status; endpoint nghiệp vụ dưới đây vẫn PROPOSED. HTTP adapter frontend dùng /api/v1, cần đối chiếu mapping/CSRF/auth trước khi triển khai từng contract; chưa có Identity/DB và /api/v1/me.
+
+[PROPOSED] Các hợp đồng nghiệp vụ dưới đây là baseline thiết kế; phần UI hiện dùng React theo ADR-013. API controller phải gọi cùng application use case, không nhân đôi quy tắc ở frontend. Các endpoint nghiệp vụ này chưa triển khai; nền API vận hành đã có như ghi trên. Tên API-001–020 là **nhóm hợp đồng**, không phải chỉ một URL.
 
 Đối chiếu [01](01_requirements.md), [04](04_system_architecture.md), [06](06_dataset_and_data_pipeline.md), [11](11_testing_strategy.md), [14](14_security_privacy_and_responsible_ai.md). Các trường và chính sách đều cần xác nhận khi chốt SRS.
 

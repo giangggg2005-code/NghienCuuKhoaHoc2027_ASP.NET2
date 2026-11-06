@@ -1,5 +1,7 @@
 # 17. Checklist mức sẵn sàng của dự án
 
+**Cập nhật kỹ thuật 06/11/2026:** đã có frontend React, nền backend Web API và MCP phát triển tách riêng; xem [24](24_frontend_backend_setup.md). Backend chưa có DB/auth/nghiệp vụ, không đồng nghĩa các milestone, 56 TC thiết kế hoặc checklist production dưới đây đã PASS.
+
 [PROPOSED] Checklist này phân biệt **hồ sơ thiết kế**, **phần mềm** và **vận hành thực tế**. Chưa có code ứng dụng hoặc kết quả test/deployment. DONE ở một dòng tài liệu không có nghĩa phần mềm đã hoàn thành. Mọi điểm cần giảng viên xác nhận ở [20](20_open_questions.md); kiểm tra bộ hồ sơ cuối cùng ở [21](21_cross_document_review.md).
 
 ## 1. Quy ước trạng thái và bằng chứng

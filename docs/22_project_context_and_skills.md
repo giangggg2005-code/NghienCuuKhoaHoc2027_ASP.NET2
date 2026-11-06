@@ -9,9 +9,9 @@ Lần đọc lại: **05/11/2026**, Asia/Saigon. Đây là bản nhớ trong rep
 
 ## Cập nhật triển khai UI — 06/11/2026
 
-Người dùng đã cung cấp UI kit và MCP trong UI/uef-pd-ui, đồng thời yêu cầu thiết lập và làm giao diện theo nguồn này. Frontend hiện dùng **React/Vite/TypeScript**, kit/ là canonical; mcp/kit/ là bản sao sinh khi build. Các ghi nhận “chưa có frontend/package.json” bên dưới là baseline của lần đọc ngày 05/11, không phải trạng thái sau cập nhật UI.
+Người dùng đã cung cấp UI kit/MCP và yêu cầu tách frontend/backend. Cấu trúc hiện tại: frontend/ là React/Vite/TypeScript canonical; backend/ là ASP.NET Core Web API net10.0; tools/uef-pd-ui-mcp/ là công cụ phát triển. kit/ trong MCP là bản sinh. Các ghi nhận chưa có code ở baseline 05/11 bên dưới là lịch sử, không phải trạng thái hiện tại. Xem [24 — Frontend/backend](24_frontend_backend_setup.md).
 
-Khi sửa UI, ưu tiên MCP uef-pd-ui: lấy guidelines, màn mẫu gần nhất, business rules và component; chạy review_code trước bàn giao. Giữ mock/http adapter và nhãn demo; không suy quyền thật từ persona demo. Backend .NET/SQL Server, SSO và endpoint production vẫn chưa được triển khai. Không tự đổi UI này thành Razor chỉ dựa trên đề xuất lịch sử.
+Khi sửa UI, ưu tiên MCP uef-pd-ui: lấy guidelines, màn mẫu gần nhất, business rules và component; chạy review_code trước bàn giao. Giữ mock/http adapter và nhãn demo; không suy quyền thật từ persona demo. Backend đã có nền health/system status; SQL Server, Identity/SSO và endpoint nghiệp vụ/production vẫn chưa được triển khai. Không tự đổi UI này thành Razor chỉ dựa trên đề xuất lịch sử.
 
 Dependencies, dist, MCP mirror và ảnh/log QA là sản phẩm sinh cục bộ được Git bỏ qua. Source UI, lockfile, script, config project và các bộ skills đã versioned vẫn được giữ. Xem [23 — Thiết lập và kiểm tra UI](23_ui_setup_and_validation.md).
 

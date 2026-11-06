@@ -7,3 +7,12 @@
 **/.vite/
 /.playwright-cli/
 /output/playwright/
+
+# Local SDK, .NET build output and local environment overrides.
+/.dotnet/
+**/bin/
+**/obj/
+**/.env
+**/.env.local
+**/.env.*.local
+/.vs/

@@ -17,14 +17,14 @@ Nguồn nghiệp vụ hiện có là phần chép trong prompt; ảnh/master g�
 
 Prompt ban đầu yêu cầu documentation trước. Với tác vụ đọc/viết tài liệu, không tự scaffold/cài package/chạy server. Khi người dùng yêu cầu triển khai mã rõ ràng ở lượt sau, xử lý theo phạm vi mới đó; trạng thái “chưa có code” không phải lệnh cấm triển khai vĩnh viễn.
 
-**Cập nhật 06/11/2026:** đã có frontend React/Vite/TypeScript và MCP UI trong UI/uef-pd-ui. kit/ là nguồn chuẩn; mcp/kit/ và các dist/ là sản phẩm build. Với yêu cầu UI, đọc nguyên tắc và màn mẫu qua MCP uef-pd-ui, rồi dùng token/component của kit; không tự viết lại sang Razor hoặc thêm một frontend trùng. Backend ASP.NET/SQL Server vẫn là phương án chưa triển khai. Xem docs/23_ui_setup_and_validation.md để biết lệnh chạy và bằng chứng kiểm tra hiện tại.
+**Cập nhật 06/11/2026:** frontend React/Vite/TypeScript nằm trong frontend/; backend ASP.NET Core Web API net10.0 ở backend/; MCP phát triển ở tools/uef-pd-ui-mcp/. frontend/src là nguồn UI chuẩn; kit/ trong MCP là bản sinh. Backend mới có health và system/status, chưa có Identity/SSO, DB hoặc nghiệp vụ. Chạy từng phần qua scripts trong package.json ở root. Giữ React UI hiện có, không scaffold UI Razor trùng. Xem docs/24_frontend_backend_setup.md.
 
 
 ## Chọn skill
 
 - ASP.NET/C#/MVC/API/EF/Identity/kiểm thử và vận hành .NET: ưu tiên skill aspnet-core tại .agents/skills/aspnet-core/SKILL.md khi đã được cài cục bộ. Đọc stack-selection, rồi reference đúng module; không đọc/chạy mọi tài nguyên mặc định.
 - Browser/UI thật: playwright; debug liên tục có đủ công cụ và quyền phù hợp: playwright-interactive. PDF có yêu cầu bố cục: pdf.
-- Figma: chọn workflow đúng nhiệm vụ; đọc figma-use trước mỗi use_figma. Giữ stack Razor/Bootstrap khi chuyển thiết kế vào ứng dụng.
+- Figma: chọn workflow đúng nhiệm vụ; đọc figma-use trước mỗi use_figma. Giữ stack React/Vite và design token hiện có khi chuyển thiết kế vào ứng dụng.
 - GitHub review/CI: gh-address-comments hoặc gh-fix-ci đúng trigger. yeet chỉ khi có yêu cầu trọn luồng stage + commit + push + mở PR; commit/push đơn thuần dùng Git.
 - security-best-practices chỉ hỗ trợ Python/JS/TS/Go; bảo mật backend C# dùng aspnet-core và nguồn Microsoft/OWASP. Threat model/ownership chỉ khi có yêu cầu tương ứng.
 - Hosting, AI/OpenAI, notebook, pet, âm thanh và các dịch vụ ngoài: chỉ chọn khi nhiệm vụ cần. Kiểm tra runtime/tool/auth thực tế; sự hiện diện của skill không chứng minh dịch vụ đã kết nối.
