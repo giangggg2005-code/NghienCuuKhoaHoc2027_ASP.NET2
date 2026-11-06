@@ -1,5 +1,7 @@
 # 10 — Lộ trình triển khai sau khi hồ sơ được duyệt
 
+**Stack hiện hành 06/11/2026: ReactJS + Node.js/Express theo yêu cầu người dùng và ADR-014.** Các ví dụ/công nghệ/lệnh .NET, EF, Identity, Razor hoặc IIS trong baseline bên dưới là lịch sử, không dùng làm hướng dẫn chạy hiện tại. Xem [09 — Source](09_codebase_structure.md), [24 — Setup](24_frontend_backend_setup.md). Quy tắc nghiệp vụ/bảo mật độc lập framework vẫn phải giữ.
+
 > [PROPOSED] Đây là kế hoạch triển khai **chưa thực hiện**. Phạm vi lượt làm việc hiện tại chỉ là tài liệu, không scaffold, migrations, package hoặc server.
 
 ## 1. Cách ước lượng và thứ tự

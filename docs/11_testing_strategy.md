@@ -1,5 +1,7 @@
 # 11. Chiến lược và bộ ca kiểm thử
 
+**Stack hiện hành 06/11/2026: ReactJS + Node.js/Express theo yêu cầu người dùng và ADR-014.** Các ví dụ/công nghệ/lệnh .NET, EF, Identity, Razor hoặc IIS trong baseline bên dưới là lịch sử, không dùng làm hướng dẫn chạy hiện tại. Xem [09 — Source](09_codebase_structure.md), [24 — Setup](24_frontend_backend_setup.md). Quy tắc nghiệp vụ/bảo mật độc lập framework vẫn phải giữ.
+
 [PROPOSED] Đây là đặc tả kiểm thử để phát triển và nghiệm thu, **chưa thực thi bất kỳ test phần mềm nào**. TC-001–TC-040 ghép đôi với FR-001–FR-020; TC-037–TC-040 thuộc giai đoạn sau. Trạng thái thực thi ban đầu của toàn bộ ca là **NOT STARTED**. Định nghĩa yêu cầu tại [01](01_requirements.md), hợp đồng tại [13](13_api_and_interface_contracts.md), phép tính chuẩn tại [05](05_ai_model_design.md).
 
 ## 1. Phân tầng, môi trường và bằng chứng

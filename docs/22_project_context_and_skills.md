@@ -9,7 +9,7 @@ Lần đọc lại: **05/11/2026**, Asia/Saigon. Đây là bản nhớ trong rep
 
 ## Cập nhật triển khai UI — 06/11/2026
 
-Người dùng đã cung cấp UI kit/MCP và yêu cầu tách frontend/backend. Cấu trúc hiện tại: frontend/ là React/Vite/TypeScript canonical; backend/ là ASP.NET Core Web API net10.0; tools/uef-pd-ui-mcp/ là công cụ phát triển. kit/ trong MCP là bản sinh. Các ghi nhận chưa có code ở baseline 05/11 bên dưới là lịch sử, không phải trạng thái hiện tại. Xem [24 — Frontend/backend](24_frontend_backend_setup.md).
+**Yêu cầu mới nhất: ReactJS cho frontend và Node.js cho backend.** Frontend React/Vite/TypeScript ở frontend/; backend JavaScript ES Modules/Express ở backend/; MCP phát triển ở tools/uef-pd-ui-mcp/. Nền ASP.NET đã được thay. Ghi nhớ lựa chọn này cho các yêu cầu tiếp theo; không dùng đề xuất .NET cũ để đổi ngược stack. Xem [24 — Setup](24_frontend_backend_setup.md) và ADR-014.
 
 Khi sửa UI, ưu tiên MCP uef-pd-ui: lấy guidelines, màn mẫu gần nhất, business rules và component; chạy review_code trước bàn giao. Giữ mock/http adapter và nhãn demo; không suy quyền thật từ persona demo. Backend đã có nền health/system status; SQL Server, Identity/SSO và endpoint nghiệp vụ/production vẫn chưa được triển khai. Không tự đổi UI này thành Razor chỉ dựa trên đề xuất lịch sử.
 
@@ -32,7 +32,7 @@ Nguồn thứ tự đọc: [README](../README.md) → [00](00_project_overview.m
 
 ## 2. Baseline cần nhớ
 
-[PROPOSED] Modular monolith; ASP.NET Core MVC trên .NET 10, EF Core 10, SQL Server, ASP.NET Core Identity cookie, Razor Views và Bootstrap 5.3.x. SDK/package/tool patch, SQL production edition, license và hạ tầng còn VERIFY. Không tự đổi sang SPA/microservices, SQL provider khác hoặc AI chỉ vì có skill/ví dụ làm sẵn.
+**Stack hiện hành: ReactJS + Node.js/Express**, modular monolith backend. .NET/EF/Identity/Razor trong baseline 05/11 chỉ là lịch sử. Database, driver/ORM và auth/session chưa triển khai; không tự chọn MongoDB/JWT hoặc đổi schema nghiệp vụ chỉ vì backend dùng Node.
 
 MVP bao phủ FR-001–018: tài khoản/học phần, đề tài/nhóm, kế hoạch/nhiệm vụ, báo cáo/phản hồi, minh chứng, rubric/đóng góp, khảo sát, dashboard và khả năng audit/phục hồi đề xuất. FR-019 export và FR-020 notifications thuộc giai đoạn sau. AI/ML/RAG/training/MLOps không áp dụng cho MVP.
 
@@ -78,7 +78,7 @@ Codex dùng AGENTS.md làm hướng dẫn dự án lâu dài; local skills thư�
 
 | Skill và nguồn cục bộ | Áp dụng khi | Ranh giới |
 |---|---|---|
-| aspnet-core | Thiết kế/viết/review MVC, C#, API, EF, Identity, config, middleware, test, vận hành .NET | Skill chính. stack-selection trước; ui-mvc cho MVC; thêm data/security/testing refs đúng việc. Program.cs cần program-and-pipeline. Không tự đổi app model |
+| aspnet-core | Chỉ yêu cầu .NET riêng trong tương lai | Không phải skill backend mặc định; dự án hiện dùng Node.js theo yêu cầu người dùng |
 | playwright | Có web app và cần tự động thao tác browser, kiểm tra luồng/UI | Kiểm tra CLI/runtime thực tế. Không nhận E2E đã chạy khi chỉ có Markdown |
 | playwright-interactive | Debug browser/Electron nhiều lượt cần giữ phiên | Cần js_repl và điều kiện quyền/sandbox của skill. Không tự tắt sandbox hoặc sửa cấu hình để ép dùng; chọn phương án được phép nếu thiếu điều kiện |
 | pdf | Đọc/xuất/review PDF, báo cáo có yêu cầu bố cục | Render và xem ảnh các trang liên quan; không chỉ xác nhận file tồn tại |
@@ -113,12 +113,12 @@ Codex dùng AGENTS.md làm hướng dẫn dự án lâu dài; local skills thư�
 
 | Skill | Phạm vi |
 |---|---|
-| cloudflare-deploy | Cloudflare Workers/Pages/Containers phù hợp đầu ra; kiểm khả năng chạy .NET/SQL trước |
-| netlify-deploy | Netlify; xác định đúng artifact, không coi ASP.NET server là npm/static mặc định |
+| cloudflare-deploy | Cloudflare Workers/Pages/Containers phù hợp đầu ra; kiểm runtime Node.js và database được chọn trước |
+| netlify-deploy | Netlify; xác định đúng artifact, phân biệt frontend static và backend Node |
 | render-deploy | Render/Blueprint/Docker; giữ yêu cầu SQL Server/private storage, không tự đổi DB theo ví dụ |
-| vercel-deploy | Vercel preview/deploy theo yêu cầu; kiểm runtime .NET, không tự publish production ngoài phạm vi |
+| vercel-deploy | Vercel preview/deploy theo yêu cầu; kiểm runtime Node.js, không tự publish production ngoài phạm vi |
 
-Đường triển khai ASP.NET/IIS hoặc host .NET trong [12](12_deployment_and_mlops.md) vẫn là baseline đề xuất. Không chọn hosting hoặc viết dữ liệu sang dịch vụ ngoài chỉ vì đã có skill tương ứng.
+Kế hoạch triển khai trong [12](12_deployment_and_mlops.md) cần được cập nhật cho Node.js/reverse proxy trước deploy; chưa có deployment production. Không chọn hosting hoặc viết dữ liệu sang dịch vụ ngoài chỉ vì đã có skill tương ứng.
 
 ### Các skill còn lại — không mặc định thuộc MVP
 
@@ -145,7 +145,7 @@ Skill hệ thống/plugin khác, như imagegen, skill-creator hoặc skill-insta
 ## 5. Cách tiếp tục yêu cầu sau
 
 - **“Sửa tài liệu/thiết kế”**: đối chiếu nguồn và Q còn mở; cập nhật nhất quán ID/rule/DB/API/test/ADR; kiểm file/link/JSON/Mermaid ở mức thật sự có công cụ.
-- **“Bắt đầu viết ứng dụng”**: dùng aspnet-core, xác minh SDK/SQL/solution; triển khai theo module/M0–M7 và phạm vi mới. Không copy scripts của skills thành sản phẩm UEF.
+- **“Bắt đầu viết ứng dụng”**: giữ ReactJS/Node.js hiện có, kiểm module/API/schema và phạm vi mới; không scaffold lại .NET. Không copy scripts của skills thành sản phẩm UEF.
 - **“Kiểm thử”**: đọc [11](11_testing_strategy.md); phân biệt test thiết kế và test thực thi; concurrency/constraints cần SQL Server phù hợp. Browser test cần app chạy được và Playwright/tool được phép.
 - **“Đưa lên GitHub”**: làm theo phạm vi mới nhất người dùng chỉ rõ. Yêu cầu hiện tại bao gồm toàn bộ nội dung thư mục trong ảnh, kể cả .agents/ và skills/. Kiểm secrets/diff/remote; không force-push/reset hoặc thêm .git metadata. Không tự tạo PR nếu chỉ yêu cầu push.
 - **“Deploy”**: xác minh môi trường, TLS/secrets, schema/file/keys/backup/rollback theo12; chọn đúng skill của host nếu phù hợp, không cam kết production trước evidence.

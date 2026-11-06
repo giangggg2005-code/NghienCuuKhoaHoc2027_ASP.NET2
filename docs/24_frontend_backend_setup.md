@@ -1,47 +1,34 @@
 # 24 — Phân chia frontend, backend và công cụ UI
 
-Cập nhật **06/11/2026**, Asia/Saigon, theo yêu cầu tách từng phần rõ ràng.
+Cập nhật **06/11/2026**, Asia/Saigon. Stack người dùng chốt: **ReactJS + Node.js**. Nền .NET trước đó đã được thay thế; không cần SDK .NET để chạy dự án hiện tại.
 
-## 1. Các phần chạy độc lập
+## 1. Các phần độc lập
 
 | Phần | Vị trí | Công nghệ | Cổng local |
 |---|---|---|---|
-| Frontend | frontend/ | React/Vite/TypeScript | 127.0.0.1:5173 |
-| Backend | backend/ | ASP.NET Core Web API net10.0 | 127.0.0.1:5080 |
+| Frontend | frontend/ | ReactJS / Vite / TypeScript | 127.0.0.1:5173 |
+| Backend | backend/ | Node.js / Express 5 / JavaScript | 127.0.0.1:5080 |
 | MCP phát triển | tools/uef-pd-ui-mcp/ | Node/TypeScript, SDK MCP | stdio; HTTP tùy chọn 127.0.0.1:3333 |
-| Script điều phối | scripts/ | Node và PowerShell | Không có server riêng |
 
-Frontend được chuyển từ UI/uef-pd-ui/kit; MCP được chuyển từ UI/uef-pd-ui/mcp. Không giữ bản source UI thứ hai. Thư mục UI cũ đã được thay bằng cấu trúc này.
+Source UI chỉ nằm trong frontend/. MCP đọc bản kit sinh từ source đó; không tham gia xử lý nghiệp vụ của ứng dụng.
 
 ```mermaid
 flowchart LR
-    Browser["Trình duyệt"] --> Frontend["Frontend :5173"]
-    Frontend -->|"Proxy /api khi phát triển"| Backend["Backend API :5080"]
+    Browser["Trình duyệt"] --> Frontend["ReactJS :5173"]
+    Frontend -->|"Proxy /api khi phát triển"| Backend["Node.js / Express :5080"]
     Agent["Agent phát triển"] -->|"stdio"| MCP["MCP UI"]
     Source["frontend/src"] -->|"build đồng bộ"| MCP
 ```
 
-MCP không tham gia xử lý request nghiệp vụ của ứng dụng.
-
 ## 2. Setup và chạy
 
-Node yêu cầu ^20.19.0 hoặc >=22.12.0. .NET SDK được pin trong global.json; máy thực hiện cài SDK 10.0.403 vào .dotnet của project, không thay bản 9 toàn máy. Nếu Windows chưa có SDK tương ứng:
-
-```powershell
-powershell -File scripts/install-dotnet.ps1
-```
+Dùng Node.js 24, môi trường đã kiểm tra là 24.13.0. .nvmrc ghi nhánh 24; từng package có lockfile riêng. Root chỉ điều phối bằng npm scripts.
 
 Từ Git root:
 
 ```powershell
 npm.cmd run setup
-```
 
-Mỗi phần vẫn có lệnh setup:frontend, setup:backend, setup:mcp riêng. Root chỉ điều phối, không có dependency ứng dụng riêng. Frontend và MCP giữ lockfile của chúng.
-
-Mở hai terminal tại Git root:
-
-```powershell
 # Terminal 1
 npm.cmd run dev:backend
 
@@ -49,48 +36,48 @@ npm.cmd run dev:backend
 npm.cmd run dev:frontend
 ```
 
-GET http://127.0.0.1:5080/health kiểm tra backend. GET http://127.0.0.1:5173/api/v1/system/status kiểm tra đường proxy từ frontend. npm run dev là alias frontend; không âm thầm khởi động thêm server khác.
+Có setup:frontend/backend/mcp riêng. npm run dev là alias frontend; start:backend chạy Node không watch, dev:backend có watch.
 
-MCP dùng config project đã cập nhật; cần build rồi mở lại Codex tại Git root để nạp đường dẫn mới.
+- Frontend: http://127.0.0.1:5173/
+- Backend health: http://127.0.0.1:5080/health
+- Proxy frontend → backend: http://127.0.0.1:5173/api/v1/system/status
 
-## 3. Cấu hình và phạm vi hiện tại
+MCP vẫn dùng config project; mở lại Codex tại Git root sau khi thay cấu trúc/config.
 
-frontend/.env.example khai báo mock mặc định, API base /api/v1 và API_PROXY_TARGET=http://127.0.0.1:5080. Có thể chép thành .env.local khi cần. Biến VITE_* được công khai cho browser; không đặt secret trong đó.
+## 3. Cấu hình
 
-Backend có health và system/status. ProblemDetails thống nhất lỗi HTTP và traceId; CORS phát triển có allowlist origin, không bật credentials. Ngoài Development bật HTTPS redirection/HSTS; cấu hình production cần được duyệt riêng.
+frontend/.env.example có mock mặc định, API base /api/v1 và proxy target cổng 5080. Chép thành .env.local khi cần; biến VITE_* được công khai cho browser, không chứa secret.
 
-Backend **chưa có** Identity/SSO, SQL Server/EF, migration hay endpoint nghiệp vụ. /api/v1/me chưa triển khai và trả 404. Frontend vẫn chạy mock; không tự bật HTTP adapter khiến các trang nghiệp vụ trông như đã nối thật. Không có tài khoản/mật khẩu mặc định.
+backend/.env.example có HOST, PORT, NODE_ENV và CORS_ALLOWED_ORIGINS. Chép thành .env khi cần; lệnh Node tải file nếu tồn tại. Mặc định chỉ listen loopback. Development cho hai origin localhost/127.0.0.1:5173; production mặc định đóng CORS, không bật credentials.
 
-Phân tầng Domain/Application/Infrastructure là hướng phát triển tiếp, chưa tạo các project rỗng. Thực hiện theo [cấu trúc mã](09_codebase_structure.md), [contracts](13_api_and_interface_contracts.md) và [ADR-013](16_architecture_decision_records.md#adr-013--tách-frontend-backend-và-công-cụ-ui).
+Backend giữ contract /health và system/status; stage=foundation, auth/DB=false. /api/v1/me và các use case chưa triển khai, trả 404 ProblemDetails. Frontend vẫn dùng demo; chuyển sang HTTP adapter chưa đủ để dùng các màn nghiệp vụ.
 
-## 4. Kiểm tra và quản lý source
+Chưa chọn/triển khai driver, ORM, auth/session hoặc database thực tế. Đề xuất schema và các invariants nghiệp vụ vẫn phải đối chiếu khi làm tiếp; không tự thêm MongoDB/JWT vì đổi sang Node.
+
+## 4. Kiểm tra
 
 ```powershell
 npm.cmd run build
 npm.cmd run check
 ```
 
-- build: build frontend, backend Release, đồng bộ/build MCP.
-- check: typecheck frontend, build và smoke HTTP backend trên cổng tạm, smoke/review MCP.
-- Kiểm browser sau di chuyển: dashboard desktop/mobile, trang mẫu và request qua proxy.
-- Kiểm config MCP: server phải dùng cwd mới và trả tool/resource từ frontend mới.
+build tạo bundle frontend, kiểm cú pháp backend JavaScript và build MCP. check chạy typecheck frontend, kiểm cú pháp/HTTP test Node bằng node:test và smoke/review MCP.
 
-Chỉ ghi PASS sau khi thực thi. Dependencies, .dotnet, dist, bin/obj, generated MCP kit và output/playwright được Git bỏ qua. Skills đã versioned được giữ nguyên; không đưa config cá nhân hoặc secrets vào commit.
+Backend tests dùng cổng tạm và đóng server sau kiểm tra. Kiểm contract health/status, lỗi 404, JSON sai/quá lớn không lộ nội dung, CORS allowlist và cấu hình production mặc định. Browser QA kiểm giao diện và fetch /api qua proxy.
 
-Xem hướng dẫn riêng: [frontend](../frontend/README.md), [backend](../backend/README.md), [MCP](../tools/uef-pd-ui-mcp/README.md).
+node_modules, dist, MCP mirror, env cục bộ và artifact QA không đưa vào Git. Các source skills đã versioned vẫn giữ nguyên. Hướng dẫn: [frontend](../frontend/README.md), [backend](../backend/README.md), [MCP](../tools/uef-pd-ui-mcp/README.md).
 
-## 5. Kết quả kiểm chứng 06/11/2026
+Kết quả .NET build/SDK của lần tách trước là lịch sử, không phải kiểm chứng backend Node hiện tại. Chỉ ghi PASS Node sau khi thực thi.
 
-| Kiểm tra thực thi | Kết quả |
+## 5. Kết quả kiểm tra backend Node.js — 06/11/2026
+
+| Kiểm tra đã chạy | Kết quả |
 |---|---|
-| Build frontend / backend Release / MCP | PASS; backend 0 warning, 0 error |
-| Typecheck frontend | PASS |
-| Smoke HTTP backend trên cổng tạm | PASS health, JSON status, ProblemDetails 404, không trả mock identity, CORS allowlist |
-| MCP smoke và review | PASS 11 tool, 2 prompt, 44 resource; 38 file frontend, 0 error, 0 warning |
-| Browser 4 trang ở 1440px và 390px | PASS dashboard sinh viên/giảng viên, kết quả, gallery; không pageerror hoặc tràn ngang |
-| Fetch từ browser qua /api proxy | PASS HTTP 200, service ProjectDesign.Api, stage foundation |
-| Backend /health trực tiếp | PASS HTTP 200 |
-| Codex mcp get không dùng override | PASS enabled=true, cwd=tools/uef-pd-ui-mcp |
-| SDK cục bộ | PASS 10.0.403; helper nhận diện bản đã cài, không thay SDK toàn máy |
+| npm run build từ Git root | PASS frontend bundle, cú pháp backend JavaScript, build MCP |
+| npm run check từ Git root | PASS typecheck React, 8/8 HTTP/config tests Node, MCP smoke/review |
+| MCP smoke/review | 11 tool, 2 prompt, 44 resource; 38 file frontend, 0 error, 0 warning |
+| Browser 4 trang ở 1440px và 390px | PASS render; không pageerror/tràn ngang |
+| Fetch trong browser qua /api proxy | HTTP 200, đúng payload foundation từ backend Node cổng 5080 |
+| node --version | v24.13.0 |
 
-Các kiểm tra này xác minh phần tách cấu trúc và nền chạy; chưa xác minh tính đúng của nghiệp vụ, DB, auth hoặc production.
+Kiểm tra này không chứng minh auth, DB, nghiệp vụ hoặc môi trường production đã hoàn thiện.

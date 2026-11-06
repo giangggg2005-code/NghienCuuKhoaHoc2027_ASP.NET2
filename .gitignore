@@ -8,7 +8,7 @@
 /.playwright-cli/
 /output/playwright/
 
-# Local SDK, .NET build output and local environment overrides.
+# Local environment overrides and legacy build caches (not runtime dependencies).
 /.dotnet/
 **/bin/
 **/obj/

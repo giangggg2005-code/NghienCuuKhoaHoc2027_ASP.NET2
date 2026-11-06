@@ -1,5 +1,5 @@
 /**
- * HTTP adapter — khung kết nối backend ASP.NET Core. Endpoint dưới đây là PROPOSED,
+ * HTTP adapter — khung kết nối backend Node.js/Express. Endpoint dưới đây là PROPOSED,
  * phải đối chiếu docs/13_api_and_interface_contracts.md và code backend trước khi dùng.
  * Không log token, storage key hay stack trace. Lỗi được chuẩn hóa thành ApiError.
  */

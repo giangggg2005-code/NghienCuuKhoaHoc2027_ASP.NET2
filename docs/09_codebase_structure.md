@@ -1,81 +1,75 @@
 # 09. Cấu trúc codebase
 
-Cập nhật **06/11/2026** theo yêu cầu tách frontend và backend. React UI hiện có được giữ nguyên; backend ASP.NET Core Web API đã có nền chạy riêng. SQL Server, Identity/SSO và nghiệp vụ vẫn chưa triển khai.
+Cập nhật **06/11/2026**: người dùng chốt **ReactJS cho frontend và Node.js cho backend**. Nền backend ASP.NET đã được thay bằng Node.js/Express; source React hiện có được giữ nguyên. Xem ADR-014 trong [sổ quyết định](16_architecture_decision_records.md).
 
 ## 1. Cây hiện tại
 
 ```text
 NghienCuuKhoaHoc2027/
-  frontend/                       React / Vite / TypeScript
+  frontend/                         ReactJS / Vite / TypeScript
     src/
-      screens/                    Trang theo vai trò
-      ui/                         Component dùng chung
-      styles/                     Token và CSS
-      adapters/                   Mock / HTTP DataAdapter
-      domain/                     Kiểu và quy tắc hiển thị
-      hooks/                      Trạng thái tải dữ liệu
+      screens/
+      ui/
+      styles/
+      adapters/                     Mock / HTTP DataAdapter
+      domain/
+      hooks/
     .env.example
     package.json
     package-lock.json
     vite.config.ts
-  backend/                        ASP.NET Core Web API
-    ProjectDesign.slnx
+  backend/                          Node.js / Express / JavaScript
     src/
-      ProjectDesign.Api/
-        Features/System/          Trạng thái nền API
-        Properties/               Launch profile local
-        Program.cs                Composition root và HTTP pipeline
-        appsettings*.json         Cấu hình không nhạy cảm
+      app.js                        App factory, middleware và route
+      server.js                     Khởi chạy/dừng server
+      config.js                     Cấu hình môi trường
+      routes/
+      middleware/
+    test/                           node:test với HTTP thật trên cổng tạm
+    scripts/                        Kiểm cú pháp
+    .env.example
+    package.json
+    package-lock.json
   tools/
-    uef-pd-ui-mcp/                 Công cụ phát triển UI
+    uef-pd-ui-mcp/                   Công cụ phát triển UI, không phải API nghiệp vụ
       src/
       scripts/
       examples/
-      kit/                        Sinh từ frontend, Git bỏ qua
-  scripts/                        Lệnh SDK và kiểm tra backend
-  docs/                           Yêu cầu, thiết kế, hướng dẫn và chứng cứ
-  .agents/ và skills/             Công cụ hỗ trợ phát triển
-  .codex/config.toml              Kết nối MCP theo project
-  global.json                     SDK .NET được pin
-  package.json                    Lệnh điều phối từng phần
+      kit/                          Bản sinh, Git bỏ qua
+  docs/
+  .agents/ và skills/
+  .codex/config.toml
+  .nvmrc                            Nhánh Node 24
+  package.json                      Lệnh điều phối từng phần
 ```
 
-Dependencies và output (node_modules, dist, bin, obj, .dotnet, ảnh/log QA) là file cục bộ được Git bỏ qua. Không duy trì bản UI trùng trong thư mục UI cũ.
+Frontend vẫn dùng TSX trong React; ReactJS không yêu cầu đổi toàn bộ source UI sang JavaScript. Backend hiện viết JavaScript ES Modules. Không scaffold lại .NET hoặc tạo frontend trùng.
 
-## 2. Ranh giới trách nhiệm
+## 2. Ranh giới
 
-| Phần | Trách nhiệm | Ranh giới |
-|---|---|---|
-| frontend | Render, tương tác, trạng thái UI và gọi DataAdapter | Không chứa connection string, secret hoặc quyền học thuật đáng tin |
-| backend | HTTP API, cấu hình, health; nơi sẽ triển khai use case và authorization | Chưa có dữ liệu thật, database, tài khoản hoặc đăng nhập |
-| tools/uef-pd-ui-mcp | Cung cấp token/component/blueprint và review source cho agent | Không phải backend nghiệp vụ và không phục vụ người dùng ứng dụng |
-| scripts | Điều phối SDK/build/check; không chứa nghiệp vụ | Không cài SDK toàn máy hoặc đưa artifact vào Git |
+| Phần | Trách nhiệm |
+|---|---|
+| frontend | Render, tương tác và gọi adapter; không giữ secret hoặc quyền đáng tin |
+| backend | API, middleware và nơi sẽ triển khai auth/use case/persistence |
+| tools/uef-pd-ui-mcp | Blueprint/token/component và review source cho agent |
+| docs | Yêu cầu, thiết kế và bằng chứng; phần .NET cũ chỉ là lịch sử |
 
-frontend/src là nguồn UI chuẩn. MCP build sao chép phần source cần thiết vào kit/; không sửa kit/ sinh. Các endpoint nghiệp vụ trong HTTP adapter chưa được hiện thực bởi nền backend này.
+frontend/src là nguồn UI chuẩn; MCP kit sinh khi build. Backend không dùng fixture mock của frontend. /health và /api/v1/system/status đã có; auth, DB và nghiệp vụ chưa có.
 
-## 3. Backend khi phát triển thêm
+## 3. Khi phát triển thêm
 
-[PROPOSED] Giữ modular monolith. Nền hiện tại chỉ cần một project API. Khi triển khai nghiệp vụ thật, bổ sung các tầng theo use case, không tạo hàng loạt project rỗng:
-
-| Tầng tương lai | Trách nhiệm | Dependency |
-|---|---|---|
-| ProjectDesign.Api | Route/controller, mapping request/response, auth boundary, DI | Application; Infrastructure chỉ tại composition root |
-| ProjectDesign.Application | Use case, scope/ownership, DTO, transaction và port | Domain |
-| ProjectDesign.Domain | Invariants, state transitions và tính điểm decimal xác định | Không tham chiếu EF, ASP.NET hoặc UI |
-| ProjectDesign.Infrastructure | EF/SQL Server, Identity store, private file storage và audit | Application, Domain |
-
-API dùng ControllerBase và [ApiController]. Không scaffold Razor UI thứ hai: nguồn giao diện hiện tại là React theo yêu cầu mới. Xem [ADR-013](16_architecture_decision_records.md#adr-013--tách-frontend-backend-và-công-cụ-ui).
+[PROPOSED] Giữ modular monolith Node.js, chia module theo use case; route/controller mỏng, service điều phối, domain giữ invariants, tầng persistence giữ driver/transaction. Chỉ tạo các phần cần cho use case thật, không tạo project/thư mục rỗng.
 
 Các module dự kiến: Access/Courses (FR-001/002), Projects (FR-003/004/005), WorkTracking (FR-006/007), Reporting/Evidence (FR-008/009/010), Assessment (FR-011/012/013), Surveys (FR-014/015), Insights/Operations (FR-016/017/018). Export và notifications vẫn là giai đoạn sau.
 
-## 4. Quy tắc triển khai tiếp
+Database/ORM/auth provider chưa được hiện thực; lựa chọn Node.js không tự chuyển đề xuất SQL Server sang MongoDB hoặc thêm JWT.
 
-- Policy phải kiểm role, enrollment, ownership/assignment và state trên server; persona demo không cấp quyền.
-- Request/response DTO tách entity; không nhận actor, role, tổng điểm hoặc storage path đáng tin từ client.
-- Decimal cho điểm; server UTC; rowversion/ETag cho cập nhật có cạnh tranh theo [contracts](13_api_and_interface_contracts.md).
-- Nhóm, report version, survey anonymous và published evaluations phải giữ invariants trong [yêu cầu](01_requirements.md), [dữ liệu](06_dataset_and_data_pipeline.md) và [bảo mật](14_security_privacy_and_responsible_ai.md).
-- Thêm test có ý nghĩa theo behavior; SQL constraint/concurrency cần SQL Server thật, không suy từ frontend hoặc EF in-memory.
+- Kiểm role + enrollment + ownership/assignment + state trên server.
+- DTO tách persistence model; không tin actor, role, tổng điểm hoặc storage path từ client.
+- Giữ tính điểm decimal theo thiết kế; không dùng phép tính JavaScript Number thay cho độ chính xác yêu cầu.
+- Giữ report version, khảo sát ẩn danh, transaction nhóm và published evaluations theo [yêu cầu](01_requirements.md), [dữ liệu](06_dataset_and_data_pipeline.md), [contracts](13_api_and_interface_contracts.md), [bảo mật](14_security_privacy_and_responsible_ai.md).
+- Kiểm SQL constraint/concurrency trên database phù hợp khi triển khai; kiểm frontend không thay kiểm backend.
 
-## 5. Chạy và kiểm tra
+## 4. Chạy và kiểm tra
 
-Lệnh chung và cổng ở [README](../README.md); hướng dẫn riêng ở [frontend](../frontend/README.md), [backend](../backend/README.md), [MCP](../tools/uef-pd-ui-mcp/README.md). Phần thay đổi cấu trúc được ghi trong [24 — Phân chia frontend/backend](24_frontend_backend_setup.md).
+Lệnh chung ở [README](../README.md); hướng dẫn riêng: [frontend](../frontend/README.md), [backend](../backend/README.md), [MCP](../tools/uef-pd-ui-mcp/README.md). Xem [24 — Setup từng phần](24_frontend_backend_setup.md).

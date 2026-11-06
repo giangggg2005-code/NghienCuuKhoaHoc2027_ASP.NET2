@@ -1,6 +1,8 @@
 # 13 — API/action contracts và giao diện theo vai trò
 
-**Cập nhật triển khai 06/11/2026:** UI hiện dùng React/Vite, backend tách ASP.NET Core Web API theo ADR-013. Endpoint đã có: GET /health và GET /api/v1/system/status; endpoint nghiệp vụ dưới đây vẫn PROPOSED. HTTP adapter frontend dùng /api/v1, cần đối chiếu mapping/CSRF/auth trước khi triển khai từng contract; chưa có Identity/DB và /api/v1/me.
+**Stack hiện hành 06/11/2026: ReactJS + Node.js/Express theo yêu cầu người dùng và ADR-014.** Các ví dụ/công nghệ/lệnh .NET, EF, Identity, Razor hoặc IIS trong baseline bên dưới là lịch sử, không dùng làm hướng dẫn chạy hiện tại. Xem [09 — Source](09_codebase_structure.md), [24 — Setup](24_frontend_backend_setup.md). Quy tắc nghiệp vụ/bảo mật độc lập framework vẫn phải giữ.
+
+**Cập nhật triển khai 06/11/2026:** UI hiện dùng React/Vite, backend tách Node.js/Express theo ADR-014. Endpoint đã có: GET /health và GET /api/v1/system/status; endpoint nghiệp vụ dưới đây vẫn PROPOSED. HTTP adapter frontend dùng /api/v1, cần đối chiếu mapping/CSRF/auth trước khi triển khai từng contract; chưa có Identity/DB và /api/v1/me.
 
 [PROPOSED] Các hợp đồng nghiệp vụ dưới đây là baseline thiết kế; phần UI hiện dùng React theo ADR-013. API controller phải gọi cùng application use case, không nhân đôi quy tắc ở frontend. Các endpoint nghiệp vụ này chưa triển khai; nền API vận hành đã có như ghi trên. Tên API-001–020 là **nhóm hợp đồng**, không phải chỉ một URL.
 

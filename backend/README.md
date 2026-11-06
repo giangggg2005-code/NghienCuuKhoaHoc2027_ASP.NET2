@@ -1,6 +1,8 @@
-# Backend — Project Design API
+# Backend — Node.js / Express
 
-ASP.NET Core Web API, target net10.0, SDK pin trong [global.json](../global.json). Backend chạy riêng với frontend; hiện là **nền API**, chưa có SQL Server, EF migration, Identity/SSO hoặc endpoint nghiệp vụ.
+**Stack theo yêu cầu người dùng: Node.js**, JavaScript ES Modules và Express 5. Frontend giữ ReactJS. Backend hiện là nền API, chưa có database, auth/SSO hoặc endpoint nghiệp vụ.
+
+Dùng Node.js 24 (môi trường đã kiểm tra: 24.13.0). Backend có package.json và package-lock.json riêng.
 
 Từ Git root:
 
@@ -9,34 +11,38 @@ npm.cmd run setup:backend
 npm.cmd run dev:backend
 ```
 
-Nếu chưa có SDK đúng phiên bản trên Windows, cài vào .dotnet riêng của repo, không đổi SDK toàn máy:
+Hoặc chạy độc lập trong backend/:
 
 ```powershell
-powershell -File scripts/install-dotnet.ps1
+npm.cmd ci
+npm.cmd run dev
 ```
 
-Script Node ở root ưu tiên SDK cục bộ, sau đó dùng dotnet trên PATH. Với SDK đã cài toàn máy, có thể chạy trực tiếp trong backend:
+dev dùng Node watch để tự khởi động lại khi source đổi. npm start chạy không watch. File [.env.example](.env.example) là mẫu; có thể chép thành .env (Git bỏ qua). Mặc định chỉ lắng nghe 127.0.0.1:5080.
 
-```powershell
-dotnet restore ProjectDesign.slnx
-dotnet run --project src/ProjectDesign.Api --launch-profile http
-```
+| Thành phần | Trách nhiệm |
+|---|---|
+| src/server.js | Khởi chạy server và dừng tiến trình |
+| src/app.js | Ghép middleware và route; factory dùng được trong HTTP test |
+| src/config.js | Đọc HOST, PORT và CORS_ALLOWED_ORIGINS |
+| src/routes | Route theo chức năng; hiện có system status |
+| src/middleware | Chuẩn hóa lỗi ProblemDetails, không lộ parser message/stack |
+| test | Kiểm thử HTTP bằng node:test, dùng cổng tạm |
+| scripts | Kiểm tra cú pháp JavaScript |
 
 | Endpoint hiện có | Kết quả |
 |---|---|
-| GET http://127.0.0.1:5080/health | HTTP 200 Healthy; chỉ kiểm tra tiến trình, chưa kiểm SQL |
-| GET http://127.0.0.1:5080/api/v1/system/status | JSON stage=foundation; authenticationConfigured/databaseConfigured đều false |
-| Endpoint chưa triển khai, gồm /api/v1/me | HTTP 404 ProblemDetails, không trả dữ liệu mock |
+| GET http://127.0.0.1:5080/health | HTTP 200 Healthy; kiểm tiến trình, chưa kiểm DB |
+| GET http://127.0.0.1:5080/api/v1/system/status | Giữ contract service=ProjectDesign.Api, stage=foundation; auth/DB false |
+| Endpoint chưa triển khai, gồm /api/v1/me | HTTP 404 ProblemDetails; không trả mock user |
 
-Features/System giữ endpoint vận hành. Program.cs là composition root; appsettings chỉ chứa cấu hình không nhạy cảm. Business modules và các tầng Domain/Application/Infrastructure sẽ được thêm khi triển khai use case; chưa tạo project rỗng hoặc database giả.
-
-Frontend ở cổng 5173 proxy /api tới cổng 5080. CORS phát triển chỉ cho hai origin localhost/127.0.0.1:5173; cấu hình mặc định ngoài Development không mở origin. Cookie/credentials, CSRF và authorization theo tài nguyên phải được triển khai trước khi thêm dữ liệu thật. Ngoài Development bật HTTPS redirection/HSTS; chạy production cần cấu hình HTTPS, host và proxy theo môi trường được duyệt.
+Frontend Vite proxy /api tới cổng 5080. CORS development chỉ cho localhost/127.0.0.1:5173; production mặc định không mở origin, không bật credentials. Chưa có cookie/session, CSRF hoặc authorization nghiệp vụ. Cần cấu hình TLS/reverse proxy và kiểm quyền trước khi dùng dữ liệu thật.
 
 ```powershell
 npm.cmd run build:backend
 npm.cmd run check:backend
 ```
 
-check:backend build Release, mở một tiến trình riêng trên cổng tạm để kiểm health, contract status, ProblemDetails 404 và CORS allowlist, sau đó dừng tiến trình đó. Không tạo dữ liệu DB.
+Backend viết JavaScript chạy trực tiếp; build kiểm cú pháp, không sinh bản biên dịch. check chạy kiểm cú pháp và HTTP tests: health/status, 404, JSON sai/quá lớn, CORS và cấu hình an toàn. Không tạo DB hoặc tài khoản mặc định.
 
-Nguồn chính thức đã đối chiếu: [SDK .NET 10](https://dotnet.microsoft.com/en-us/download/dotnet/10.0), [controller Web API](https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-web-api?view=aspnetcore-10.0), [CORS](https://learn.microsoft.com/en-us/aspnet/core/security/cors?view=aspnetcore-10.0), [cài SDK riêng](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-install-script). Quy tắc nghiệp vụ theo [API contracts](../docs/13_api_and_interface_contracts.md).
+Nguồn: [Express API](https://expressjs.com/en/5x/api/), [CORS middleware](https://expressjs.com/en/resources/middleware/cors.html), [Node.js 24 test runner](https://nodejs.org/docs/latest-v24.x/api/test.html). Hợp đồng nghiệp vụ ở [docs/13](../docs/13_api_and_interface_contracts.md); stack mới theo ADR-014.

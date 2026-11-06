@@ -1,5 +1,7 @@
 # 04. Kiến trúc hệ thống
 
+**Stack hiện hành 06/11/2026: ReactJS + Node.js/Express theo yêu cầu người dùng và ADR-014.** Các ví dụ/công nghệ/lệnh .NET, EF, Identity, Razor hoặc IIS trong baseline bên dưới là lịch sử, không dùng làm hướng dẫn chạy hiện tại. Xem [09 — Source](09_codebase_structure.md), [24 — Setup](24_frontend_backend_setup.md). Quy tắc nghiệp vụ/bảo mật độc lập framework vẫn phải giữ.
+
 **Trạng thái triển khai 06/11/2026:** frontend React và backend API đã tách riêng; backend chỉ có nền health/system status, chưa có DB/auth/nghiệp vụ. Các sơ đồ dưới là thiết kế nghiệp vụ tương lai. Cấu trúc thực tế ở [09](09_codebase_structure.md) và [24](24_frontend_backend_setup.md); thay đổi UI theo ADR-013.
 
 [PROPOSED] Bản thiết kế modular monolith cho “Xây dựng hệ thống hỗ trợ quản lý và đánh giá quá trình thực hiện dự án trong học phần Project Design tại UEF”. Nền frontend/API đã chạy riêng; các component nghiệp vụ, SQL và benchmark của thiết kế này vẫn chưa triển khai. Yêu cầu nguồn ở [01](01_requirements.md), dữ liệu ở [06](06_dataset_and_data_pipeline.md), contracts ở [13](13_api_and_interface_contracts.md).

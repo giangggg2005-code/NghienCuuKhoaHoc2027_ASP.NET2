@@ -11,15 +11,15 @@ Nguồn nghiệp vụ hiện có là phần chép lại đề bài trong [file h
 | Phần | Vị trí | Chạy riêng từ Git root |
 |---|---|---|
 | [Frontend](frontend/README.md) | frontend/ — React/Vite/TypeScript | npm.cmd run dev:frontend |
-| [Backend](backend/README.md) | backend/ — ASP.NET Core Web API | npm.cmd run dev:backend |
+| [Backend](backend/README.md) | backend/ — Node.js/Express | npm.cmd run dev:backend |
 | [MCP phát triển UI](tools/uef-pd-ui-mcp/README.md) | tools/uef-pd-ui-mcp/ — công cụ cho agent | npm.cmd run --silent mcp |
 | Tài liệu | docs/ | Yêu cầu, thiết kế và bằng chứng kiểm tra |
-| Công cụ/skill | .agents/, skills/, scripts/ | Hỗ trợ phát triển và kiểm tra |
+| Công cụ/skill | .agents/, skills/, tools/ | Hỗ trợ phát triển và kiểm tra |
 
-Node yêu cầu ^20.19.0 hoặc >=22.12.0; SDK .NET pin trong global.json. Nếu Windows chưa có SDK phù hợp, chạy powershell -File scripts/install-dotnet.ps1 để cài riêng vào .dotnet (Git bỏ qua).
+**Stack người dùng chốt: ReactJS + Node.js.** Dùng Node.js 24 (đã kiểm tra 24.13.0); không cần .NET SDK. Backend viết JavaScript ES Modules/Express, frontend giữ React/Vite/TypeScript.
 
 ```powershell
-# Cài dependency từng package và restore backend
+# Cài dependency theo lockfile của từng phần
 npm.cmd run setup
 
 # Terminal 1
@@ -31,7 +31,7 @@ npm.cmd run dev:frontend
 
 Frontend: http://127.0.0.1:5173/; thư viện màn mẫu ở /thu-vien-giao-dien. Backend: http://127.0.0.1:5080/health. Khi hai phần cùng chạy, http://127.0.0.1:5173/api/v1/system/status kiểm tra proxy frontend → backend.
 
-Frontend giữ giao diện UI kit và nhãn **Dữ liệu demo**. Backend mới có nền API với health/system status; SQL Server, Identity/SSO và endpoint nghiệp vụ chưa triển khai. MCP là công cụ phát triển riêng, không phải backend. Cần mở lại Codex tại Git root sau khi đổi cấu trúc để nạp config MCP mới.
+Frontend giữ giao diện UI kit và nhãn **Dữ liệu demo**. Backend mới có nền API với health/system status; Database, auth/SSO và endpoint nghiệp vụ chưa triển khai. MCP là công cụ phát triển riêng, không phải backend. Cần mở lại Codex tại Git root sau khi đổi cấu trúc để nạp config MCP mới.
 
 ```powershell
 npm.cmd run build
@@ -74,7 +74,7 @@ Tài liệu bổ trợ: [câu hỏi cần xác nhận](docs/20_open_questions.md
 
 ## Phương án kỹ thuật và phạm vi
 
-[PROPOSED] Backend modular monolith trên ASP.NET Core/.NET 10, EF Core 10, SQL Server và ASP.NET Core Identity. UI hiện thực tế dùng React/Vite theo yêu cầu mới; phương án Razor/Bootstrap là baseline thiết kế cũ, xem ADR-013. Phiên bản patch/package và license môi trường production phải chốt theo 03, 08 và 16.
+Backend hiện dùng modular monolith Node.js/Express và frontend ReactJS theo ADR-014. Phương án ASP.NET/EF/Identity/Razor trong tài liệu baseline là lịch sử; database/ORM/auth chưa triển khai. Phiên bản patch/package và license môi trường production phải chốt theo 03, 08 và 16.
 
 MVP bao phủ tài khoản/học phần, đề tài/nhóm, kế hoạch/nhiệm vụ, báo cáo/phản hồi, minh chứng riêng tư, rubric/đóng góp, khảo sát và dashboard. Audit và khả năng phục hồi là đề xuất nền tảng để vận hành MVP. Thông báo tự động và xuất CSV/Excel/PDF là giai đoạn sau; AI không thuộc MVP.
 

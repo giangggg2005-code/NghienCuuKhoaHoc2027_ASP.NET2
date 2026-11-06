@@ -17,16 +17,16 @@ Nguồn nghiệp vụ hiện có là phần chép trong prompt; ảnh/master g�
 
 Prompt ban đầu yêu cầu documentation trước. Với tác vụ đọc/viết tài liệu, không tự scaffold/cài package/chạy server. Khi người dùng yêu cầu triển khai mã rõ ràng ở lượt sau, xử lý theo phạm vi mới đó; trạng thái “chưa có code” không phải lệnh cấm triển khai vĩnh viễn.
 
-**Cập nhật 06/11/2026:** frontend React/Vite/TypeScript nằm trong frontend/; backend ASP.NET Core Web API net10.0 ở backend/; MCP phát triển ở tools/uef-pd-ui-mcp/. frontend/src là nguồn UI chuẩn; kit/ trong MCP là bản sinh. Backend mới có health và system/status, chưa có Identity/SSO, DB hoặc nghiệp vụ. Chạy từng phần qua scripts trong package.json ở root. Giữ React UI hiện có, không scaffold UI Razor trùng. Xem docs/24_frontend_backend_setup.md.
+**Stack bắt buộc theo yêu cầu mới nhất 06/11/2026: ReactJS (frontend) + Node.js (backend).** Frontend React/Vite/TypeScript ở frontend/; backend JavaScript ES Modules/Express ở backend/; MCP phát triển ở tools/uef-pd-ui-mcp/. Backend mới có health/system status, chưa có auth/SSO, DB hoặc nghiệp vụ. Nền ASP.NET trước đó đã được thay; không scaffold .NET/Razor hoặc tự đổi stack khi làm tiếp. Dùng npm scripts ở root; xem docs/24_frontend_backend_setup.md và ADR-014.
 
 
 ## Chọn skill
 
-- ASP.NET/C#/MVC/API/EF/Identity/kiểm thử và vận hành .NET: ưu tiên skill aspnet-core tại .agents/skills/aspnet-core/SKILL.md khi đã được cài cục bộ. Đọc stack-selection, rồi reference đúng module; không đọc/chạy mọi tài nguyên mặc định.
+- ReactJS/Node.js: làm trên code hiện có; MCP UI cho token/component, Playwright cho browser. aspnet-core chỉ dùng khi người dùng có yêu cầu .NET riêng, không áp dụng mặc định vào backend Node hiện tại.
 - Browser/UI thật: playwright; debug liên tục có đủ công cụ và quyền phù hợp: playwright-interactive. PDF có yêu cầu bố cục: pdf.
 - Figma: chọn workflow đúng nhiệm vụ; đọc figma-use trước mỗi use_figma. Giữ stack React/Vite và design token hiện có khi chuyển thiết kế vào ứng dụng.
 - GitHub review/CI: gh-address-comments hoặc gh-fix-ci đúng trigger. yeet chỉ khi có yêu cầu trọn luồng stage + commit + push + mở PR; commit/push đơn thuần dùng Git.
-- security-best-practices chỉ hỗ trợ Python/JS/TS/Go; bảo mật backend C# dùng aspnet-core và nguồn Microsoft/OWASP. Threat model/ownership chỉ khi có yêu cầu tương ứng.
+- Khi có yêu cầu review bảo mật JS/TS cụ thể, chọn security-best-practices; threat model/ownership chỉ khi có yêu cầu tương ứng.
 - Hosting, AI/OpenAI, notebook, pet, âm thanh và các dịch vụ ngoài: chỉ chọn khi nhiệm vụ cần. Kiểm tra runtime/tool/auth thực tế; sự hiện diện của skill không chứng minh dịch vụ đã kết nối.
 
 Ưu tiên skill trong .agents/skills của workspace. skills/ và các cây lồng là bản nguồn/tham khảo; lần đồng bộ theo yêu cầu mới nhất bao gồm cả hai cây. Bản clone nhận các snapshot đã versioned, nhưng điều đó không chứng minh mọi skill/tool đã hoạt động. Không nạp/chạy lặp bản trùng hoặc tự cài lại/di chuyển/xóa skill. Nếu phiên hiện tại chưa liệt kê skill, kiểm tra file và hướng dẫn thực tế; không nhận là đã kích hoạt hoặc chạy khi chỉ mới đọc.
@@ -42,7 +42,7 @@ Prompt ban đầu yêu cầu documentation trước. Với tác vụ đọc/vi�
 
 ## Kiểm chứng và Git
 
-Các lệnh .NET/EF/test trong docs/08 là kế hoạch khi project tương lai tồn tại. Trước khi chạy, kiểm tra solution, SDK, DB và phạm vi được yêu cầu. Kiểm tra tài liệu không phải bằng chứng app/test/deploy đã thành công.
+Các lệnh .NET/EF trong tài liệu baseline cũ không áp dụng cho stack hiện tại. Chạy build/check Node/React theo README; không coi tài liệu hoặc fixture là bằng chứng nghiệp vụ/DB/deploy đã hoàn thành.
 
 Phạm vi đồng bộ theo yêu cầu mới nhất của người dùng. Lần cập nhật này bao gồm toàn bộ nội dung workspace trong ảnh, cả .agents/ và skills/; metadata .git vẫn giữ cục bộ. Không tự loại hoặc thêm lại thư mục dựa trên quy tắc của lượt trước khi yêu cầu mới đã rõ. Trước commit/push kiểm tra diff, secrets, file ngoài tác vụ và remote; không force-push hoặc cuốn thay đổi chưa được giao. Không biến yêu cầu push thành yêu cầu mở PR.
 

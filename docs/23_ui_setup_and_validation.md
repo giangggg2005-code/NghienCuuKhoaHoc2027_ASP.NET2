@@ -1,6 +1,6 @@
 # 23 — Thiết lập và kiểm tra UI/MCP
 
-Ngày thực hiện UI: **06/11/2026**, Asia/Saigon. Cùng ngày đã tách cấu trúc theo [24 — Frontend/backend](24_frontend_backend_setup.md). Source UI được chuyển nguyên từ kit cũ sang frontend/; MCP phát triển nằm riêng trong tools/. Backend hiện chỉ có nền API, chưa có database, Identity/SSO hoặc nghiệp vụ.
+Ngày thực hiện UI: **06/11/2026**, Asia/Saigon. Cùng ngày đã tách cấu trúc theo [24 — Frontend/backend](24_frontend_backend_setup.md). Source UI được chuyển nguyên từ kit cũ sang frontend/; MCP phát triển nằm riêng trong tools/. Backend hiện dùng Node.js/Express theo ADR-014, mới có nền API, chưa có database, auth/SSO hoặc nghiệp vụ.
 
 ## 1. Nguồn chuẩn
 

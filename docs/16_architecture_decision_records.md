@@ -1,6 +1,6 @@
 # 16. Architecture Decision Records
 
-[PROPOSED] Các quyết định dưới đây là bản thiết kế để review, **chưa được giảng viên/UEF phê duyệt**. Trạng thái dùng `proposed`, `pending`, `accepted`; ADR-013 ghi accepted riêng cho cấu trúc code theo yêu cầu mới của người dùng; ADR-001–012 vẫn là baseline đề xuất/chờ duyệt. Khi chấp thuận phải bổ sung người quyết định, ngày, điều kiện và bằng chứng; thay đổi sau đó tạo ADR mới hoặc ghi supersedes, không xóa lịch sử.
+[PROPOSED] Các quyết định dưới đây là bản thiết kế để review, **chưa được giảng viên/UEF phê duyệt**. Trạng thái dùng `proposed`, `pending`, `accepted`; ADR-013 ghi accepted cho cấu trúc, ADR-014 ghi accepted cho ReactJS/Node.js theo yêu cầu người dùng; ADR-001–012 vẫn là baseline đề xuất/chờ duyệt. Khi chấp thuận phải bổ sung người quyết định, ngày, điều kiện và bằng chứng; thay đổi sau đó tạo ADR mới hoặc ghi supersedes, không xóa lịch sử.
 
 ## 1. Sổ quyết định
 
@@ -19,6 +19,7 @@
 | ADR-011 | Không dùng AI cho MVP | proposed | Chủ nhiệm dự án |
 | ADR-012 | Hoãn exports và notifications mở rộng | pending | Chủ nghiệp vụ |
 | ADR-013 | Tách React frontend, Web API backend và MCP phát triển | accepted (cấu trúc repo) | Theo yêu cầu người dùng 06/11/2026 |
+| ADR-014 | ReactJS frontend và Node.js/Express backend | accepted | Yêu cầu chủ dự án 06/11/2026 |
 
 ## ADR-001 — Modular monolith
 
@@ -136,12 +137,24 @@
 
 ## ADR-013 — Tách frontend, backend và công cụ UI
 
+**Cập nhật:** lựa chọn backend ASP.NET trong quyết định này đã được thay bởi ADR-014. Ranh giới thư mục và vai trò MCP vẫn giữ.
+
 - **Trạng thái:** accepted cho cấu trúc repository, ngày 06/11/2026; căn cứ yêu cầu người dùng giữ UI kit đã cung cấp rồi tách frontend/backend rõ ràng.
 - **Quyết định:** frontend/ giữ React/Vite/TypeScript; backend/ là ASP.NET Core Web API net10.0; tools/uef-pd-ui-mcp/ là công cụ phát triển. Root package.json điều phối, từng phần có config và README riêng.
 - **Ranh giới:** Không scaffold UI Razor trùng. MCP không xử lý nghiệp vụ người dùng. Frontend/src là nguồn UI duy nhất; MCP kit là bản sinh.
 - **Kết nối local:** Vite proxy /api tới backend 5080; backend chỉ có health và system/status, chưa có Identity/SSO/SQL/endpoint học phần. Mock vẫn là mặc định UI.
 - **Hệ quả:** Thay lựa chọn UI Razor trong ADR-008 cho triển khai hiện tại; nguyên tắc một nguồn use case backend vẫn giữ. Các quyết định quyền, dữ liệu, scoring và triển khai production của ADR khác chưa được tự động phê duyệt.
 - **Bằng chứng:** [Cấu trúc hiện tại](09_codebase_structure.md), [hướng dẫn setup](24_frontend_backend_setup.md), source frontend/backend và kiểm tra build/HTTP/MCP.
+
+## ADR-014 — ReactJS và Node.js theo lựa chọn người dùng
+
+- **Trạng thái:** accepted ngày 06/11/2026; người quyết định: chủ dự án qua yêu cầu “sử dụng reactjs và notejs”, được hiểu là ReactJS và Node.js.
+- **Quyết định:** frontend giữ React/Vite/TypeScript; backend dùng Node.js 24, JavaScript ES Modules và Express 5. Mỗi phần có package/lockfile và lệnh chạy riêng.
+- **Thay thế:** Thay nền ASP.NET trong ADR-013 và lựa chọn .NET/EF/Identity của baseline ADR-002/003/008 về mặt công nghệ. Không cần solution, global.json hoặc helper SDK .NET.
+- **Tương thích:** Giữ cổng backend 5080, /health và /api/v1/system/status cùng payload hiện có; frontend vẫn proxy /api và dùng mock cho nghiệp vụ.
+- **Giới hạn:** Không tự đổi schema/SQL Server sang MongoDB, thêm JWT hoặc coi auth/DB đã có. Các invariant về quyền, điểm, nhóm, báo cáo và khảo sát không thay đổi.
+- **Bằng chứng:** [Backend Node](../backend/README.md), [cấu trúc](09_codebase_structure.md), [setup](24_frontend_backend_setup.md); kiểm HTTP bằng node:test và browser proxy.
+- **Ghi nhớ:** Yêu cầu này là stack mặc định cho những lần phát triển tiếp; nội dung ASP.NET trong tài liệu cũ chỉ là lịch sử kỹ thuật.
 
 ## 2. Cách duy trì ADR
 

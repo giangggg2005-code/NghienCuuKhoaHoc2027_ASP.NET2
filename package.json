@@ -4,25 +4,26 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": "^24.13.0"
   },
   "scripts": {
     "setup": "npm run setup:frontend && npm run setup:mcp && npm run setup:backend",
     "setup:frontend": "npm --prefix frontend ci",
     "setup:mcp": "npm --prefix tools/uef-pd-ui-mcp ci && npm run build:mcp",
-    "setup:backend": "node scripts/dotnet.mjs restore ProjectDesign.slnx",
+    "setup:backend": "npm --prefix backend ci",
     "dev": "npm run dev:frontend",
     "dev:frontend": "npm --prefix frontend run dev",
-    "dev:backend": "node scripts/dotnet.mjs run --project src/ProjectDesign.Api --launch-profile http",
+    "dev:backend": "npm --prefix backend run dev",
     "build": "npm run build:frontend && npm run build:backend && npm run build:mcp",
     "build:frontend": "npm --prefix frontend run build",
-    "build:backend": "node scripts/dotnet.mjs build ProjectDesign.slnx --configuration Release",
+    "build:backend": "npm --prefix backend run build",
     "build:mcp": "npm --prefix tools/uef-pd-ui-mcp run build",
     "check": "npm run check:frontend && npm run check:backend && npm run check:mcp",
     "check:frontend": "npm --prefix frontend run typecheck",
-    "check:backend": "npm run build:backend && node scripts/check-backend.mjs",
+    "check:backend": "npm --prefix backend run check",
     "check:mcp": "npm --prefix tools/uef-pd-ui-mcp run smoke && npm --prefix tools/uef-pd-ui-mcp run review",
     "mcp": "node tools/uef-pd-ui-mcp/dist/index.js",
-    "mcp:http": "node tools/uef-pd-ui-mcp/dist/index.js --http"
+    "mcp:http": "node tools/uef-pd-ui-mcp/dist/index.js --http",
+    "start:backend": "npm --prefix backend start"
   }
 }

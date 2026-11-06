@@ -1,5 +1,7 @@
 # 12. Deployment và vận hành
 
+**Stack hiện hành 06/11/2026: ReactJS + Node.js/Express theo yêu cầu người dùng và ADR-014.** Các ví dụ/công nghệ/lệnh .NET, EF, Identity, Razor hoặc IIS trong baseline bên dưới là lịch sử, không dùng làm hướng dẫn chạy hiện tại. Xem [09 — Source](09_codebase_structure.md), [24 — Setup](24_frontend_backend_setup.md). Quy tắc nghiệp vụ/bảo mật độc lập framework vẫn phải giữ.
+
 [PROPOSED] Kế hoạch cho ứng dụng web sau M6 kiểm thử; **chưa có CI/CD, artifact, server, migration hoặc deployment đã chạy**. [NOT APPLICABLE] MLOps, model registry, drift và retraining không áp dụng cho MVP.
 
 ## 1. Môi trường và trách nhiệm

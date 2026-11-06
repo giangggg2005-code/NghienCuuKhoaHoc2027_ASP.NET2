@@ -1,5 +1,7 @@
 # 03. Nghiên cứu giải pháp và tài liệu tham khảo
 
+**Stack hiện hành 06/11/2026: ReactJS + Node.js/Express theo yêu cầu người dùng và ADR-014.** Các ví dụ/công nghệ/lệnh .NET, EF, Identity, Razor hoặc IIS trong baseline bên dưới là lịch sử, không dùng làm hướng dẫn chạy hiện tại. Xem [09 — Source](09_codebase_structure.md), [24 — Setup](24_frontend_backend_setup.md). Quy tắc nghiệp vụ/bảo mật độc lập framework vẫn phải giữ.
+
 [PROPOSED] Tài liệu này giải thích lựa chọn công nghệ cho “Xây dựng hệ thống hỗ trợ quản lý và đánh giá quá trình thực hiện dự án trong học phần Project Design tại UEF”. Công nghệ không phải quy định chính thức của UEF.
 
 ## 1. Phạm vi kiểm chứng
