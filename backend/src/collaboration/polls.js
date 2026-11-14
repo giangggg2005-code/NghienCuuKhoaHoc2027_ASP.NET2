@@ -1,0 +1,367 @@
+import { Router } from "express";
+import { z } from "zod";
+import { randomUUID } from "node:crypto";
+import { groupAccess } from "../groups/access.js";
+import { ensure } from "../lib/errors.js";
+import { taskInput, insertTask, closePoll, commandHash } from "./service.js";
+const uuid = z.uuid();
+async function pollAccess(db, user, id, tx, leader = false) {
+  const poll = await db.one(
+    "SELECT *,SYSUTCDATETIME() AS now FROM dbo.polls WHERE id=@id",
+    { id },
+    tx,
+  );
+  ensure(poll, 404, "NOT_FOUND", "Không tìm thấy bình chọn.");
+  const group = await groupAccess(
+    db,
+    user,
+    poll.group_id,
+    { memberOnly: true, leader, write: leader },
+    tx,
+  );
+  return { poll, group };
+}
+async function pollView(db, user, id) {
+  const { poll, group } = await pollAccess(db, user, id);
+  const options = await db.rows(
+    "SELECT id,label,position FROM dbo.poll_options WHERE poll_id=@id ORDER BY position",
+    { id },
+  );
+  const vote = await db.rows(
+    "SELECT v.option_id AS optionId FROM dbo.poll_ballots b JOIN dbo.poll_vote_items v ON v.ballot_id=b.id WHERE b.poll_id=@id AND b.user_id=@userId",
+    { id, userId: user.id },
+  );
+  let results = poll.snapshot_json ? JSON.parse(poll.snapshot_json) : null;
+  if (poll.status === "Open" && poll.results_visibility === "Live") {
+    const rows = await db.rows(
+      "SELECT o.id,COUNT(v.ballot_id) AS votes FROM dbo.poll_options o LEFT JOIN dbo.poll_vote_items v ON v.option_id=o.id WHERE o.poll_id=@id GROUP BY o.id",
+      { id },
+    );
+    const ballots = (
+      await db.one(
+        "SELECT COUNT(*) AS count FROM dbo.poll_ballots WHERE poll_id=@id",
+        { id },
+      )
+    ).count;
+    results = {
+      ballots,
+      selections: rows.reduce((n, o) => n + o.votes, 0),
+      options: options.map((o) => ({
+        ...o,
+        votes: rows.find((v) => v.id === o.id)?.votes ?? 0,
+      })),
+    };
+  }
+  const decision = await db.one(
+    "SELECT id,option_id AS optionId,note,created_at AS createdAt FROM dbo.group_decisions WHERE poll_id=@id",
+    { id },
+  );
+  return {
+    id: poll.id,
+    groupId: poll.group_id,
+    title: poll.title,
+    description: poll.description,
+    status: poll.status,
+    opensAt: poll.opens_at,
+    closesAt: poll.closes_at,
+    multiple: poll.multiple,
+    allowChange: poll.allow_change,
+    resultsVisibility: poll.results_visibility,
+    isLeader: group.isLeader,
+    version: poll.version,
+    expired: poll.closes_at <= poll.now,
+    canVote:
+      poll.status === "Open" &&
+      poll.opens_at <= poll.now &&
+      poll.closes_at > poll.now,
+    options,
+    myVote: vote.map((v) => v.optionId),
+    results,
+    decision,
+  };
+}
+export function pollRoutes(db) {
+  const r = Router();
+  r.get("/groups/:id/polls", async (req, res) => {
+    const id = uuid.parse(req.params.id);
+    const group = await groupAccess(db, req.user, id, { memberOnly: true });
+    const items = await db.rows(
+      "SELECT id,title,status,opens_at AS opensAt,closes_at AS closesAt,multiple,version,CASE WHEN closes_at<=SYSUTCDATETIME() THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END AS expired FROM dbo.polls WHERE group_id=@id ORDER BY created_at DESC",
+      { id },
+    );
+    res.json({ items, isLeader: group.isLeader });
+  });
+  r.post("/groups/:id/polls", async (req, res) => {
+    const groupId = uuid.parse(req.params.id),
+      id = randomUUID();
+    const input = z
+      .object({
+        title: z.string().trim().min(2).max(200),
+        description: z.string().max(2000).default(""),
+        options: z.array(z.string().trim().min(1).max(500)).min(2).max(20),
+        opensAt: z.iso.datetime({ offset: true }).optional(),
+        closesAt: z.iso.datetime({ offset: true }),
+        multiple: z.boolean().default(false),
+        allowChange: z.boolean().default(false),
+        resultsVisibility: z.enum(["Live", "AfterClose"]).default("AfterClose"),
+      })
+      .strict()
+      .parse(req.body);
+    ensure(
+      new Set(input.options).size === input.options.length,
+      422,
+      "POLL_OPTIONS",
+      "Các phương án không được trùng.",
+    );
+    await db.transaction(async (tx) => {
+      await groupAccess(
+        db,
+        req.user,
+        groupId,
+        { memberOnly: true, leader: true, write: true },
+        tx,
+      );
+      const now = (await db.one("SELECT SYSUTCDATETIME() AS now", {}, tx)).now;
+      const opensAt = input.opensAt ? new Date(input.opensAt) : now,
+        closesAt = new Date(input.closesAt);
+      ensure(
+        closesAt > opensAt && closesAt > now,
+        422,
+        "POLL_DATES",
+        "Hạn bình chọn cần sau thời điểm mở và nằm trong tương lai.",
+      );
+      await db.exec(
+        "INSERT dbo.polls(id,group_id,created_by,title,description,opens_at,closes_at,multiple,allow_change,results_visibility) VALUES(@id,@groupId,@userId,@title,@description,@opensAt,@closesAt,@multiple,@allowChange,@resultsVisibility)",
+        { id, groupId, userId: req.user.id, ...input, opensAt, closesAt },
+        tx,
+      );
+      for (const [position, label] of input.options.entries())
+        await db.exec(
+          "INSERT dbo.poll_options(id,poll_id,label,position) VALUES(@optionId,@id,@label,@position)",
+          { optionId: randomUUID(), id, label, position },
+          tx,
+        );
+      await db.exec(
+        "INSERT dbo.poll_activity(poll_id,actor_id,action) VALUES(@id,@userId,'created')",
+        { id, userId: req.user.id },
+        tx,
+      );
+    });
+    res.status(201).json({ id });
+  });
+  r.get("/polls/:id", async (req, res) =>
+    res.json(await pollView(db, req.user, uuid.parse(req.params.id))),
+  );
+  r.post("/polls/:id/vote", async (req, res) => {
+    const id = uuid.parse(req.params.id),
+      input = z
+        .object({ optionIds: z.array(uuid).min(1).max(20) })
+        .strict()
+        .parse(req.body);
+    const { poll: hint } = await pollAccess(db, req.user, id);
+    await db.transaction(async (tx) => {
+      await groupAccess(
+        db,
+        req.user,
+        hint.group_id,
+        { memberOnly: true, write: true },
+        tx,
+      );
+      const poll = await db.one(
+        "SELECT *,SYSUTCDATETIME() AS now FROM dbo.polls WITH(UPDLOCK,HOLDLOCK) WHERE id=@id",
+        { id },
+        tx,
+      );
+      ensure(
+        poll.status === "Open" &&
+          poll.opens_at <= poll.now &&
+          poll.closes_at > poll.now,
+        409,
+        "POLL_CLOSED",
+        "Bình chọn đã đóng hoặc chưa đến thời gian bỏ phiếu.",
+      );
+      const ids = input.optionIds.map((v) => v.toLowerCase()).sort();
+      ensure(
+        new Set(ids).size === ids.length && (poll.multiple || ids.length === 1),
+        422,
+        "POLL_SELECTION",
+        "Số phương án lựa chọn không hợp lệ.",
+      );
+      const choices = await db.rows(
+        "SELECT id FROM dbo.poll_options WHERE poll_id=@id",
+        { id },
+        tx,
+      );
+      ensure(
+        ids.every((v) => choices.some((o) => o.id === v)),
+        422,
+        "POLL_OPTION",
+        "Phương án không thuộc bình chọn.",
+      );
+      const ballot = await db.one(
+        "SELECT id FROM dbo.poll_ballots WHERE poll_id=@id AND user_id=@userId",
+        { id, userId: req.user.id },
+        tx,
+      );
+      const old = ballot
+        ? await db.rows(
+            "SELECT option_id FROM dbo.poll_vote_items WHERE ballot_id=@ballotId ORDER BY option_id",
+            { ballotId: ballot.id },
+            tx,
+          )
+        : [];
+      if (ballot && !poll.allow_change) {
+        ensure(
+          JSON.stringify(old.map((v) => v.option_id).sort()) ===
+            JSON.stringify(ids),
+          409,
+          "VOTE_LOCKED",
+          "Bình chọn này không cho phép thay đổi phiếu.",
+        );
+        return;
+      }
+      const ballotId = ballot?.id ?? randomUUID();
+      if (ballot)
+        await db.exec(
+          "DELETE dbo.poll_vote_items WHERE ballot_id=@ballotId;UPDATE dbo.poll_ballots SET updated_at=SYSUTCDATETIME() WHERE id=@ballotId",
+          { ballotId },
+          tx,
+        );
+      else
+        await db.exec(
+          "INSERT dbo.poll_ballots(id,poll_id,user_id) VALUES(@ballotId,@id,@userId)",
+          { ballotId, id, userId: req.user.id },
+          tx,
+        );
+      for (const optionId of ids)
+        await db.exec(
+          "INSERT dbo.poll_vote_items(ballot_id,poll_id,option_id) VALUES(@ballotId,@id,@optionId)",
+          { ballotId, id, optionId },
+          tx,
+        );
+      await db.exec(
+        "INSERT dbo.poll_activity(poll_id,actor_id,action) VALUES(@id,@userId,@action)",
+        {
+          id,
+          userId: req.user.id,
+          action: ballot ? "vote.changed" : "vote.created",
+        },
+        tx,
+      );
+    });
+    req.app.locals.events?.group(hint.group_id, "poll:changed", { id });
+    res.json({ ok: true });
+  });
+  r.post("/polls/:id/close", async (req, res) => {
+    const id = uuid.parse(req.params.id),
+      input = z
+        .object({
+          reason: z
+            .string()
+            .trim()
+            .max(1000)
+            .default("Trưởng nhóm kết thúc bình chọn"),
+        })
+        .strict()
+        .parse(req.body);
+    const { poll } = await pollAccess(db, req.user, id, undefined, true);
+    const results = await closePoll(db, id, req.user, input.reason);
+    req.app.locals.events?.group(poll.group_id, "poll:changed", { id });
+    res.json({ results });
+  });
+  r.post("/polls/:id/confirm", async (req, res) => {
+    const id = uuid.parse(req.params.id),
+      input = z
+        .object({
+          optionId: uuid,
+          note: z.string().trim().max(2000).default(""),
+          tasks: z.array(taskInput).min(1).max(20),
+        })
+        .strict()
+        .parse(req.body);
+    const { poll: hint } = await pollAccess(db, req.user, id, undefined, true);
+    const result = await db.transaction(async (tx) => {
+      await groupAccess(
+        db,
+        req.user,
+        hint.group_id,
+        { memberOnly: true, leader: true, write: true },
+        tx,
+      );
+      const poll = await db.one(
+        "SELECT status,snapshot_json FROM dbo.polls WITH(UPDLOCK,HOLDLOCK) WHERE id=@id",
+        { id },
+        tx,
+      );
+      ensure(
+        poll.status === "Closed" && poll.snapshot_json,
+        409,
+        "POLL_NOT_CLOSED",
+        "Cần khóa bình chọn trước khi xác nhận.",
+      );
+      const snapshot = JSON.parse(poll.snapshot_json);
+      ensure(
+        snapshot.winners.length === 1,
+        409,
+        "POLL_TIE",
+        "Kết quả hòa hoặc chưa có phiếu. Hãy thảo luận và tạo bình chọn mới.",
+      );
+      ensure(
+        snapshot.winners[0] === input.optionId.toLowerCase(),
+        422,
+        "POLL_WINNER",
+        "Cần chọn phương án có kết quả thắng.",
+      );
+      const digest = commandHash(input);
+      const old = await db.one(
+        "SELECT id,command_hash FROM dbo.group_decisions WHERE poll_id=@id",
+        { id },
+        tx,
+      );
+      if (old) {
+        ensure(
+          old.command_hash === digest,
+          409,
+          "DECISION_EXISTS",
+          "Bình chọn đã được xác nhận với kế hoạch công việc khác.",
+        );
+        return {
+          id: old.id,
+          taskIds: (
+            await db.rows(
+              "SELECT id FROM dbo.tasks WHERE decision_id=@decisionId",
+              { decisionId: old.id },
+              tx,
+            )
+          ).map((v) => v.id),
+        };
+      }
+      const decisionId = randomUUID(),
+        taskIds = [];
+      await db.exec(
+        "INSERT dbo.group_decisions(id,poll_id,option_id,confirmed_by,note,command_hash) VALUES(@decisionId,@id,@optionId,@userId,@note,@digest)",
+        {
+          decisionId,
+          id,
+          optionId: input.optionId,
+          userId: req.user.id,
+          note: input.note,
+          digest,
+        },
+        tx,
+      );
+      for (const task of input.tasks)
+        taskIds.push(
+          await insertTask(db, tx, req.user, hint.group_id, task, decisionId),
+        );
+      await db.exec(
+        "INSERT dbo.poll_activity(poll_id,actor_id,action) VALUES(@id,@userId,'decision.confirmed')",
+        { id, userId: req.user.id },
+        tx,
+      );
+      return { id: decisionId, taskIds };
+    });
+    res.status(201).json(result);
+  });
+  return r;
+}

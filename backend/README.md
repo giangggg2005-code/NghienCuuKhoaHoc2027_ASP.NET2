@@ -1,48 +1,38 @@
-# Backend — Node.js / Express
+# Backend — Node.js / Express / SQL Server
 
-**Stack theo yêu cầu người dùng: Node.js**, JavaScript ES Modules và Express 5. Frontend giữ ReactJS. Backend hiện là nền API, chưa có database, auth/SSO hoặc endpoint nghiệp vụ.
-
-Dùng Node.js 24 (môi trường đã kiểm tra: 24.13.0). Backend có package.json và package-lock.json riêng.
+Backend JavaScript ES Modules, Node.js 24, Express 5. Gồm auth cục bộ, nhóm, survey, chuyên gia, tệp private, Socket.IO, poll/task và scheduler. Frontend ReactJS ở ../frontend; MCP ở ../tools là công cụ phát triển.
 
 Từ Git root:
 
-```powershell
+~~~powershell
 npm.cmd run setup:backend
+npm.cmd run db:setup
+npm.cmd run admin:create
 npm.cmd run dev:backend
-```
+~~~
 
-Hoặc chạy độc lập trong backend/:
+db:setup áp dụng migration vào **ProjectDesign2027_Dev** và **ProjectDesign2027_Test**, không xóa DB khác. Cần SQL Server và ODBC Driver 17 với Windows integrated authentication. Không tự seed account Dev; admin:create nhận tên/email/mật khẩu thật trong terminal và không có mật khẩu mặc định.
 
-```powershell
-npm.cmd ci
-npm.cmd run dev
-```
+Cấu hình mẫu: [.env.example](.env.example). Secrets nằm trong .env được Git ignore; private files ở storage/ được Git ignore. Chỉ file Clean sau quét Defender mới tải/đính kèm được.
 
-dev dùng Node watch để tự khởi động lại khi source đổi. npm start chạy không watch. File [.env.example](.env.example) là mẫu; có thể chép thành .env (Git bỏ qua). Mặc định chỉ lắng nghe 127.0.0.1:5080.
-
-| Thành phần | Trách nhiệm |
+| Đường dẫn | Chức năng |
 |---|---|
-| src/server.js | Khởi chạy server và dừng tiến trình |
-| src/app.js | Ghép middleware và route; factory dùng được trong HTTP test |
-| src/config.js | Đọc HOST, PORT và CORS_ALLOWED_ORIGINS |
-| src/routes | Route theo chức năng; hiện có system status |
-| src/middleware | Chuẩn hóa lỗi ProblemDetails, không lộ parser message/stack |
-| test | Kiểm thử HTTP bằng node:test, dùng cổng tạm |
-| scripts | Kiểm tra cú pháp JavaScript |
+| src/auth, db | scrypt, SQL session/CSRF, kết nối parameterized, transaction |
+| src/groups, surveys, experts | Membership/enrollment, biểu mẫu/aggregate, góp ý/lịch |
+| src/collaboration, jobs | Chat/Socket, vote/snapshot, decision/task, deadline worker |
+| src/files | Quarantine/scan, private ACL/download |
+| src/platform, middleware | Ghép router, admin/notification, ProblemDetails |
+| migrations | SQL 001–004 + checksum registry |
+| scripts | Configure/migrate, admin CLI, syntax check |
+| test | Foundation HTTP và luồng SQL/HTTP/Socket thật |
 
-| Endpoint hiện có | Kết quả |
-|---|---|
-| GET http://127.0.0.1:5080/health | HTTP 200 Healthy; kiểm tiến trình, chưa kiểm DB |
-| GET http://127.0.0.1:5080/api/v1/system/status | Giữ contract service=ProjectDesign.Api, stage=foundation; auth/DB false |
-| Endpoint chưa triển khai, gồm /api/v1/me | HTTP 404 ProblemDetails; không trả mock user |
+API gốc **/api/v1**, auth cookie + X-CSRF-Token. /health chỉ kiểm process. /api/v1/system/status trả stage=enhancement khi DB bật; khi DB tắt giữ contract foundation cũ.
 
-Frontend Vite proxy /api tới cổng 5080. CORS development chỉ cho localhost/127.0.0.1:5173; production mặc định không mở origin, không bật credentials. Chưa có cookie/session, CSRF hoặc authorization nghiệp vụ. Cần cấu hình TLS/reverse proxy và kiểm quyền trước khi dùng dữ liệu thật.
-
-```powershell
-npm.cmd run build:backend
+~~~powershell
 npm.cmd run check:backend
-```
+npm.cmd run test:integration
+~~~
 
-Backend viết JavaScript chạy trực tiếp; build kiểm cú pháp, không sinh bản biên dịch. check chạy kiểm cú pháp và HTTP tests: health/status, 404, JSON sai/quá lớn, CORS và cấu hình an toàn. Không tạo DB hoặc tài khoản mặc định.
+8 test foundation; 29 test hồi quy/tích hợp. Integration assert DB_NAME=ProjectDesign2027_Test, fixture không ghi vào Dev. npm start chạy server không watch; npm run dev dùng watch. Build kiểm cú pháp JavaScript.
 
-Nguồn: [Express API](https://expressjs.com/en/5x/api/), [CORS middleware](https://expressjs.com/en/resources/middleware/cors.html), [Node.js 24 test runner](https://nodejs.org/docs/latest-v24.x/api/test.html). Hợp đồng nghiệp vụ ở [docs/13](../docs/13_api_and_interface_contracts.md); stack mới theo ADR-014.
+[Hướng dẫn đầy đủ, API/RBAC và bằng chứng](../docs/28_enhancement_implementation_and_operations.md). Production/SSO chưa triển khai.

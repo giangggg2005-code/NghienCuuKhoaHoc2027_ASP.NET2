@@ -1,5 +1,7 @@
 # 11. Chiến lược và bộ ca kiểm thử
 
+> **Cập nhật 14/11/2026:** Đã chạy 8 test foundation, 29 test tích hợp/hồi quy và browser desktop/mobile cho phân hệ nâng cấp. Kết quả có phạm vi local, không thay UAT/kiểm tải production. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
+
 **Stack hiện hành 06/11/2026: ReactJS + Node.js/Express theo yêu cầu người dùng và ADR-014.** Các ví dụ/công nghệ/lệnh .NET, EF, Identity, Razor hoặc IIS trong baseline bên dưới là lịch sử, không dùng làm hướng dẫn chạy hiện tại. Xem [09 — Source](09_codebase_structure.md), [24 — Setup](24_frontend_backend_setup.md). Quy tắc nghiệp vụ/bảo mật độc lập framework vẫn phải giữ.
 
 [PROPOSED] Đây là đặc tả kiểm thử để phát triển và nghiệm thu, **chưa thực thi bất kỳ test phần mềm nào**. TC-001–TC-040 ghép đôi với FR-001–FR-020; TC-037–TC-040 thuộc giai đoạn sau. Trạng thái thực thi ban đầu của toàn bộ ca là **NOT STARTED**. Định nghĩa yêu cầu tại [01](01_requirements.md), hợp đồng tại [13](13_api_and_interface_contracts.md), phép tính chuẩn tại [05](05_ai_model_design.md).
@@ -120,3 +122,12 @@ Severity: Critical = truy cập trái phép/lộ điểm hoặc mất dữ liệ
 ## 7. Trạng thái hiện tại
 
 Đã thiết kế kế hoạch và 56 ca kiểm thử trong tài liệu này. **Chưa chạy unit/integration/E2E/security/performance/UAT, chưa restore hoặc deployment.** Việc kiểm tra file/link/ID của bộ hồ sơ là kiểm tra tài liệu, không thay kết quả kiểm thử phần mềm. Theo dõi tại [17](17_project_readiness_checklist.md).
+## Kết quả nâng cấp local — 14/11/2026
+
+- npm run build và check: React typecheck/build, backend syntax và 8 HTTP foundation tests.
+- npm run test:integration: 29/29 ca trong [flows.test.js](../backend/test/integration/flows.test.js); assert DB_NAME=ProjectDesign2027_Test, không truncate/reset Dev. SQL/HTTP/Socket/Defender thật; có một ca validation thuần cho option ID và calendar date.
+- MCP smoke: 11 tool, 2 prompt, 55 resource; review 49 file, 0 error/0 warning.
+- Browser Playwright CLI: hai user chat realtime và search/context; survey public/CSV; poll → decision/task → review; private expert draft/final; admin role/category/enrollment; desktop và mobile 390×844.
+- Hồi quy thêm: command đồng thời trả một task; hai progress cùng version nhận 200/409; revoke member/enrollment chặn quyền; video đổi lịch cùng request và chặn overlap request khác; file draft chuyên gia không thể tải trước khi final.
+
+[28 — Bằng chứng và cách chạy lại](28_enhancement_implementation_and_operations.md). Đây không phải kết quả UAT đại diện sinh viên UEF, kiểm tải, security audit độc lập hay kiểm chứng production.

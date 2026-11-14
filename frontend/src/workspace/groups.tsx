@@ -1,0 +1,331 @@
+import { useState } from "react";
+import {
+  Link,
+  NavLink,
+  Route,
+  Routes,
+  useNavigate,
+  useParams,
+} from "react-router-dom";
+import { api, type Course, type Group } from "../adapters/platform";
+import { Button, Card, LinkButton, PageHeader } from "../ui";
+import {
+  ActionForm,
+  Command,
+  Empty,
+  Field,
+  Load,
+  State,
+  text,
+  useData,
+  when,
+} from "./shared";
+import { useLiveUser } from "./Workspace";
+import { Chat } from "./chat";
+import { GroupPolls } from "./polls";
+import { GroupTasks } from "./tasks";
+export function Groups() {
+  const groups = useData<{ items: Group[] }>("/groups?pageSize=100"),
+    courses = useData<{ items: Course[] }>("/courses"),
+    invites = useData<{
+      items: {
+        id: string;
+        name: string;
+        expiresAt: string;
+        courseCode: string;
+      }[];
+    }>("/group-invitations"),
+    navigate = useNavigate(),
+    user = useLiveUser();
+  const reload = () => {
+    groups.reload();
+    invites.reload();
+  };
+  return (
+    <>
+      <PageHeader
+        title="Nhóm dự án"
+        subtitle="Chat, bình chọn và nhiệm vụ dùng chung nhóm Project Design. Nhóm chính thức có 3–5 thành viên."
+      />
+      <Card title="Lời mời tham gia">
+        <Load state={invites}>
+          {(d) =>
+            d.items.length ? (
+              <ul className="live-list">
+                {d.items.map((i) => (
+                  <li key={i.id}>
+                    <strong>
+                      {i.name} · {i.courseCode}
+                    </strong>
+                    <small>Hiệu lực đến {when(i.expiresAt)}</small>
+                    <div className="live-row">
+                      <Command
+                        label="Tham gia"
+                        variant="primary"
+                        run={() =>
+                          api("/group-invitations/" + i.id + "/accept", "POST")
+                        }
+                        onDone={reload}
+                      />
+                      <Command
+                        label="Từ chối"
+                        confirm="Từ chối lời mời tham gia nhóm này?"
+                        run={() =>
+                          api("/group-invitations/" + i.id + "/decline", "POST")
+                        }
+                        onDone={reload}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty>Không có lời mời mới.</Empty>
+            )
+          }
+        </Load>
+      </Card>
+      <Load state={groups}>
+        {(d) =>
+          d.items.length ? (
+            <div className="live-grid">
+              {d.items.map((g) => (
+                <Card
+                  key={g.id}
+                  title={<Link to={"/lam-viec/nhom/" + g.id}>{g.name}</Link>}
+                >
+                  <State value={g.status} />
+                  <p>{g.courseCode}</p>
+                  <p>{g.description}</p>
+                  <LinkButton to={"/lam-viec/nhom/" + g.id} variant="secondary">
+                    Mở nhóm dự án
+                  </LinkButton>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <Empty>
+              Bạn chưa có nhóm. Cần được quản trị viên ghi danh học phần trước
+              khi tạo hoặc tham gia nhóm.
+            </Empty>
+          )
+        }
+      </Load>
+      {user.roles.includes("student") && (
+        <Card title="Tạo nhóm dự án">
+          <ActionForm
+            submit="Tạo nhóm nháp"
+            onSubmit={async (f) => {
+              const r = await api<{ id: string }>("/groups", "POST", {
+                courseId: text(f, "courseId"),
+                name: text(f, "name"),
+                description: text(f, "description"),
+              });
+              navigate("/lam-viec/nhom/" + r.id);
+            }}
+          >
+            <Field label="Học phần">
+              <select aria-label="Học phần" name="courseId" required>
+                <option value="">Chọn học phần đã ghi danh</option>
+                {courses.data?.items.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.code} · {c.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Tên nhóm">
+              <input
+                aria-label="Tên nhóm"
+                name="name"
+                required
+                minLength={2}
+                maxLength={120}
+              />
+            </Field>
+            <Field label="Mô tả nhóm">
+              <textarea
+                aria-label="Mô tả nhóm"
+                name="description"
+                maxLength={2000}
+              />
+            </Field>
+          </ActionForm>
+        </Card>
+      )}
+    </>
+  );
+}
+export function GroupWorkspace() {
+  const { id } = useParams(),
+    state = useData<Group>("/groups/" + id);
+  return (
+    <Load state={state}>
+      {(g) => (
+        <>
+          <PageHeader
+            title={g.name}
+            subtitle={g.description}
+            status={<State value={g.status} />}
+          />
+          <nav className="live-tabs" aria-label="Khu vực nhóm">
+            <NavLink end to={"/lam-viec/nhom/" + g.id}>
+              Thành viên
+            </NavLink>
+            {g.isMember && (
+              <>
+                <NavLink to={"/lam-viec/nhom/" + g.id + "/chat"}>
+                  Trò chuyện
+                </NavLink>
+                <NavLink to={"/lam-viec/nhom/" + g.id + "/binh-chon"}>
+                  Bình chọn
+                </NavLink>
+              </>
+            )}
+            <NavLink to={"/lam-viec/nhom/" + g.id + "/nhiem-vu"}>
+              Nhiệm vụ
+            </NavLink>
+          </nav>
+          <Routes>
+            <Route
+              index
+              element={<Members group={g} reload={state.reload} />}
+            />
+            <Route
+              path="chat"
+              element={
+                g.isMember ? (
+                  <Chat group={g} />
+                ) : (
+                  <Empty>Chỉ thành viên được vào chat nhóm.</Empty>
+                )
+              }
+            />
+            <Route
+              path="binh-chon"
+              element={g.isMember ? <GroupPolls group={g} /> : <Empty />}
+            />
+            <Route path="nhiem-vu" element={<GroupTasks group={g} />} />
+          </Routes>
+        </>
+      )}
+    </Load>
+  );
+}
+function Members({ group: g, reload }: { group: Group; reload: () => void }) {
+  const user = useLiveUser(),
+    navigate = useNavigate(),
+    [edit, setEdit] = useState(false),
+    active = g.status !== "Archived";
+  return (
+    <>
+      <Card title={"Thành viên · " + g.members.length + "/5"}>
+        <ul className="live-list">
+          {g.members.map((m) => (
+            <li key={m.id}>
+              <strong>{m.name}</strong> {m.isLeader ? "· Trưởng nhóm" : ""}
+              {!m.isLeader && active && (g.isLeader || m.id === user.id) && (
+                <Command
+                  label={m.id === user.id ? "Rời nhóm" : "Xóa thành viên"}
+                  variant="danger"
+                  confirm="Thao tác yêu cầu nhóm giữ đủ thành viên và bàn giao hết nhiệm vụ còn mở."
+                  run={() =>
+                    api("/groups/" + g.id + "/members/" + m.id, "DELETE")
+                  }
+                  onDone={() =>
+                    m.id === user.id ? navigate("/lam-viec/nhom") : reload()
+                  }
+                />
+              )}
+            </li>
+          ))}
+        </ul>
+        {g.isTeacher && g.status === "Draft" && (
+          <Command
+            label="Duyệt nhóm chính thức"
+            variant="primary"
+            confirm="Xác nhận nhóm có 3–5 thành viên và được duyệt tham gia học phần?"
+            run={() => api("/groups/" + g.id + "/activate", "POST")}
+            onDone={reload}
+          />
+        )}
+      </Card>
+      {g.isLeader && active && (
+        <>
+          <Card title="Mời sinh viên cùng học phần">
+            <ActionForm
+              submit="Gửi lời mời"
+              onSubmit={(f) =>
+                api("/groups/" + g.id + "/invitations", "POST", {
+                  email: text(f, "email"),
+                })
+              }
+            >
+              <Field label="Email sinh viên">
+                <input
+                  aria-label="Email sinh viên"
+                  name="email"
+                  type="email"
+                  required
+                />
+              </Field>
+            </ActionForm>
+          </Card>
+          <Card title="Thông tin và trưởng nhóm">
+            <Button variant="secondary" onClick={() => setEdit((x) => !x)}>
+              {edit ? "Đóng chỉnh sửa" : "Chỉnh sửa nhóm"}
+            </Button>
+            {edit && (
+              <ActionForm
+                submit="Lưu thông tin nhóm"
+                onSubmit={(f) =>
+                  api("/groups/" + g.id, "PATCH", {
+                    name: text(f, "name"),
+                    description: text(f, "description"),
+                    leaderId: text(f, "leaderId"),
+                  })
+                }
+                onDone={reload}
+              >
+                <Field label="Tên nhóm mới">
+                  <input
+                    aria-label="Tên nhóm mới"
+                    name="name"
+                    required
+                    minLength={2}
+                    maxLength={120}
+                    defaultValue={g.name}
+                  />
+                </Field>
+                <Field label="Mô tả nhóm mới">
+                  <textarea
+                    aria-label="Mô tả nhóm mới"
+                    name="description"
+                    maxLength={2000}
+                    defaultValue={g.description}
+                  />
+                </Field>
+                <Field
+                  label="Trưởng nhóm"
+                  hint="Chuyển vai trò sẽ trao quyền giao và duyệt nhiệm vụ cho thành viên được chọn."
+                >
+                  <select
+                    aria-label="Trưởng nhóm"
+                    name="leaderId"
+                    defaultValue={g.members.find((m) => m.isLeader)?.id}
+                  >
+                    {g.members.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              </ActionForm>
+            )}
+          </Card>
+        </>
+      )}
+    </>
+  );
+}

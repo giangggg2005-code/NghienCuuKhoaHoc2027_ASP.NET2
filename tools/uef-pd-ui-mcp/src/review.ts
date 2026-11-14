@@ -219,9 +219,9 @@ const RULES: Rule[] = [
     check: (ctx) => {
       if (ctx.isCss) return [];
       const out = jsxTags(ctx.code, "select")
-        .filter((t) => /status|state|trạng thái|trang_?thai/i.test(t.text + ctx.code.slice(t.end, t.end + 400)))
+        .filter((t) => !hasAttr(t.text, "data-filter") && /status|state|trạng thái|trang_?thai/i.test(t.text.replace(/\sdisabled\s*=\s*\{[^}]*\}/g, "")))
         .map((t) => t.start);
-      return [...out, ...byLine(ctx, /set\w*Status\(\s*e\.target\.value/)];
+      return out;
     }
   },
   {

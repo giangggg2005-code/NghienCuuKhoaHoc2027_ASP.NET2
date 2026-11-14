@@ -10,7 +10,8 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       strictPort: true,
       proxy: {
-        "/api": { target: env.API_PROXY_TARGET || "http://127.0.0.1:5080", changeOrigin: true }
+        "/api": { target: env.API_PROXY_TARGET || "http://127.0.0.1:5080", changeOrigin: true },
+        "/socket.io": { target: env.API_PROXY_TARGET || "http://127.0.0.1:5080", ws: true, changeOrigin: false }
       }
     }
   };

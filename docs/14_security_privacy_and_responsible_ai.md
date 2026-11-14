@@ -1,5 +1,7 @@
 # 14. Bảo mật, quyền riêng tư và ranh giới dữ liệu
 
+> **Cập nhật 14/11/2026:** Đã thực thi server RBAC + ownership/enrollment, anonymous aggregate-only, file private Clean, version/idempotency và audit ở module nâng cấp. Không suy từ đây rằng đã audit bảo mật/production toàn hệ thống. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
+
 **Stack hiện hành 06/11/2026: ReactJS + Node.js/Express theo yêu cầu người dùng và ADR-014.** Các ví dụ/công nghệ/lệnh .NET, EF, Identity, Razor hoặc IIS trong baseline bên dưới là lịch sử, không dùng làm hướng dẫn chạy hiện tại. Xem [09 — Source](09_codebase_structure.md), [24 — Setup](24_frontend_backend_setup.md). Quy tắc nghiệp vụ/bảo mật độc lập framework vẫn phải giữ.
 
 [PROPOSED] Thiết kế áp dụng cho hệ thống web quản lý Project Design; chưa kiểm chứng bằng phần mềm chạy thật. [SOURCE] Sinh viên, giảng viên và người được mời khảo sát tham gia quy trình; nguồn không quy định chi tiết mô hình quyền, mức ẩn danh hoặc chính sách lưu trữ. Tất cả các quyết định dưới đây cần xác nhận trước pilot.

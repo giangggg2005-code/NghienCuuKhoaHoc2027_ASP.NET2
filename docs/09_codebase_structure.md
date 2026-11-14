@@ -1,5 +1,7 @@
 # 09. Cấu trúc codebase
 
+> **Cập nhật 14/11/2026:** Cấu trúc thực tế frontend/, backend/, tools/; module nâng cấp và migration xem docs/28. Không scaffold solution .NET theo cây lịch sử. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
+
 Cập nhật **06/11/2026**: người dùng chốt **ReactJS cho frontend và Node.js cho backend**. Nền backend ASP.NET đã được thay bằng Node.js/Express; source React hiện có được giữ nguyên. Xem ADR-014 trong [sổ quyết định](16_architecture_decision_records.md).
 
 ## 1. Cây hiện tại

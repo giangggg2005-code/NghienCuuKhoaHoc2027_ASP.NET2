@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import {lazy,Suspense,type ReactNode} from "react";
+const Workspace=lazy(()=>import("./workspace/Workspace").then(m=>({default:m.Workspace})));
+const PublicSurvey=lazy(()=>import("./workspace/surveys").then(m=>({default:m.PublicSurvey})));
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { adapter } from "./adapters";
 import type { Role } from "./domain/types";
@@ -55,7 +57,9 @@ function ViewerBoundary({ roles, children }: { roles?: Role[]; children?: ReactN
 export function App() {
   return (
     <Routes>
-      <Route path={ROUTES.home} element={<ViewerBoundary />} />
+      <Route path={ROUTES.home} element={<Navigate to="/lam-viec" replace />} />
+      <Route path="/lam-viec/*" element={<Suspense fallback={<Skeleton/>}><Workspace /></Suspense>} />
+      <Route path="/khao-sat-cong-khai/:slug" element={<Suspense fallback={<Skeleton/>}><PublicSurvey /></Suspense>} />
       <Route path={ROUTES.gallery} element={adapter.isDemo ? <Home /> : <Navigate to={ROUTES.home} replace />} />
       <Route path={ROUTES.login} element={<Login />} />
       <Route path={ROUTES.states} element={adapter.isDemo ? <StatesGallery /> : <Navigate to={ROUTES.home} replace />} />

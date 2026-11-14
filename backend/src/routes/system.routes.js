@@ -1,11 +1,10 @@
 import { Router } from "express";
-
 export const systemRouter = Router();
-systemRouter.get("/status", (_req, res) => {
+systemRouter.get("/status", (req, res) =>
   res.json({
     service: "ProjectDesign.Api",
-    stage: "foundation",
-    authenticationConfigured: false,
-    databaseConfigured: false
-  });
-});
+    stage: req.app.locals.database ? "enhancement" : "foundation",
+    authenticationConfigured: Boolean(req.app.locals.database),
+    databaseConfigured: Boolean(req.app.locals.database),
+  }),
+);

@@ -1,0 +1,265 @@
+.live-stack,
+.live-form,
+.live-form fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.live-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.live-form > .pd-btn {
+  align-self: flex-start;
+}
+.live-field {
+  min-width: 0;
+}
+.live-control
+  > input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.live-control > select,
+.live-control > textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--pd-border);
+  border-radius: 10px;
+  background: var(--pd-surface);
+  color: var(--pd-ink);
+  padding: 11px 12px;
+  font: inherit;
+  min-height: 44px;
+}
+.live-control > textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+.live-control {
+  min-width: 0;
+}
+.live-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+}
+.live-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.live-toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.live-toolbar .pd-field {
+  flex: 1;
+  min-width: 150px;
+}
+.live-empty {
+  padding: 24px;
+  color: var(--pd-ink-3);
+  text-align: center;
+  border: 1px dashed var(--pd-border);
+  border-radius: 12px;
+}
+.live-error {
+  padding: 12px;
+  background: var(--pd-danger-soft);
+  color: var(--pd-danger);
+  border-radius: 8px;
+  white-space: pre-wrap;
+}
+.live-success {
+  color: var(--pd-success);
+}
+.live-auth {
+  max-width: 560px;
+  margin: 5vh auto;
+  padding: 20px;
+}
+.live-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.live-list > li {
+  padding: 16px;
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+  min-width: 0;
+}
+.live-list h3 {
+  margin: 0 0 8px;
+}
+.live-list p {
+  margin: 8px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.live-list small,
+.live-history small {
+  display: block;
+  color: var(--pd-ink-3);
+}
+.live-pager {
+  margin-top: 18px;
+}
+.live-form input:focus-visible,
+.live-form select:focus-visible,
+.live-form textarea:focus-visible {
+  outline: 3px solid var(--pd-focus);
+  outline-offset: 2px;
+}
+.live-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+.live-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--pd-primary);
+}
+.live-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.live-question {
+  padding: 20px;
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.live-history {
+  padding-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.live-files {
+  padding-left: 22px;
+}
+.live-thumb {
+  display: block;
+  max-width: 200px;
+  max-height: 160px;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+.live-avatar {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.live-chat {
+  max-height: 560px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+}
+.live-message {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--pd-surface-2);
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 100px;
+}
+.live-message--mine {
+  border-left: 3px solid var(--pd-primary);
+}
+.live-message:target,
+.live-message--focus {
+  outline: 3px solid var(--pd-focus);
+}
+.live-message p {
+  white-space: pre-wrap;
+}
+.live-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.live-tabs a {
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--pd-surface-2);
+  text-decoration: none;
+  font-weight: 600;
+}
+.live-tabs a[aria-current="page"] {
+  background: var(--pd-primary);
+  color: var(--pd-surface);
+}
+.live-subtle {
+  color: var(--pd-ink-3);
+  font-size: 14px;
+}
+.live-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.live-public {
+  max-width: 800px;
+  margin: 32px auto;
+  padding: 16px;
+}
+.live-stat {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--pd-primary);
+}
+.live-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.live-linkbox {
+  overflow-wrap: anywhere;
+  padding: 12px;
+  background: var(--pd-surface-2);
+  border-radius: 8px;
+}
+.live-note {
+  padding: 16px;
+  border-left: 3px solid var(--pd-primary);
+  background: var(--pd-surface-2);
+  border-radius: 6px;
+}
+@media (max-width: 600px) {
+  .live-auth {
+    margin: 12px auto;
+  }
+  .live-question {
+    padding: 14px;
+  }
+  .live-tabs a {
+    flex: 1;
+    text-align: center;
+  }
+  .live-toolbar {
+    align-items: stretch;
+  }
+  .live-toolbar > .pd-btn {
+    width: 100%;
+  }
+}
+
+.live-stack .pd-card > p {
+  margin: 0;
+}
+.live-stack .pd-card > h3 {
+  margin: 8px 0 0;
+}

@@ -1,5 +1,9 @@
 # 00 — Tổng quan dự án
 
+> **Cập nhật 14/11/2026:** Workspace React/Node đã có auth cục bộ, SQL Server dev/test, khảo sát, chuyên gia và cộng tác nhóm. Các mô hình chấm điểm học phần cũ vẫn là thiết kế. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
+
+**Yêu cầu nâng cấp 14/11/2026:** đã lưu form tại [25](25_enhancement_request.md); hiện trạng và kế hoạch tại [26](26_enhancement_audit_and_implementation_plan.md). Đã audit baseline; database, authentication và quyền raw-response đang chờ chốt theo mục 12 của form. Chưa triển khai hoặc nghiệm thu các phân hệ mới.
+
 > Phiên bản thiết kế: 0.1, ngày 02/11/2026. Trạng thái: **DRAFT — NEEDS CONFIRMATION**. Bộ hồ sơ chỉ mô tả thiết kế; chưa có ứng dụng, cơ sở dữ liệu, kiểm thử ứng dụng hay triển khai.
 
 ## 1. Đề tài và mục tiêu

@@ -1,5 +1,9 @@
 # 22 — Bối cảnh dự án và cách chọn skill
 
+> **Cập nhật 14/11/2026:** Nguồn trạng thái mới nhất là docs/28. Các quyết định SQL Server dev/test, local auth, admin cấp expert, anonymous aggregate-only và nhóm Project Design đã được chủ dự án xác nhận. Giữ skill Playwright/MCP cho UI thật, kiểm DB/ACL cho backend. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
+
+**Yêu cầu nâng cấp 14/11/2026:** đã lưu form tại [25](25_enhancement_request.md); hiện trạng và kế hoạch tại [26](26_enhancement_audit_and_implementation_plan.md). Đã audit baseline; database, authentication và quyền raw-response đang chờ chốt theo mục 12 của form. Chưa triển khai hoặc nghiệm thu các phân hệ mới.
+
 Lần đọc lại: **05/11/2026**, Asia/Saigon. Đây là bản nhớ trong repository cho các yêu cầu tiếp theo; không phải phê duyệt nghiệp vụ, kết quả chạy phần mềm hoặc cam kết mọi cuộc trò chuyện đều đã nạp file này.
 
 [AGENTS.md](../AGENTS.md) là hướng dẫn ngắn tại Git root. Khi tiếp tục, dùng bản nhớ này để định hướng rồi kiểm tra code/tài liệu thực tế; yêu cầu mới và dữ liệu mới có thể thay đổi baseline dưới đây.

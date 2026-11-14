@@ -1,0 +1,96 @@
+import { Router } from "express";
+import { z } from "zod";
+import { randomUUID } from "node:crypto";
+import { hashPassword, verifyPassword } from "../lib/passwords.js";
+import { ensure } from "../lib/errors.js";
+import { getUser, audit } from "../lib/repository.js";
+import { csrf, sessionToken, rateLimit, authenticated } from "./session.js";
+const account = z.object({
+  email: z
+    .email()
+    .max(320)
+    .transform((v) => v.trim().toLowerCase()),
+  password: z.string().min(12).max(128),
+});
+const registration = account
+  .extend({ name: z.string().trim().min(2).max(120) })
+  .strict();
+const regenerate = (req) => {
+  req.app.locals.events?.disconnectSession(req.sessionID);
+  return new Promise((resolve, reject) =>
+    req.session.regenerate((e) => (e ? reject(e) : resolve())),
+  );
+};
+const save = (req) =>
+  new Promise((resolve, reject) =>
+    req.session.save((e) => (e ? reject(e) : resolve())),
+  );
+export function authRoutes(db) {
+  const router = Router();
+  router.get("/csrf", (req, res) => {
+    res.set("Cache-Control", "no-store");
+    res.json({ csrfToken: sessionToken(req) });
+  });
+  router.post("/register", rateLimit({ limit: 15 }), csrf, async (req, res) => {
+    const input = registration.parse(req.body),
+      id = randomUUID(),
+      passwordHash = await hashPassword(input.password);
+    await db.transaction(async (tx) => {
+      ensure(
+        !(await db.one(
+          "SELECT id FROM dbo.users WHERE normalized_email=@email",
+          { email: input.email },
+          tx,
+        )),
+        409,
+        "ACCOUNT_CONFLICT",
+        "Không thể tạo tài khoản với thông tin này.",
+      );
+      await db.exec(
+        "INSERT dbo.users(id,email,normalized_email,display_name,password_hash) VALUES(@id,@email,@email,@name,@hash)",
+        { id, email: input.email, name: input.name, hash: passwordHash },
+        tx,
+      );
+      await db.exec(
+        "INSERT dbo.user_roles(user_id,role) VALUES(@id,'student')",
+        { id },
+        tx,
+      );
+      await audit(db, tx, id, "account.register", "user", id);
+    });
+    await regenerate(req);
+    req.session.userId = id;
+    const token = sessionToken(req);
+    await save(req);
+    res.status(201).json({ user: await getUser(db, id), csrfToken: token });
+  });
+  router.post("/login", rateLimit({ limit: 30 }), csrf, async (req, res) => {
+    const input = account.strict().parse(req.body);
+    const user = await db.one(
+      "SELECT id,password_hash,active FROM dbo.users WHERE normalized_email=@email",
+      { email: input.email },
+    );
+    const valid = await verifyPassword(input.password, user?.password_hash);
+    ensure(
+      valid && user?.active,
+      401,
+      "INVALID_CREDENTIALS",
+      "Email hoặc mật khẩu không đúng.",
+    );
+    await regenerate(req);
+    req.session.userId = user.id;
+    const token = sessionToken(req);
+    await save(req);
+    res.json({ user: await getUser(db, user.id), csrfToken: token });
+  });
+  router.post("/logout", csrf, (req, res, next) =>
+    req.session.destroy((error) => {
+      if (error) return next(error);
+      req.app.locals.events?.disconnectSession(req.sessionID);
+      res.clearCookie("pd.sid", { httpOnly: true, sameSite: "lax" });
+      res.status(204).end();
+    }),
+  );
+  router.get("/me", authenticated(db), (req, res) => res.json(req.user));
+  return router;
+}

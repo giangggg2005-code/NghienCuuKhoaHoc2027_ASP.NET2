@@ -2,7 +2,7 @@
 
 **Xây dựng hệ thống hỗ trợ quản lý và đánh giá quá trình thực hiện dự án trong học phần Project Design tại UEF**
 
-Bản thiết kế ngày **02/11/2026**, trạng thái **[PROPOSED] / [NEEDS CONFIRMATION]**. Bộ hồ sơ thiết kế là baseline để phát triển. Source hiện tách frontend/, backend/ và tools/; backend mới ở mức nền API, chưa có database/migration, auth hoặc triển khai production.
+Bản thiết kế ngày **02/11/2026**, trạng thái **[PROPOSED] / [NEEDS CONFIRMATION]**. Bộ hồ sơ thiết kế là baseline để phát triển. Source tách React frontend/, Node.js backend/ và tools/. Bản nâng cấp 14/11/2026 đã có SQL Server dev/test, auth cục bộ, survey, chuyên gia và cộng tác nhóm; chưa triển khai production.
 
 Nguồn nghiệp vụ hiện có là phần chép lại đề bài trong [file hướng dẫn gốc](docs/Codex_Prompt_Tai_Lieu_Project_Design_UEF.md). Không có ảnh gốc và master prompt riêng trong workspace. Các quy định vận hành, công thức điểm, công nghệ và chỉ tiêu chất lượng dưới đây là đề xuất, chưa phải quy định chính thức của UEF.
 
@@ -22,6 +22,12 @@ Nguồn nghiệp vụ hiện có là phần chép lại đề bài trong [file h
 # Cài dependency theo lockfile của từng phần
 npm.cmd run setup
 
+# SQL Server + ODBC Driver 17 trên máy; tạo đúng DB Dev/Test
+npm.cmd run db:setup
+
+# Nhập tên/email/mật khẩu thật để tạo admin đầu tiên
+npm.cmd run admin:create
+
 # Terminal 1
 npm.cmd run dev:backend
 
@@ -31,11 +37,13 @@ npm.cmd run dev:frontend
 
 Frontend: http://127.0.0.1:5173/; thư viện màn mẫu ở /thu-vien-giao-dien. Backend: http://127.0.0.1:5080/health. Khi hai phần cùng chạy, http://127.0.0.1:5173/api/v1/system/status kiểm tra proxy frontend → backend.
 
-Frontend giữ giao diện UI kit và nhãn **Dữ liệu demo**. Backend mới có nền API với health/system status; Database, auth/SSO và endpoint nghiệp vụ chưa triển khai. MCP là công cụ phát triển riêng, không phải backend. Cần mở lại Codex tại Git root sau khi đổi cấu trúc để nạp config MCP mới.
+Workspace thật ở **/lam-viec**, mặc định mở từ /. Khảo sát công khai ở /khao-sat-cong-khai/:slug. Gallery và route UI kit cũ giữ nhãn **Dữ liệu demo**. Backend có auth cục bộ, SQL Server, survey, chuyên gia, chat/poll/task, file private và notification; SSO chưa nối. MCP là công cụ phát triển riêng. [28 — Triển khai và vận hành nâng cấp](docs/28_enhancement_implementation_and_operations.md) có API/RBAC, setup và bằng chứng kiểm tra.
 
 ```powershell
 npm.cmd run build
 npm.cmd run check
+# Cần SQL Test đã migrate; không ghi vào Dev
+npm.cmd run test:integration
 ```
 
 Có các lệnh setup:frontend/backend/mcp, build:frontend/backend/mcp và check:frontend/backend/mcp để chạy độc lập. Hướng dẫn: [24 — Frontend/backend](docs/24_frontend_backend_setup.md); bằng chứng UI: [23 — UI/MCP](docs/23_ui_setup_and_validation.md).
@@ -74,12 +82,16 @@ Tài liệu bổ trợ: [câu hỏi cần xác nhận](docs/20_open_questions.md
 
 ## Phương án kỹ thuật và phạm vi
 
-Backend hiện dùng modular monolith Node.js/Express và frontend ReactJS theo ADR-014. Phương án ASP.NET/EF/Identity/Razor trong tài liệu baseline là lịch sử; database/ORM/auth chưa triển khai. Phiên bản patch/package và license môi trường production phải chốt theo 03, 08 và 16.
+Backend hiện dùng modular monolith Node.js/Express và frontend ReactJS theo ADR-014. Phương án ASP.NET/EF/Identity/Razor trong tài liệu baseline là lịch sử; SQL Server và auth cục bộ đã triển khai trong bản nâng cấp; các module chấm điểm học phần vẫn là baseline thiết kế. Phiên bản patch/package và license môi trường production phải chốt theo 03, 08 và 16.
 
-MVP bao phủ tài khoản/học phần, đề tài/nhóm, kế hoạch/nhiệm vụ, báo cáo/phản hồi, minh chứng riêng tư, rubric/đóng góp, khảo sát và dashboard. Audit và khả năng phục hồi là đề xuất nền tảng để vận hành MVP. Thông báo tự động và xuất CSV/Excel/PDF là giai đoạn sau; AI không thuộc MVP.
+MVP bao phủ tài khoản/học phần, đề tài/nhóm, kế hoạch/nhiệm vụ, báo cáo/phản hồi, minh chứng riêng tư, rubric/đóng góp, khảo sát và dashboard. Audit và khả năng phục hồi là đề xuất nền tảng để vận hành MVP. Thông báo trong ứng dụng và CSV khảo sát đã triển khai theo form nâng cấp; email/SMS, Excel/PDF và AI chưa triển khai.
 
 Các nhãn được dùng tại chỗ: **[SOURCE]** = nội dung đã được chép trong nguồn hiện có; **[PROPOSED]** = phương án thiết kế; **[ASSUMPTION]** = giả định lập hồ sơ; **[NEEDS CONFIRMATION]** = phải xác nhận với người có thẩm quyền; **[NOT APPLICABLE]** = không áp dụng. Dữ liệu gắn **SAMPLE** là giả lập.
 
 ## Công cụ hỗ trợ phát triển
 
 Theo yêu cầu đồng bộ toàn bộ thư mục dự án, repository bao gồm hồ sơ, hướng dẫn và các bản công cụ trong .agents/ và skills/. Metadata .git được giữ cục bộ. Hướng dẫn làm việc nằm trong [AGENTS.md](AGENTS.md); bảng chọn skill nằm trong tài liệu bối cảnh dự án. Các bộ skills là công cụ hỗ trợ, không phải mã ứng dụng Project Design.
+
+## Nâng cấp khảo sát và cộng tác — 14/11/2026
+
+Đã triển khai theo [25 — Form](docs/25_enhancement_request.md), [26 — Audit](docs/26_enhancement_audit_and_implementation_plan.md), [27 — Thiết kế](docs/27_enhancement_business_and_data_design.md) và [28 — Triển khai và vận hành nâng cấp](docs/28_enhancement_implementation_and_operations.md). Build/typecheck, 8 test foundation, 29 test SQL/HTTP/Socket/validation và MCP review 49 file (0 lỗi/0 cảnh báo) đạt. Browser kiểm tra survey, chuyên gia, hai user chat realtime, poll → task và admin; có desktop/mobile. Không seed tài khoản giả trong Dev.

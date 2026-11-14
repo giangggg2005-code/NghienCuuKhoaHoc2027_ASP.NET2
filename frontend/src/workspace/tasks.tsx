@@ -1,0 +1,529 @@
+import { useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import {
+  api,
+  query,
+  type FileItem,
+  type Group,
+  type Page,
+  type Task,
+} from "../adapters/platform";
+import { Button, Card, KpiCard, LinkButton, PageHeader } from "../ui";
+import {
+  ActionForm,
+  Command,
+  Empty,
+  Field,
+  Files,
+  History,
+  Load,
+  Pager,
+  State,
+  Uploads,
+  checked,
+  dateIso,
+  localDate,
+  text,
+  useData,
+  values,
+  when,
+} from "./shared";
+import { useLiveUser } from "./Workspace";
+export function TaskFields({
+  group,
+  initial,
+  prefix = "",
+}: {
+  group: Group;
+  initial?: Task;
+  prefix?: string;
+}) {
+  return (
+    <>
+      <Field label="Tên nhiệm vụ">
+        <input
+          aria-label="Tên nhiệm vụ"
+          name={prefix + "title"}
+          required
+          minLength={2}
+          maxLength={200}
+          defaultValue={initial?.title}
+        />
+      </Field>
+      <Field label="Mô tả nhiệm vụ">
+        <textarea
+          aria-label="Mô tả nhiệm vụ"
+          name={prefix + "description"}
+          maxLength={4000}
+          defaultValue={initial?.description}
+        />
+      </Field>
+      <div className="live-grid">
+        <Field label="Độ ưu tiên">
+          <select
+            aria-label="Độ ưu tiên"
+            name={prefix + "priority"}
+            defaultValue={initial?.priority ?? "Normal"}
+          >
+            <option value="Low">Thấp</option>
+            <option value="Normal">Bình thường</option>
+            <option value="High">Cao</option>
+            <option value="Urgent">Khẩn</option>
+          </select>
+        </Field>
+        <Field label="Ngày bắt đầu nhiệm vụ">
+          <input
+            aria-label="Ngày bắt đầu nhiệm vụ"
+            name={prefix + "startsAt"}
+            type="datetime-local"
+            defaultValue={localDate(initial?.startsAt)}
+          />
+        </Field>
+        <Field label="Hạn nhiệm vụ">
+          <input
+            aria-label="Hạn nhiệm vụ"
+            name={prefix + "dueAt"}
+            type="datetime-local"
+            required
+            defaultValue={localDate(initial?.dueAt)}
+          />
+        </Field>
+      </div>
+      <fieldset>
+        <legend>Giao cho thành viên</legend>
+        <div className="live-checks">
+          {group.members.map((m) => (
+            <label className="live-check" key={m.id}>
+              <input
+                type="checkbox"
+                name={prefix + "assigneeIds"}
+                value={m.id}
+                defaultChecked={initial?.assignees.some((a) => a.id === m.id)}
+              />
+              {m.name}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </>
+  );
+}
+export const taskPayload = (f: HTMLFormElement, prefix = "") => ({
+  title: text(f, prefix + "title"),
+  description: text(f, prefix + "description"),
+  priority: text(f, prefix + "priority"),
+  startsAt: dateIso(text(f, prefix + "startsAt")),
+  dueAt: dateIso(text(f, prefix + "dueAt")),
+  assigneeIds: values(f, prefix + "assigneeIds"),
+});
+function TaskComposer({ group, onDone }: { group: Group; onDone: () => void }) {
+  const [files, setFiles] = useState<FileItem[]>([]),
+    [commandId] = useState(() => crypto.randomUUID());
+  return (
+    <ActionForm
+      submit="Lưu nhiệm vụ"
+      onSubmit={(f) =>
+        api("/groups/" + group.id + "/tasks", "POST", {
+          ...taskPayload(f),
+          commandId,
+          attachmentIds: files.map((x) => x.id),
+          asDraft: checked(f, "draft"),
+        })
+      }
+      onDone={onDone}
+    >
+      <TaskFields group={group} />
+      <label className="live-check">
+        <input name="draft" type="checkbox" />
+        Lưu nháp, chưa giao cho thành viên
+      </label>
+      <Uploads files={files} onChange={setFiles} />
+    </ActionForm>
+  );
+}
+export function GroupTasks({ group }: { group: Group }) {
+  const [page, setPage] = useState(1),
+    [creating, setCreating] = useState(false),
+    state = useData<Page<Task>>("/groups/" + group.id + "/tasks?page=" + page);
+  return (
+    <>
+      <Card
+        title="Nhiệm vụ nhóm"
+        action={
+          group.isLeader &&
+          group.status !== "Archived" && (
+            <Button onClick={() => setCreating((x) => !x)}>
+              {creating ? "Đóng tạo mới" : "Tạo nhiệm vụ"}
+            </Button>
+          )
+        }
+      >
+        {creating && (
+          <TaskComposer
+            group={group}
+            onDone={() => {
+              setCreating(false);
+              state.reload();
+            }}
+          />
+        )}
+        <Load state={state}>
+          {(d) => (
+            <>
+              <TaskList items={d.items} />
+              <Pager page={page} total={d.total} onChange={setPage} />
+            </>
+          )}
+        </Load>
+      </Card>
+    </>
+  );
+}
+function TaskList({ items }: { items: Task[] }) {
+  return items.length ? (
+    <ul className="live-list">
+      {items.map((t) => (
+        <li key={t.id}>
+          <h3>
+            <Link to={"/lam-viec/nhiem-vu/" + t.id}>{t.title}</Link>
+          </h3>
+          <State value={t.status} />
+          {t.overdue && <span className="live-error">Quá hạn</span>}
+          <small>
+            {t.groupName} · Hạn {when(t.dueAt)}
+          </small>
+          <p>{t.assignees?.map((a) => a.name).join(", ")}</p>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <Empty>Chưa có nhiệm vụ phù hợp.</Empty>
+  );
+}
+export function MyTasks() {
+  const [status, setStatus] = useState(""),
+    [page, setPage] = useState(1),
+    state = useData<Page<Task> & { summary: Record<string, number> }>(
+      "/my-tasks" + query({ status, page }),
+    );
+  return (
+    <>
+      <PageHeader
+        title="Việc của tôi"
+        subtitle="Tiếp nhận, cập nhật tiến độ và nộp kết quả cho trưởng nhóm duyệt."
+      />
+      <Field label="Lọc trạng thái nhiệm vụ">
+        <select
+          data-filter="true"
+          aria-label="Lọc trạng thái nhiệm vụ"
+          value={status}
+          onChange={(e) => {
+            setStatus(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">Tất cả</option>
+          {[
+            "Assigned",
+            "Accepted",
+            "InProgress",
+            "Rejected",
+            "PendingReview",
+            "Completed",
+            "Cancelled",
+          ].map((s) => (
+            <option value={s} key={s}>
+              {
+                {
+                  Assigned: "Đã giao",
+                  Accepted: "Tiếp nhận",
+                  InProgress: "Đang làm",
+                  Rejected: "Cần sửa",
+                  PendingReview: "Chờ duyệt",
+                  Completed: "Hoàn thành",
+                  Cancelled: "Đã hủy",
+                }[s]
+              }
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Load state={state}>
+        {(d) => (
+          <>
+            <div className="live-grid">
+              <KpiCard
+                label="Đang thực hiện"
+                value={d.summary.inProgress}
+                icon="kanban"
+              />
+              <KpiCard
+                label="Chờ duyệt"
+                value={d.summary.pendingReview}
+                icon="inbox"
+              />
+              <KpiCard label="Quá hạn" value={d.summary.overdue} icon="clock" />
+              <KpiCard
+                label="Đã hoàn thành"
+                value={d.summary.completed}
+                icon="checkSquare"
+              />
+            </div>
+            <Card>
+              <TaskList items={d.items} />
+              <Pager page={page} total={d.total} onChange={setPage} />
+            </Card>
+          </>
+        )}
+      </Load>
+    </>
+  );
+}
+export function TaskDetail() {
+  const { id } = useParams(),
+    state = useData<Task>("/tasks/" + id);
+  return (
+    <Load state={state}>
+      {(d) => (
+        <TaskBody key={d.id + ":" + d.version} task={d} reload={state.reload} />
+      )}
+    </Load>
+  );
+}
+function TaskBody({ task: t, reload }: { task: Task; reload: () => void }) {
+  const user = useLiveUser(),
+    groupState = useData<Group>("/groups/" + t.groupId),
+    own = t.assignees.find((a) => a.id === user.id),
+    [editing, setEditing] = useState(false),
+    [files, setFiles] = useState<FileItem[]>([]),
+    [note, setNote] = useState(""),
+    [progress, setProgress] = useState(own?.progress ?? 0);
+  const leader = t.group.isLeader,
+    open =
+      !["Completed", "Cancelled"].includes(t.status) &&
+      t.group.status !== "Archived";
+  async function act(action: string) {
+    await api("/tasks/" + t.id + "/action", "POST", {
+      action,
+      version: t.version,
+      note,
+      attachmentIds: files.map((f) => f.id),
+    });
+  }
+  return (
+    <>
+      <PageHeader
+        title={t.title}
+        subtitle={t.description}
+        status={<State value={t.status} />}
+        actions={
+          <LinkButton
+            variant="secondary"
+            to={"/lam-viec/nhom/" + t.groupId + "/nhiem-vu"}
+          >
+            Về nhiệm vụ nhóm
+          </LinkButton>
+        }
+      />
+      <Card title="Thông tin nhiệm vụ">
+        <p>
+          Ưu tiên: <State value={t.priority} /> · Hạn {when(t.dueAt)}{" "}
+          {t.overdue ? "· Quá hạn" : ""}
+        </p>
+        {t.decision && (
+          <p className="live-note">
+            Từ quyết định:{" "}
+            <Link to={"/lam-viec/binh-chon/" + t.decision.pollId}>
+              {t.decision.optionLabel}
+            </Link>
+            <br />
+            {t.decision.note}
+          </p>
+        )}
+        <Files items={t.attachments} />
+        <ul className="live-list">
+          {t.assignees.map((a) => (
+            <li key={a.id}>
+              <strong>{a.name}</strong>
+              <p>
+                Tiến độ cá nhân: {a.progress}/100 ·{" "}
+                {a.acceptedAt ? "Đã nhận" : "Chưa nhận"} ·{" "}
+                {a.submittedAt ? "Đã nộp kết quả" : "Chưa nộp"}
+              </p>
+              {a.resultNote && <p>{a.resultNote}</p>}
+            </li>
+          ))}
+        </ul>
+        {leader && open && t.status !== "PendingReview" && (
+          <Button variant="secondary" onClick={() => setEditing((x) => !x)}>
+            {editing ? "Đóng chỉnh sửa" : "Chỉnh thông tin và người được giao"}
+          </Button>
+        )}
+        {editing && (
+          <Load state={groupState}>
+            {(g) => (
+              <ActionForm
+                submit="Lưu nhiệm vụ đã sửa"
+                onSubmit={(f) =>
+                  api("/tasks/" + t.id, "PATCH", {
+                    ...taskPayload(f),
+                    attachmentIds: files.map((f) => f.id),
+                    version: t.version,
+                  })
+                }
+                onDone={reload}
+              >
+                <TaskFields group={g} initial={t} />
+                <Uploads files={files} onChange={setFiles} />
+              </ActionForm>
+            )}
+          </Load>
+        )}
+      </Card>
+      {open && (
+        <Card
+          title={
+            t.status === "PendingReview" ? "Duyệt kết quả" : "Xử lý nhiệm vụ"
+          }
+        >
+          <Field label="Ghi chú / kết quả / lý do">
+            <textarea
+              aria-label="Ghi chú / kết quả / lý do"
+              maxLength={2000}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+            />
+          </Field>
+          {own &&
+            ["Accepted", "InProgress", "Rejected"].includes(t.status) &&
+            own.acceptedAt &&
+            !own.submittedAt && <Uploads files={files} onChange={setFiles} />}
+          <div className="live-row">
+            {own &&
+              !own.acceptedAt &&
+              ["Assigned", "Accepted", "InProgress"].includes(t.status) && (
+                <Command
+                  label="Tiếp nhận nhiệm vụ"
+                  variant="primary"
+                  run={() => act("accept")}
+                  onDone={reload}
+                />
+              )}
+            {own?.acceptedAt && ["Accepted", "Rejected"].includes(t.status) && (
+              <Command
+                label="Bắt đầu thực hiện"
+                run={() => act("start")}
+                onDone={reload}
+              />
+            )}
+            {own?.acceptedAt &&
+              !own.submittedAt &&
+              ["Accepted", "InProgress", "Rejected"].includes(t.status) && (
+                <Command
+                  label="Nộp kết quả"
+                  variant="primary"
+                  confirm="Gửi kết quả cho trưởng nhóm duyệt? Cần mô tả kết quả trong ô ghi chú."
+                  run={() => act("submit")}
+                  onDone={reload}
+                />
+              )}
+            {leader && t.status === "Draft" && (
+              <Command
+                label="Giao nhiệm vụ"
+                variant="primary"
+                confirm="Gửi nhiệm vụ nháp cho các thành viên đã chọn?"
+                run={() => act("assign")}
+                onDone={reload}
+              />
+            )}
+            {leader && t.status === "PendingReview" && (
+              <>
+                <Command
+                  label="Duyệt hoàn thành"
+                  variant="primary"
+                  confirm="Xác nhận tất cả kết quả đã đạt yêu cầu và hoàn thành nhiệm vụ?"
+                  run={() => act("complete")}
+                  onDone={reload}
+                />
+                <Command
+                  label="Yêu cầu sửa kết quả"
+                  confirm="Trả kết quả về cho thành viên sửa? Hãy ghi nội dung cần chỉnh trong ô ghi chú."
+                  run={() => act("reject")}
+                  onDone={reload}
+                />
+              </>
+            )}
+            {leader && (
+              <Command
+                label="Hủy nhiệm vụ"
+                variant="danger"
+                confirm="Hủy nhiệm vụ này? Cần ghi lý do."
+                run={() => act("cancel")}
+                onDone={reload}
+              />
+            )}
+          </div>
+          {own?.acceptedAt &&
+            !own.submittedAt &&
+            ["Accepted", "InProgress", "Rejected"].includes(t.status) && (
+              <ActionForm
+                submit="Cập nhật tiến độ của tôi"
+                onSubmit={() =>
+                  api("/tasks/" + t.id + "/progress", "PATCH", {
+                    progress,
+                    version: t.version,
+                    note,
+                  })
+                }
+                onDone={reload}
+              >
+                <Field label="Tiến độ của tôi (%)">
+                  <input
+                    aria-label="Tiến độ của tôi (%)"
+                    type="number"
+                    min={0}
+                    max={100}
+                    required
+                    value={progress}
+                    onChange={(e) => setProgress(Number(e.target.value))}
+                  />
+                </Field>
+              </ActionForm>
+            )}
+        </Card>
+      )}
+      <Card title="Trao đổi công việc">
+        <ul className="live-list">
+          {t.comments.map((c) => (
+            <li key={c.id}>
+              <strong>{c.author}</strong>
+              <small>{when(c.createdAt)}</small>
+              <p>{c.body}</p>
+            </li>
+          ))}
+        </ul>
+        {t.group.isMember && open && (
+          <ActionForm
+            submit="Gửi nhận xét"
+            onSubmit={(f) =>
+              api("/tasks/" + t.id + "/comments", "POST", {
+                body: text(f, "body"),
+              })
+            }
+            onDone={reload}
+          >
+            <Field label="Nhận xét nhiệm vụ">
+              <textarea
+                aria-label="Nhận xét nhiệm vụ"
+                name="body"
+                required
+                maxLength={4000}
+              />
+            </Field>
+          </ActionForm>
+        )}
+      </Card>
+      <History items={t.activity} />
+    </>
+  );
+}

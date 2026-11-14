@@ -1,0 +1,986 @@
+import { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  api,
+  fileUrl,
+  query,
+  type Category,
+  type Evaluation,
+  type Expert,
+  type FileItem,
+  type Page,
+} from "../adapters/platform";
+import { Button, Card, LinkButton, PageHeader } from "../ui";
+import {
+  ActionForm,
+  Command,
+  Empty,
+  Field,
+  Files,
+  History,
+  Load,
+  Pager,
+  State,
+  Uploads,
+  checked,
+  dateIso,
+  localDate,
+  text,
+  useData,
+  values,
+  when,
+} from "./shared";
+import { useLiveUser } from "./Workspace";
+const modes = {
+  Questions: "Trả lời câu hỏi",
+  Written: "Góp ý bằng văn bản",
+  Video: "Họp trực tuyến",
+};
+export function ExpertDirectory() {
+  const [search, setSearch] = useState(""),
+    [categoryId, setCategory] = useState(""),
+    [page, setPage] = useState(1),
+    categories = useData<{ items: Category[] }>("/expertise-categories"),
+    state = useData<Page<Expert>>(
+      "/experts" + query({ search, categoryId, page }),
+    );
+  return (
+    <>
+      <PageHeader
+        title="Tìm chuyên gia"
+        subtitle="Chọn người phù hợp lĩnh vực để nhận góp ý cho dự án. Góp ý chuyên gia tách riêng điểm học phần."
+      />
+      <div className="live-toolbar">
+        <Field label="Tìm chuyên gia theo tên, đơn vị, giới thiệu">
+          <input
+            aria-label="Tìm chuyên gia theo tên, đơn vị, giới thiệu"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+        </Field>
+        <Field label="Lĩnh vực chuyên gia">
+          <select
+            aria-label="Lĩnh vực chuyên gia"
+            value={categoryId}
+            onChange={(e) => {
+              setCategory(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">Tất cả lĩnh vực</option>
+            {categories.data?.items.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+      <Load state={state}>
+        {(d) => (
+          <>
+            {d.items.length ? (
+              <div className="live-grid">
+                {d.items.map((e) => (
+                  <Card
+                    key={e.id}
+                    title={
+                      <Link to={"/lam-viec/chuyen-gia/" + e.id}>{e.name}</Link>
+                    }
+                  >
+                    {e.avatarId && (
+                      <img
+                        className="live-avatar"
+                        src={fileUrl(e.avatarId, true)}
+                        alt={"Ảnh " + e.name}
+                      />
+                    )}
+                    <p>
+                      {e.title} · {e.organization}
+                    </p>
+                    <p>{e.categories.map((c) => c.name).join(" · ")}</p>
+                    <p className="live-pre">{e.biography}</p>
+                    <LinkButton
+                      variant="secondary"
+                      to={"/lam-viec/chuyen-gia/" + e.id}
+                    >
+                      Xem hồ sơ và gửi yêu cầu
+                    </LinkButton>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <Empty>Chưa có chuyên gia tiếp nhận trong lĩnh vực này.</Empty>
+            )}
+            <Pager page={page} total={d.total} onChange={setPage} />
+          </>
+        )}
+      </Load>
+    </>
+  );
+}
+export function ExpertDetail() {
+  const { id } = useParams(),
+    state = useData<Expert>("/experts/" + id),
+    user = useLiveUser(),
+    [request, setRequest] = useState(false);
+  return (
+    <Load state={state}>
+      {(e) => (
+        <>
+          <PageHeader
+            title={e.name}
+            subtitle={e.title + " · " + e.organization}
+          />
+          <Card title="Hồ sơ chuyên gia">
+            {e.avatarId && (
+              <img
+                className="live-avatar"
+                src={fileUrl(e.avatarId, true)}
+                alt={"Ảnh " + e.name}
+              />
+            )}
+            <p>
+              <a href={"mailto:" + e.email}>{e.email}</a>
+            </p>
+            <p>{e.categories.map((c) => c.name).join(" · ")}</p>
+            <p className="live-pre">{e.biography}</p>
+            <h3>Kinh nghiệm</h3>
+            <p className="live-pre">{e.experience || "Chưa cập nhật"}</p>
+            <h3>Thời gian có thể tiếp nhận</h3>
+            <p className="live-pre">
+              {e.availability || "Trao đổi lịch trong yêu cầu góp ý"}
+            </p>
+            {user.roles.includes("student") &&
+              user.id !== e.id &&
+              e.accepting && (
+                <Button onClick={() => setRequest((x) => !x)}>
+                  {request ? "Đóng yêu cầu mới" : "Gửi yêu cầu góp ý"}
+                </Button>
+              )}
+          </Card>
+          {request && (
+            <Card title="Yêu cầu góp ý mới">
+              <RequestEditor expertId={e.id} categories={e.categories} />
+            </Card>
+          )}
+        </>
+      )}
+    </Load>
+  );
+}
+export function ExpertProfile() {
+  const state = useData<Expert | null>("/expert-profile"),
+    categories = useData<{ items: Category[] }>("/expertise-categories"),
+    user = useLiveUser();
+  if (state.loading) return <p>Đang tải hồ sơ…</p>;
+  if (state.error)
+    return (
+      <p role="alert" className="live-error">
+        {state.error}
+      </p>
+    );
+  return (
+    <>
+      <PageHeader
+        title="Hồ sơ chuyên gia"
+        subtitle="Quản trị viên cấp vai trò chuyên gia; bạn quản lý nội dung và trạng thái tiếp nhận của mình."
+      />
+      <Card>
+        <Load state={categories}>
+          {(d) => (
+            <ProfileEditor
+              key={state.data?.id ?? "new"}
+              initial={state.data}
+              categories={d.items}
+              name={user.name}
+              onDone={state.reload}
+            />
+          )}
+        </Load>
+      </Card>
+    </>
+  );
+}
+function ProfileEditor({
+  initial,
+  categories,
+  name,
+  onDone,
+}: {
+  initial: Expert | null;
+  categories: Category[];
+  name: string;
+  onDone: () => void;
+}) {
+  const [files, setFiles] = useState<FileItem[]>(
+    initial?.avatarId
+      ? [{ id: initial.avatarId, name: "Ảnh đại diện hiện tại" }]
+      : [],
+  );
+  return (
+    <ActionForm
+      submit="Lưu hồ sơ chuyên gia"
+      onSubmit={(f) =>
+        api("/expert-profile", "PUT", {
+          name: text(f, "name"),
+          title: text(f, "title"),
+          organization: text(f, "organization"),
+          biography: text(f, "biography"),
+          experience: text(f, "experience"),
+          availability: text(f, "availability"),
+          accepting: checked(f, "accepting"),
+          categoryIds: values(f, "categoryIds"),
+          avatarId: files[0]?.id ?? null,
+        })
+      }
+      onDone={onDone}
+    >
+      <div className="live-grid">
+        <Field label="Họ tên chuyên gia">
+          <input
+            aria-label="Họ tên chuyên gia"
+            name="name"
+            required
+            minLength={2}
+            maxLength={120}
+            defaultValue={initial?.name ?? name}
+          />
+        </Field>
+        <Field label="Chức danh">
+          <input
+            aria-label="Chức danh"
+            name="title"
+            required
+            minLength={2}
+            maxLength={150}
+            defaultValue={initial?.title}
+          />
+        </Field>
+        <Field label="Đơn vị công tác">
+          <input
+            aria-label="Đơn vị công tác"
+            name="organization"
+            required
+            minLength={2}
+            maxLength={200}
+            defaultValue={initial?.organization}
+          />
+        </Field>
+      </div>
+      <Field label="Giới thiệu chuyên gia">
+        <textarea
+          aria-label="Giới thiệu chuyên gia"
+          name="biography"
+          required
+          minLength={10}
+          maxLength={4000}
+          defaultValue={initial?.biography}
+        />
+      </Field>
+      <Field label="Kinh nghiệm chuyên môn">
+        <textarea
+          aria-label="Kinh nghiệm chuyên môn"
+          name="experience"
+          maxLength={2000}
+          defaultValue={initial?.experience}
+        />
+      </Field>
+      <Field label="Thời gian tiếp nhận">
+        <textarea
+          aria-label="Thời gian tiếp nhận"
+          name="availability"
+          maxLength={1000}
+          defaultValue={initial?.availability}
+        />
+      </Field>
+      <fieldset>
+        <legend>Lĩnh vực chuyên môn (chọn ít nhất một)</legend>
+        <div className="live-checks">
+          {categories.map((c) => (
+            <label key={c.id} className="live-check">
+              <input
+                type="checkbox"
+                name="categoryIds"
+                value={c.id}
+                defaultChecked={initial?.categories.some((x) => x.id === c.id)}
+              />
+              {c.name}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <label className="live-check">
+        <input
+          type="checkbox"
+          name="accepting"
+          defaultChecked={initial?.accepting ?? true}
+        />
+        Đang nhận yêu cầu góp ý
+      </label>
+      <p>Ảnh đại diện cần là PNG hoặc JPEG.</p>
+      <Uploads files={files} onChange={setFiles} multiple={false} />
+    </ActionForm>
+  );
+}
+function RequestEditor({
+  initial,
+  expertId,
+  categories,
+  onDone,
+}: {
+  initial?: Evaluation;
+  expertId: string;
+  categories: Category[];
+  onDone?: () => void;
+}) {
+  const user = useLiveUser(),
+    navigate = useNavigate(),
+    [mode, setMode] = useState<Evaluation["mode"]>(
+      initial?.mode ?? "Questions",
+    ),
+    [questions, setQuestions] = useState(
+      initial?.questions ?? [{ id: crypto.randomUUID(), prompt: "" }],
+    ),
+    [files, setFiles] = useState<FileItem[]>(
+      initial?.attachments.filter((f) => f.ownerId === user.id) ?? [],
+    );
+  return (
+    <ActionForm
+      submit="Lưu yêu cầu nháp"
+      onSubmit={async (f) => {
+        const r = await api<{ id: string }>(
+          "/evaluation-requests" + (initial ? "/" + initial.id : ""),
+          initial ? "PATCH" : "POST",
+          {
+            expertId,
+            categoryId: text(f, "categoryId"),
+            title: text(f, "title"),
+            description: text(f, "description"),
+            objective: text(f, "objective"),
+            mode,
+            dueAt: dateIso(text(f, "dueAt")),
+            questions: mode === "Questions" ? questions : [],
+            attachmentIds: files.map((f) => f.id),
+            ...(initial ? { version: initial.version } : {}),
+          },
+        );
+        if (initial) onDone?.();
+        else navigate("/lam-viec/yeu-cau/" + r.id);
+      }}
+    >
+      <Field label="Tiêu đề yêu cầu">
+        <input
+          aria-label="Tiêu đề yêu cầu"
+          name="title"
+          required
+          minLength={2}
+          maxLength={200}
+          defaultValue={initial?.title}
+        />
+      </Field>
+      <Field label="Lĩnh vực cần góp ý">
+        <select
+          aria-label="Lĩnh vực cần góp ý"
+          name="categoryId"
+          required
+          defaultValue={initial?.categoryId}
+          disabled={initial?.status === "NeedMoreInformation"}
+        >
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        {initial?.status === "NeedMoreInformation" && (
+          <input
+            aria-label="Lĩnh vực cần góp ý"
+            type="hidden"
+            name="categoryId"
+            value={initial.categoryId}
+          />
+        )}
+      </Field>
+      <Field label="Mô tả dự án và vấn đề">
+        <textarea
+          aria-label="Mô tả dự án và vấn đề"
+          name="description"
+          required
+          minLength={2}
+          maxLength={8000}
+          defaultValue={initial?.description}
+        />
+      </Field>
+      <Field label="Mục tiêu cần chuyên gia hỗ trợ">
+        <textarea
+          aria-label="Mục tiêu cần chuyên gia hỗ trợ"
+          name="objective"
+          maxLength={2000}
+          defaultValue={initial?.objective}
+        />
+      </Field>
+      <div className="live-grid">
+        <Field label="Hình thức góp ý">
+          <select
+            aria-label="Hình thức góp ý"
+            value={mode}
+            disabled={initial?.status === "NeedMoreInformation"}
+            onChange={(e) => setMode(e.target.value as Evaluation["mode"])}
+          >
+            {Object.entries(modes).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Hạn mong muốn nhận phản hồi">
+          <input
+            aria-label="Hạn mong muốn nhận phản hồi"
+            name="dueAt"
+            type="datetime-local"
+            defaultValue={localDate(initial?.dueAt)}
+          />
+        </Field>
+      </div>
+      {mode === "Questions" && (
+        <section className="live-stack">
+          <h3>Câu hỏi gửi chuyên gia</h3>
+          {questions.map((q, i) => (
+            <div key={q.id} className="live-row">
+              <Field label={"Câu hỏi chuyên gia " + (i + 1)}>
+                <textarea
+                  aria-label={"Câu hỏi chuyên gia " + (i + 1)}
+                  required
+                  maxLength={1000}
+                  value={q.prompt}
+                  onChange={(e) =>
+                    setQuestions((qs) =>
+                      qs.map((x) =>
+                        x.id === q.id ? { ...x, prompt: e.target.value } : x,
+                      ),
+                    )
+                  }
+                />
+              </Field>
+              <Button
+                variant="danger"
+                disabled={questions.length <= 1}
+                onClick={() =>
+                  setQuestions((qs) => qs.filter((x) => x.id !== q.id))
+                }
+              >
+                Bỏ câu hỏi
+              </Button>
+            </div>
+          ))}
+          <Button
+            variant="secondary"
+            disabled={questions.length >= 30}
+            onClick={() =>
+              setQuestions((q) => [
+                ...q,
+                { id: crypto.randomUUID(), prompt: "" },
+              ])
+            }
+          >
+            Thêm câu hỏi chuyên gia
+          </Button>
+        </section>
+      )}
+      <Uploads files={files} onChange={setFiles} />
+    </ActionForm>
+  );
+}
+export function Requests() {
+  const user = useLiveUser(),
+    [view, setView] = useState("outgoing"),
+    [status, setStatus] = useState(""),
+    [search, setSearch] = useState(""),
+    [page, setPage] = useState(1),
+    state = useData<Page<Evaluation>>(
+      "/evaluation-requests" + query({ view, status, search, page }),
+    );
+  return (
+    <>
+      <PageHeader
+        title="Yêu cầu góp ý"
+        actions={
+          <LinkButton to="/lam-viec/chuyen-gia">Tìm chuyên gia</LinkButton>
+        }
+      />
+      <div className="live-toolbar">
+        {user.roles.includes("expert") && (
+          <Field label="Hộp yêu cầu">
+            <select
+              aria-label="Hộp yêu cầu"
+              value={view}
+              onChange={(e) => {
+                setView(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="outgoing">Yêu cầu tôi gửi</option>
+              <option value="incoming">Yêu cầu gửi đến tôi</option>
+            </select>
+          </Field>
+        )}
+        <Field label="Tìm yêu cầu">
+          <input
+            aria-label="Tìm yêu cầu"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+        </Field>
+        <Field label="Lọc yêu cầu theo trạng thái">
+          <select
+            data-filter="true"
+            aria-label="Lọc yêu cầu theo trạng thái"
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setPage(1);
+            }}
+          >
+            <option value="">Tất cả</option>
+            {[
+              "Draft",
+              "Pending",
+              "Accepted",
+              "InProgress",
+              "NeedMoreInformation",
+              "Scheduled",
+              "Completed",
+              "Rejected",
+              "Cancelled",
+            ].map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+      <Load state={state}>
+        {(d) => (
+          <Card>
+            {d.items.length ? (
+              <ul className="live-list">
+                {d.items.map((e) => (
+                  <li key={e.id}>
+                    <h3>
+                      <Link to={"/lam-viec/yeu-cau/" + e.id}>{e.title}</Link>
+                    </h3>
+                    <State value={e.status} />
+                    <p>
+                      {modes[e.mode]} · {e.categoryName}
+                    </p>
+                    <small>
+                      {view === "incoming" ? e.studentName : e.expertName} · Hạn{" "}
+                      {when(e.dueAt)}
+                    </small>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty>Chưa có yêu cầu phù hợp.</Empty>
+            )}
+            <Pager page={page} total={d.total} onChange={setPage} />
+          </Card>
+        )}
+      </Load>
+    </>
+  );
+}
+export function RequestDetail() {
+  const { id } = useParams(),
+    state = useData<Evaluation>("/evaluation-requests/" + id);
+  return (
+    <Load state={state}>
+      {(r) => (
+        <RequestBody
+          key={r.id + ":" + r.version + ":" + r.response?.updatedAt}
+          request={r}
+          reload={state.reload}
+        />
+      )}
+    </Load>
+  );
+}
+function RequestBody({
+  request: r,
+  reload,
+}: {
+  request: Evaluation;
+  reload: () => void;
+}) {
+  const [note, setNote] = useState(""),
+    [editing, setEditing] = useState(false),
+    categories = useData<{ items: Category[] }>("/expertise-categories"),
+    finished = ["Completed", "Cancelled", "Rejected"].includes(r.status);
+  const action = (action: string) =>
+    api("/evaluation-requests/" + r.id + "/action", "POST", {
+      action,
+      note,
+      version: r.version,
+    });
+  return (
+    <>
+      <PageHeader
+        title={r.title}
+        subtitle={modes[r.mode]}
+        status={<State value={r.status} />}
+        actions={
+          <LinkButton variant="secondary" to="/lam-viec/yeu-cau">
+            Danh sách yêu cầu
+          </LinkButton>
+        }
+      />
+      <Card title="Nội dung yêu cầu">
+        <p className="live-pre">{r.description}</p>
+        <h3>Mục tiêu</h3>
+        <p className="live-pre">{r.objective || "Chưa ghi riêng"}</p>
+        <p>Hạn mong muốn: {when(r.dueAt)}</p>
+        <Files items={r.attachments} />
+        {r.questions.length > 0 && (
+          <ol>
+            {r.questions.map((q) => (
+              <li key={q.id}>{q.prompt}</li>
+            ))}
+          </ol>
+        )}
+        {r.isStudent && ["Draft", "NeedMoreInformation"].includes(r.status) && (
+          <>
+            <Button variant="secondary" onClick={() => setEditing((x) => !x)}>
+              {editing ? "Đóng chỉnh sửa" : "Sửa / bổ sung yêu cầu"}
+            </Button>
+            {editing && (
+              <Load state={categories}>
+                {(d) => (
+                  <RequestEditor
+                    initial={r}
+                    expertId={r.expertId}
+                    categories={d.items}
+                    onDone={reload}
+                  />
+                )}
+              </Load>
+            )}
+          </>
+        )}
+      </Card>
+      {!finished && (
+        <Card title="Xử lý yêu cầu">
+          <Field label="Lý do hoặc thông tin cần bổ sung">
+            <textarea
+              aria-label="Lý do hoặc thông tin cần bổ sung"
+              maxLength={2000}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+            />
+          </Field>
+          <div className="live-row">
+            {r.isStudent &&
+              ["Draft", "NeedMoreInformation"].includes(r.status) && (
+                <Command
+                  label="Gửi cho chuyên gia"
+                  variant="primary"
+                  confirm="Gửi nội dung đã lưu cho chuyên gia? Hãy lưu phần chỉnh sửa trước."
+                  run={() => action("submit")}
+                  onDone={reload}
+                />
+              )}
+            {r.isExpert && r.status === "Pending" && (
+              <>
+                <Command
+                  label="Tiếp nhận yêu cầu"
+                  variant="primary"
+                  run={() => action("accept")}
+                  onDone={reload}
+                />
+                <Command
+                  label="Từ chối tiếp nhận"
+                  confirm="Từ chối yêu cầu này? Cần ghi rõ lý do."
+                  variant="danger"
+                  run={() => action("reject")}
+                  onDone={reload}
+                />
+              </>
+            )}
+            {r.isExpert && r.status === "Accepted" && (
+              <Command
+                label="Bắt đầu xử lý"
+                variant="primary"
+                run={() => action("start")}
+                onDone={reload}
+              />
+            )}
+            {r.isExpert &&
+              ["Pending", "Accepted", "InProgress"].includes(r.status) && (
+                <Command
+                  label="Yêu cầu bổ sung"
+                  confirm="Trả yêu cầu để sinh viên bổ sung? Cần mô tả thông tin còn thiếu."
+                  run={() => action("need-info")}
+                  onDone={reload}
+                />
+              )}
+            {r.isStudent && (
+              <Command
+                label="Hủy yêu cầu"
+                variant="danger"
+                confirm="Hủy yêu cầu góp ý này? Yêu cầu đã gửi cần có lý do hủy."
+                run={() => action("cancel")}
+                onDone={reload}
+              />
+            )}
+          </div>
+        </Card>
+      )}
+      {r.mode === "Video" && <Appointments request={r} reload={reload} />}
+      {r.response?.submittedAt ? (
+        <Card title={r.response.title || "Kết quả góp ý chuyên gia"}>
+          <p className="live-subtle">Gửi lúc {when(r.response.submittedAt)}</p>
+          {r.questions.map((q) => (
+            <section key={q.id}>
+              <h3>{q.prompt}</h3>
+              <p className="live-pre">{r.response?.answers[q.id]}</p>
+            </section>
+          ))}
+          <p className="live-pre">{r.response.body}</p>
+          <h3>Khuyến nghị</h3>
+          <p className="live-pre">{r.response.recommendations}</p>
+        </Card>
+      ) : r.isExpert &&
+        ["Accepted", "InProgress", "Scheduled"].includes(r.status) ? (
+        <ExpertResponse request={r} reload={reload} />
+      ) : (
+        <Card title="Phản hồi chuyên gia">
+          <p>Kết quả sẽ xuất hiện sau khi chuyên gia gửi chính thức.</p>
+        </Card>
+      )}
+      <History items={r.activity} />
+    </>
+  );
+}
+function ExpertResponse({
+  request: r,
+  reload,
+}: {
+  request: Evaluation;
+  reload: () => void;
+}) {
+  const user = useLiveUser();
+  const [files, setFiles] = useState<FileItem[]>(
+      r.attachments.filter((f) => f.ownerId === user.id),
+    ),
+    [answers, setAnswers] = useState<Record<string, string>>(
+      r.response?.answers ?? {},
+    );
+  return (
+    <Card title="Soạn phản hồi chuyên gia">
+      <p className="live-note">
+        Bản nháp chỉ bạn xem được. Lưu bản nháp trước khi gửi kết quả chính
+        thức.
+      </p>
+      <ActionForm
+        submit="Lưu nháp phản hồi"
+        onSubmit={(f) =>
+          api("/evaluation-requests/" + r.id + "/response", "PUT", {
+            version: r.version,
+            title: text(f, "title"),
+            body: text(f, "body"),
+            recommendations: text(f, "recommendations"),
+            answers,
+            attachmentIds: files.map((f) => f.id),
+          })
+        }
+        onDone={reload}
+      >
+        <Field label="Tiêu đề phản hồi">
+          <input
+            aria-label="Tiêu đề phản hồi"
+            name="title"
+            maxLength={200}
+            defaultValue={r.response?.title}
+          />
+        </Field>
+        {r.mode === "Questions" &&
+          r.questions.map((q) => (
+            <Field label={q.prompt} key={q.id}>
+              <textarea
+                aria-label={q.prompt}
+                maxLength={4000}
+                value={answers[q.id] ?? ""}
+                onChange={(e) =>
+                  setAnswers((a) => ({ ...a, [q.id]: e.target.value }))
+                }
+              />
+            </Field>
+          ))}
+        <Field
+          label={r.mode === "Video" ? "Tổng kết phỏng vấn" : "Nội dung góp ý"}
+        >
+          <textarea
+            aria-label={
+              r.mode === "Video" ? "Tổng kết phỏng vấn" : "Nội dung góp ý"
+            }
+            name="body"
+            maxLength={20000}
+            defaultValue={r.response?.body}
+          />
+        </Field>
+        <Field label="Khuyến nghị cho nhóm">
+          <textarea
+            aria-label="Khuyến nghị cho nhóm"
+            name="recommendations"
+            maxLength={4000}
+            defaultValue={r.response?.recommendations}
+          />
+        </Field>
+        <Uploads files={files} onChange={setFiles} />
+      </ActionForm>
+      {r.response && (
+        <Command
+          label="Gửi kết quả chính thức"
+          variant="primary"
+          confirm="Công bố bản phản hồi đã lưu cho sinh viên? Kết quả chính thức không chỉnh sửa tiếp."
+          run={() =>
+            api("/evaluation-requests/" + r.id + "/response/submit", "POST", {
+              version: r.version,
+            })
+          }
+          onDone={reload}
+        />
+      )}
+    </Card>
+  );
+}
+function Appointments({
+  request: r,
+  reload,
+}: {
+  request: Evaluation;
+  reload: () => void;
+}) {
+  const user = useLiveUser(),
+    [summary, setSummary] = useState(""),
+    active = ["Accepted", "InProgress", "Scheduled"].includes(r.status);
+  const act = (id: string, action: string) =>
+    api(
+      "/evaluation-requests/" + r.id + "/appointments/" + id + "/action",
+      "POST",
+      { action, summary },
+    );
+  return (
+    <Card title="Lịch phỏng vấn / họp trực tuyến">
+      <ul className="live-list">
+        {r.appointments.map((a) => (
+          <li key={a.id}>
+            <State value={a.status} />
+            <p>
+              {when(a.startsAt)} – {when(a.endsAt)}
+            </p>
+            {a.meetingUrl && (
+              <a href={a.meetingUrl} target="_blank" rel="noreferrer">
+                Mở phòng họp
+              </a>
+            )}
+            {a.summary && <p>{a.summary}</p>}
+            {active && (
+              <div className="live-row">
+                {a.status === "Proposed" && a.proposedBy !== user.id && (
+                  <Command
+                    label="Xác nhận lịch"
+                    variant="primary"
+                    run={() => act(a.id, "confirm")}
+                    onDone={reload}
+                  />
+                )}
+                {["Proposed", "Confirmed"].includes(a.status) && (
+                  <Command
+                    label="Hủy lịch này"
+                    confirm="Hủy lịch hẹn? Cần nêu lý do trong ô tổng kết / lý do bên dưới."
+                    run={() => act(a.id, "cancel")}
+                    onDone={reload}
+                  />
+                )}
+                {r.isExpert &&
+                  a.status === "Confirmed" &&
+                  new Date(a.startsAt) <= new Date() && (
+                    <Command
+                      label="Ghi nhận đã phỏng vấn"
+                      confirm="Xác nhận buổi trao đổi đã diễn ra và lưu tổng kết đã nhập?"
+                      run={() => act(a.id, "complete")}
+                      onDone={reload}
+                    />
+                  )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {active && (
+        <>
+          <Field label="Tổng kết buổi trao đổi / lý do hủy lịch">
+            <textarea
+              aria-label="Tổng kết buổi trao đổi / lý do hủy lịch"
+              maxLength={4000}
+              value={summary}
+              onChange={(e) => setSummary(e.target.value)}
+            />
+          </Field>
+          <details>
+            <summary>Đề xuất lịch mới hoặc đổi lịch</summary>
+            <p>
+              Lịch mới cần được bên còn lại xác nhận. Khi xác nhận, lịch cũ được
+              hủy trong cùng thao tác.
+            </p>
+            <ActionForm
+              submit="Gửi đề xuất lịch"
+              onSubmit={(f) =>
+                api("/evaluation-requests/" + r.id + "/appointments", "POST", {
+                  startsAt: dateIso(text(f, "startsAt")),
+                  endsAt: dateIso(text(f, "endsAt")),
+                  meetingUrl: text(f, "meetingUrl"),
+                })
+              }
+              onDone={reload}
+            >
+              <Field label="Bắt đầu buổi họp">
+                <input
+                  aria-label="Bắt đầu buổi họp"
+                  name="startsAt"
+                  type="datetime-local"
+                  required
+                />
+              </Field>
+              <Field label="Kết thúc buổi họp">
+                <input
+                  aria-label="Kết thúc buổi họp"
+                  name="endsAt"
+                  type="datetime-local"
+                  required
+                />
+              </Field>
+              <Field label="Đường dẫn Google Meet, Teams hoặc Zoom (HTTPS)">
+                <input
+                  aria-label="Đường dẫn Google Meet, Teams hoặc Zoom (HTTPS)"
+                  name="meetingUrl"
+                  type="url"
+                  maxLength={2000}
+                />
+              </Field>
+            </ActionForm>
+          </details>
+        </>
+      )}
+    </Card>
+  );
+}

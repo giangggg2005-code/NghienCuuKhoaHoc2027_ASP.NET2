@@ -17,8 +17,15 @@ Nguồn nghiệp vụ hiện có là phần chép trong prompt; ảnh/master g�
 
 Prompt ban đầu yêu cầu documentation trước. Với tác vụ đọc/viết tài liệu, không tự scaffold/cài package/chạy server. Khi người dùng yêu cầu triển khai mã rõ ràng ở lượt sau, xử lý theo phạm vi mới đó; trạng thái “chưa có code” không phải lệnh cấm triển khai vĩnh viễn.
 
-**Stack bắt buộc theo yêu cầu mới nhất 06/11/2026: ReactJS (frontend) + Node.js (backend).** Frontend React/Vite/TypeScript ở frontend/; backend JavaScript ES Modules/Express ở backend/; MCP phát triển ở tools/uef-pd-ui-mcp/. Backend mới có health/system status, chưa có auth/SSO, DB hoặc nghiệp vụ. Nền ASP.NET trước đó đã được thay; không scaffold .NET/Razor hoặc tự đổi stack khi làm tiếp. Dùng npm scripts ở root; xem docs/24_frontend_backend_setup.md và ADR-014.
+**Stack bắt buộc theo yêu cầu mới nhất 06/11/2026: ReactJS (frontend) + Node.js (backend).** Frontend React/Vite/TypeScript ở frontend/; backend JavaScript ES Modules/Express ở backend/; MCP phát triển ở tools/uef-pd-ui-mcp/. Backend đã có auth cục bộ/SQL Server dev-test và các module nâng cấp survey, expert, chat/poll/task; SSO và nghiệp vụ chấm điểm học phần chưa nối. Xem docs/28_enhancement_implementation_and_operations.md. Nền ASP.NET trước đó đã được thay; không scaffold .NET/Razor hoặc tự đổi stack khi làm tiếp. Dùng npm scripts ở root; xem docs/24_frontend_backend_setup.md và ADR-014.
 
+
+## Trạng thái triển khai 14/11/2026
+
+- Quyết định đã xác nhận: SQL Server Dev/Test riêng, đăng nhập cục bộ nhiều role, admin cấp expert, anonymous aggregate-only, cộng tác trong chính nhóm Project Design. Không hỏi lại các lựa chọn này.
+- Workspace thật /lam-viec dùng src/adapters/platform.ts; gallery/mock chỉ ở luồng demo. Không nối mock vào chức năng SQL. Giữ ReactJS + Node.js.
+- Không seed Dev hoặc tạo admin/password mặc định. db:setup và admin:create là CLI rõ ràng; integration chỉ ProjectDesign2027_Test.
+- Trước push thay đổi nghiệp vụ: build/check, test:integration và MCP review; kiểm đúng DB/ACL/transaction. Không stage env, storage, output, dist hoặc .vscode cá nhân.
 
 ## Chọn skill
 

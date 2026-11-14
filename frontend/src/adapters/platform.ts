@@ -1,0 +1,303 @@
+/** API cho workspace thật. Cookie phiên và CSRF chỉ ở bộ nhớ trình duyệt. */
+export type PlatformRole = "student" | "lecturer" | "expert" | "admin";
+export interface LiveUser {
+  id: string;
+  name: string;
+  email: string;
+  roles: PlatformRole[];
+  initials: string;
+}
+export interface Page<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  isLeader?: boolean;
+}
+export interface Named {
+  id: string;
+  name: string;
+}
+export interface FileItem {
+  id: string;
+  name: string;
+  mime?: string;
+  size?: number;
+  ownerId?: string;
+}
+export interface Activity {
+  id: string | number;
+  action: string;
+  note: string;
+  actor: string;
+  createdAt: string;
+}
+export interface Course extends Named {
+  code: string;
+}
+export interface Group extends Named {
+  courseId: string;
+  courseCode?: string;
+  description: string;
+  status: string;
+  isLeader: boolean;
+  isTeacher: boolean;
+  isMember: boolean;
+  members: Member[];
+}
+export interface Member extends Named {
+  email: string;
+  isLeader: boolean;
+}
+export interface Question {
+  id: string;
+  prompt: string;
+  description: string;
+  type: "short" | "long" | "single" | "multiple" | "rating" | "yesno" | "date";
+  required: boolean;
+  options: { id: string; label: string }[];
+  min: number;
+  max: number;
+  condition: { questionId: string; value: string | number | boolean } | null;
+}
+export interface Survey {
+  id: string;
+  title: string;
+  description: string;
+  audience: string;
+  groupId: string | null;
+  anonymous: boolean;
+  accessMode: string;
+  duplicatePolicy: string;
+  opensAt: string | null;
+  closesAt: string | null;
+  audienceSize: number | null;
+  status: string;
+  publicSlug: string;
+  isOwner: boolean;
+  questions: Question[];
+  responseCount: number;
+}
+export interface SurveyStats {
+  responseCount: number;
+  participants: number | null;
+  responseRate: number | null;
+  privacyMinimum: number;
+  questions: {
+    id: string;
+    prompt: string;
+    type: string;
+    answered: number | null;
+    protected: boolean;
+    buckets: { label: string; count: number }[];
+  }[];
+  trend: { date: string; count: number }[];
+  trendProtected: boolean;
+}
+export interface Category extends Named {
+  description: string;
+  active: boolean;
+}
+export interface Expert extends Named {
+  email: string;
+  title: string;
+  organization: string;
+  biography: string;
+  experience: string;
+  availability: string;
+  accepting: boolean;
+  active: boolean;
+  avatarId: string | null;
+  categories: Category[];
+}
+export interface Appointment {
+  id: string;
+  proposedBy: string;
+  startsAt: string;
+  endsAt: string;
+  meetingUrl: string;
+  status: string;
+  summary: string;
+}
+export interface Evaluation {
+  id: string;
+  title: string;
+  description: string;
+  objective: string;
+  expertId: string;
+  studentId: string;
+  categoryId: string;
+  mode: "Questions" | "Written" | "Video";
+  status: string;
+  dueAt: string | null;
+  version: number;
+  isStudent: boolean;
+  isExpert: boolean;
+  questions: { id: string; prompt: string }[];
+  response: {
+    title: string;
+    body: string;
+    recommendations: string;
+    answers: Record<string, string>;
+    submittedAt: string | null;
+    updatedAt: string;
+  } | null;
+  attachments: FileItem[];
+  appointments: Appointment[];
+  activity: Activity[];
+  expertName: string;
+  studentName: string;
+  categoryName: string;
+}
+export interface Task {
+  id: string;
+  groupId: string;
+  groupName: string;
+  title: string;
+  description: string;
+  priority: string;
+  startsAt: string | null;
+  dueAt: string;
+  status: string;
+  version: number;
+  overdue: boolean;
+  group: Group;
+  assignees: {
+    id: string;
+    name: string;
+    progress: number;
+    acceptedAt: string | null;
+    submittedAt: string | null;
+    resultNote: string;
+  }[];
+  attachments: FileItem[];
+  comments: { id: number; author: string; body: string; createdAt: string }[];
+  activity: Activity[];
+  decision: {
+    id: string;
+    pollId: string;
+    note: string;
+    optionLabel: string;
+  } | null;
+}
+export interface Poll {
+  id: string;
+  groupId: string;
+  title: string;
+  description: string;
+  status: string;
+  opensAt: string;
+  closesAt: string;
+  multiple: boolean;
+  allowChange: boolean;
+  isLeader: boolean;
+  canVote: boolean;
+  options: { id: string; label: string }[];
+  myVote: string[];
+  results: {
+    ballots: number;
+    selections: number;
+    options: { id: string; label: string; votes: number }[];
+    winners?: string[];
+    tie?: boolean;
+  } | null;
+  decision: { id: string; note: string } | null;
+}
+export interface Message {
+  id: number;
+  senderId: string;
+  senderName: string;
+  body: string;
+  attachmentId: string | null;
+  fileName: string | null;
+  fileMime: string | null;
+  createdAt: string;
+}
+export class PlatformError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+let csrf = "";
+let csrfPromise: Promise<string> | null = null;
+export async function csrfToken(): Promise<string> {
+  if (csrf) return csrf;
+  if (!csrfPromise)
+    csrfPromise = fetch("/api/v1/auth/csrf", { credentials: "include" })
+      .then(async (r) => {
+        if (!r.ok)
+          throw new PlatformError(
+            r.status,
+            "Không thể kết nối phiên làm việc.",
+          );
+        const d = await r.json();
+        csrf = d.csrfToken;
+        return csrf;
+      })
+      .finally(() => {
+        csrfPromise = null;
+      });
+  return csrfPromise;
+}
+export function resetCsrf() {
+  csrf = "";
+}
+export async function api<T>(
+  path: string,
+  method = "GET",
+  body?: unknown,
+): Promise<T> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (method !== "GET" && !path.startsWith("/public-surveys/"))
+    headers["X-CSRF-Token"] = await csrfToken();
+  if (body !== undefined && !(body instanceof FormData))
+    headers["Content-Type"] = "application/json";
+  let response: Response;
+  try {
+    response = await fetch("/api/v1" + path, {
+      method,
+      headers,
+      credentials: "include",
+      body:
+        body === undefined
+          ? undefined
+          : body instanceof FormData
+            ? body
+            : JSON.stringify(body),
+    });
+  } catch {
+    throw new PlatformError(
+      0,
+      "Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.",
+    );
+  }
+  if (!response.ok) {
+    const problem = await response.json().catch(() => ({}));
+    throw new PlatformError(
+      response.status,
+      problem.detail || problem.title || "Thao tác chưa hoàn tất.",
+    );
+  }
+  if (response.status === 204) return undefined as T;
+  return response.json() as Promise<T>;
+}
+export const query = (
+  values: Record<string, string | number | undefined | null>,
+) => {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(values))
+    if (v !== undefined && v !== null && v !== "") p.set(k, String(v));
+  return p.toString() ? "?" + p : "";
+};
+export const fileUrl = (id: string, inline = false) =>
+  "/api/v1/attachments/" +
+  encodeURIComponent(id) +
+  "/download" +
+  (inline ? "?inline=1" : "");
+export async function upload(file: File) {
+  const f = new FormData();
+  f.append("file", file);
+  return api<FileItem>("/attachments", "POST", f);
+}

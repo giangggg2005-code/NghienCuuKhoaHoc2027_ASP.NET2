@@ -1,5 +1,7 @@
 # 06 — Database design và vòng đời dữ liệu
 
+> **Cập nhật 14/11/2026:** Schema thực thi mới ở backend/migrations/001–004; đã áp dụng riêng Dev/Test. ERD học thuật cũ bên dưới vẫn là thiết kế. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
+
 [PROPOSED] Thiết kế logic/quan hệ cho SQL Server và EF Core; chưa có database, seed chạy thật hoặc migration. [NOT APPLICABLE] Dataset huấn luyện, train/validation/test split, feature store và pipeline ML không áp dụng.
 
 Nguồn nghiệp vụ: [00](00_project_overview.md). Quy tắc: [01](01_requirements.md). Thuật toán điểm: [05](05_ai_model_design.md). API: [13](13_api_and_interface_contracts.md). Toàn bộ tên trường, kiểu dữ liệu và chính sách dưới đây cần được duyệt trước triển khai.
@@ -316,3 +318,13 @@ Import danh sách hàng loạt là phương án quản trị cần xác nhận, 
 6. Kiểm orphan file, missing blob, reportversion reference, published uniqueness và survey response cardinality theo job read-only có quyền giới hạn.
 
 **Chưa thực hiện:** tạo DB, migration, seed, import, export, backup/restore hay test ràng buộc. TC-003/004,007–030,033–036 và các concurrency/security case ở [11](11_testing_strategy.md) là kế hoạch xác minh tương ứng.
+## Schema thực thi nâng cấp
+
+Migration canonical trong [backend/migrations](../backend/migrations/001_identity.sql):
+001 identity (users/roles/sessions/audit/notifications), [002 domain](../backend/migrations/002_enhancement_domains.sql), [003 ảnh/lịch](../backend/migrations/003_profile_media.sql), [004 command/assignee](../backend/migrations/004_command_integrity.sql).
+
+Bảng chính: courses/enrollments, project_groups/members/invitations; surveys/questions/options/responses/answers/submission_keys; expertise_categories/profiles/expertise; evaluation_requests/questions/responses/appointments/activity/attachments; chat_messages/reads; polls/options/ballots/vote_items/activity; group_decisions; tasks/assignees/comments/attachments/activity; attachments private.
+
+Unique index giữ membership hiệu lực theo user/course, một leader, một ballot/poll/user, command chống trùng. FK decision/task giữ liên kết quyết định, FK answer giữ đúng survey/question. Anonymous response không có respondent_id và submission_keys không tham chiếu response ID. SQL session lưu hash ID; nội dung phiên không chứa mật khẩu.
+
+Hai DB được chủ dự án duyệt: ProjectDesign2027_Dev và ProjectDesign2027_Test. Migration dùng checksum + schema lock, không tự reset. [Thiết kế logic](27_enhancement_business_and_data_design.md) và [cấu hình/kiểm chứng](28_enhancement_implementation_and_operations.md) mô tả vòng đời thực tế. Retention/backup drill chưa được triển khai.

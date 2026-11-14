@@ -1,5 +1,7 @@
 # 08. Môi trường và hướng dẫn setup dự kiến
 
+> **Cập nhật 14/11/2026:** Dùng npm run setup, db:setup, admin:create và hai dev server theo docs/28; lệnh .NET dưới đây thuộc baseline lịch sử. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
+
 **Stack hiện hành 06/11/2026: ReactJS + Node.js/Express theo yêu cầu người dùng và ADR-014.** Các ví dụ/công nghệ/lệnh .NET, EF, Identity, Razor hoặc IIS trong baseline bên dưới là lịch sử, không dùng làm hướng dẫn chạy hiện tại. Xem [09 — Source](09_codebase_structure.md), [24 — Setup](24_frontend_backend_setup.md). Quy tắc nghiệp vụ/bảo mật độc lập framework vẫn phải giữ.
 
 **Hướng dẫn chạy hiện tại 06/11/2026:** dùng root README và [24 — Frontend/backend](24_frontend_backend_setup.md). Frontend React/Vite và nền API Node.js đã chạy riêng; các lệnh MVC/EF/SQL dưới đây là phương án tích hợp tương lai, chưa phải các thành phần đã cài.

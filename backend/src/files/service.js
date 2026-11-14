@@ -1,0 +1,188 @@
+import { mkdir, writeFile, readdir, access } from "node:fs/promises";
+import { join, resolve, basename } from "node:path";
+import { fileURLToPath } from "node:url";
+import { randomUUID } from "node:crypto";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { ensure } from "../lib/errors.js";
+import { groupAccess } from "../groups/access.js";
+const run = promisify(execFile);
+export const storageDirectory = (config) =>
+  resolve(
+    config.storageRoot ||
+      fileURLToPath(new URL("../../storage/", import.meta.url)),
+  );
+export async function scannerPath() {
+  if (process.env.FILE_SCANNER_PATH?.trim()) {
+    await access(process.env.FILE_SCANNER_PATH);
+    return process.env.FILE_SCANNER_PATH;
+  }
+  if (process.platform !== "win32") return null;
+  const root = "C:/ProgramData/Microsoft/Windows Defender/Platform";
+  for (const version of (await readdir(root).catch(() => []))
+    .sort()
+    .reverse()) {
+    const path = join(root, version, "MpCmdRun.exe");
+    try {
+      await access(path);
+      return path;
+    } catch {}
+  }
+  return null;
+}
+export async function uploadFile(db, config, user, file) {
+  ensure(
+    file && file.size > 0 && file.size <= 20 * 1024 * 1024,
+    422,
+    "FILE_SIZE",
+    "Tệp cần có dung lượng từ 1 byte đến 20 MiB.",
+  );
+  const bytes = file.buffer;
+  const type = bytes
+    .subarray(0, 8)
+    .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+    ? "image/png"
+    : bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255
+      ? "image/jpeg"
+      : bytes.subarray(0, 5).toString() === "%PDF-"
+        ? "application/pdf"
+        : null;
+  ensure(
+    type && file.mimetype === type,
+    422,
+    "FILE_TYPE",
+    "Chỉ chấp nhận PNG, JPEG và PDF đúng định dạng.",
+  );
+  const id = randomUUID(),
+    storageName =
+      id +
+      (type === "image/png" ? ".png" : type === "image/jpeg" ? ".jpg" : ".pdf");
+  const stem =
+    basename(file.originalname)
+      .replace(/[\x00-\x1f\x7f]/g, "")
+      .replace(/\.[^.]*$/, "")
+      .slice(0, 170) || "attachment";
+  const original =
+    stem +
+    (type === "image/png" ? ".png" : type === "image/jpeg" ? ".jpg" : ".pdf");
+  const directory = storageDirectory(config);
+  await mkdir(directory, { recursive: true });
+  const path = join(directory, storageName);
+  await writeFile(path, bytes, { flag: "wx", mode: 0o600 });
+  await db.exec(
+    "INSERT dbo.attachments(id,owner_id,original_name,mime,byte_size,storage_name,status) VALUES(@id,@owner,@name,@mime,@size,@storage,'Quarantined')",
+    {
+      id,
+      owner: user.id,
+      name: original,
+      mime: type,
+      size: file.size,
+      storage: storageName,
+    },
+  );
+  const scanner = await scannerPath();
+  ensure(
+    scanner,
+    503,
+    "SCANNER_UNAVAILABLE",
+    "Tệp đang cách ly vì chưa có máy quét. Chưa thể tải hoặc đính kèm.",
+  );
+  let clean = false;
+  try {
+    await run(
+      scanner,
+      ["-Scan", "-ScanType", "3", "-File", path, "-DisableRemediation"],
+      { timeout: 60000, windowsHide: true, maxBuffer: 1024 * 1024 },
+    );
+    await access(path);
+    clean = true;
+  } catch {}
+  await db.exec("UPDATE dbo.attachments SET status=@status WHERE id=@id", {
+    id,
+    status: clean ? "Clean" : "Rejected",
+  });
+  ensure(
+    clean,
+    422,
+    "FILE_REJECTED",
+    "Tệp không vượt qua kiểm tra an toàn, hoặc máy quét không thể hoàn tất.",
+  );
+  return { id, name: original, mime: type, size: file.size, status: "Clean" };
+}
+export async function bindAttachment(db, userId, id, type, targetId, tx) {
+  const row = await db.one(
+    "SELECT id,owner_id,status,target_type,target_id,mime FROM dbo.attachments WITH(UPDLOCK,HOLDLOCK) WHERE id=@id",
+    { id },
+    tx,
+  );
+  ensure(
+    row &&
+      row.owner_id.toLowerCase() === userId.toLowerCase() &&
+      row.status === "Clean",
+    422,
+    "ATTACHMENT_INVALID",
+    "Tệp đính kèm không hợp lệ hoặc chưa được quét an toàn.",
+  );
+  ensure(
+    !row.target_id ||
+      (row.target_id.toLowerCase() === targetId.toLowerCase() &&
+        row.target_type === type),
+    409,
+    "ATTACHMENT_BOUND",
+    "Tệp đã được gắn với nội dung khác.",
+  );
+  await db.exec(
+    "UPDATE dbo.attachments SET target_type=@type,target_id=@targetId WHERE id=@id",
+    { id, type, targetId },
+    tx,
+  );
+  return row;
+}
+export async function attachmentAccess(db, user, id) {
+  const row = await db.one(
+    "SELECT id,owner_id AS ownerId,original_name AS name,mime,byte_size AS size,storage_name AS storageName,status,target_type AS targetType,target_id AS targetId FROM dbo.attachments WHERE id=@id",
+    { id },
+  );
+  ensure(row, 404, "NOT_FOUND", "Không tìm thấy tệp.");
+  if (row.ownerId.toLowerCase() === user.id.toLowerCase()) return row;
+  let allowed = false;
+  if (row.targetType === "chat") {
+    try {
+      allowed = (
+        await groupAccess(db, user, row.targetId, { memberOnly: true })
+      ).isMember;
+    } catch {}
+  }
+  if (row.targetType === "evaluation")
+    allowed = Boolean(
+      await db.one(
+        "SELECT e.id FROM dbo.evaluation_requests e JOIN dbo.evaluation_attachments a ON a.request_id=e.id JOIN dbo.attachments f ON f.id=a.attachment_id WHERE e.id=@id AND a.attachment_id=@fileId AND ((e.student_id=@userId AND (f.owner_id=e.student_id OR EXISTS(SELECT 1 FROM dbo.evaluation_responses x WHERE x.request_id=e.id AND x.submitted_at IS NOT NULL))) OR (e.expert_id=@userId AND @expert=1 AND e.status<>\'Draft\'))",
+        {
+          id: row.targetId,
+          fileId: id,
+          userId: user.id,
+          expert: user.roles.includes("expert"),
+        },
+      ),
+    );
+  if (row.targetType === "task") {
+    const task = await db.one(
+      "SELECT t.group_id,t.status FROM dbo.tasks t JOIN dbo.task_attachments a ON a.task_id=t.id WHERE t.id=@id AND a.attachment_id=@fileId",
+      { id: row.targetId, fileId: id },
+    );
+    if (task)
+      try {
+        const group = await groupAccess(db, user, task.group_id);
+        allowed = task.status !== "Draft" || group.isLeader;
+      } catch {}
+  }
+  if (row.targetType === "avatar")
+    allowed = Boolean(
+      await db.one(
+        "SELECT p.user_id FROM dbo.expert_profiles p JOIN dbo.users u ON u.id=p.user_id JOIN dbo.user_roles r ON r.user_id=p.user_id AND r.role='expert' WHERE p.user_id=@id AND p.avatar_id=@fileId AND p.active=1 AND u.active=1",
+        { id: row.targetId, fileId: id },
+      ),
+    );
+  ensure(allowed, 404, "NOT_FOUND", "Không tìm thấy tệp.");
+  return row;
+}

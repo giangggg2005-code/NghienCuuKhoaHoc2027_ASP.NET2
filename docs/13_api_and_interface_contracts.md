@@ -1,5 +1,7 @@
 # 13 — API/action contracts và giao diện theo vai trò
 
+> **Cập nhật 14/11/2026:** API thực thi mới dùng /api/v1 và cookie session + CSRF; hợp đồng chi tiết ở docs/28. Các ví dụ endpoint .NET dưới đây là baseline. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
+
 **Stack hiện hành 06/11/2026: ReactJS + Node.js/Express theo yêu cầu người dùng và ADR-014.** Các ví dụ/công nghệ/lệnh .NET, EF, Identity, Razor hoặc IIS trong baseline bên dưới là lịch sử, không dùng làm hướng dẫn chạy hiện tại. Xem [09 — Source](09_codebase_structure.md), [24 — Setup](24_frontend_backend_setup.md). Quy tắc nghiệp vụ/bảo mật độc lập framework vẫn phải giữ.
 
 **Cập nhật triển khai 06/11/2026:** UI hiện dùng React/Vite, backend tách Node.js/Express theo ADR-014. Endpoint đã có: GET /health và GET /api/v1/system/status; endpoint nghiệp vụ dưới đây vẫn PROPOSED. HTTP adapter frontend dùng /api/v1, cần đối chiếu mapping/CSRF/auth trước khi triển khai từng contract; chưa có Identity/DB và /api/v1/me.
@@ -335,3 +337,12 @@ CSRF mặc định middleware có thể trả400; lớp error adapter dự kiế
 FR-019 export và FR-020 notifications chỉ có thiết kế định hướng, TC-037–040 chưa thực thi và chưa thuộc tiêu chí phát hành MVP. Xuất file cần cùng policy scope, chống CSV formula injection và TTL download. Thông báo cần loại sự kiện, recipient chính xác, opt-out khi phù hợp, retry idempotent và không gửi điểm/feedback qua nội dung không được bảo vệ.
 
 Acceptance dùng TC-001–040 theo family API, thêm TC-041–056 cho IDOR, CSRF, dữ liệu điểm, anonymity, concurrency, thời gian và vận hành ở [11](11_testing_strategy.md). Trước code cần chuyển catalog này thành DTO/action cụ thể và OpenAPI đầy đủ; không được bỏ scope/guard khi chuyển đổi tên route. Chưa gọi API, chạy UI hay test trên hệ thống thật.
+## Hợp đồng thực thi nâng cấp
+
+API hiện thực dùng /api/v1, phiên cookie pd.sid (HttpOnly), CSRF synchronizer. Sau GET /auth/csrf, dùng X-CSRF-Token trên mutation; register/login đổi phiên và trả token mới. Role + enrollment/ownership/membership được kiểm ở server.
+
+Task và expert request dùng version hiện tại; stale command →409. Tạo task có commandId; chat có clientId; public survey có submissionId. Retry giữ ID và payload; ID đã dùng với nội dung khác →409. Poll confirmation nhận optionId thắng duy nhất cùng danh sách tasks; transaction ghi decision/tasks/notifications.
+
+Public response chỉ nhận accepted/message, không trả responseId. Khảo sát anonymous chặn danh sách/detail/export từng response. CSV mode=aggregate hoặc responses, mode responses chỉ hợp lệ với survey không anonymous và user có scope.
+
+[28 — Danh mục endpoint, payload và realtime](28_enhancement_implementation_and_operations.md) là hợp đồng hiện tại cho module nâng cấp. Endpoint chấm điểm/rubric trong baseline chưa được hiện thực trong lần này.

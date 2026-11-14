@@ -1,5 +1,7 @@
 # 04. Kiến trúc hệ thống
 
+> **Cập nhật 14/11/2026:** Kiến trúc thực thi là modular monolith Node.js/Express + ReactJS, SQL Server, Socket.IO và worker nội bộ; sơ đồ .NET bên dưới thuộc baseline lịch sử. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
+
 **Stack hiện hành 06/11/2026: ReactJS + Node.js/Express theo yêu cầu người dùng và ADR-014.** Các ví dụ/công nghệ/lệnh .NET, EF, Identity, Razor hoặc IIS trong baseline bên dưới là lịch sử, không dùng làm hướng dẫn chạy hiện tại. Xem [09 — Source](09_codebase_structure.md), [24 — Setup](24_frontend_backend_setup.md). Quy tắc nghiệp vụ/bảo mật độc lập framework vẫn phải giữ.
 
 **Trạng thái triển khai 06/11/2026:** frontend React và backend API đã tách riêng; backend chỉ có nền health/system status, chưa có DB/auth/nghiệp vụ. Các sơ đồ dưới là thiết kế nghiệp vụ tương lai. Cấu trúc thực tế ở [09](09_codebase_structure.md) và [24](24_frontend_backend_setup.md); thay đổi UI theo ADR-013.

@@ -1,5 +1,7 @@
 # 24 — Phân chia frontend, backend và công cụ UI
 
+> **Cập nhật 14/11/2026:** Bổ sung DB/auth/nghiệp vụ đã chạy: dùng db:setup và admin:create theo docs/28. Cấu trúc frontend/backend giữ nguyên; các nhận xét foundation-only bên dưới là trạng thái lịch sử trước nâng cấp. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
+
 Cập nhật **06/11/2026**, Asia/Saigon. Stack người dùng chốt: **ReactJS + Node.js**. Nền .NET trước đó đã được thay thế; không cần SDK .NET để chạy dự án hiện tại.
 
 ## 1. Các phần độc lập

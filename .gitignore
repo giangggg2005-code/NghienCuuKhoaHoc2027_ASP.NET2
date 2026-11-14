@@ -16,3 +16,6 @@
 **/.env.local
 **/.env.*.local
 /.vs/
+
+# Private runtime uploads; never public or versioned.
+/backend/storage/

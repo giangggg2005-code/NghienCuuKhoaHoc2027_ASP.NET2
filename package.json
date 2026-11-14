@@ -24,6 +24,9 @@
     "check:mcp": "npm --prefix tools/uef-pd-ui-mcp run smoke && npm --prefix tools/uef-pd-ui-mcp run review",
     "mcp": "node tools/uef-pd-ui-mcp/dist/index.js",
     "mcp:http": "node tools/uef-pd-ui-mcp/dist/index.js --http",
-    "start:backend": "npm --prefix backend start"
+    "start:backend": "npm --prefix backend start",
+    "db:setup": "npm --prefix backend run db:configure && npm --prefix backend run db:migrate && npm --prefix backend run db:migrate -- --database ProjectDesign2027_Test",
+    "admin:create": "npm --prefix backend run admin:create",
+    "test:integration": "npm --prefix backend run test:integration"
   }
 }

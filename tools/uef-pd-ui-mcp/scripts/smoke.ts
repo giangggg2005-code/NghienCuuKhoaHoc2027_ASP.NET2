@@ -92,6 +92,9 @@ for (const rule of ["raw-color", "clickable-non-interactive", "status-dropdown",
   assert.ok(hit.has(rule), `review_code không bắt được ${rule}`);
 }
 
+// Bộ lọc và điều kiện khóa field không phải hành động chuyển trạng thái.
+const safeSelect = (await ok("uefui_review_code", {code:'<select aria-label="Lọc trạng thái" data-filter="true" value={status} onChange={(e)=>setStatus(e.target.value)} /><select aria-label="Lĩnh vực" value={categoryId} disabled={request.status==="Closed"} />',filename:"src/screens/Filters.tsx",response_format:"json"})).structuredContent as {findings:{rule:string}[]};
+assert.ok(!safeSelect.findings.some(f=>f.rule==="status-dropdown"));
 // Đầu vào sai phải trả lỗi đọc được
 const invalid = await call("uefui_get_screen", { screen: "khong-co" });
 assert.equal(invalid.isError, true, "id màn sai phải bị từ chối");

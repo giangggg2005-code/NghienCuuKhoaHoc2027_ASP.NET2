@@ -159,3 +159,20 @@
 ## 2. Cách duy trì ADR
 
 Khi phê duyệt một ADR: ghi ngày theo timezone dự án, người duyệt, phạm vi áp dụng và link biên bản. Khi thay đổi: xác định requirement/rule/schema/API/test/milestone bị ảnh hưởng; cập nhật [bảng rà soát](21_cross_document_review.md). Không dùng trạng thái accepted để biểu thị “đã viết xong tài liệu”.
+## ADR-015 — SQL Server riêng Dev/Test cho nâng cấp
+
+**Accepted by project owner — 14/11/2026.** Tái sử dụng SQL Server đang chạy, tạo ProjectDesign2027_Dev và ProjectDesign2027_Test, giữ các DB khác. Node.js dùng mssql/msnodesqlv8 với Windows integrated local; migration SQL có checksum/lock, không tự reset hoặc chạy khi server start. Không đổi ReactJS + Node.js đã chốt ở ADR-014.
+
+## ADR-016 — Local auth và vai trò chuyên gia do admin cấp
+
+**Accepted by project owner — 14/11/2026.** Giai đoạn này email/password cục bộ; đăng ký chỉ student, một user nhiều role. Scrypt + SQL session/cookie/CSRF. Admin cấp expert/lecturer. Expert góp ý khác người chấm rubric, không tự có quyền chấm/công bố điểm. SSO UEF chưa nối; không tạo password/account mẫu Dev.
+
+## ADR-017 — Anonymous aggregate-only
+
+**Accepted by project owner — 14/11/2026.** Student owner chỉ đọc/xuất thống kê tổng hợp của survey anonymous. Không có respondent FK hoặc liên kết dedupe/receipt với response. Chặn raw endpoint/CSV; ngưỡng bucket/trend nhỏ 5 là lựa chọn kỹ thuật của bản local, không nhận là quy định UEF.
+
+## ADR-018 — Cộng tác dùng nhóm Project Design
+
+**Accepted by project owner — 14/11/2026.** Chat, poll, decision và task dùng cùng project_group. Draft 1–5 để hình thành nhóm; Active 3–5 do lecturer đúng course duyệt. Membership/enrollment và role được kiểm server. Poll snapshot khi đóng, tie cần bình chọn mới; leader chốt sole winner + tạo tasks atomic, assignee nộp và leader duyệt.
+
+Socket.IO, SQL LIKE search (Full-Text chưa cài), worker deadline trong process và private storage/Defender là chi tiết triển khai của phương án đã chốt; multi-instance/hosting/SSO chưa thực thi. [28 — Triển khai và kiểm chứng](28_enhancement_implementation_and_operations.md).

@@ -1,5 +1,7 @@
 # 01 — Yêu cầu nghiệp vụ và đặc tả hệ thống
 
+> **Cập nhật 14/11/2026:** Form nâng cấp đã được triển khai với các quyết định chủ dự án xác nhận; traceability bổ sung ở cuối tài liệu. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
+
 > Baseline thiết kế 0.1 — 02/11/2026. [SOURCE] chỉ phần yêu cầu chép lại trong [prompt](Codex_Prompt_Tai_Lieu_Project_Design_UEF.md). Mọi cơ chế, quyền, trạng thái, ngưỡng và dữ liệu chi tiết chưa có trong nguồn đều là [PROPOSED] [NEEDS CONFIRMATION]. Đây là thiết kế, chưa có chức năng được triển khai.
 
 ## 1. Quy ước và mục tiêu BRD
@@ -458,3 +460,19 @@ Các endpoint/fields chi tiết ở [13](13_api_and_interface_contracts.md), b�
 [NEEDS CONFIRMATION] Xác nhận [câu hỏi ưu tiên](20_open_questions.md) về nhóm, giao đề tài, trọng số, người công bố, đóng góp, khảo sát, hạn nộp, file và retention. Cho đến khi chốt, thiết kế có thể tiếp tục và các cấu hình phải được đánh dấu chưa duyệt; không coi mẫu dữ liệu, điểm hoặc policy là quy định chính thức UEF.
 
 Một thay đổi FR/RULE phải cập nhật đồng thời dữ liệu, authorization, contract, UI states và test tương ứng. Không đánh dấu hoàn tất chức năng vì đã có mô tả use case.
+## Phụ lục yêu cầu nâng cấp đã triển khai — 14/11/2026
+
+Nguồn [form người dùng](25_enhancement_request.md); các lựa chọn dữ liệu/quyền lớn đã được xác nhận trong phiên làm việc. Không áp dụng công thức chấm điểm vào góp ý chuyên gia.
+
+| ID | Hành vi đã triển khai | Source và kiểm chứng |
+|---|---|---|
+| ENH-01 | Local email/password, student registration, multi-role, admin cấp expert/lecturer | backend/src/auth, platform; identity/CSRF/role/logout tests |
+| ENH-02 | Survey builder 7 loại, điều kiện, clone, publish/pause/close, public share | surveys; browser tạo/phát hành/trả lời và SQL validation |
+| ENH-03 | Aggregate/filter/chart/CSV thực; anonymous không raw | surveys statistics/export; anonymous API/file CSV tests |
+| ENH-04 | Expert nhiều lĩnh vực, profile/ảnh/availability, directory/search | experts/profiles + files; SQL và browser directory/admin |
+| ENH-05 | Request Questions/Written/Video, private draft, final response, lịch/hội thoại | experts/requests; private draft/file, NeedInfo, reschedule/overlap, browser hai vai trò |
+| ENH-06 | Cộng tác trong chính nhóm Project Design, enrollment, Active 3–5 | groups; membership/capacity/revocation tests |
+| ENH-07 | Chat lưu/realtime, tệp, search server + context; poll deadline/snapshot/tie | collaboration/chat/polls/jobs; HTTP/Socket và browser hai user |
+| ENH-08 | Quyết định tạo tasks transaction; nhiều assignee, nộp/duyệt/lịch sử | collaboration/tasks/service; idempotency, stale/concurrent edit, multi-assignee tests |
+
+Quyền dữ liệu: student owner của anonymous chỉ aggregate; admin không có bypass private chat/request; role expert khác vai trò người chấm rubric. Browser duplicate best effort, Account chỉ dùng với Authenticated. Tiêu chí và giới hạn thực thi theo [28](28_enhancement_implementation_and_operations.md).
