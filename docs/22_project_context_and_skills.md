@@ -2,7 +2,7 @@
 
 > **Cập nhật 14/11/2026:** Nguồn trạng thái mới nhất là docs/28. Các quyết định SQL Server dev/test, local auth, admin cấp expert, anonymous aggregate-only và nhóm Project Design đã được chủ dự án xác nhận. Giữ skill Playwright/MCP cho UI thật, kiểm DB/ACL cho backend. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
 
-**Yêu cầu nâng cấp 14/11/2026:** đã lưu form tại [25](25_enhancement_request.md); hiện trạng và kế hoạch tại [26](26_enhancement_audit_and_implementation_plan.md). Đã audit baseline; database, authentication và quyền raw-response đang chờ chốt theo mục 12 của form. Chưa triển khai hoặc nghiệm thu các phân hệ mới.
+**Yêu cầu nâng cấp 14/11/2026:** đã lưu form tại [25](25_enhancement_request.md); hiện trạng và kế hoạch tại [26](26_enhancement_audit_and_implementation_plan.md). Các quyết định đã được xác nhận và các phân hệ đã triển khai/kiểm chứng local; xem docs/28.
 
 Lần đọc lại: **05/11/2026**, Asia/Saigon. Đây là bản nhớ trong repository cho các yêu cầu tiếp theo; không phải phê duyệt nghiệp vụ, kết quả chạy phần mềm hoặc cam kết mọi cuộc trò chuyện đều đã nạp file này.
 
@@ -156,3 +156,7 @@ Skill hệ thống/plugin khác, như imagegen, skill-creator hoặc skill-insta
 - **“Áp dụng tất cả skill”**: chọn các workflow phù hợp yêu cầu; giải thích phần không liên quan, không chạy đồng loạt scripts hoặc gọi mọi dịch vụ.
 
 Khi có quyết định nghiệp vụ hoặc code mới, cập nhật bản nhớ và các tài liệu authoritative liên quan. Không thay “NEEDS CONFIRMATION” bằng “đã xác nhận” nếu chưa có bằng chứng; không đánh DONE/PASS dựa vào việc file hoặc skill tồn tại.
+
+## Bổ sung chat và tài khoản xem thử
+
+Chat được đưa ra menu /lam-viec/tin-nhan, vẫn gắn nhóm Project Design. Chủ dự án đã yêu cầu tài khoản xem thử và xác nhận tạo nhóm Dev riêng với tài khoản sinh viên thứ hai. Không tự cấp admin, không lưu credentials vào source và không biến bootstrap này thành seed tự chạy. Nhóm xem thử 2 người ở Draft, Active vẫn 3–5.

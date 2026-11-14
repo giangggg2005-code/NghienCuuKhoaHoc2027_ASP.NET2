@@ -1569,3 +1569,82 @@ test("answer validation rejects repeated case-variant choices and impossible cal
     "2026-02-28",
   );
 });
+
+test("chat inbox lists only enrolled member conversations and supports search and pagination", async () => {
+  const inbox = await student.request(
+    "GET",
+    "/api/v1/chat-groups?search=" + runId,
+  );
+  assert.equal(inbox.status, 200, JSON.stringify(inbox.data));
+  assert.equal(inbox.data.total, 1);
+  assert.deepEqual(
+    inbox.data.items.map((x) => x.id),
+    [groupId],
+  );
+  assert.equal(inbox.data.items[0].courseCode, "TEST-" + runId);
+  assert.equal(inbox.data.items[0].memberCount, 4);
+  assert.ok(!inbox.data.items.some((x) => x.id === otherGroupId));
+  const other = await outsider.request("GET", "/api/v1/chat-groups");
+  assert.ok(other.data.items.some((x) => x.id === otherGroupId));
+  assert.ok(!other.data.items.some((x) => x.id === groupId));
+  assert.equal(
+    (await expert.request("GET", "/api/v1/chat-groups")).status,
+    403,
+  );
+  const removed = await members[2].request("GET", "/api/v1/chat-groups");
+  assert.ok(!removed.data.items.some((x) => x.id === groupId));
+  const empty = await student.request(
+    "GET",
+    "/api/v1/chat-groups?search=not-a-real-group-" + runId,
+  );
+  assert.equal(empty.data.total, 0);
+  const next = await student.request(
+    "GET",
+    "/api/v1/chat-groups?page=2&pageSize=1",
+  );
+  assert.equal(next.data.total, 1);
+  assert.equal(next.data.items.length, 0);
+});
+test("chat inbox previews actual messages and unread counts advance monotonically", async () => {
+  const before = (
+    await student.request("GET", "/api/v1/chat-groups")
+  ).data.items.find((x) => x.id === groupId);
+  const body = "Tin mới trong danh sách trò chuyện " + runId;
+  const posted = await members[0].request(
+    "POST",
+    "/api/v1/groups/" + groupId + "/messages",
+    { clientId: randomUUID(), body },
+  );
+  assert.equal(posted.status, 201);
+  const incoming = (
+    await student.request("GET", "/api/v1/chat-groups")
+  ).data.items.find((x) => x.id === groupId);
+  assert.equal(incoming.lastMessage, body);
+  assert.equal(incoming.unreadCount, before.unreadCount + 1);
+  assert.ok(incoming.lastAt);
+  assert.equal(
+    (
+      await student.request(
+        "POST",
+        "/api/v1/groups/" + groupId + "/messages/read",
+        { messageId: posted.data.id },
+      )
+    ).status,
+    204,
+  );
+  assert.equal(
+    (await student.request("GET", "/api/v1/chat-groups")).data.items.find(
+      (x) => x.id === groupId,
+    ).unreadCount,
+    0,
+  );
+  await student.request("POST", "/api/v1/groups/" + groupId + "/messages", {
+    clientId: randomUUID(),
+    body: "Tin của chính mình " + runId,
+  });
+  const own = (
+    await student.request("GET", "/api/v1/chat-groups")
+  ).data.items.find((x) => x.id === groupId);
+  assert.equal(own.unreadCount, 0);
+  assert.equal(own.lastMessage, "Tin của chính mình " + runId);
+});

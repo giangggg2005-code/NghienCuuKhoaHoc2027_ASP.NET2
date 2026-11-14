@@ -4,12 +4,37 @@ import { groupAccess } from "../groups/access.js";
 import { ensure } from "../lib/errors.js";
 import { like, paging } from "../lib/repository.js";
 import { bindAttachment } from "../files/service.js";
+import { roles } from "../auth/session.js";
 const uuid = z.uuid(),
   cursor = z.coerce.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const select =
   "SELECT m.id,m.group_id AS groupId,m.sender_id AS senderId,u.display_name AS senderName,m.body,m.attachment_id AS attachmentId,m.created_at AS createdAt,f.original_name AS fileName,f.mime AS fileMime FROM dbo.chat_messages m JOIN dbo.users u ON u.id=m.sender_id LEFT JOIN dbo.attachments f ON f.id=m.attachment_id ";
 export function chatRoutes(db) {
   const r = Router();
+  r.get("/chat-groups", roles("student"), async (req, res) => {
+    const p = paging(req.query),
+      search = like(req.query.search),
+      params = { userId: req.user.id, search, ...p };
+    const scope =
+      " FROM dbo.project_groups g JOIN dbo.courses c ON c.id=g.course_id JOIN dbo.group_members m ON m.group_id=g.id AND m.user_id=@userId JOIN dbo.enrollments e ON e.course_id=g.course_id AND e.user_id=@userId AND e.role='student' AND e.active=1 ";
+    const where =
+      " WHERE (m.active=1 OR g.status='Archived') AND (g.name LIKE @search OR c.code LIKE @search) ";
+    const latest =
+      " OUTER APPLY(SELECT TOP(1) cm.body,cm.created_at AS createdAt,u.display_name AS senderName,f.original_name AS fileName FROM dbo.chat_messages cm JOIN dbo.users u ON u.id=cm.sender_id LEFT JOIN dbo.attachments f ON f.id=cm.attachment_id WHERE cm.group_id=g.id ORDER BY cm.id DESC) latest ";
+    const items = await db.rows(
+      "SELECT g.id,g.name,g.status,c.code AS courseCode,(SELECT COUNT(*) FROM dbo.group_members member WHERE member.group_id=g.id AND member.active=1) AS memberCount,latest.body AS lastMessage,latest.fileName AS lastFileName,latest.senderName AS lastSenderName,latest.createdAt AS lastAt,(SELECT COUNT(*) FROM dbo.chat_messages unread WHERE unread.group_id=g.id AND unread.sender_id<>@userId AND unread.id>COALESCE((SELECT cr.last_message_id FROM dbo.chat_message_reads cr WHERE cr.group_id=g.id AND cr.user_id=@userId),0)) AS unreadCount" +
+        scope +
+        latest +
+        where +
+        " ORDER BY COALESCE(latest.createdAt,g.created_at) DESC,g.id OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
+      params,
+    );
+    const count = await db.one(
+      "SELECT COUNT(*) AS total" + scope + where,
+      params,
+    );
+    res.json({ items, total: count.total, ...p });
+  });
   r.get("/groups/:id/messages", async (req, res) => {
     const id = uuid.parse(req.params.id);
     await groupAccess(db, req.user, id, { memberOnly: true });

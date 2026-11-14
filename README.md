@@ -94,4 +94,6 @@ Theo yêu cầu đồng bộ toàn bộ thư mục dự án, repository bao gồ
 
 ## Nâng cấp khảo sát và cộng tác — 14/11/2026
 
-Đã triển khai theo [25 — Form](docs/25_enhancement_request.md), [26 — Audit](docs/26_enhancement_audit_and_implementation_plan.md), [27 — Thiết kế](docs/27_enhancement_business_and_data_design.md) và [28 — Triển khai và vận hành nâng cấp](docs/28_enhancement_implementation_and_operations.md). Build/typecheck, 8 test foundation, 29 test SQL/HTTP/Socket/validation và MCP review 49 file (0 lỗi/0 cảnh báo) đạt. Browser kiểm tra survey, chuyên gia, hai user chat realtime, poll → task và admin; có desktop/mobile. Không seed tài khoản giả trong Dev.
+Đã triển khai theo [25 — Form](docs/25_enhancement_request.md), [26 — Audit](docs/26_enhancement_audit_and_implementation_plan.md), [27 — Thiết kế](docs/27_enhancement_business_and_data_design.md) và [28 — Triển khai và vận hành nâng cấp](docs/28_enhancement_implementation_and_operations.md). Build/typecheck, 8 test foundation, 31 test SQL/HTTP/Socket/validation và MCP review 51 file (0 lỗi/0 cảnh báo) đạt. Browser kiểm tra survey, chuyên gia, hai user chat realtime, poll → task và admin; có desktop/mobile. Không tự seed Dev khi setup; dữ liệu xem thử chỉ tạo theo yêu cầu riêng.
+
+Chat sinh viên mở từ menu **Tin nhắn nhóm** hoặc trực tiếp http://127.0.0.1:5173/lam-viec/tin-nhan. Có danh sách nhóm, xem trước tin mới, số chưa đọc và liên kết Bình chọn/Nhiệm vụ.

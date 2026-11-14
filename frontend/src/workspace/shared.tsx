@@ -118,15 +118,19 @@ export function ActionForm({
   onSubmit,
   children,
   submit = "Lưu thay đổi",
+  successMessage = "Đã lưu thành công.",
   className = "",
   confirm,
+  disabled = false,
   onDone,
 }: {
   onSubmit: (form: HTMLFormElement) => Promise<unknown>;
   children: ReactNode;
   submit?: string;
+  successMessage?: string;
   className?: string;
   confirm?: string;
+  disabled?: boolean;
   onDone?: () => void;
 }) {
   const [busy, setBusy] = useState(false),
@@ -152,7 +156,7 @@ export function ActionForm({
     await execute(form);
   }
   async function execute(form: HTMLFormElement) {
-    if (busy) return;
+    if (busy || disabled) return;
     setBusy(true);
     setError("");
     setOk(false);
@@ -183,10 +187,10 @@ export function ActionForm({
       )}
       {ok && (
         <p role="status" className="live-success">
-          Đã lưu thành công.
+          {successMessage}
         </p>
       )}
-      <Button type="submit" disabled={busy}>
+      <Button type="submit" disabled={busy || disabled}>
         {busy ? "Đang xử lý…" : submit}
       </Button>
       <ConfirmDialog

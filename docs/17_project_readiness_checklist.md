@@ -1,6 +1,6 @@
 # 17. Checklist mức sẵn sàng của dự án
 
-> **Cập nhật 14/11/2026:** Readiness riêng cho bản nâng cấp local ở docs/28: build/check, 8+29 test và UI/MCP đạt; không đánh dấu toàn bộ checklist MVP/production cũ đã xong. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
+> **Cập nhật 14/11/2026:** Readiness riêng cho bản nâng cấp local ở docs/28: build/check, 8+31 test và UI/MCP đạt; không đánh dấu toàn bộ checklist MVP/production cũ đã xong. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
 
 **Stack hiện hành 06/11/2026: ReactJS + Node.js/Express theo yêu cầu người dùng và ADR-014.** Các ví dụ/công nghệ/lệnh .NET, EF, Identity, Razor hoặc IIS trong baseline bên dưới là lịch sử, không dùng làm hướng dẫn chạy hiện tại. Xem [09 — Source](09_codebase_structure.md), [24 — Setup](24_frontend_backend_setup.md). Quy tắc nghiệp vụ/bảo mật độc lập framework vẫn phải giữ.
 

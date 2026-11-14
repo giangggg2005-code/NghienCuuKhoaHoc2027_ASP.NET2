@@ -20,6 +20,7 @@ import {
   Card,
   PageHeader,
   KpiCard,
+  LinkButton,
   type NavItem,
 } from "../ui";
 import {
@@ -45,6 +46,8 @@ import {
 import { TaskDetail, MyTasks } from "./tasks";
 import { PollDetail } from "./polls";
 import { Administration } from "./admin";
+import { GroupMessenger } from "./messenger";
+import "../styles/messenger.css";
 import "../styles/workspace.css";
 const UserContext = createContext<LiveUser | null>(null);
 export function useLiveUser() {
@@ -94,6 +97,12 @@ export function Workspace() {
     { label: "Việc của tôi", icon: "checkSquare", href: "/lam-viec/nhiem-vu" },
     { label: "Thông báo", icon: "bell", href: "/lam-viec/thong-bao" },
   ];
+  if (user.roles.includes("student"))
+    nav.splice(2, 0, {
+      label: "Tin nhắn nhóm",
+      icon: "message",
+      href: "/lam-viec/tin-nhan",
+    });
   if (user.roles.includes("expert"))
     nav.push({
       label: "Hồ sơ chuyên gia",
@@ -138,6 +147,8 @@ export function Workspace() {
             <Route index element={<Overview />} />
             <Route path="nhom" element={<Groups />} />
             <Route path="nhom/:id/*" element={<GroupWorkspace />} />
+            <Route path="tin-nhan" element={<GroupMessenger />} />
+            <Route path="tin-nhan/:id" element={<GroupMessenger />} />
             <Route path="khao-sat" element={<Surveys />} />
             <Route path="khao-sat/moi" element={<SurveyEditor />} />
             <Route path="khao-sat/:id/sua" element={<SurveyEditor />} />
@@ -271,6 +282,11 @@ function Overview() {
         <p className="pd-hero__lead">
           Theo dõi phản hồi và những công việc cần làm của bạn.
         </p>
+        {user.roles.includes("student") && (
+          <LinkButton to="/lam-viec/tin-nhan" variant="on-dark" icon="message">
+            Nhắn tin với nhóm
+          </LinkButton>
+        )}
       </section>
       <Load state={surveys}>
         {(d) => (

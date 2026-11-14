@@ -49,6 +49,18 @@ export interface Member extends Named {
   email: string;
   isLeader: boolean;
 }
+export interface Conversation {
+  id: string;
+  name: string;
+  courseCode: string;
+  status: string;
+  memberCount: number;
+  lastMessage: string | null;
+  lastFileName: string | null;
+  lastSenderName: string | null;
+  lastAt: string | null;
+  unreadCount: number;
+}
 export interface Question {
   id: string;
   prompt: string;

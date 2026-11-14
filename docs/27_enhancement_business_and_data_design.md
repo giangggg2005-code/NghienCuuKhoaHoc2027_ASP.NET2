@@ -8,7 +8,7 @@ Ngày: **14/11/2026**. Đây là thiết kế triển khai theo [form](25_enhanc
 - Đăng nhập cục bộ; tài khoản nhiều vai trò. Admin cấp vai trò chuyên gia/giảng viên, không tự đăng ký quyền cao.
 - Sinh viên sở hữu khảo sát anonymous chỉ xem/xuất aggregate, không được đọc từng phản hồi.
 - Chat/bình chọn/nhiệm vụ gắn chính nhóm Project Design; giữ Active group 3–5. Nhóm Draft có thể hình thành và cộng tác trước khi được giảng viên kích hoạt.
-- Không tạo account/mật khẩu mẫu ở DB dev. Test actors chỉ nằm trong DB Test và được ghi rõ là fixture kiểm thử.
+- Không mặc định seed account/mật khẩu vào Dev. Test actors của integration chỉ nằm trong DB Test. Sau triển khai, chủ dự án đã yêu cầu riêng tài khoản/nhóm xem thử Dev để dùng giao diện; không tự tạo lại hoặc hardcode credential.
 
 ## 2. Use cases và phân quyền
 

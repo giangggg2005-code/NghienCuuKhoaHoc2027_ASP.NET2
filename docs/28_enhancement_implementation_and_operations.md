@@ -14,7 +14,7 @@ Cập nhật **14/11/2026**. Nguồn: [form nâng cấp](25_enhancement_request.
 | Chuyên gia | Tìm/lọc lĩnh vực, hồ sơ nhiều lĩnh vực, ảnh và trạng thái tiếp nhận | Profile/category từ SQL; admin cấp vai trò; file ảnh private |
 | Yêu cầu góp ý | Nháp/gửi/bổ sung/hủy; tiếp nhận/từ chối; soạn nháp và gửi kết quả | Đúng sender/assigned expert; phiên bản; phản hồi chính thức bất biến; lịch sử và thông báo |
 | Phỏng vấn video | Đề xuất/xác nhận/đổi/hủy lịch, đường dẫn họp, ghi tổng kết | UTC; tránh trùng lịch chuyên gia; chỉ bên nhận đề xuất xác nhận; cần buổi họp hoàn thành trước kết quả cuối |
-| Chat | Hai tài khoản realtime, lịch sử/cursor, tệp, tìm từ khóa/người/ngày, mở ngữ cảnh | Socket.IO + SQL session/CSRF; membership khi join; lưu trước phát sự kiện; clientId chống gửi lặp |
+| Chat | Menu Tin nhắn nhóm riêng, danh sách hội thoại/bản xem trước/tin chưa đọc; hai tài khoản realtime, lịch sử/cursor, tệp, tìm từ khóa/người/ngày, mở ngữ cảnh | Socket.IO + SQL session/CSRF; membership khi join; lưu trước phát sự kiện; clientId chống gửi lặp |
 | Bình chọn | Leader tạo/khóa; chọn một/nhiều; chính sách đổi phiếu; kết quả; lập nhiệm vụ từ quyết định | Một ballot/người; deadline server; snapshot đóng; transaction quyết định + tasks; không tự chọn khi hòa |
 | Nhiệm vụ | Nhóm/cá nhân; nhiều người nhận; tiếp nhận/tiến độ/nộp; leader duyệt/trả sửa; comment/tệp/lịch sử | Version check; khóa group trước task; tất cả assignee nộp mới chờ duyệt; liên kết FK tới quyết định/poll |
 | Tệp/thông báo | Upload có trạng thái; tải qua quyền; inbox đánh dấu đọc | PNG/JPEG/PDF ≤20 MiB, magic/MIME, quarantine → Defender scan → Clean; tên lưu ngẫu nhiên, không static |
@@ -53,6 +53,7 @@ npm.cmd run dev:frontend
 ~~~
 
 - Workspace thật: http://127.0.0.1:5173/lam-viec
+- Tin nhắn nhóm: http://127.0.0.1:5173/lam-viec/tin-nhan (chọn nhóm hoặc mở /tin-nhan/:id).
 - Form công khai: /khao-sat-cong-khai/:slug
 - UI kit demo: http://127.0.0.1:5173/thu-vien-giao-dien
 - Health: http://127.0.0.1:5080/health (kiểm tiến trình).
@@ -60,7 +61,7 @@ npm.cmd run dev:frontend
 
 db:setup tạo/đọc backend/.env bị Git bỏ qua, sinh secret ngẫu nhiên nếu thiếu, giữ secret đang dùng, bật DB local và áp dụng migration vào đúng ProjectDesign2027_Dev / ProjectDesign2027_Test. Lệnh từ chối cấu hình production hoặc DB ngoài danh sách. Migration kiểm checksum, khóa schema, từ chối schema lạ; chạy lại không xóa dữ liệu và không sửa migration đã áp dụng. Không tự migrate khi khởi động API.
 
-**Dev không có dữ liệu/tài khoản giả được seed.** Người dùng tự đăng ký sinh viên. Admin tạo học phần, cấp vai trò giảng viên/chuyên gia, ghi danh; sinh viên mới tạo/tham gia nhóm. Chuyên gia tự hoàn thiện hồ sơ và chọn lĩnh vực do admin tạo.
+**Setup không tự seed dữ liệu hoặc tài khoản vào Dev.** Người dùng tự đăng ký sinh viên. Admin tạo học phần, cấp vai trò giảng viên/chuyên gia, ghi danh; sinh viên mới tạo/tham gia nhóm. Chuyên gia tự hoàn thiện hồ sơ và chọn lĩnh vực do admin tạo.
 
 ## 4. Cấu hình
 
@@ -97,7 +98,7 @@ Tiền tố **/api/v1**. JSON; cookie phiên, X-CSRF-Token cho mutation có đă
 | Public | GET /public-surveys/:slug, POST /public-surveys/:slug/responses |
 | Requests | GET/POST /evaluation-requests, GET/PATCH /:id, POST /:id/action, PUT /:id/response, POST /:id/response/submit |
 | Appointments | POST /evaluation-requests/:id/appointments; POST /:id/appointments/:appointmentId/action |
-| Chat | GET/POST /groups/:id/messages; GET /messages/search, /messages/:messageId/context; POST /messages/read |
+| Chat | GET /chat-groups (page/pageSize/search, last message, unreadCount, chỉ member có enrollment); GET/POST /groups/:id/messages; GET /messages/search, /messages/:messageId/context; POST /messages/read |
 | Poll | GET/POST /groups/:id/polls; GET /polls/:id; POST /vote, /close, /confirm |
 | Task | GET /my-tasks; GET/POST /groups/:id/tasks; GET/PATCH /tasks/:id; PATCH /progress; POST /action, /comments |
 | Files | POST /attachments (multipart field file), GET /attachments/:id và /download |
@@ -129,15 +130,15 @@ Realtime: handshake auth.csrfToken + session cookie; group:join {groupId} có ac
 | Migration Dev/Test và chạy lại | 001–004 được áp dụng; db:setup chạy lại thành công, giữ dữ liệu |
 | React typecheck và build | Đạt; lazy chunk workspace, giữ demo |
 | Backend syntax + HTTP foundation | 8/8 đạt |
-| SQL/HTTP/Socket + validation hồi quy | 29/29 đạt, chỉ DB Test; có scanner Defender thực |
-| MCP stdio smoke | 11 tool, 2 prompt, 55 resource |
-| MCP review | 49 file, 0 error, 0 warning sau sửa token/label và false positive bộ lọc |
+| SQL/HTTP/Socket + validation hồi quy | 31/31 đạt, chỉ DB Test; có scanner Defender thực |
+| MCP stdio smoke | 11 tool, 2 prompt, 57 resource |
+| MCP review | 51 file, 0 error, 0 warning sau sửa token/label và false positive bộ lọc |
 | Browser khảo sát | Tạo nháp → phát hành có confirm → trả lời public → aggregate privacy → CSV |
 | Browser cộng tác | Hai user chat realtime → search/context; leader vote/close/confirm → task → nhận/tiến độ/nộp/duyệt |
 | Browser chuyên gia | Directory filter → nháp/gửi → expert nhận → nháp riêng → gửi cuối → student xem |
 | Browser admin | Cấp quyền có confirm, thêm category và đọc enrollment thật |
 | Responsive | Desktop và mobile 390×844 cho khảo sát/task/kết quả expert; không tràn ngang |
-| Dữ liệu | Không seed Dev; fixture/ảnh/env/storage nằm trong đường dẫn Git ignore |
+| Dữ liệu | Không tự seed Dev khi setup; nhóm xem thử riêng được chủ dự án yêu cầu tạo; fixture/ảnh/env/storage bị Git ignore |
 
 Lệnh tái kiểm tra:
 
@@ -149,7 +150,7 @@ npm.cmd run test:integration
 
 test:integration luôn chọn ProjectDesign2027_Test và assert DB_NAME trước khi tạo fixture. Nó tạo dữ liệu kiểm thử riêng với định danh ngẫu nhiên; không truncate/reset database khác. Screenshot/kịch bản browser local ở output/playwright/ bị bỏ qua Git.
 
-29 ca bao gồm identity/CSRF/logout/role; mọi loại survey/anonymous/raw/chống trùng/clone điều kiện; expert nhiều lĩnh vực/private draft/file/written/video/đổi lịch/trùng lịch; group capacity/role/enrollment; chat realtime/search/isolation; freeze poll/tie/deadline không cần browser; decision/task idempotency; nhiều assignee; stale writes/concurrency; thu hồi member/enrollment; validation option ID/ngày.
+31 ca bao gồm identity/CSRF/logout/role; mọi loại survey/anonymous/raw/chống trùng/clone điều kiện; expert nhiều lĩnh vực/private draft/file/written/video/đổi lịch/trùng lịch; group capacity/role/enrollment; chat realtime/search/isolation; freeze poll/tie/deadline không cần browser; decision/task idempotency; nhiều assignee; stale writes/concurrency; thu hồi member/enrollment; validation option ID/ngày.
 
 ## 8. Giới hạn và việc vận hành tiếp theo
 
@@ -162,3 +163,11 @@ test:integration luôn chọn ProjectDesign2027_Test và assert DB_NAME trước
 - Lưu bản nháp trước khi gửi chính thức. Nếu gặp 409, nội dung thao tác đang thất bại được giữ để người dùng kiểm tra; tải lại trạng thái trước khi tiếp tục. Không tự ghi đè dữ liệu mới.
 
 Các xác nhận kỹ thuật đã nhận không thay thế phê duyệt quy định đào tạo, công thức điểm hoặc chính sách dữ liệu cấp trường.
+
+## 9. Chat dễ truy cập — cập nhật theo yêu cầu xem giao diện
+
+Menu **Tin nhắn nhóm** mở trực tiếp danh sách cuộc trò chuyện và khung chat. Dashboard sinh viên có nút **Nhắn tin với nhóm**. Cuộc trò chuyện vẫn dùng chính nhóm Project Design; không mở quyền xem nhóm khác. API /chat-groups lọc role + enrollment + membership, có phân trang/search và dữ liệu lastMessage/unreadCount từ SQL. Từ chat có liên kết Thành viên, Bình chọn, Nhiệm vụ.
+
+Tin của mình nằm bên phải, người khác bên trái; Enter gửi, Shift+Enter xuống dòng, có tệp và tìm lịch sử theo từ khóa/người/ngày. Khi tải tin cũ giữ vị trí cuộn. Route chat cũ /nhom/:id/chat vẫn hoạt động. Browser đã kiểm tra hai tài khoản Dev nhắn hai chiều, giữ nhiều dòng, tìm/ngữ cảnh, tải lại vẫn có tin, mobile 390px không tràn ngang và chỉ leader có nút tạo poll. Hai ca API bổ sung kiểm inbox đúng scope/phân trang và read cursor.
+
+Chủ dự án đã xác nhận tạo một nhóm xem thử riêng và tài khoản sinh viên thứ hai trong **Dev** để thử chat. Đó là thao tác bootstrap riêng được yêu cầu, không được thêm vào seed/startup hoặc tự tạo lại khi clone. Nhóm hai thành viên giữ trạng thái **Draft**; quy tắc Active 3–5 không bị nới. Thông tin đăng nhập không ghi vào source/tài liệu GitHub.

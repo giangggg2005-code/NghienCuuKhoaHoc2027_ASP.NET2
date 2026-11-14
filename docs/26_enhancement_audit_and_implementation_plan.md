@@ -131,4 +131,4 @@ Thiết kế và quyết định đã chốt được cập nhật trong [27](27
 
 ## Kết quả sau triển khai
 
-Các thiếu hụt trong bảng audit trên đã được triển khai theo [28 — Kết quả và vận hành](28_enhancement_implementation_and_operations.md). Giữ bảng baseline để truy vết trước/sau. SQL Dev/Test đã migrate 001–004; không seed Dev. Auth/RBAC, survey, expert, private files, nhóm/chat/poll/task và notifications dùng API/SQL thật. 8 foundation + 29 hồi quy/tích hợp đạt; MCP review 49 file không finding và browser desktop/mobile đã chạy. SSO, hosting production và học thuật rubric vẫn ngoài phần đã triển khai.
+Các thiếu hụt trong bảng audit trên đã được triển khai theo [28 — Kết quả và vận hành](28_enhancement_implementation_and_operations.md). Giữ bảng baseline để truy vết trước/sau. SQL Dev/Test đã migrate 001–004; không seed Dev. Auth/RBAC, survey, expert, private files, nhóm/chat/poll/task và notifications dùng API/SQL thật. 8 foundation + 31 hồi quy/tích hợp đạt; MCP review 51 file không finding và browser desktop/mobile đã chạy. SSO, hosting production và học thuật rubric vẫn ngoài phần đã triển khai.

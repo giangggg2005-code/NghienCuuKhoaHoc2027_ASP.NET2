@@ -174,9 +174,7 @@ export function GroupWorkspace() {
             </NavLink>
             {g.isMember && (
               <>
-                <NavLink to={"/lam-viec/nhom/" + g.id + "/chat"}>
-                  Trò chuyện
-                </NavLink>
+                <NavLink to={"/lam-viec/tin-nhan/" + g.id}>Trò chuyện</NavLink>
                 <NavLink to={"/lam-viec/nhom/" + g.id + "/binh-chon"}>
                   Bình chọn
                 </NavLink>
