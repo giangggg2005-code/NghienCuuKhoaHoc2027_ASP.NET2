@@ -97,3 +97,7 @@ Theo yêu cầu đồng bộ toàn bộ thư mục dự án, repository bao gồ
 Đã triển khai theo [25 — Form](docs/25_enhancement_request.md), [26 — Audit](docs/26_enhancement_audit_and_implementation_plan.md), [27 — Thiết kế](docs/27_enhancement_business_and_data_design.md) và [28 — Triển khai và vận hành nâng cấp](docs/28_enhancement_implementation_and_operations.md). Build/typecheck, 8 test foundation, 31 test SQL/HTTP/Socket/validation và MCP review 51 file (0 lỗi/0 cảnh báo) đạt. Browser kiểm tra survey, chuyên gia, hai user chat realtime, poll → task và admin; có desktop/mobile. Không tự seed Dev khi setup; dữ liệu xem thử chỉ tạo theo yêu cầu riêng.
 
 Chat sinh viên mở từ menu **Tin nhắn nhóm** hoặc trực tiếp http://127.0.0.1:5173/lam-viec/tin-nhan. Có danh sách nhóm, xem trước tin mới, số chưa đọc và liên kết Bình chọn/Nhiệm vụ.
+
+## Yêu cầu chức năng theo vai trò
+
+[29 — Đặc tả theo từng role](docs/29_functional_requirements_by_role.md) tổng hợp chức năng, phạm vi dữ liệu, ma trận quyền và tiêu chí nghiệm thu cho sinh viên, trưởng nhóm, giảng viên, chuyên gia, admin, người trả lời khảo sát và reviewer. Tài liệu phân biệt chức năng local đã có với phần còn ở thiết kế; được soạn ngày 17/11/2026.

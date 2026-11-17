@@ -476,3 +476,7 @@ Nguồn [form người dùng](25_enhancement_request.md); các lựa chọn dữ
 | ENH-08 | Quyết định tạo tasks transaction; nhiều assignee, nộp/duyệt/lịch sử | collaboration/tasks/service; idempotency, stale/concurrent edit, multi-assignee tests |
 
 Quyền dữ liệu: student owner của anonymous chỉ aggregate; admin không có bypass private chat/request; role expert khác vai trò người chấm rubric. Browser duplicate best effort, Account chỉ dùng với Authenticated. Tiêu chí và giới hạn thực thi theo [28](28_enhancement_implementation_and_operations.md).
+
+## Đặc tả bổ sung theo vai trò — 17/11/2026
+
+[29 — Yêu cầu chức năng theo từng role](29_functional_requirements_by_role.md) tổ chức lại FR và ENH theo actor, gắn trạng thái C/MP/TK/CX, ma trận quyền và tiêu chí nghiệm thu. Dùng tài liệu này cùng hồ sơ 28 để phân biệt nghiệp vụ đã hiện thực với các module học thuật còn ở thiết kế. Đặc tả không tự cấp thêm role hoặc thay quyền server.

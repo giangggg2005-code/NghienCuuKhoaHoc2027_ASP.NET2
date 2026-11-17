@@ -160,3 +160,7 @@ Khi có quyết định nghiệp vụ hoặc code mới, cập nhật bản nh�
 ## Bổ sung chat và tài khoản xem thử
 
 Chat được đưa ra menu /lam-viec/tin-nhan, vẫn gắn nhóm Project Design. Chủ dự án đã yêu cầu tài khoản xem thử và xác nhận tạo nhóm Dev riêng với tài khoản sinh viên thứ hai. Không tự cấp admin, không lưu credentials vào source và không biến bootstrap này thành seed tự chạy. Nhóm xem thử 2 người ở Draft, Active vẫn 3–5.
+
+## Đặc tả chức năng theo role — 17/11/2026
+
+Xem [29 — Yêu cầu theo từng vai trò](29_functional_requirements_by_role.md) để lấy danh mục chức năng, scope, ma trận quyền và tiêu chí nghiệm thu. Backend có 4 role student/lecturer/expert/admin; trưởng nhóm là quyền membership. Reviewer và các module chấm điểm học phần vẫn là thiết kế. Bố cục Khảo sát hai chức năng con là yêu cầu còn phải gom trên UI, dù các luồng khảo sát/chuyên gia riêng đã có.
