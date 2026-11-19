@@ -1,5 +1,7 @@
 # 17. Checklist mức sẵn sàng của dự án
 
+> **Hiện hành 19/11/2026:** Phân biệt code/local tests với production. Học vụ đã triển khai, chi tiết ở docs/30. Gmail chưa xác minh vì thiếu credentials; NAT/TURN và quyền Drive cần kiểm ở môi trường triển khai. Không seed Dev/admin/password mặc định. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.
+
 > **Cập nhật 14/11/2026:** Readiness riêng cho bản nâng cấp local ở docs/28: build/check, 8+31 test và UI/MCP đạt; không đánh dấu toàn bộ checklist MVP/production cũ đã xong. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
 
 **Stack hiện hành 06/11/2026: ReactJS + Node.js/Express theo yêu cầu người dùng và ADR-014.** Các ví dụ/công nghệ/lệnh .NET, EF, Identity, Razor hoặc IIS trong baseline bên dưới là lịch sử, không dùng làm hướng dẫn chạy hiện tại. Xem [09 — Source](09_codebase_structure.md), [24 — Setup](24_frontend_backend_setup.md). Quy tắc nghiệp vụ/bảo mật độc lập framework vẫn phải giữ.

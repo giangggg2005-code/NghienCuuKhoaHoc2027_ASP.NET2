@@ -18,7 +18,7 @@ export function chatRoutes(db) {
     const scope =
       " FROM dbo.project_groups g JOIN dbo.courses c ON c.id=g.course_id JOIN dbo.group_members m ON m.group_id=g.id AND m.user_id=@userId JOIN dbo.enrollments e ON e.course_id=g.course_id AND e.user_id=@userId AND e.role='student' AND e.active=1 ";
     const where =
-      " WHERE (m.active=1 OR g.status='Archived') AND (g.name LIKE @search OR c.code LIKE @search) ";
+      " WHERE (m.active=1 OR (g.status='Archived' AND m.course_end_member=1)) AND (g.name LIKE @search OR c.code LIKE @search) ";
     const latest =
       " OUTER APPLY(SELECT TOP(1) cm.body,cm.created_at AS createdAt,u.display_name AS senderName,f.original_name AS fileName FROM dbo.chat_messages cm JOIN dbo.users u ON u.id=cm.sender_id LEFT JOIN dbo.attachments f ON f.id=cm.attachment_id WHERE cm.group_id=g.id ORDER BY cm.id DESC) latest ";
     const items = await db.rows(

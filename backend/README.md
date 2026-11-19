@@ -1,5 +1,7 @@
 # Backend — Node.js / Express / SQL Server
 
+> Cập nhật 19/11/2026: [baseline triển khai hiện hành](../docs/30_role_workflows_implementation.md). Luồng thật ở /lam-viec; Word mới ưu tiên hơn gallery cũ. SMTP/TURN cấu hình theo môi trường.
+
 Backend JavaScript ES Modules, Node.js 24, Express 5. Gồm auth cục bộ, nhóm, survey, chuyên gia, tệp private, Socket.IO, poll/task và scheduler. Frontend ReactJS ở ../frontend; MCP ở ../tools là công cụ phát triển.
 
 Từ Git root:

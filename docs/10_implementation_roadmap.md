@@ -1,5 +1,7 @@
 # 10 — Lộ trình triển khai sau khi hồ sơ được duyệt
 
+> **Hiện hành 19/11/2026:** Đã triển khai các luồng Word theo vai trò. Còn điều kiện môi trường: SMTP Gmail, HTTPS/TURN, quyền Drive; không coi deployment/SSO/production là đã hoàn tất. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.
+
 > **Cập nhật 14/11/2026:** Phần nâng cấp survey/expert/chat/poll/task đã qua kiểm tra local; đây không phải hoàn tất tất cả milestone chấm điểm học phần trong roadmap gốc. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
 
 **Stack hiện hành 06/11/2026: ReactJS + Node.js/Express theo yêu cầu người dùng và ADR-014.** Các ví dụ/công nghệ/lệnh .NET, EF, Identity, Razor hoặc IIS trong baseline bên dưới là lịch sử, không dùng làm hướng dẫn chạy hiện tại. Xem [09 — Source](09_codebase_structure.md), [24 — Setup](24_frontend_backend_setup.md). Quy tắc nghiệp vụ/bảo mật độc lập framework vẫn phải giữ.

@@ -10,18 +10,18 @@ export const GUIDELINE_TOPICS = [
   "data_honesty",
   "charts",
   "states",
-  "roles"
+  "roles",
 ] as const;
 
 export type GuidelineTopic = (typeof GUIDELINE_TOPICS)[number];
 
 export const GUIDELINES: Record<GuidelineTopic, string> = {
-  workflow: `## Quy trình sinh một màn hình (bắt buộc theo thứ tự)
+  workflow: `## Quy trình sinh một màn hình (bắt buộc theo thứ tự)\nNguồn hiện hành: docs/30 và docs/31 (19/11/2026). Workspace thật ở /lam-viec; blueprint gallery cũ chỉ tham khảo bố cục.
 1. \`uefui_get_guidelines\` (topic=all) — đọc một lần mỗi phiên.
 2. \`uefui_list_screens\` để chọn màn gần nhất với yêu cầu → \`uefui_get_screen\` lấy blueprint + mã tham chiếu.
 3. \`uefui_get_business_rules\` cho đúng khu vực (task, registration, result…) trước khi viết logic trạng thái.
 4. Dùng component có sẵn (\`uefui_list_components\` / \`uefui_get_component\`). KHÔNG tự vẽ lại nút, chip, card, biểu đồ.
-5. Dữ liệu chỉ đi qua \`DataAdapter\` (src/adapters) và \`<Resource>\` (src/hooks/useResource.tsx). Không nhúng mảng dữ liệu trong component.
+5. Workspace thật dùng api (src/adapters/platform.ts), useData/Load (workspace/shared.tsx) và useLiveUser (workspace/session.ts). Gallery demo giữ DataAdapter. Dữ liệu chỉ đi qua \`DataAdapter\` (src/adapters) và \`<Resource>\` (src/hooks/useResource.tsx). Không nhúng mảng dữ liệu trong component.
 6. Viết xong, gọi \`uefui_review_code\` với mã vừa viết; sửa hết lỗi mức "error" và cân nhắc "warn".
 7. Màn mới cần thêm route vào \`ROUTES\` và menu theo vai trò trong \`src/layouts.tsx\`.`,
 
@@ -94,16 +94,20 @@ Phụ thuộc runtime: react ≥ 18, react-dom, react-router-dom. Không cần t
 - Bản đã gửi/đã duyệt/đã chốt: chỉ đọc + nút "Tạo bản sửa đổi"/"Mở lại" (kèm lý do).`,
 
   roles: `## Vai trò & phạm vi
-- Vai trò hệ thống: student, lecturer, evaluator, admin. Một người có thể nhiều vai trò; nút đổi vai trò chỉ hiện khi có ≥ 2 vai trò (\`ShellUser.canSwitchRole\`).
+- Vai trò hệ thống: student, lecturer, expert, admin. Evaluator chỉ còn trong gallery demo. Một người có thể nhiều vai trò; nút đổi vai trò chỉ hiện khi có ≥ 2 vai trò (\`ShellUser.canSwitchRole\`).
 - Trưởng nhóm là vai trò theo membership của MỘT nhóm, không phải vai trò hệ thống.
-- Menu theo vai trò: STUDENT_NAV, LECTURER_NAV, ADMIN_NAV trong src/layouts.tsx. Evaluator chỉ thấy phiên/đối tượng được giao.
+- Menu thật theo role trong workspace/Workspace.tsx; backend quyết định scope. Menu StudentShell/LecturerShell là gallery cũ.
 - Mọi dữ liệu lọc theo vai trò + phạm vi tài nguyên (học phần, nhóm, phân công, chủ sở hữu). Ẩn nút ở frontend chỉ hỗ trợ UX, máy chủ vẫn quyết định (403).
-- Sinh viên chỉ thấy kết quả của mình/nhóm mình khi đã công bố; giảng viên chỉ thấy học phần được phân công.`
+- Sinh viên chỉ thấy kết quả của mình/nhóm mình khi đã công bố; giảng viên chỉ thấy học phần được phân công.`,
 };
 
 export function guidelinesMarkdown(topic: GuidelineTopic | "all"): string {
-  if (topic !== "all") return `# UEF Project Design — nguyên tắc: ${topic}\n\n${GUIDELINES[topic]}`;
-  return ["# UEF Project Design — nguyên tắc sinh UI", ...GUIDELINE_TOPICS.map((t) => GUIDELINES[t])].join("\n\n");
+  if (topic !== "all")
+    return `# UEF Project Design — nguyên tắc: ${topic}\n\n${GUIDELINES[topic]}`;
+  return [
+    "# UEF Project Design — nguyên tắc sinh UI",
+    ...GUIDELINE_TOPICS.map((t) => GUIDELINES[t]),
+  ].join("\n\n");
 }
 
 export const SERVER_INSTRUCTIONS = `MCP này là nguồn chuẩn để sinh giao diện React cho "UEF Project Design Management System" (quản lý đề tài, nhóm, kế hoạch, nhiệm vụ, báo cáo, khảo sát, đánh giá, kết quả).

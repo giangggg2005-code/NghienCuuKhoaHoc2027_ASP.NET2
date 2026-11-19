@@ -1,5 +1,7 @@
+import { notifyDeadlines } from "../notifications/deadlines.js";
 import { expireDue } from "../collaboration/service.js";
 export function startScheduler(db, { intervalMs = 3000 } = {}) {
+  let lastAlerts = 0;
   let running = false,
     stopped = false;
   const tick = async () => {
@@ -7,6 +9,10 @@ export function startScheduler(db, { intervalMs = 3000 } = {}) {
     running = true;
     try {
       await expireDue(db);
+      if (Date.now() - lastAlerts > 60000) {
+        await notifyDeadlines(db);
+        lastAlerts = Date.now();
+      }
     } catch (error) {
       console.error(
         JSON.stringify({

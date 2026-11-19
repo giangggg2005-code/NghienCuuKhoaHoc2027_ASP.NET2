@@ -1,3 +1,4 @@
+import { startMailer } from "./notifications/mail.js";
 import { createServer } from "node:http";
 import { createApp } from "./app.js";
 import { readConfig } from "./config.js";
@@ -22,7 +23,14 @@ const app = createApp({ ...config, database }),
 const realtime = database
   ? attachRealtime(server, app, database, config)
   : null;
-const scheduler = database ? startScheduler(database) : null;
+const scheduler =
+  database && config.database.name !== "ProjectDesign2027_Test"
+    ? startScheduler(database)
+    : null;
+const mailer =
+  database && config.database.name !== "ProjectDesign2027_Test"
+    ? startMailer(database)
+    : null;
 if (scheduler) await scheduler.ready;
 server.listen(config.port, config.host, () =>
   console.log(
@@ -38,6 +46,7 @@ async function shutdown() {
   if (stopping) return;
   stopping = true;
   scheduler?.stop();
+  mailer?.stop();
   if (realtime) await realtime.close();
   if (server.listening)
     server.close(async (error) => {

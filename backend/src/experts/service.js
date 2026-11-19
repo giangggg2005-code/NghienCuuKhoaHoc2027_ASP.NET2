@@ -1,9 +1,11 @@
+import { groupAccess } from "../groups/access.js";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { ensure } from "../lib/errors.js";
 import { bindAttachment } from "../files/service.js";
 export const requestInput = z
   .object({
+    groupId: z.uuid().nullable().default(null),
     expertId: z.uuid(),
     categoryId: z.uuid(),
     title: z.string().trim().min(2).max(200),
@@ -38,7 +40,7 @@ export const responseInput = z
   .strict();
 export async function requestAccess(db, user, id, tx) {
   const row = await db.one(
-    "SELECT id,student_id AS studentId,expert_id AS expertId,category_id AS categoryId,title,description,objective,mode,status,due_at AS dueAt,version,created_at AS createdAt,updated_at AS updatedAt FROM dbo.evaluation_requests " +
+    "SELECT id,group_id AS groupId,student_id AS studentId,expert_id AS expertId,category_id AS categoryId,title,description,objective,mode,status,due_at AS dueAt,version,created_at AS createdAt,updated_at AS updatedAt FROM dbo.evaluation_requests " +
       (tx ? "WITH(UPDLOCK,HOLDLOCK) " : "") +
       "WHERE id=@id",
     { id },
@@ -50,8 +52,23 @@ export async function requestAccess(db, user, id, tx) {
       row.status !== "Draft" &&
       row.expertId.toLowerCase() === user.id.toLowerCase() &&
       user.roles.includes("expert");
-  ensure(isStudent || isExpert, 404, "NOT_FOUND", "Không tìm thấy yêu cầu.");
-  return { ...row, isStudent, isExpert };
+  let isTeacher = false;
+  if (
+    row.groupId &&
+    row.status === "Completed" &&
+    user.roles.includes("lecturer")
+  ) {
+    try {
+      isTeacher = (await groupAccess(db, user, row.groupId, {}, tx)).isTeacher;
+    } catch {}
+  }
+  ensure(
+    isStudent || isExpert || isTeacher,
+    404,
+    "NOT_FOUND",
+    "Không tìm thấy yêu cầu.",
+  );
+  return { ...row, isStudent, isExpert, isTeacher };
 }
 export async function requestActivity(db, tx, id, actor, action, note = "") {
   await db.exec(
@@ -112,6 +129,21 @@ export async function saveRequest(db, user, id, input) {
         "REQUEST_QUESTIONS",
         "Cần ít nhất một câu hỏi.",
       );
+    if (input.groupId) {
+      const group = await groupAccess(
+        db,
+        user,
+        input.groupId,
+        { write: true },
+        tx,
+      );
+      ensure(
+        group.isMember,
+        422,
+        "GROUP_SCOPE",
+        "Yêu cầu phải thuộc nhóm của bạn.",
+      );
+    }
     const params = {
       id,
       userId: user.id,
@@ -125,13 +157,13 @@ export async function saveRequest(db, user, id, input) {
     );
     if (exists)
       await db.exec(
-        "UPDATE dbo.evaluation_requests SET expert_id=@expertId,category_id=@categoryId,title=@title,description=@description,objective=@objective,mode=@mode,due_at=@dueAt,version=version+1,updated_at=SYSUTCDATETIME() WHERE id=@id",
+        "UPDATE dbo.evaluation_requests SET group_id=@groupId,expert_id=@expertId,category_id=@categoryId,title=@title,description=@description,objective=@objective,mode=@mode,due_at=@dueAt,version=version+1,updated_at=SYSUTCDATETIME() WHERE id=@id",
         params,
         tx,
       );
     else
       await db.exec(
-        "INSERT dbo.evaluation_requests(id,student_id,expert_id,category_id,title,description,objective,mode,due_at) VALUES(@id,@userId,@expertId,@categoryId,@title,@description,@objective,@mode,@dueAt)",
+        "INSERT dbo.evaluation_requests(id,student_id,expert_id,category_id,title,description,objective,mode,due_at,group_id) VALUES(@id,@userId,@expertId,@categoryId,@title,@description,@objective,@mode,@dueAt,@groupId)",
         params,
         tx,
       );

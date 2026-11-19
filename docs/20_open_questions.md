@@ -1,5 +1,7 @@
 # 20 — Câu hỏi chờ xác nhận và mặc định thiết kế
 
+> **Hiện hành 19/11/2026:** Word và xác nhận 19/11 đã chốt password minimum 6, chữ hoa/ký tự đặc biệt; 50 MB; 3 ngày/lời mời; expert độc lập; bầu/duyệt nhóm trước đề tài; admin rubric; giảng viên nhập điểm cá nhân. Hồ sơ chỉ tài khoản đang đăng nhập. Trọng số/mốc nộp do admin cấu hình. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.
+
 > [NEEDS CONFIRMATION] Chưa có câu trả lời hoặc phê duyệt nghiệp vụ được ghi nhận. Các mặc định chỉ phục vụ thiết kế và phải được gắn cờ khi triển khai; không là quy định chính thức UEF.
 
 ## 1. Cách dùng

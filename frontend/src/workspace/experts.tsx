@@ -1,3 +1,6 @@
+import { useRef } from "react";
+import type { Group } from "../adapters/platform";
+import { VideoInterview, ExpertRating } from "./video";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -30,7 +33,7 @@ import {
   values,
   when,
 } from "./shared";
-import { useLiveUser } from "./Workspace";
+import { useLiveUser } from "./session";
 const modes = {
   Questions: "Trả lời câu hỏi",
   Written: "Góp ý bằng văn bản",
@@ -102,6 +105,12 @@ export function ExpertDirectory() {
                       {e.title} · {e.organization}
                     </p>
                     <p>{e.categories.map((c) => c.name).join(" · ")}</p>
+                    <p>
+                      {e.completedCount ?? 0} góp ý hoàn thành · Mức hữu ích:{" "}
+                      {e.usefulnessAverage == null
+                        ? "Chưa có đánh giá"
+                        : e.usefulnessAverage.toFixed(2) + " / 5"}
+                    </p>
                     <p className="live-pre">{e.biography}</p>
                     <LinkButton
                       variant="secondary"
@@ -348,6 +357,7 @@ function RequestEditor({
     [files, setFiles] = useState<FileItem[]>(
       initial?.attachments.filter((f) => f.ownerId === user.id) ?? [],
     );
+  const projectGroups = useData<{ items: Group[] }>("/groups?pageSize=100");
   return (
     <ActionForm
       submit="Lưu yêu cầu nháp"
@@ -357,6 +367,7 @@ function RequestEditor({
           initial ? "PATCH" : "POST",
           {
             expertId,
+            groupId: text(f, "groupId") || null,
             categoryId: text(f, "categoryId"),
             title: text(f, "title"),
             description: text(f, "description"),
@@ -372,6 +383,22 @@ function RequestEditor({
         else navigate("/lam-viec/yeu-cau/" + r.id);
       }}
     >
+      <Field label="Nhóm dự án nhận góp ý">
+        <select
+          aria-label="Nhóm dự án nhận góp ý"
+          name="groupId"
+          defaultValue={initial?.groupId ?? ""}
+        >
+          <option value="">Yêu cầu cá nhân</option>
+          {projectGroups.data?.items
+            .filter((g) => g.status !== "Archived")
+            .map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.name}
+              </option>
+            ))}
+        </select>
+      </Field>
       <Field label="Tiêu đề yêu cầu">
         <input
           aria-label="Tiêu đề yêu cầu"
@@ -601,17 +628,22 @@ export function Requests() {
 }
 export function RequestDetail() {
   const { id } = useParams(),
-    state = useData<Evaluation>("/evaluation-requests/" + id);
+    state = useData<Evaluation>("/evaluation-requests/" + id),
+    current = useRef<Evaluation | null>(null);
+  if (state.data) current.current = state.data;
+  if (state.error || !current.current)
+    return <Load state={state}>{() => null}</Load>;
+  const r = current.current;
   return (
-    <Load state={state}>
-      {(r) => (
-        <RequestBody
-          key={r.id + ":" + r.version + ":" + r.response?.updatedAt}
-          request={r}
-          reload={state.reload}
-        />
-      )}
-    </Load>
+    <>
+      {state.loading && <p role="status">Đang cập nhật yêu cầu…</p>}
+      <RequestBody
+        key={r.id + ":" + r.version + ":" + r.response?.updatedAt}
+        request={r}
+        reload={state.reload}
+      />
+      {r.mode === "Video" && <VideoInterview key={r.id} request={r} />}
+    </>
   );
 }
 function RequestBody({
@@ -743,7 +775,12 @@ function RequestBody({
           </div>
         </Card>
       )}
-      {r.mode === "Video" && <Appointments request={r} reload={reload} />}
+      {r.mode === "Video" && (
+        <>
+          <Appointments request={r} reload={reload} />
+        </>
+      )}
+      <ExpertRating request={r} />
       {r.response?.submittedAt ? (
         <Card title={r.response.title || "Kết quả góp ý chuyên gia"}>
           <p className="live-subtle">Gửi lúc {when(r.response.submittedAt)}</p>
@@ -871,7 +908,9 @@ function Appointments({
 }) {
   const user = useLiveUser(),
     [summary, setSummary] = useState(""),
-    active = ["Accepted", "InProgress", "Scheduled"].includes(r.status);
+    active =
+      (r.isExpert || r.isStudent) &&
+      ["Accepted", "InProgress", "Scheduled"].includes(r.status);
   const act = (id: string, action: string) =>
     api(
       "/evaluation-requests/" + r.id + "/appointments/" + id + "/action",
@@ -969,9 +1008,9 @@ function Appointments({
                   required
                 />
               </Field>
-              <Field label="Đường dẫn Google Meet, Teams hoặc Zoom (HTTPS)">
+              <Field label="Link họp ngoài (để trống để gọi trên web)">
                 <input
-                  aria-label="Đường dẫn Google Meet, Teams hoặc Zoom (HTTPS)"
+                  aria-label="Link họp ngoài (để trống để gọi trên web)"
                   name="meetingUrl"
                   type="url"
                   maxLength={2000}

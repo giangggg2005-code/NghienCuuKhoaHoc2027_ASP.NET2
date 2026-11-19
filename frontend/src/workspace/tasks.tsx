@@ -1,3 +1,5 @@
+import { Input, Area } from "./academic-fields";
+import type { Milestone } from "./academic-types";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -28,7 +30,7 @@ import {
   values,
   when,
 } from "./shared";
-import { useLiveUser } from "./Workspace";
+import { useLiveUser } from "./session";
 export function TaskFields({
   group,
   initial,
@@ -38,8 +40,38 @@ export function TaskFields({
   initial?: Task;
   prefix?: string;
 }) {
+  const milestones = useData<{ milestones: Milestone[] }>(
+    "/academic/groups/" + group.id + "/plan",
+  );
   return (
     <>
+      <Input
+        name={prefix + "workload"}
+        label="Khối lượng công việc"
+        type="number"
+        min={0.0001}
+        step="0.0001"
+        initial={initial?.workload ?? 1}
+      />
+      <Area
+        name={prefix + "expectedOutput"}
+        label="Kết quả nhiệm vụ cần có"
+        initial={initial?.expectedOutput}
+      />
+      <Field label="Mốc công việc giảng viên giao">
+        <select
+          aria-label="Mốc công việc giảng viên giao"
+          name={prefix + "milestoneId"}
+          defaultValue={initial?.milestoneId ?? ""}
+        >
+          <option value="">Công việc chung của nhóm</option>
+          {milestones.data?.milestones.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.title}
+            </option>
+          ))}
+        </select>
+      </Field>
       <Field label="Tên nhiệm vụ">
         <input
           aria-label="Tên nhiệm vụ"
@@ -110,6 +142,9 @@ export function TaskFields({
 }
 export const taskPayload = (f: HTMLFormElement, prefix = "") => ({
   title: text(f, prefix + "title"),
+  workload: text(f, prefix + "workload"),
+  expectedOutput: text(f, prefix + "expectedOutput"),
+  milestoneId: text(f, prefix + "milestoneId") || null,
   description: text(f, prefix + "description"),
   priority: text(f, prefix + "priority"),
   startsAt: dateIso(text(f, prefix + "startsAt")),
@@ -151,7 +186,7 @@ export function GroupTasks({ group }: { group: Group }) {
         title="Nhiệm vụ nhóm"
         action={
           group.isLeader &&
-          group.status !== "Archived" && (
+          group.status === "Active" && (
             <Button onClick={() => setCreating((x) => !x)}>
               {creating ? "Đóng tạo mới" : "Tạo nhiệm vụ"}
             </Button>
@@ -301,7 +336,7 @@ function TaskBody({ task: t, reload }: { task: Task; reload: () => void }) {
   const leader = t.group.isLeader,
     open =
       !["Completed", "Cancelled"].includes(t.status) &&
-      t.group.status !== "Archived";
+      t.group.status === "Active";
   async function act(action: string) {
     await api("/tasks/" + t.id + "/action", "POST", {
       action,
@@ -326,6 +361,10 @@ function TaskBody({ task: t, reload }: { task: Task; reload: () => void }) {
         }
       />
       <Card title="Thông tin nhiệm vụ">
+        <p>
+          Khối lượng: {t.workload} · Số lần yêu cầu sửa: {t.revisionCount}
+        </p>
+        <p>Kết quả cần có: {t.expectedOutput || "Chưa ghi"}</p>
         <p>
           Ưu tiên: <State value={t.priority} /> · Hạn {when(t.dueAt)}{" "}
           {t.overdue ? "· Quá hạn" : ""}

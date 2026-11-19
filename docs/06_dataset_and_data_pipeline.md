@@ -1,5 +1,7 @@
 # 06 — Database design và vòng đời dữ liệu
 
+> **Hiện hành 19/11/2026:** Schema hiện hành ở backend/migrations/001–011: học kỳ, đề tài, milestone, report versions/reviews, rubric/grades, contribution versions/confirmations, expert ratings, video consent, email outbox/deadline, task revisions và cohort cuối kỳ. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.
+
 > **Cập nhật 14/11/2026:** Schema thực thi mới ở backend/migrations/001–004; đã áp dụng riêng Dev/Test. ERD học thuật cũ bên dưới vẫn là thiết kế. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
 
 [PROPOSED] Thiết kế logic/quan hệ cho SQL Server và EF Core; chưa có database, seed chạy thật hoặc migration. [NOT APPLICABLE] Dataset huấn luyện, train/validation/test split, feature store và pipeline ML không áp dụng.

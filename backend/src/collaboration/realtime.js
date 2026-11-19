@@ -1,3 +1,4 @@
+import { videoAccess } from "../experts/video.js";
 import { Server } from "socket.io";
 import { z } from "zod";
 import { getUser } from "../lib/repository.js";
@@ -67,12 +68,98 @@ export function attachRealtime(server, app, db, config) {
         respond({ ok: false, message: "Bạn không có quyền vào nhóm này." });
       }
     });
+    const freshVideo = async (id) => {
+      await new Promise((resolve, reject) =>
+        socket.request.session.reload((error) =>
+          error ? reject(error) : resolve(),
+        ),
+      );
+      const user = await getUser(db, socket.request.session.userId);
+      if (!user) throw Error("Unauthenticated");
+      const access = await videoAccess(db, user, id, { live: true });
+      if (
+        !(await db.one(
+          "SELECT user_id FROM dbo.video_participants WHERE request_id=@id AND user_id=@userId",
+          { id, userId: user.id },
+        ))
+      )
+        throw Error("Consent required");
+      return { ...access, user };
+    };
+    socket.on("video:join", async (payload, ack) => {
+      const respond = typeof ack === "function" ? ack : () => {};
+      try {
+        const id = z.uuid().parse(payload?.requestId),
+          access = await freshVideo(id),
+          name = "video:" + id;
+        const peers = await io.in(name).fetchSockets();
+        const present = peers.some((p) => p.data.user.id !== access.user.id);
+        await socket.join(name);
+        socket.to(name).emit("video:peer-ready", { userId: access.user.id });
+        respond({
+          ok: true,
+          initiator: access.request.isExpert,
+          peerPresent: present,
+          endsAt: access.session.ends_at,
+        });
+      } catch {
+        respond({
+          ok: false,
+          message:
+            "Không thể vào cuộc gọi; kiểm tra lịch hẹn và đồng ý ghi hình.",
+        });
+      }
+    });
+    socket.on("video:signal", async (payload) => {
+      try {
+        const id = z.uuid().parse(payload?.requestId);
+        await freshVideo(id);
+        if (!socket.rooms.has("video:" + id)) return;
+        const signal = z
+          .union([
+            z
+              .object({
+                description: z
+                  .object({
+                    type: z.enum(["offer", "answer"]),
+                    sdp: z.string().max(65536),
+                  })
+                  .strict(),
+              })
+              .strict(),
+            z
+              .object({
+                candidate: z
+                  .object({
+                    candidate: z.string().max(4000),
+                    sdpMid: z.string().nullable().optional(),
+                    sdpMLineIndex: z.number().int().nullable().optional(),
+                    usernameFragment: z.string().nullable().optional(),
+                  })
+                  .strict(),
+              })
+              .strict(),
+          ])
+          .parse(payload.signal);
+        socket.to("video:" + id).emit("video:signal", signal);
+      } catch {
+        socket.emit("video:ended");
+      }
+    });
+    socket.on("video:leave", (payload) => {
+      const id = z.uuid().safeParse(payload?.requestId);
+      if (id.success) {
+        socket.to("video:" + id.data).emit("video:peer-left");
+        socket.leave("video:" + id.data);
+      }
+    });
     socket.on("group:leave", (payload) => {
       const id = z.uuid().safeParse(payload?.groupId);
       if (id.success) socket.leave(room(id.data));
     });
   });
   const events = {
+    videoEnd: (id) => io.to("video:" + id).emit("video:ended"),
     group: (id, event, data) => io.to(room(id)).emit(event, data),
     leaveGroup: (userId, groupId) =>
       io.in("user:" + String(userId).toLowerCase()).socketsLeave(room(groupId)),

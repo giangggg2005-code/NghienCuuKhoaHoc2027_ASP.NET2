@@ -13,7 +13,7 @@ export const RULE_AREAS = [
   "result",
   "permissions",
   "errors",
-  "pending_policies"
+  "pending_policies",
 ] as const;
 
 export type RuleArea = (typeof RULE_AREAS)[number];
@@ -27,155 +27,168 @@ interface AreaRules {
 
 export const BUSINESS_RULES: Record<RuleArea, AreaRules> = {
   concepts: {
-    summary: "Luồng: Học phần/Đề tài → Nhóm → Đăng ký → Kế hoạch → Nhiệm vụ → Báo cáo/Minh chứng → Khảo sát/Đánh giá → Kết quả.",
+    summary:
+      "Luồng hiện hành: Học kỳ → Học phần → Lập nhóm/bầu trưởng nhóm → Giảng viên duyệt nhóm → Chọn/duyệt đề tài → Công việc → Báo cáo → Điểm.",
     rules: [
-      "Course ≠ Topic ≠ Group. Học phần chứa đề tài; nhóm đăng ký một đề tài trong học phần.",
-      "Plan ≠ Milestone ≠ Task. Kế hoạch có giai đoạn và mốc; task là việc cụ thể trên bảng nhiệm vụ.",
-      "Report ≠ Evidence ≠ Feedback ≠ Survey. Báo cáo tiến độ; minh chứng là file riêng tư; nhận xét từ giảng viên; khảo sát là phiếu hỏi.",
-      "Group Result ≠ Individual Result. Không suy kết quả nhóm từ cá nhân hay ngược lại.",
-      "Mỗi khái niệm có màn/khối riêng, nhãn riêng; không gộp vào một bảng chung."
+      "Workspace thật ở /lam-viec dùng React + Node.js + SQL Server. Màn /sinh-vien, /giang-vien, /cham là gallery/demo cũ.",
+      "Course, Topic, Group, Milestone, Task, Report và Expert Feedback là các tài nguyên riêng.",
+      "Nguồn nghiệp vụ mới: docs/30 và docs/31 (19/11/2026), ưu tiên hơn blueprint demo.",
     ],
-    sources: ["src/domain/types.ts"]
+    sources: [
+      "src/workspace/academics.tsx",
+      "src/workspace/academic-group.tsx",
+    ],
   },
   group: {
-    summary: "Nhóm 3–5 sinh viên đã xác nhận. Trưởng nhóm là vai trò theo membership.",
+    summary:
+      "Draft 1–5; Active 3–5 do giảng viên cùng học phần duyệt sau bầu trưởng nhóm.",
     rules: [
-      "Dùng GROUP_SIZE {min:3, max:5} và checkGroupSize(confirmed). Không hardcode số khác.",
-      "Chỉ thành viên CONFIRMED được tính; INVITED hiển thị riêng (MEMBERSHIP_STATUS).",
-      "Một sinh viên chỉ thuộc một nhóm trong một học phần — kiểm tra trước khi gửi đăng ký.",
-      "Hiển thị sĩ số bằng Meter (vạch tối thiểu 3, tối đa 5), kèm câu nói rõ còn thiếu bao nhiêu."
+      "GROUP_SIZE min=3, max=5; dùng checkGroupSize khi phù hợp.",
+      "Một membership hiệu lực mỗi học phần; lời mời có hạn 3 ngày và kiểm tra sức chứa atomic.",
+      "Draft được chat và bầu trưởng nhóm. Work poll/task chỉ sau Active.",
+      "Mỗi người một phiếu bầu trưởng nhóm, được tự bầu; hòa bầu lại; sole winner nhận quyền tự động.",
+      "Chỉ sửa tên/mô tả hoặc kick khi Draft. Rời nhóm trước duyệt hoặc sau kết thúc; không kick Active.",
+      "Khóa nhóm khi học phần kết thúc. Lưu cohort cuối kỳ để rời nhóm vẫn xem hồ sơ và điểm cũ.",
     ],
-    sources: ["src/domain/rules.ts"]
+    sources: ["src/workspace/groups.tsx", "src/workspace/polls.tsx"],
   },
   registration: {
-    summary: "Trạng thái đăng ký: FORMING → SUBMITTED → APPROVED | REJECTED.",
+    summary:
+      "Duyệt nhóm trước khi chọn đề tài; không dùng luồng demo đòi đề tài trước duyệt.",
     rules: [
-      "Gửi đăng ký chỉ khi: đủ sĩ số, đã chọn đề tài còn chỗ, không ai thuộc nhóm khác.",
-      "Nút \"Gửi đăng ký\" → ConfirmDialog (sau khi gửi không tự sửa được).",
-      "SUBMITTED: chỉ đọc, chờ giảng viên. REJECTED: hiện lý do, cho sửa và gửi lại.",
-      "Phản hồi 201 → Banner success; 409 (đề tài hết chỗ/đã đổi) → Banner conflict + Tải lại; 422 → lỗi gắn với từng điều kiện.",
-      "Nhãn: REGISTRATION_STATUS."
+      "Người tạo nhóm có quyền tạm thời; trưởng nhóm chính thức được bầu.",
+      "Instructor đúng enrollment duyệt Draft đủ 3–5 và đã bầu trưởng nhóm thành Active.",
+      "Sau Active mới mở Work/Topic polls, nhận và phân chia công việc.",
     ],
-    sources: ["src/domain/status.ts", "src/screens/GroupRegistration.tsx"]
+    sources: ["src/workspace/groups.tsx", "src/workspace/academic-group.tsx"],
   },
   topic_change: {
-    summary: "Đề tài đã duyệt chỉ đổi qua yêu cầu đổi đề tài có lý do.",
+    summary:
+      "Bình chọn Topic tạo lựa chọn Pending; giảng viên duyệt/yêu cầu chọn lại/từ chối.",
     rules: [
-      "Không có nút sửa đề tài trực tiếp sau APPROVED.",
-      "\"Yêu cầu đổi đề tài\" → chọn đề tài mới + ReasonField bắt buộc → adapter.requestTopicChange.",
-      "Trạng thái yêu cầu: PENDING | APPROVED | REJECTED (CHANGE_REQUEST_STATUS). Trong lúc PENDING đề tài cũ vẫn hiệu lực.",
-      "Giảng viên duyệt qua adapter.decideTopicChange, từ chối bắt buộc nhận xét.",
-      "Tài liệu kèm theo khi đổi đề tài: chưa chốt (topic-change-artifacts)."
+      "Chỉ chọn trong thời gian admin cấu hình cho học phần.",
+      "Instructor quyết định trong scope; sửa/từ chối bắt buộc lý do.",
+      "Duyệt kiểm tra quota trong transaction; Approved được khóa, không xóa/sửa trực tiếp.",
+      "Nhóm đề xuất đề tài bằng vấn đề thực tế, giải pháp và công nghệ; lựa chọn lại bằng poll mới sau bị trả.",
     ],
-    sources: ["src/domain/status.ts"]
+    sources: ["src/workspace/academics.tsx", "src/workspace/polls.tsx"],
   },
   plan: {
-    summary: "Kế hoạch có phiên bản; giai đoạn (Phase) và mốc (Milestone) với trạng thái REACHED | LATE | UPCOMING.",
+    summary:
+      "Giảng viên giao mốc cho nhóm; leader chia thành công việc có khối lượng và kết quả cần có.",
     rules: [
-      "Bản đã duyệt chỉ đọc; thay đổi = \"Tạo bản sửa đổi\" tạo phiên bản mới (PlanVersion).",
-      "Tiến độ lịch = số mốc REACHED / số mốc đến hạn tính tới hôm nay (adapter.today()).",
-      "Mốc trễ dùng tone danger và nhãn MILESTONE_STATUS.LATE.",
-      "Ai xác nhận mốc đạt: chưa chốt (milestone-confirmer)."
+      "Milestone có ngày bắt đầu/hạn nộp, Progress hoặc Final; giao tất cả hoặc một số nhóm.",
+      "Task có milestone, workload, expectedOutput, thời gian và assignees thuộc nhóm.",
+      "Lịch trình tổng hợp milestone và công việc theo thành viên. Cảnh báo sắp hạn/quá hạn có chống gửi trùng.",
     ],
-    sources: ["src/domain/status.ts", "src/domain/types.ts"]
+    sources: ["src/workspace/academic-group.tsx", "src/workspace/tasks.tsx"],
   },
   task: {
-    summary: "Trạng thái: BACKLOG, TODO, IN_PROGRESS, REVIEW, DONE, BLOCKED, CANCELLED, REOPENED. Chuyển chỉ qua hành động có tên (TASK_TRANSITIONS, PROPOSED).",
+    summary:
+      "Assignee chỉ cập nhật việc mình; leader duyệt hoàn thành hoặc trả lại.",
     rules: [
-      "Không dropdown/kéo-thả trạng thái. Dùng availableTaskActions(status) để render nút.",
-      "Hành động có requiresReason (Hủy, Báo bị chặn, Mở lại, Trả lại) → ReasonField bắt buộc.",
-      "REVIEW → DONE \"Xác nhận hoàn thành\" có pendingPolicy: hiển thị nút pendingPolicy + PolicyNote.",
-      "Hoàn thành = taskCompletion(tasks): done / active (bỏ CANCELLED). Hiển thị x/y.",
-      "Trễ hạn = isOverdue(task, today) và nhãn dueLabel().",
-      "Biểu đồ dùng TASK_CHART_GROUPS (5 nhóm màu cố định)."
+      "Assigned → Accepted → InProgress → PendingReview → Completed; không tự hoàn thành khi tiến độ 100.",
+      "Nhiều assignee: chỉ PendingReview khi tất cả đã nộp. Ghi submittedAt, late, resultNote.",
+      "Lưu activity, revisionCount và task_revisions; đổi khối lượng giữ bản cũ.",
+      "Work poll có optionPlans tự tạo task khi sole winner được chốt; không có plan thì leader xác nhận giao việc sau.",
+      "Group/course state, membership và version được kiểm trên server ở mỗi command.",
     ],
-    sources: ["src/domain/status.ts", "src/domain/rules.ts"]
+    sources: ["src/workspace/tasks.tsx", "src/workspace/polls.tsx"],
   },
   report_evidence: {
-    summary: "Báo cáo: DRAFT → SUBMITTED → IN_REVIEW → REVISION_REQUESTED | APPROVED. Minh chứng: UPLOADING → SCANNING → READY | QUARANTINED | FAILED.",
+    summary:
+      "Bản nộp bất biến; chỉ nộp phiên bản mới khi giảng viên yêu cầu sửa.",
     rules: [
-      "Báo cáo 3 phần: Đã làm được / Khó khăn / Tuần tới. Đã gửi → chỉ đọc, sửa = phiên bản mới.",
-      "Kỳ chưa mở → REVIEW_STATUS.NOT_OPEN. Lịch báo cáo chưa chốt (report-schedule).",
-      "Minh chứng riêng tư: không URL công khai, không storage key, không bucket trong UI/log.",
-      "SCANNING: chưa cho tải. QUARANTINED: không cho tải, nói rõ \"File bị cách ly, tải lên bản khác\". FAILED: cho thử lại.",
-      "Nhận xét (Feedback) là khối riêng dưới báo cáo, có người viết + thời gian."
+      "Leader gửi báo cáo theo milestone; Instructor cùng học phần duyệt hoặc yêu cầu chỉnh sửa có nhận xét.",
+      "Nộp trễ theo allowLate; ghi late thật bằng giờ server.",
+      "Tệp tối đa 50 MB; PNG/JPEG/PDF, private, quét an toàn và chỉ Clean được tải.",
+      "Video tải về máy, chủ tài liệu đưa lên Drive và cấp quyền cho giảng viên, rồi gắn link vào báo cáo.",
     ],
-    sources: ["src/domain/status.ts"]
+    sources: ["src/workspace/academic-group.tsx", "src/workspace/shared.tsx"],
   },
   survey: {
-    summary: "Khảo sát mobile-first, một câu mỗi màn; khảo sát ẩn danh không bao giờ lộ danh tính.",
+    summary:
+      "Sinh viên tạo khảo sát chia sẻ ra ngoài, xem thống kê và xuất CSV.",
     rules: [
-      "Ẩn danh: không tên, mã SV, email, avatar, thời điểm chi tiết gắn với người trả lời — ở màn trả lời và màn tổng hợp.",
-      "Mức độ ẩn danh chưa chốt (survey-anonymity): chip \"Ẩn danh\" + PolicyNote, không cam kết tuyệt đối.",
-      "Gửi → ConfirmDialog; gửi lỗi giữ câu trả lời để gửi lại.",
-      "Nút lựa chọn ≥ 56px, có nhãn chữ cho thang điểm."
+      "Hỗ trợ nhiều dạng câu hỏi, consent, điều kiện và chống gửi lặp.",
+      "Anonymous không lộ raw answers hoặc liên kết respondent; mọi vai trò chỉ aggregate.",
+      "Khảo sát gắn nhóm được giảng viên phụ trách xem trong Ý kiến đã thu thập; dữ liệu cá nhân không tự chia sẻ.",
+      "Không trộn góp ý chuyên gia với điểm học phần.",
     ],
-    sources: ["src/screens/SurveyMobile.tsx"]
+    sources: ["src/workspace/surveys.tsx", "src/workspace/academic-group.tsx"],
   },
   evaluation: {
-    summary: "Chấm theo rubric đã duyệt; người chấm chỉ thấy đối tượng được giao.",
+    summary:
+      "Chuyên gia độc lập với giảng viên; Questions/Written/Video và mức hữu ích.",
     rules: [
-      "Không có rubric → EmptyState, không cho chấm, không tự tạo tiêu chí.",
-      "Mỗi tiêu chí chọn một mức (RubricLevel) + nhận xét; số điểm của mức chỉ hiện nếu rubric có.",
-      "Tổng điểm: NotConfigured cho tới khi có công thức (scoring-formula). Không tự cộng/trung bình/làm tròn.",
-      "Gửi phiếu → ConfirmDialog; đã gửi → chỉ đọc."
+      "Admin cấp expert; chuyên gia quản lý hồ sơ, lĩnh vực, lịch rảnh và nhận yêu cầu.",
+      "Yêu cầu nháp chỉ sinh viên tạo xem; bản nháp phản hồi chỉ chuyên gia được giao xem; phản hồi cuối mới chia cho owner và instructor của nhóm được gắn.",
+      "Chủ yêu cầu đánh giá hữu ích một lần 1–5; số hoàn thành/mean là dữ liệu server, không là điểm học tập.",
+      "Video: lịch xác nhận/chống trùng, consent ghi hình, WebRTC, tối đa 15 phút, ghi chú khóa sau buổi và tải bản ghi.",
+      "Gmail cần SMTP cục bộ; TURN cần cấu hình khi mạng yêu cầu. Không khai báo dịch vụ đã hoạt động khi chưa kiểm chứng.",
     ],
-    sources: ["src/domain/types.ts", "src/screens/EvaluationForm.tsx"]
+    sources: ["src/workspace/experts.tsx", "src/workspace/video.tsx"],
   },
   result: {
-    summary: "Kết quả: NO_SESSION → DRAFT → REVIEWED → FINALIZED. Đã chốt chỉ đọc, mở lại cần lý do + nhật ký.",
+    summary:
+      "Admin ban hành rubric; instructor nhập điểm nhóm và điểm từng người, chốt/công bố.",
     rules: [
-      "Kết quả nhóm và cá nhân là hai bảng riêng; không lấy trung bình.",
-      "value = null hoặc formulaApproved = false → \"Chưa cấu hình\"; nút Chốt khóa.",
-      "\"Chốt kết quả\" → ConfirmDialog. \"Mở lại\" → ReasonField bắt buộc + ghi log.",
-      "Sinh viên chỉ thấy kết quả đã công bố; chính sách công bố chưa chốt (publish-policy).",
-      "Đóng góp cá nhân: Chưa cấu hình (contribution-metric)."
+      "Tổng trọng số rubric và tỷ trọng quá trình/cuối kỳ đúng bằng 1; max của tiêu chí dương.",
+      "Điểm tiêu chí chuẩn hóa về 10, theo trọng số rubric rồi tỷ trọng học phần; số thập phân chuẩn 9, hiển thị 2, midpoint AwayFromZero.",
+      "Điểm từng người do giảng viên nhập 0–10; bảng đóng góp chỉ tham khảo, không tự nhân thành điểm.",
+      "Đóng góp từ workload; chia đều workload của task nhiều assignee; có bảng theo phase và phiên bản xác nhận.",
+      "Điều chỉnh tạo Proposed; mọi thành viên xác nhận lại. Bản đã gửi không đổi tỷ lệ; đến hạn tự gửi agreed hoặc tính NotAgreed.",
+      "Sinh viên chỉ thấy bản công bố mới nhất và điểm mình; peerGrades chỉ khi admin bật. Admin xuất điểm, không tự chấm.",
     ],
-    sources: ["src/domain/status.ts", "src/screens/Results.tsx"]
+    sources: [
+      "src/workspace/academic-group.tsx",
+      "src/workspace/academic-admin.tsx",
+    ],
   },
   permissions: {
-    summary: "Phân quyền theo vai trò + phạm vi tài nguyên. Frontend ẩn nút chỉ để hỗ trợ UX.",
+    summary:
+      "Bốn role hệ thống: student, lecturer, expert, admin; leader là quyền membership.",
     rules: [
-      "Vai trò hệ thống: student, lecturer, evaluator, admin. Trưởng nhóm là membership.",
-      "Sinh viên: nhóm/đề tài/task/báo cáo của nhóm mình. Giảng viên: học phần được phân công. Evaluator: phiên/đối tượng được giao. Admin: cấu hình, người dùng.",
-      "403 → ErrorState forbidden, không tiết lộ tài nguyên có tồn tại hay không.",
-      "Nút đổi vai trò chỉ khi tài khoản có ≥ 2 vai trò."
+      "Local account đa vai trò; password tối thiểu 6 có Unicode chữ hoa và ký tự đặc biệt.",
+      "Hồ sơ chỉ tài khoản đang đăng nhập; không lưu password hoặc account chooser.",
+      "Instructor = lecturer role + enrollment cùng học phần. Expert = role + assigned request.",
+      "Admin không tự có quyền đọc chat, anonymous raw, góp ý riêng hay chấm điểm.",
+      "Khóa tài khoản thu hồi HTTP/session/realtime; mỗi command kiểm role + scope + state + version.",
     ],
-    sources: ["src/layouts.tsx"]
+    sources: ["src/workspace/session.ts", "src/workspace/Workspace.tsx"],
   },
   errors: {
-    summary: "Chuẩn hóa lỗi qua ApiError(kind, status, message, requestId).",
+    summary: "Giờ UTC server; lỗi an toàn và trạng thái cạnh tranh rõ ràng.",
     rules: [
-      "400/422 → invalid: lỗi gắn với ô (aria-invalid + aria-describedby), không xóa dữ liệu đã nhập.",
-      "401 → unauthenticated: về đăng nhập, giữ đường dẫn quay lại.",
-      "403 → forbidden. 404 → not-found.",
-      "409 → conflict: Banner \"Dữ liệu vừa thay đổi\" + Tải lại; không tự gửi lại.",
-      "500 → server: câu chung + mã yêu cầu (requestId), không stack trace.",
-      "Mất mạng → network: giữ dữ liệu, cho thử lại.",
-      "Không console.log dữ liệu cá nhân, token, câu trả lời khảo sát."
+      "401: cần đăng nhập. 403: thiếu role/CSRF. 404: không đúng scope. 409: state/version xung đột. 422: đầu vào sai.",
+      "Không tự retry command sau 409; tải lại trước khi sửa/gửi.",
+      "Không đưa token, password, file storage path hoặc stack vào giao diện/log.",
+      "Các deadline có server gate, không phụ thuộc tab mở hoặc đồng hồ trình duyệt.",
     ],
-    sources: ["src/adapters/types.ts", "src/ui/Feedback.tsx"]
+    sources: ["src/adapters/platform.ts", "src/workspace/shared.tsx"],
   },
   pending_policies: {
-    summary: "Các điểm chưa có quyết định. UI hiển thị \"Chưa chốt\"/\"Chưa cấu hình\", không tự quyết.",
+    summary:
+      "Triển khai theo Word + xác nhận 19/11; không biến cấu hình dịch vụ thành kết quả đã kiểm chứng.",
     rules: [
-      "sso — phương thức đăng nhập trường.",
-      "report-schedule — lịch/chu kỳ nộp báo cáo.",
-      "task-done-confirmer — ai xác nhận task hoàn thành.",
-      "milestone-confirmer — ai xác nhận mốc đạt.",
-      "scoring-formula — công thức điểm, trọng số, thang, làm tròn.",
-      "publish-policy — khi nào/cho ai công bố kết quả.",
-      "reopen-permission — ai được mở lại kết quả đã chốt.",
-      "survey-anonymity — mức độ ẩn danh khảo sát.",
-      "evidence-storage — nơi lưu, giới hạn dung lượng/định dạng minh chứng.",
-      "topic-change-artifacts — tài liệu đi kèm yêu cầu đổi đề tài.",
-      "contribution-metric — cách đo đóng góp cá nhân."
+      "SQL Dev/Test tách riêng, không seed Dev/admin/password mặc định.",
+      "SSO và production deployment không thuộc lần nâng cấp này.",
+      "SMTP_USER/SMTP_PASS do người dùng cấu hình; key chỉ .env. Kiểm thử gửi/retry bằng transport thử không chứng minh Gmail thật.",
+      "Drive upload/chia sẻ do người dùng thực hiện qua link; ứng dụng không tự công khai tệp.",
+      "Camera/micro cần secure context. NAT khác mạng có thể cần TURN; cấu hình qua WEBRTC_ICE_SERVERS.",
     ],
-    sources: ["src/domain/rules.ts"]
-  }
+    sources: ["src/workspace/video.tsx", "src/workspace/academic-admin.tsx"],
+  },
 };
 
 export function rulesMarkdown(area: RuleArea): string {
   const a = BUSINESS_RULES[area];
-  return [`# Quy tắc: ${area}`, a.summary, "", ...a.rules.map((r) => `- ${r}`), "", `File liên quan: ${a.sources.map((s) => `\`${s}\``).join(", ")}`].join("\n");
+  return [
+    `# Quy tắc: ${area}`,
+    a.summary,
+    "",
+    ...a.rules.map((r) => `- ${r}`),
+    "",
+    `File liên quan: ${a.sources.map((s) => `\`${s}\``).join(", ")}`,
+  ].join("\n");
 }

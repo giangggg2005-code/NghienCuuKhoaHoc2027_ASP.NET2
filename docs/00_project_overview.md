@@ -1,5 +1,7 @@
 # 00 — Tổng quan dự án
 
+> **Hiện hành 19/11/2026:** Bốn role SQL: student, lecturer, expert, admin; leader theo nhóm. Đã có học vụ, báo cáo/đóng góp/điểm, chuyên gia và video. Luồng thật ở /lam-viec; gallery cũ là demo. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.
+
 > **Cập nhật 14/11/2026:** Workspace React/Node đã có auth cục bộ, SQL Server dev/test, khảo sát, chuyên gia và cộng tác nhóm. Các mô hình chấm điểm học phần cũ vẫn là thiết kế. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
 
 **Yêu cầu nâng cấp 14/11/2026:** đã lưu form tại [25](25_enhancement_request.md); hiện trạng và kế hoạch tại [26](26_enhancement_audit_and_implementation_plan.md). Đã audit baseline; database, authentication và quyền raw-response đang chờ chốt theo mục 12 của form. Chưa triển khai hoặc nghiệm thu các phân hệ mới.

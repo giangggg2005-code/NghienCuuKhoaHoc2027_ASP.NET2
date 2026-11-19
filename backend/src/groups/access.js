@@ -1,7 +1,7 @@
 import { ensure } from "../lib/errors.js";
 export async function groupAccess(db, user, id, options = {}, tx) {
   const group = await db.one(
-    "SELECT id,course_id AS courseId,name,description,status,version FROM dbo.project_groups " +
+    "SELECT id,course_id AS courseId,name,description,status,version,created_by AS createdBy,elected_at AS electedAt,approved_at AS approvedAt FROM dbo.project_groups " +
       (tx ? "WITH(UPDLOCK,HOLDLOCK) " : "") +
       "WHERE id=@id",
     { id },
@@ -9,7 +9,7 @@ export async function groupAccess(db, user, id, options = {}, tx) {
   );
   ensure(group, 404, "NOT_FOUND", "Không tìm thấy nhóm.");
   const member = await db.one(
-    "SELECT is_leader AS isLeader,active FROM dbo.group_members WHERE group_id=@id AND user_id=@userId",
+    "SELECT is_leader AS isLeader,active,course_end_member AS courseEndMember FROM dbo.group_members WHERE group_id=@id AND user_id=@userId",
     { id, userId: user.id },
     tx,
   );
@@ -25,9 +25,10 @@ export async function groupAccess(db, user, id, options = {}, tx) {
   );
   const isMember = Boolean(
     member &&
-      (member.active || group.status === "Archived") &&
-      studentEnrollment &&
-      user.roles.includes("student"),
+    (member.active ||
+      (group.status === "Archived" && member.courseEndMember)) &&
+    studentEnrollment &&
+    user.roles.includes("student"),
   );
   ensure(
     isMember ||
@@ -42,6 +43,28 @@ export async function groupAccess(db, user, id, options = {}, tx) {
       403,
       "LEADER_REQUIRED",
       "Chỉ trưởng nhóm được thực hiện thao tác này.",
+    );
+  if (options.write) {
+    const course = await db.one(
+      "SELECT active,ends_at,deleted_at,SYSUTCDATETIME() AS now FROM dbo.courses WHERE id=@id",
+      { id: group.courseId },
+      tx,
+    );
+    ensure(
+      course?.active &&
+        !course.deleted_at &&
+        (!course.ends_at || course.ends_at > course.now),
+      409,
+      "COURSE_CLOSED",
+      "Học phần đã khóa hoặc kết thúc.",
+    );
+  }
+  if (options.active)
+    ensure(
+      group.status === "Active",
+      409,
+      "GROUP_NOT_APPROVED",
+      "Công việc chỉ bắt đầu sau khi giảng viên duyệt nhóm.",
     );
   if (options.write)
     ensure(

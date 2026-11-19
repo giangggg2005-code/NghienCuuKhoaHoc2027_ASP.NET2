@@ -1,5 +1,11 @@
 # Hướng dẫn làm việc với Project Design UEF
 
+## Baseline hiện hành 19/11/2026
+
+Đọc docs/30_role_workflows_implementation.md và docs/31_user_functional_requirements_source.md trước khi làm nghiệp vụ. Word và xác nhận mới thay các quy tắc baseline khác nhau: bầu/duyệt nhóm trước đề tài, 3 ngày/lời mời, 50 MB/tệp, password minimum 6 có chữ hoa/ký tự đặc biệt, admin rubric, giảng viên nhập điểm cá nhân. Backend bốn role student/lecturer/expert/admin; evaluator/reviewer chỉ còn ở gallery/baseline cũ. Không dùng trạng thái chưa triển khai của tài liệu cũ làm hiện trạng code.
+
+Học vụ ở backend/src/academics và frontend/src/workspace/academic*.tsx; context phiên ở workspace/session.ts. SMTP/TURN cấu hình cục bộ; không tuyên bố Gmail/Drive/Internet đã được kiểm chứng nếu chưa có bằng chứng. Không seed Dev; Test preview không tự bật jobs/mailer. Giữ ReactJS + Node.js và anonymous aggregate-only.
+
 ## Bắt đầu mỗi yêu cầu
 
 - Đọc [bối cảnh và bảng chọn skill](docs/22_project_context_and_skills.md), README và tài liệu nghiệp vụ liên quan; kiểm tra trạng thái thực tế của repo trước khi dùng thông tin lịch sử.
@@ -43,8 +49,8 @@ Prompt ban đầu yêu cầu documentation trước. Với tác vụ đọc/vi�
 - Theo docs/01, 05, 06, 13, 14: Active group 3–5 do Instructor duyệt; một membership hiệu lực mỗi học phần; invitation/capacity phải atomic.
 - Policy gồm role + enrollment + ownership/ReviewerAssignments + state. Admin kỹ thuật không có quyền học thuật mặc định; Reviewer chỉ đọc/Comment nhóm được giao, không mặc định đọc điểm/rubric/dashboard.
 - Leader quản lý plan/task/assignment và sửa/nộp Draft report; assignee cập nhật own progress. Report đã nộp bất biến, sửa bằng version mới. Chỉ Instructor finalize/publish; điểm cũ giữ tới atomic replacement.
-- Điểm decimal: raw chuẩn hóa 9 số AwayFromZero, display 2 số từ raw; G/I/C riêng, F disabled đến khi công thức được duyệt. Khảo sát anonymous không nối response với user/invitation; receipt/idempotency không chứa responseId.
-- File private, chỉ Clean được tải/đính kèm; dùng server UTC, rowversion/ETag, audit đã redacted. AI không thuộc MVP; export/notifications ở giai đoạn sau.
+- Điểm decimal: raw chuẩn hóa 9 số AwayFromZero, display 2 số từ raw; Group score theo rubric/tỷ trọng học phần cấu hình theo Word; điểm cá nhân do Instructor nhập. Không tự áp công thức F/G/I/C baseline vào luồng mới. Khảo sát anonymous không nối response với user/invitation; receipt/idempotency không chứa responseId.
+- File private, chỉ Clean được tải/đính kèm; dùng server UTC, rowversion/ETag, audit đã redacted. AI không thuộc MVP; CSV/in-app/SMTP outbox đã triển khai, Gmail thật cần cấu hình cục bộ.
 - Khi đổi nghiệp vụ phải cập nhật đồng bộ requirement/rule, schema, quyền, API/UI, test thiết kế và ADR có liên quan.
 
 ## Kiểm chứng và Git

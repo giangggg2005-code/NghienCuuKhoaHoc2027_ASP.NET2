@@ -1,3 +1,4 @@
+import { GROUP_SIZE } from "../domain/rules";
 import { useState } from "react";
 import {
   Link,
@@ -20,7 +21,7 @@ import {
   useData,
   when,
 } from "./shared";
-import { useLiveUser } from "./Workspace";
+import { useLiveUser } from "./session";
 import { Chat } from "./chat";
 import { GroupPolls } from "./polls";
 import { GroupTasks } from "./tasks";
@@ -183,6 +184,7 @@ export function GroupWorkspace() {
             <NavLink to={"/lam-viec/nhom/" + g.id + "/nhiem-vu"}>
               Nhiệm vụ
             </NavLink>
+            <NavLink to={"/lam-viec/hoc-vu/nhom/" + g.id}>Hồ sơ học vụ</NavLink>
           </nav>
           <Routes>
             <Route
@@ -214,14 +216,53 @@ function Members({ group: g, reload }: { group: Group; reload: () => void }) {
   const user = useLiveUser(),
     navigate = useNavigate(),
     [edit, setEdit] = useState(false),
-    active = g.status !== "Archived";
+    active = g.status === "Draft";
   return (
     <>
+      {g.isLeader &&
+        g.status === "Active" &&
+        g.members.filter((m) => m.active).length < GROUP_SIZE.max && (
+          <Card title="Mời thêm thành viên">
+            <ActionForm
+              submit="Gửi lời mời tham gia"
+              onSubmit={(f) =>
+                api("/groups/" + g.id + "/invitations", "POST", {
+                  email: text(f, "inviteEmail"),
+                })
+              }
+              onDone={reload}
+            >
+              <Field label="Email sinh viên cùng học phần">
+                <input
+                  aria-label="Email sinh viên cùng học phần"
+                  name="inviteEmail"
+                  type="email"
+                  required
+                />
+              </Field>
+            </ActionForm>
+          </Card>
+        )}
       <Card title={"Thành viên · " + g.members.length + "/5"}>
         <ul className="live-list">
           {g.members.map((m) => (
             <li key={m.id}>
-              <strong>{m.name}</strong> {m.isLeader ? "· Trưởng nhóm" : ""}
+              <strong>{m.name}</strong>{" "}
+              {m.isLeader
+                ? g.status === "Draft" && !g.electedAt
+                  ? "· Quản lý nhóm tạm thời"
+                  : "· Trưởng nhóm"
+                : ""}
+              {g.status === "Archived" && m.active && m.id === user.id && (
+                <Command
+                  label="Rời nhóm đã kết thúc"
+                  confirm="Rời nhóm sau khi học phần kết thúc? Hồ sơ cũ vẫn được lưu."
+                  run={() =>
+                    api("/groups/" + g.id + "/members/" + user.id, "DELETE")
+                  }
+                  onDone={reload}
+                />
+              )}
               {!m.isLeader && active && (g.isLeader || m.id === user.id) && (
                 <Command
                   label={m.id === user.id ? "Rời nhóm" : "Xóa thành viên"}

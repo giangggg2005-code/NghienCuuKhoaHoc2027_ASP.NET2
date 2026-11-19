@@ -1,5 +1,7 @@
 # Frontend — ReactJS
 
+> Cập nhật 19/11/2026: [baseline triển khai hiện hành](../docs/30_role_workflows_implementation.md). Luồng thật ở /lam-viec; Word mới ưu tiên hơn gallery cũ. SMTP/TURN cấu hình theo môi trường.
+
 React 19 / Vite / TypeScript. **Workspace thật** ở /lam-viec, dùng API Node.js + SQL Server. UI kit/demo cũ được giữ ở /thu-vien-giao-dien và các route demo có nhãn.
 
 ~~~powershell

@@ -1,3 +1,4 @@
+import { courseInput, saveCourse } from "../academics/admin.js";
 import { Router } from "express";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
@@ -17,7 +18,7 @@ export function groupRoutes(db) {
   const r = Router();
   r.get("/courses", async (req, res) => {
     const items = await db.rows(
-      "SELECT DISTINCT c.id,c.code,c.name,c.active FROM dbo.courses c LEFT JOIN dbo.enrollments e ON e.course_id=c.id AND e.user_id=@userId AND e.active=1 WHERE (e.user_id IS NOT NULL OR @admin=1) ORDER BY c.code",
+      "SELECT DISTINCT c.id,c.code,c.name,c.active,c.semester_id AS semesterId,c.starts_at AS startsAt,c.ends_at AS endsAt FROM dbo.courses c LEFT JOIN dbo.enrollments e ON e.course_id=c.id AND e.user_id=@userId AND e.active=1 WHERE c.deleted_at IS NULL AND (e.user_id IS NOT NULL OR @admin=1) ORDER BY c.code",
       { userId: req.user.id, admin: req.user.roles.includes("admin") },
     );
     for (const item of items)
@@ -29,21 +30,11 @@ export function groupRoutes(db) {
       ).map((v) => v.role);
     res.json({ items });
   });
-  r.post("/admin/courses", roles("admin"), async (req, res) => {
-    const input = z
-        .object({
-          code: z.string().trim().min(2).max(60),
-          name: z.string().trim().min(2).max(200),
-        })
-        .strict()
-        .parse(req.body),
-      id = randomUUID();
-    await db.exec("INSERT dbo.courses(id,code,name) VALUES(@id,@code,@name)", {
-      id,
-      ...input,
-    });
-    res.status(201).json({ id, ...input });
-  });
+  r.post("/admin/courses", roles("admin"), async (req, res) =>
+    res
+      .status(201)
+      .json(await saveCourse(db, req.user, courseInput.parse(req.body))),
+  );
   r.get("/admin/courses/:id/enrollments", roles("admin"), async (req, res) => {
     const id = uuid.parse(req.params.id);
     res.json({
@@ -107,7 +98,7 @@ export function groupRoutes(db) {
   r.get("/groups", async (req, res) => {
     const p = paging(req.query);
     const items = await db.rows(
-      "SELECT DISTINCT g.id,g.course_id AS courseId,c.code AS courseCode,g.name,g.description,g.status,g.version,CAST(CASE WHEN m.is_leader=1 AND m.active=1 THEN 1 ELSE 0 END AS bit) AS isLeader FROM dbo.project_groups g JOIN dbo.courses c ON c.id=g.course_id LEFT JOIN dbo.group_members m ON m.group_id=g.id AND m.user_id=@userId LEFT JOIN dbo.enrollments e ON e.course_id=g.course_id AND e.user_id=@userId AND e.role='lecturer' AND e.active=1 WHERE ((@student=1 AND m.user_id IS NOT NULL AND (m.active=1 OR g.status='Archived') AND EXISTS(SELECT 1 FROM dbo.enrollments se WHERE se.course_id=g.course_id AND se.user_id=@userId AND se.role='student' AND se.active=1)) OR (@lecturer=1 AND e.user_id IS NOT NULL)) ORDER BY g.name OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
+      "SELECT DISTINCT g.id,g.course_id AS courseId,c.code AS courseCode,g.name,g.description,g.status,g.version,CAST(CASE WHEN m.is_leader=1 AND m.active=1 THEN 1 ELSE 0 END AS bit) AS isLeader FROM dbo.project_groups g JOIN dbo.courses c ON c.id=g.course_id LEFT JOIN dbo.group_members m ON m.group_id=g.id AND m.user_id=@userId LEFT JOIN dbo.enrollments e ON e.course_id=g.course_id AND e.user_id=@userId AND e.role='lecturer' AND e.active=1 WHERE ((@student=1 AND m.user_id IS NOT NULL AND (m.active=1 OR (g.status='Archived' AND m.course_end_member=1)) AND EXISTS(SELECT 1 FROM dbo.enrollments se WHERE se.course_id=g.course_id AND se.user_id=@userId AND se.role='student' AND se.active=1)) OR (@lecturer=1 AND e.user_id IS NOT NULL)) ORDER BY g.name OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
       {
         userId: req.user.id,
         student: req.user.roles.includes("student"),
@@ -118,9 +109,25 @@ export function groupRoutes(db) {
     res.json({ items, ...p });
   });
   r.post("/groups", async (req, res) => {
+    ensure(
+      req.user.roles.includes("student"),
+      403,
+      "STUDENT_REQUIRED",
+      "Cần vai trò sinh viên để lập nhóm.",
+    );
     const input = groupInput.parse(req.body),
       id = randomUUID();
     await db.transaction(async (tx) => {
+      ensure(
+        await db.one(
+          "SELECT id FROM dbo.courses WITH(UPDLOCK,HOLDLOCK) WHERE id=@courseId AND active=1 AND deleted_at IS NULL AND (ends_at IS NULL OR ends_at>SYSUTCDATETIME())",
+          { courseId: input.courseId },
+          tx,
+        ),
+        409,
+        "COURSE_CLOSED",
+        "Học phần đã khóa hoặc kết thúc.",
+      );
       ensure(
         await db.one(
           "SELECT user_id FROM dbo.enrollments WHERE course_id=@courseId AND user_id=@userId AND role='student' AND active=1",
@@ -183,6 +190,22 @@ export function groupRoutes(db) {
         "Lời mời không còn hiệu lực.",
       );
       if (action === "accept") {
+        ensure(
+          req.user.roles.includes("student"),
+          403,
+          "STUDENT_REQUIRED",
+          "Cần vai trò sinh viên.",
+        );
+        ensure(
+          await db.one(
+            "SELECT id FROM dbo.courses WHERE id=@id AND active=1 AND deleted_at IS NULL AND (ends_at IS NULL OR ends_at>SYSUTCDATETIME())",
+            { id: invite.course_id },
+            tx,
+          ),
+          409,
+          "COURSE_CLOSED",
+          "Học phần đã khóa hoặc kết thúc.",
+        );
         const count = await db.one(
           "SELECT COUNT(*) AS count FROM dbo.group_members WITH(UPDLOCK,HOLDLOCK) WHERE group_id=@groupId AND active=1",
           { groupId: invite.group_id },
@@ -256,7 +279,7 @@ export function groupRoutes(db) {
     const id = uuid.parse(req.params.id),
       group = await groupAccess(db, req.user, id);
     const members = await db.rows(
-      "SELECT u.id,u.display_name AS name,m.is_leader AS isLeader,m.joined_at AS joinedAt FROM dbo.group_members m JOIN dbo.users u ON u.id=m.user_id WHERE m.group_id=@id AND m.active=1 ORDER BY m.is_leader DESC,u.display_name",
+      "SELECT u.id,u.display_name AS name,m.is_leader AS isLeader,m.active,m.joined_at AS joinedAt FROM dbo.group_members m JOIN dbo.users u ON u.id=m.user_id WHERE m.group_id=@id AND (m.active=1 OR (m.course_end_member=1 AND EXISTS(SELECT 1 FROM dbo.project_groups eg WHERE eg.id=m.group_id AND eg.status='Archived'))) ORDER BY m.is_leader DESC,u.display_name",
       { id },
     );
     res.json({ ...group, members });
@@ -272,7 +295,19 @@ export function groupRoutes(db) {
         .strict()
         .parse(req.body);
     await db.transaction(async (tx) => {
-      await groupAccess(db, req.user, id, { leader: true, write: true }, tx);
+      const group = await groupAccess(
+        db,
+        req.user,
+        id,
+        { leader: true, write: true },
+        tx,
+      );
+      ensure(
+        group.status === "Draft",
+        409,
+        "GROUP_APPROVED",
+        "Thông tin và trưởng nhóm chỉ thay đổi khi nhóm chờ duyệt.",
+      );
       if (input.leaderId) {
         ensure(
           await db.one(
@@ -311,6 +346,12 @@ export function groupRoutes(db) {
         { leader: true, write: true },
         tx,
       );
+      const capacity = await db.one(
+        "SELECT COUNT(*) AS n FROM dbo.group_members WHERE group_id=@id AND active=1",
+        { id },
+        tx,
+      );
+      ensure(capacity.n < 5, 409, "GROUP_FULL", "Nhóm đã đủ thành viên.");
       const user = await db.one(
         "SELECT u.id FROM dbo.users u JOIN dbo.enrollments e ON e.user_id=u.id AND e.course_id=@courseId AND e.role='student' AND e.active=1 WHERE u.normalized_email=@email AND u.active=1",
         { courseId: group.courseId, email: input.email.trim().toLowerCase() },
@@ -338,7 +379,7 @@ export function groupRoutes(db) {
         tx,
       );
       await db.exec(
-        "INSERT dbo.group_invitations(id,group_id,user_id,invited_by,expires_at) VALUES(@inviteId,@id,@userId,@actor,DATEADD(day,7,SYSUTCDATETIME()))",
+        "INSERT dbo.group_invitations(id,group_id,user_id,invited_by,expires_at) VALUES(@inviteId,@id,@userId,@actor,DATEADD(day,3,SYSUTCDATETIME()))",
         { inviteId: invitationId, id, userId: user.id, actor: req.user.id },
         tx,
       );
@@ -363,6 +404,17 @@ export function groupRoutes(db) {
         "INSTRUCTOR_REQUIRED",
         "Chỉ giảng viên phụ trách học phần được duyệt nhóm.",
       );
+      const elected = await db.one(
+        "SELECT elected_at FROM dbo.project_groups WHERE id=@id",
+        { id },
+        tx,
+      );
+      ensure(
+        group.status === "Draft" && elected.elected_at,
+        409,
+        "ELECTION_REQUIRED",
+        "Nhóm cần bầu trưởng nhóm trước khi duyệt.",
+      );
       const count = await db.one(
         "SELECT COUNT(*) AS count FROM dbo.group_members WHERE group_id=@id AND active=1",
         { id },
@@ -375,7 +427,7 @@ export function groupRoutes(db) {
         "Nhóm chính thức phải có 3–5 thành viên.",
       );
       await db.exec(
-        "UPDATE dbo.project_groups SET status='Active',version=version+1 WHERE id=@id",
+        "UPDATE dbo.project_groups SET status='Active',approved_at=SYSUTCDATETIME(),version=version+1 WHERE id=@id",
         { id },
         tx,
       );
@@ -391,8 +443,27 @@ export function groupRoutes(db) {
         db,
         req.user,
         id,
-        { memberOnly: true, write: true },
+        { memberOnly: true },
         tx,
+      );
+      ensure(
+        group.isLeader || userId.toLowerCase() === req.user.id.toLowerCase(),
+        403,
+        "FORBIDDEN",
+        "Bạn không được xóa thành viên này.",
+      );
+      const lifecycle = await db.one(
+        "SELECT ends_at,SYSUTCDATETIME() AS now FROM dbo.courses WHERE id=@id",
+        { id: group.courseId },
+        tx,
+      );
+      const self = userId.toLowerCase() === req.user.id.toLowerCase();
+      ensure(
+        group.status === "Draft" ||
+          (self && lifecycle.ends_at && lifecycle.ends_at <= lifecycle.now),
+        409,
+        "GROUP_APPROVED",
+        "Chỉ rời nhóm trước duyệt hoặc sau khi học phần kết thúc; không kick nhóm đã duyệt.",
       );
       ensure(
         group.isLeader || userId.toLowerCase() === req.user.id.toLowerCase(),
@@ -407,7 +478,8 @@ export function groupRoutes(db) {
       );
       ensure(member, 404, "NOT_FOUND", "Không tìm thấy thành viên.");
       ensure(
-        !member.is_leader,
+        !member.is_leader ||
+          (self && lifecycle.ends_at && lifecycle.ends_at <= lifecycle.now),
         409,
         "TRANSFER_LEADER",
         "Cần chuyển trưởng nhóm trước khi rời nhóm.",
@@ -429,7 +501,10 @@ export function groupRoutes(db) {
         tx,
       );
       ensure(
-        tasks.count === 0,
+        tasks.count === 0 ||
+          Boolean(
+            self && lifecycle.ends_at && lifecycle.ends_at <= lifecycle.now,
+          ),
         409,
         "REASSIGN_TASKS",
         "Cần giao lại nhiệm vụ đang mở trước khi thành viên rời nhóm.",

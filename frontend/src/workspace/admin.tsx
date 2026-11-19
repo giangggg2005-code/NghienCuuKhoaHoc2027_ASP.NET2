@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
 import {
   api,
@@ -215,35 +216,11 @@ export function Administration() {
           )}
         </Card>
         <Card title="Học phần và ghi danh">
-          <ActionForm
-            submit="Tạo học phần"
-            onSubmit={(f) =>
-              api("/admin/courses", "POST", {
-                code: text(f, "code"),
-                name: text(f, "name"),
-              })
-            }
-            onDone={courses.reload}
-          >
-            <Field label="Mã học phần">
-              <input
-                aria-label="Mã học phần"
-                name="code"
-                required
-                minLength={2}
-                maxLength={60}
-              />
-            </Field>
-            <Field label="Tên học phần">
-              <input
-                aria-label="Tên học phần"
-                name="name"
-                required
-                minLength={2}
-                maxLength={200}
-              />
-            </Field>
-          </ActionForm>
+          <p>
+            <Link to="/lam-viec/quan-tri-hoc-vu">
+              Quản lý học kỳ, học phần, tỷ trọng điểm và hạn nộp
+            </Link>
+          </p>
           <Load state={courses}>
             {(d) => (
               <Field label="Chọn học phần">

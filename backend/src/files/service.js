@@ -32,10 +32,10 @@ export async function scannerPath() {
 }
 export async function uploadFile(db, config, user, file) {
   ensure(
-    file && file.size > 0 && file.size <= 20 * 1024 * 1024,
+    file && file.size > 0 && file.size <= 50_000_000,
     422,
     "FILE_SIZE",
-    "Tệp cần có dung lượng từ 1 byte đến 20 MiB.",
+    "Tệp cần có dung lượng từ 1 byte đến 50 MB.",
   );
   const bytes = file.buffer;
   const type = bytes
@@ -181,6 +181,29 @@ export async function attachmentAccess(db, user, id) {
       await db.one(
         "SELECT p.user_id FROM dbo.expert_profiles p JOIN dbo.users u ON u.id=p.user_id JOIN dbo.user_roles r ON r.user_id=p.user_id AND r.role='expert' WHERE p.user_id=@id AND p.avatar_id=@fileId AND p.active=1 AND u.active=1",
         { id: row.targetId, fileId: id },
+      ),
+    );
+  if (row.targetType === "report") {
+    const r = await db.one(
+      "SELECT group_id FROM dbo.report_versions r JOIN dbo.report_attachments a ON a.report_id=r.id WHERE r.id=@id AND a.attachment_id=@fileId",
+      { id: row.targetId, fileId: id },
+    );
+    if (r) {
+      try {
+        await groupAccess(db, user, r.group_id);
+        allowed = true;
+      } catch {}
+    }
+  }
+  if (
+    row.targetType === "evaluation" &&
+    !allowed &&
+    user.roles.includes("lecturer")
+  )
+    allowed = Boolean(
+      await db.one(
+        "SELECT e.id FROM dbo.evaluation_requests e JOIN dbo.project_groups g ON g.id=e.group_id JOIN dbo.enrollments n ON n.course_id=g.course_id AND n.role=\'lecturer\' AND n.active=1 JOIN dbo.evaluation_responses r ON r.request_id=e.id AND r.submitted_at IS NOT NULL JOIN dbo.evaluation_attachments a ON a.request_id=e.id WHERE e.id=@id AND a.attachment_id=@fileId AND n.user_id=@userId",
+        { id: row.targetId, fileId: id, userId: user.id },
       ),
     );
   ensure(allowed, 404, "NOT_FOUND", "Không tìm thấy tệp.");

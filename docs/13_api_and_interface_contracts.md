@@ -1,5 +1,7 @@
 # 13 — API/action contracts và giao diện theo vai trò
 
+> **Hiện hành 19/11/2026:** API thật: /api/v1/academic/admin/*, /academic/courses/:id/*, /academic/groups/:id/*, /evaluation-requests/:id/{rating,video/*}. Client dùng adapters/platform.ts; cookie/CSRF và role+scope+state/version. Endpoint của adapter gallery cũ không đại diện API học vụ hiện hành. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.
+
 > **Cập nhật 14/11/2026:** API thực thi mới dùng /api/v1 và cookie session + CSRF; hợp đồng chi tiết ở docs/28. Các ví dụ endpoint .NET dưới đây là baseline. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
 
 **Stack hiện hành 06/11/2026: ReactJS + Node.js/Express theo yêu cầu người dùng và ADR-014.** Các ví dụ/công nghệ/lệnh .NET, EF, Identity, Razor hoặc IIS trong baseline bên dưới là lịch sử, không dùng làm hướng dẫn chạy hiện tại. Xem [09 — Source](09_codebase_structure.md), [24 — Setup](24_frontend_backend_setup.md). Quy tắc nghiệp vụ/bảo mật độc lập framework vẫn phải giữ.

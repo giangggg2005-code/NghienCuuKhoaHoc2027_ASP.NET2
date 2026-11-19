@@ -758,7 +758,27 @@ async function taskAction(client, id, name, note = "") {
   });
 }
 test("project groups enforce enrollment, one membership per course, leader rights and 3–5 active members", async () => {
+  const date = (days) => new Date(Date.now() + days * 86400000).toISOString();
+  const semester = await admin.request(
+    "POST",
+    "/api/v1/academic/admin/semesters",
+    {
+      name: "Học kỳ " + runId,
+      schoolYear: "2026-2027",
+      startsAt: date(-10),
+      endsAt: date(110),
+    },
+  );
+  assert.equal(semester.status, 201, JSON.stringify(semester.data));
   const course = await admin.request("POST", "/api/v1/admin/courses", {
+    semesterId: semester.data.id,
+    startsAt: date(-5),
+    endsAt: date(100),
+    selectionOpensAt: date(-4),
+    selectionClosesAt: date(90),
+    finalDueAt: date(95),
+    processWeight: "0.7",
+    finalWeight: "0.3",
     code: "TEST-" + runId,
     name: "Học phần kiểm thử " + runId,
   });
@@ -827,6 +847,10 @@ test("project groups enforce enrollment, one membership per course, leader right
       "/api/v1/groups/" + groupId + "/invitations",
       { email: member.user.email },
     );
+    if (i === 4) {
+      assert.equal(invited.status, 409, JSON.stringify(invited.data));
+      continue;
+    }
     assert.equal(invited.status, 201, JSON.stringify(invited.data));
     const accepted = await member.request(
       "POST",
@@ -839,6 +863,44 @@ test("project groups enforce enrollment, one membership per course, leader right
       JSON.stringify(accepted.data),
     );
     if (i === 1) {
+      const electorate = [student, ...members.slice(0, 2)];
+      const ballot = await student.request(
+        "POST",
+        "/api/v1/groups/" + groupId + "/polls",
+        {
+          kind: "Leader",
+          title: "Bầu trưởng nhóm",
+          options: electorate.map((_, i) => "Ứng viên " + i),
+          candidateIds: electorate.map((a) => a.user.id),
+          closesAt: new Date(Date.now() + 60000).toISOString(),
+        },
+      );
+      assert.equal(ballot.status, 201, JSON.stringify(ballot.data));
+      const ballotView = await student.request(
+        "GET",
+        "/api/v1/polls/" + ballot.data.id,
+      );
+      for (const voter of electorate)
+        assert.equal(
+          (
+            await voter.request(
+              "POST",
+              "/api/v1/polls/" + ballot.data.id + "/vote",
+              { optionIds: [ballotView.data.options[0].id] },
+            )
+          ).status,
+          200,
+        );
+      assert.equal(
+        (
+          await student.request(
+            "POST",
+            "/api/v1/polls/" + ballot.data.id + "/close",
+            { reason: "Cả nhóm đã bỏ phiếu" },
+          )
+        ).status,
+        200,
+      );
       assert.equal(
         (
           await expert.request(
@@ -1216,24 +1278,61 @@ test("ties require another poll and deadline closing works without a browser", a
     }
   }
 });
-test("membership removal revokes HTTP and realtime room access", async () => {
-  const target = members[2],
-    { socket, result } = await joinSocket(target, groupId);
-  assert.equal(result.ok, true);
-  const removed = await student.request(
-    "DELETE",
-    "/api/v1/groups/" + groupId + "/members/" + target.user.id,
-  );
-  assert.equal(removed.status, 204);
+test("Draft membership removal revokes HTTP and realtime room access; approved groups forbid kicking", async () => {
   assert.equal(
-    (await target.request("GET", "/api/v1/groups/" + groupId + "/messages"))
-      .status,
+    (
+      await student.request(
+        "DELETE",
+        "/api/v1/groups/" + groupId + "/members/" + members[2].user.id,
+      )
+    ).status,
+    409,
+  );
+  const target = members[4];
+  const invitation = await outsider.request(
+    "POST",
+    "/api/v1/groups/" + otherGroupId + "/invitations",
+    { email: target.user.email },
+  );
+  assert.equal(invitation.status, 201, JSON.stringify(invitation.data));
+  assert.equal(
+    (
+      await target.request(
+        "POST",
+        "/api/v1/group-invitations/" + invitation.data.id + "/accept",
+        {},
+      )
+    ).status,
+    200,
+  );
+  const { socket, result } = await joinSocket(target, otherGroupId);
+  assert.equal(result.ok, true);
+  assert.equal(
+    (
+      await outsider.request(
+        "DELETE",
+        "/api/v1/groups/" + otherGroupId + "/members/" + target.user.id,
+      )
+    ).status,
+    204,
+  );
+  assert.equal(
+    (
+      await target.request(
+        "GET",
+        "/api/v1/groups/" + otherGroupId + "/messages",
+      )
+    ).status,
     404,
   );
-  const retry = await socket
-    .timeout(5000)
-    .emitWithAck("group:join", { groupId });
-  assert.equal(retry.ok, false);
+  assert.equal(
+    (
+      await socket
+        .timeout(5000)
+        .emitWithAck("group:join", { groupId: otherGroupId })
+    ).ok,
+    false,
+  );
 });
 
 test("cloned conditional options use new IDs and case variants cannot duplicate choices", async () => {
@@ -1582,7 +1681,7 @@ test("chat inbox lists only enrolled member conversations and supports search an
     [groupId],
   );
   assert.equal(inbox.data.items[0].courseCode, "TEST-" + runId);
-  assert.equal(inbox.data.items[0].memberCount, 4);
+  assert.equal(inbox.data.items[0].memberCount, 5);
   assert.ok(!inbox.data.items.some((x) => x.id === otherGroupId));
   const other = await outsider.request("GET", "/api/v1/chat-groups");
   assert.ok(other.data.items.some((x) => x.id === otherGroupId));
@@ -1591,8 +1690,8 @@ test("chat inbox lists only enrolled member conversations and supports search an
     (await expert.request("GET", "/api/v1/chat-groups")).status,
     403,
   );
-  const removed = await members[2].request("GET", "/api/v1/chat-groups");
-  assert.ok(!removed.data.items.some((x) => x.id === groupId));
+  const removed = await members[4].request("GET", "/api/v1/chat-groups");
+  assert.ok(!removed.data.items.some((x) => x.id === otherGroupId));
   const empty = await student.request(
     "GET",
     "/api/v1/chat-groups?search=not-a-real-group-" + runId,

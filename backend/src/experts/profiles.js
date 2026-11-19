@@ -179,7 +179,7 @@ export function expertProfileRoutes(db) {
     const where =
       "u.active=1 AND p.active=1 AND p.accepting=1 AND EXISTS(SELECT 1 FROM dbo.user_roles r WHERE r.user_id=u.id AND r.role='expert') AND (u.display_name LIKE @search OR p.biography LIKE @search OR p.organization LIKE @search) AND (@categoryId IS NULL OR EXISTS(SELECT 1 FROM dbo.expert_expertise e JOIN dbo.expertise_categories c ON c.id=e.category_id AND c.active=1 WHERE e.expert_id=u.id AND e.category_id=@categoryId))";
     const items = await db.rows(
-      "SELECT u.id,u.display_name AS name,p.title,p.organization,p.biography,p.experience,p.availability,p.accepting,p.avatar_id AS avatarId FROM dbo.expert_profiles p JOIN dbo.users u ON u.id=p.user_id WHERE " +
+      "SELECT u.id,u.display_name AS name,p.title,p.organization,p.biography,p.experience,p.availability,p.accepting,p.avatar_id AS avatarId,(SELECT COUNT(*) FROM dbo.evaluation_requests er WHERE er.expert_id=p.user_id AND er.status=\'Completed\') AS completedCount,(SELECT AVG(CAST(rt.score AS decimal(10,2))) FROM dbo.expert_ratings rt JOIN dbo.evaluation_requests er ON er.id=rt.request_id WHERE er.expert_id=p.user_id) AS usefulnessAverage FROM dbo.expert_profiles p JOIN dbo.users u ON u.id=p.user_id WHERE " +
         where +
         " ORDER BY u.display_name OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
       { ...p, search, categoryId },
@@ -199,7 +199,7 @@ export function expertProfileRoutes(db) {
   r.get("/experts/:id", async (req, res) => {
     const id = z.uuid().parse(req.params.id),
       profile = await db.one(
-        "SELECT u.id,u.display_name AS name,u.email,p.title,p.organization,p.biography,p.experience,p.availability,p.accepting,p.avatar_id AS avatarId FROM dbo.expert_profiles p JOIN dbo.users u ON u.id=p.user_id WHERE p.user_id=@id AND p.active=1 AND u.active=1 AND EXISTS(SELECT 1 FROM dbo.user_roles r WHERE r.user_id=u.id AND r.role='expert')",
+        "SELECT u.id,u.display_name AS name,u.email,p.title,p.organization,p.biography,p.experience,p.availability,p.accepting,p.avatar_id AS avatarId,(SELECT COUNT(*) FROM dbo.evaluation_requests er WHERE er.expert_id=p.user_id AND er.status=\'Completed\') AS completedCount,(SELECT AVG(CAST(rt.score AS decimal(10,2))) FROM dbo.expert_ratings rt JOIN dbo.evaluation_requests er ON er.id=rt.request_id WHERE er.expert_id=p.user_id) AS usefulnessAverage FROM dbo.expert_profiles p JOIN dbo.users u ON u.id=p.user_id WHERE p.user_id=@id AND p.active=1 AND u.active=1 AND EXISTS(SELECT 1 FROM dbo.user_roles r WHERE r.user_id=u.id AND r.role='expert')",
         { id },
       );
     ensure(profile, 404, "NOT_FOUND", "Không tìm thấy chuyên gia.");

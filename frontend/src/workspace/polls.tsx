@@ -19,44 +19,113 @@ import {
 import { TaskFields, taskPayload } from "./tasks";
 export function GroupPolls({ group }: { group: Group }) {
   const state = useData<{ items: Poll[] }>("/groups/" + group.id + "/polls"),
-    [creating, setCreating] = useState(false);
+    [creating, setCreating] = useState(false),
+    [optionsText, setOptionsText] = useState(""),
+    [autoPlans, setAutoPlans] = useState<number[]>([]),
+    [kind, setKind] = useState<"Work" | "Leader" | "Topic">(
+      group.status === "Draft" ? "Leader" : "Work",
+    ),
+    topics = useData<{ items: { id: string; name: string }[] }>(
+      "/academic/courses/" + group.courseId + "/topics",
+    );
+  const targets =
+    kind === "Leader"
+      ? group.members.map((m, i) => ({
+          id: m.id,
+          label: m.name + " (" + (i + 1) + ")",
+        }))
+      : (topics.data?.items.map((t) => ({ id: t.id, label: t.name })) ?? []);
   return (
     <Card
       title="Bình chọn của nhóm"
       action={
         group.isLeader &&
-        group.status !== "Archived" && (
-          <Button onClick={() => setCreating((x) => !x)}>
-            {creating ? "Đóng tạo mới" : "Tạo bình chọn"}
+        group.status !== "Archived" &&
+        !(group.status === "Draft" && group.electedAt) ? (
+          <Button onClick={() => setCreating(!creating)}>
+            {creating
+              ? "Đóng tạo mới"
+              : group.status === "Draft"
+                ? "Bầu trưởng nhóm"
+                : "Tạo bình chọn"}
           </Button>
-        )
+        ) : undefined
       }
     >
+      {group.status === "Draft" && (
+        <p>
+          Nhóm chờ duyệt được chat và bầu trưởng nhóm. Công việc bắt đầu sau khi
+          giảng viên duyệt.
+        </p>
+      )}
       {creating && (
         <ActionForm
           submit="Mở bình chọn"
-          onSubmit={(f) =>
-            api("/groups/" + group.id + "/polls", "POST", {
+          onSubmit={(f) => {
+            const selected = values(f, "targetIds"),
+              chosen = targets.filter((t) => selected.includes(t.id));
+            return api("/groups/" + group.id + "/polls", "POST", {
+              kind,
               title: text(f, "title"),
               description: text(f, "description"),
-              options: text(f, "options")
-                .split("\n")
-                .map((s) => s.trim())
-                .filter(Boolean),
+              options:
+                kind === "Work"
+                  ? text(f, "options")
+                      .split("\n")
+                      .map((x) => x.trim())
+                      .filter(Boolean)
+                  : chosen.map((x) => x.label),
+              candidateIds: kind === "Leader" ? chosen.map((x) => x.id) : [],
+              topicIds: kind === "Topic" ? chosen.map((x) => x.id) : [],
               closesAt: dateIso(text(f, "closesAt")),
               ...(text(f, "opensAt")
                 ? { opensAt: dateIso(text(f, "opensAt")) }
                 : {}),
-              multiple: checked(f, "multiple"),
-              allowChange: checked(f, "allowChange"),
+              optionPlans:
+                kind === "Work"
+                  ? optionsText
+                      .split("\n")
+                      .map((x) => x.trim())
+                      .filter(Boolean)
+                      .map((_, i) => ({
+                        optionIndex: i,
+                        tasks: checked(f, "autoPlan" + i)
+                          ? [
+                              {
+                                ...taskPayload(f, "plan" + i),
+                                commandId: crypto.randomUUID(),
+                              },
+                            ]
+                          : [],
+                      }))
+                      .filter((p) => p.tasks.length)
+                  : [],
+              multiple: kind === "Work" && checked(f, "multiple"),
+              allowChange: kind !== "Leader" && checked(f, "allowChange"),
               resultsVisibility: text(f, "resultsVisibility"),
-            })
-          }
+            });
+          }}
           onDone={() => {
             setCreating(false);
             state.reload();
           }}
         >
+          <Field label="Loại bình chọn">
+            <select
+              aria-label="Loại bình chọn"
+              value={kind}
+              onChange={(e) => setKind(e.target.value as typeof kind)}
+            >
+              {group.status === "Draft" ? (
+                <option value="Leader">Bầu trưởng nhóm</option>
+              ) : (
+                <>
+                  <option value="Work">Bình chọn công việc</option>
+                  <option value="Topic">Chọn đề tài</option>
+                </>
+              )}
+            </select>
+          </Field>
           <Field label="Tên bình chọn">
             <input
               aria-label="Tên bình chọn"
@@ -73,13 +142,67 @@ export function GroupPolls({ group }: { group: Group }) {
               maxLength={2000}
             />
           </Field>
-          <Field label="Các phương án, mỗi dòng một phương án">
-            <textarea
-              aria-label="Các phương án, mỗi dòng một phương án"
-              name="options"
-              required
-            />
-          </Field>
+          {kind === "Work" ? (
+            <Field label="Các phương án, mỗi dòng một phương án">
+              <textarea
+                aria-label="Các phương án, mỗi dòng một phương án"
+                name="options"
+                required
+                value={optionsText}
+                onChange={(e) => setOptionsText(e.target.value)}
+              />
+            </Field>
+          ) : (
+            <fieldset key={kind}>
+              <legend>
+                {kind === "Leader"
+                  ? "Ứng viên trưởng nhóm"
+                  : "Đề tài đưa ra bình chọn"}
+              </legend>
+              {targets.map((t) => (
+                <label key={t.id} className="live-check">
+                  <input
+                    type="checkbox"
+                    name="targetIds"
+                    value={t.id}
+                    defaultChecked={kind === "Leader"}
+                  />
+                  {t.label}
+                </label>
+              ))}
+            </fieldset>
+          )}
+          {kind === "Work" &&
+            optionsText
+              .split("\n")
+              .map((x) => x.trim())
+              .filter(Boolean)
+              .map((option, i) => (
+                <fieldset key={i}>
+                  <legend>Giao việc cho phương án: {option}</legend>
+                  <label className="live-check">
+                    <input
+                      type="checkbox"
+                      name={"autoPlan" + i}
+                      checked={autoPlans.includes(i)}
+                      onChange={(e) =>
+                        setAutoPlans((xs) =>
+                          e.target.checked
+                            ? [...xs, i]
+                            : xs.filter((x) => x !== i),
+                        )
+                      }
+                    />{" "}
+                    Tự giao việc khi phương án này thắng
+                  </label>
+                  <details>
+                    <summary>Thiết lập công việc và người thực hiện</summary>
+                    <fieldset disabled={!autoPlans.includes(i)}>
+                      <TaskFields group={group} prefix={"plan" + i} />
+                    </fieldset>
+                  </details>
+                </fieldset>
+              ))}
           <div className="live-grid">
             <Field label="Mở bình chọn từ">
               <input
@@ -97,14 +220,17 @@ export function GroupPolls({ group }: { group: Group }) {
               />
             </Field>
           </div>
-          <label className="live-check">
-            <input name="multiple" type="checkbox" />
-            Cho phép chọn nhiều
-          </label>
-          <label className="live-check">
-            <input name="allowChange" type="checkbox" />
-            Cho phép đổi phiếu trước hạn
-          </label>
+          {kind === "Work" && (
+            <label className="live-check">
+              <input name="multiple" type="checkbox" /> Cho phép chọn nhiều
+            </label>
+          )}
+          {kind !== "Leader" && (
+            <label className="live-check">
+              <input name="allowChange" type="checkbox" /> Cho phép đổi phiếu
+              trước hạn
+            </label>
+          )}
           <Field label="Công bố kết quả">
             <select aria-label="Công bố kết quả" name="resultsVisibility">
               <option value="AfterClose">Sau khi đóng</option>
@@ -119,14 +245,16 @@ export function GroupPolls({ group }: { group: Group }) {
             <ul className="live-list">
               {d.items.map((p) => (
                 <li key={p.id}>
-                  <h3>
-                    <Link to={"/lam-viec/binh-chon/" + p.id}>{p.title}</Link>
-                  </h3>
-                  <State value={p.status} />
-                  <small>
-                    Hạn {when(p.closesAt)} ·{" "}
-                    {p.multiple ? "Chọn nhiều" : "Chọn một"}
-                  </small>
+                  <Link to={"/lam-viec/binh-chon/" + p.id}>{p.title}</Link>
+                  <p>
+                    {p.kind === "Leader"
+                      ? "Bầu trưởng nhóm"
+                      : p.kind === "Topic"
+                        ? "Chọn đề tài"
+                        : "Công việc"}{" "}
+                    · {p.status === "Closed" ? "Đã khóa" : "Đang mở"} · Hạn{" "}
+                    {when(p.closesAt)}
+                  </p>
                 </li>
               ))}
             </ul>
@@ -288,6 +416,7 @@ function PollBody({ poll: p, reload }: { poll: Poll; reload: () => void }) {
           </Link>
         </Card>
       ) : (
+        p.kind === "Work" &&
         p.isLeader &&
         p.status === "Closed" &&
         p.results?.winners?.length === 1 && (

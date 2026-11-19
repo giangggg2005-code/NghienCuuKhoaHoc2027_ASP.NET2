@@ -41,5 +41,8 @@ export function readConfig(env = process.env) {
       password: env.DB_PASSWORD,
     },
     storageRoot: env.STORAGE_ROOT,
+    iceServers: env.WEBRTC_ICE_SERVERS
+      ? JSON.parse(env.WEBRTC_ICE_SERVERS)
+      : [],
   };
 }

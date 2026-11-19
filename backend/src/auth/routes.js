@@ -10,10 +10,18 @@ const account = z.object({
     .email()
     .max(320)
     .transform((v) => v.trim().toLowerCase()),
-  password: z.string().min(12).max(128),
+  password: z.string().min(1).max(128),
 });
 const registration = account
-  .extend({ name: z.string().trim().min(2).max(120) })
+  .extend({
+    name: z.string().trim().min(2).max(120),
+    password: z
+      .string()
+      .min(6)
+      .max(128)
+      .regex(/\p{Lu}/u, "Cần ít nhất một chữ hoa.")
+      .regex(/[^\p{L}\p{N}\s]/u, "Cần ít nhất một ký tự đặc biệt."),
+  })
   .strict();
 const regenerate = (req) => {
   req.app.locals.events?.disconnectSession(req.sessionID);
@@ -71,6 +79,13 @@ export function authRoutes(db) {
       { email: input.email },
     );
     const valid = await verifyPassword(input.password, user?.password_hash);
+    if (valid && user && !user.active)
+      ensure(
+        false,
+        403,
+        "ACCOUNT_LOCKED",
+        "Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.",
+      );
     ensure(
       valid && user?.active,
       401,
@@ -92,5 +107,16 @@ export function authRoutes(db) {
     }),
   );
   router.get("/me", authenticated(db), (req, res) => res.json(req.user));
+  router.patch("/profile", authenticated(db), csrf, async (req, res) => {
+    const input = z
+      .object({ name: z.string().trim().min(2).max(120) })
+      .strict()
+      .parse(req.body);
+    await db.exec(
+      "UPDATE dbo.users SET display_name=@name,updated_at=SYSUTCDATETIME() WHERE id=@id",
+      { id: req.user.id, ...input },
+    );
+    res.json(await getUser(db, req.user.id));
+  });
   return router;
 }

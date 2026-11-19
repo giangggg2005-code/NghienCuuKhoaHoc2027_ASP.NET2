@@ -380,11 +380,11 @@ export function Uploads({
   return (
     <div className="live-upload">
       <Field
-        label="Đính kèm PNG, JPEG hoặc PDF (tối đa 20 MiB/tệp)"
+        label="Đính kèm PNG, JPEG hoặc PDF (tối đa 50 MB/tệp)"
         hint="Tệp chỉ dùng được sau khi máy chủ quét an toàn."
       >
         <input
-          aria-label="Đính kèm PNG, JPEG hoặc PDF (tối đa 20 MiB/tệp)"
+          aria-label="Đính kèm PNG, JPEG hoặc PDF (tối đa 50 MB/tệp)"
           type="file"
           accept="image/png,image/jpeg,application/pdf"
           multiple={multiple}

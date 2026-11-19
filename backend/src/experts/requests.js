@@ -47,11 +47,9 @@ export function expertRequestRoutes(db) {
     res.json({ items, total: count.total, ...p });
   });
   r.post("/evaluation-requests", roles("student"), async (req, res) =>
-    res
-      .status(201)
-      .json({
-        id: await saveRequest(db, req.user, null, requestInput.parse(req.body)),
-      }),
+    res.status(201).json({
+      id: await saveRequest(db, req.user, null, requestInput.parse(req.body)),
+    }),
   );
   r.get("/evaluation-requests/:id", async (req, res) => {
     const id = uuid.parse(req.params.id),
@@ -490,10 +488,10 @@ export function expertRequestRoutes(db) {
             "Chỉ bên nhận đề xuất được xác nhận lịch mới.",
           );
           ensure(
-            appointment.meeting_url && appointment.starts_at > appointment.now,
+            appointment.starts_at > appointment.now,
             422,
             "APPOINTMENT_URL",
-            "Cần lịch trong tương lai và đường dẫn phòng họp hợp lệ.",
+            "Lịch hẹn phải nằm trong tương lai.",
           );
           await db.one(
             "SELECT user_id FROM dbo.expert_profiles WITH(UPDLOCK,HOLDLOCK) WHERE user_id=@expertId",

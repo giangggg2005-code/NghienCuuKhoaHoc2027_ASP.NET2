@@ -1,5 +1,7 @@
 # Project Design UEF
 
+**Cập nhật 19/11/2026:** đã triển khai học kỳ/học phần, ghi danh, bầu/duyệt nhóm, đề tài, milestone/task, báo cáo phiên bản, đóng góp, rubric/điểm, chuyên gia và video ghi hình theo Word. Xem [triển khai và kiểm chứng](docs/30_role_workflows_implementation.md) và [nguồn yêu cầu](docs/31_user_functional_requirements_source.md). Luồng thật ở /lam-viec; gallery cũ vẫn là demo. Gmail thật chờ SMTP credentials trong .env.
+
 **Xây dựng hệ thống hỗ trợ quản lý và đánh giá quá trình thực hiện dự án trong học phần Project Design tại UEF**
 
 Bản thiết kế ngày **02/11/2026**, trạng thái **[PROPOSED] / [NEEDS CONFIRMATION]**. Bộ hồ sơ thiết kế là baseline để phát triển. Source tách React frontend/, Node.js backend/ và tools/. Bản nâng cấp 14/11/2026 đã có SQL Server dev/test, auth cục bộ, survey, chuyên gia và cộng tác nhóm; chưa triển khai production.

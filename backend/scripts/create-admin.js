@@ -45,7 +45,12 @@ const password = await new Promise((resolve) => {
   };
   stdin.on("data", onData);
 });
-z.string().min(12).max(128).parse(password);
+z.string()
+  .min(6)
+  .max(128)
+  .regex(/\p{Lu}/u)
+  .regex(/[^\p{L}\p{N}\s]/u)
+  .parse(password);
 const db = await connectDatabase(readConfig().database);
 try {
   const id = randomUUID(),

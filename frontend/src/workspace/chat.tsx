@@ -22,7 +22,7 @@ import {
   useData,
   when,
 } from "./shared";
-import { useLiveUser } from "./Workspace";
+import { useLiveUser } from "./session";
 interface Messages {
   items: Message[];
   hasMore: boolean;

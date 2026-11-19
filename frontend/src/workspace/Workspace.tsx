@@ -1,4 +1,15 @@
-import { createContext, useContext, useState } from "react";
+import {
+  AcademicHome,
+  AcademicCoursePage,
+  AcademicDashboard,
+  PersonalProfile,
+} from "./academics";
+import { AcademicGroupPage } from "./academic-group";
+import { AcademicAdministration } from "./academic-admin";
+import "../styles/academic.css";
+import { useState } from "react";
+import { UserContext, useLiveUser } from "./session";
+export { useLiveUser } from "./session";
 import {
   Link,
   Navigate,
@@ -49,12 +60,6 @@ import { Administration } from "./admin";
 import { GroupMessenger } from "./messenger";
 import "../styles/messenger.css";
 import "../styles/workspace.css";
-const UserContext = createContext<LiveUser | null>(null);
-export function useLiveUser() {
-  const u = useContext(UserContext);
-  if (!u) throw Error("Thiếu phiên làm việc");
-  return u;
-}
 const roleLabel: Record<string, string> = {
   student: "Sinh viên",
   lecturer: "Giảng viên",
@@ -63,6 +68,9 @@ const roleLabel: Record<string, string> = {
 };
 export function Workspace() {
   const session = useData<LiveUser>("/auth/me");
+  const notices = useData<{ unread: number }>(
+    session.data ? "/notifications?pageSize=1" : null,
+  );
   const navigate = useNavigate(),
     location = useLocation();
   if (session.loading)
@@ -90,6 +98,8 @@ export function Workspace() {
   const user = session.data;
   const nav: NavItem[] = [
     { label: "Tổng quan", icon: "home", href: "/lam-viec" },
+    { label: "Học vụ", icon: "cap", href: "/lam-viec/hoc-vu" },
+    { label: "Tài khoản của tôi", icon: "users", href: "/lam-viec/tai-khoan" },
     { label: "Nhóm dự án", icon: "users", href: "/lam-viec/nhom" },
     { label: "Khảo sát", icon: "survey", href: "/lam-viec/khao-sat" },
     { label: "Chuyên gia", icon: "cap", href: "/lam-viec/chuyen-gia" },
@@ -111,6 +121,12 @@ export function Workspace() {
     });
   if (user.roles.includes("admin"))
     nav.push({ label: "Quản trị", icon: "shield", href: "/lam-viec/quan-tri" });
+  if (user.roles.includes("admin"))
+    nav.push({
+      label: "Quản trị học vụ",
+      icon: "cap",
+      href: "/lam-viec/quan-tri-hoc-vu",
+    });
   const active =
     nav
       .filter(
@@ -123,6 +139,11 @@ export function Workspace() {
     <UserContext.Provider value={user}>
       <AppShell
         nav={nav}
+        notifications={notices.data?.unread ?? 0}
+        onNotifications={() => {
+          notices.reload();
+          navigate("/lam-viec/thong-bao");
+        }}
         activeHref={active}
         user={{
           name: user.name,
@@ -145,6 +166,23 @@ export function Workspace() {
         <div className="live-stack">
           <Routes>
             <Route index element={<Overview />} />
+            <Route path="hoc-vu" element={<AcademicHome />} />
+            <Route
+              path="hoc-vu/hoc-phan/:id"
+              element={<AcademicCoursePage />}
+            />
+            <Route path="hoc-vu/nhom/:id" element={<AcademicGroupPage />} />
+            <Route path="tai-khoan" element={<PersonalProfile />} />
+            <Route
+              path="quan-tri-hoc-vu"
+              element={
+                user.roles.includes("admin") ? (
+                  <AcademicAdministration />
+                ) : (
+                  <Empty>Bạn chưa có quyền quản trị.</Empty>
+                )
+              }
+            />
             <Route path="nhom" element={<Groups />} />
             <Route path="nhom/:id/*" element={<GroupWorkspace />} />
             <Route path="tin-nhan" element={<GroupMessenger />} />
@@ -239,12 +277,19 @@ function Auth({ onLogin, error }: { onLogin: () => void; error: string }) {
               maxLength={320}
             />
           </Field>
-          <Field label="Mật khẩu" hint="Tối thiểu 12 ký tự.">
+          <Field
+            label="Mật khẩu"
+            hint={
+              register
+                ? "Tối thiểu 6 ký tự, có chữ hoa và ký tự đặc biệt."
+                : "Nhập mật khẩu tài khoản."
+            }
+          >
             <input
               aria-label="Mật khẩu"
               name="password"
               type="password"
-              minLength={12}
+              minLength={register ? 6 : 1}
               maxLength={128}
               required
               autoComplete={register ? "new-password" : "current-password"}
@@ -306,6 +351,7 @@ function Overview() {
           </div>
         )}
       </Load>
+      <AcademicDashboard />
       <Card
         title="Việc cần theo dõi"
         action={<Link to="/lam-viec/nhiem-vu">Xem tất cả</Link>}

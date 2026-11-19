@@ -1,5 +1,7 @@
 # MCP — Công cụ phát triển UI
 
+> Cập nhật 19/11/2026: [baseline triển khai hiện hành](../../docs/30_role_workflows_implementation.md). Luồng thật ở /lam-viec; Word mới ưu tiên hơn gallery cũ. SMTP/TURN cấu hình theo môi trường.
+
 Server MCP cung cấp design system, component, 13 màn mẫu và review source. Đây là **công cụ phát triển**, không phải backend nghiệp vụ.
 
 Từ Git root:

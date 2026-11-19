@@ -1,5 +1,7 @@
 # 24 — Phân chia frontend, backend và công cụ UI
 
+> **Hiện hành 19/11/2026:** Có migrations 001–011, học vụ/điểm/đóng góp, WebRTC/SMTP. db:setup rồi admin:create khi cần admin đầu tiên. SMTP/TURN xem backend/.env.example. Preview Test không tự bật jobs/mailer; không dùng Test credentials làm Dev. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.
+
 > **Cập nhật 14/11/2026:** Bổ sung DB/auth/nghiệp vụ đã chạy: dùng db:setup và admin:create theo docs/28. Cấu trúc frontend/backend giữ nguyên; các nhận xét foundation-only bên dưới là trạng thái lịch sử trước nâng cấp. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
 
 Cập nhật **06/11/2026**, Asia/Saigon. Stack người dùng chốt: **ReactJS + Node.js**. Nền .NET trước đó đã được thay thế; không cần SDK .NET để chạy dự án hiện tại.

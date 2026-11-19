@@ -6,7 +6,7 @@ import { uploadFile, attachmentAccess, storageDirectory } from "./service.js";
 import { ensure } from "../lib/errors.js";
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 20 * 1024 * 1024, files: 1, fields: 0 },
+  limits: { fileSize: 50_000_000, files: 1, fields: 0 },
 });
 export function fileRoutes(db, config) {
   const r = Router();

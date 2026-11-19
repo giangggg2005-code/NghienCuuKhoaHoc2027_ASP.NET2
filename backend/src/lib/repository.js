@@ -43,9 +43,15 @@ export async function audit(db, tx, actor, action, type, id, detail = {}) {
   );
 }
 export async function notify(db, tx, userId, kind, title, path) {
+  title = String(title).slice(0, 200);
   await db.exec(
     "INSERT dbo.notifications(id,user_id,kind,title,resource_path) VALUES(@id,@userId,@kind,@title,@path)",
     { id: randomUUID(), userId, kind, title, path },
+    tx,
+  );
+  await db.exec(
+    "INSERT dbo.email_outbox(id,user_id,subject,resource_path) VALUES(@id,@userId,@title,@path)",
+    { id: randomUUID(), userId, title: title.slice(0, 200), path },
     tx,
   );
 }

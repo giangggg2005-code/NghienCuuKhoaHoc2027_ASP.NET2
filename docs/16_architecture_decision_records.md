@@ -176,3 +176,11 @@ Khi phê duyệt một ADR: ghi ngày theo timezone dự án, người duyệt, 
 **Accepted by project owner — 14/11/2026.** Chat, poll, decision và task dùng cùng project_group. Draft 1–5 để hình thành nhóm; Active 3–5 do lecturer đúng course duyệt. Membership/enrollment và role được kiểm server. Poll snapshot khi đóng, tie cần bình chọn mới; leader chốt sole winner + tạo tasks atomic, assignee nộp và leader duyệt.
 
 Socket.IO, SQL LIKE search (Full-Text chưa cài), worker deadline trong process và private storage/Defender là chi tiết triển khai của phương án đã chốt; multi-instance/hosting/SSO chưa thực thi. [28 — Triển khai và kiểm chứng](28_enhancement_implementation_and_operations.md).
+
+## ADR-019 — Word chức năng 19/11/2026 là baseline hiện hành
+
+- **Trạng thái:** Accepted theo yêu cầu triển khai của chủ dự án 19/11/2026.
+- **Nguồn:** [31](31_user_functional_requirements_source.md), triển khai/kiểm chứng tại [30](30_role_workflows_implementation.md).
+- **Quyết định:** React/Node/SQL; bốn role + leader contextual. Duyệt nhóm sau bầu/trước Topic. Admin rubric; group score fixed-point theo cấu hình; điểm cá nhân nhập thủ công, đóng góp tham khảo. Giữ report/contribution/grade revisions và cohort cuối kỳ; SMTP outbox, WebRTC/MediaRecorder, Drive share thủ công.
+- **Tương thích:** 001–004 không sửa; thêm 005–011, không reset Dev. Học phần legacy cần cấu hình trước chấm. Gallery giữ nhãn demo; ASP.NET/ReviewerAssignments không đại diện runtime mới.
+- **Kiểm chứng:** local SQL/HTTP/Socket/browser; Gmail/TURN/Drive cần cấu hình và chứng cứ riêng.

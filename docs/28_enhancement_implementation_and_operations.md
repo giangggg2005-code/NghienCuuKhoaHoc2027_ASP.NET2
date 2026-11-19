@@ -1,5 +1,7 @@
 # 28 — Bản triển khai và hướng dẫn vận hành nâng cấp
 
+> **Hiện hành 19/11/2026:** Bản 19/11 mở rộng sang học vụ theo Word tại docs/30. Số 31 integration test/51 file MCP và quy tắc bản 14/11 bên dưới là mốc lịch sử. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.
+
 Cập nhật **14/11/2026**. Nguồn: [form nâng cấp](25_enhancement_request.md), [audit baseline](26_enhancement_audit_and_implementation_plan.md), [thiết kế nghiệp vụ](27_enhancement_business_and_data_design.md). Đây là trạng thái source và kiểm tra local; các quy tắc chấm điểm trong hồ sơ cũ vẫn là thiết kế riêng.
 
 ## 1. Phạm vi đã triển khai

@@ -3,7 +3,13 @@ import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { groupAccess } from "../groups/access.js";
 import { ensure } from "../lib/errors.js";
-import { taskInput, insertTask, closePoll, commandHash } from "./service.js";
+import {
+  taskInput,
+  insertTask,
+  closePoll,
+  commandHash,
+  validateTaskScope,
+} from "./service.js";
 const uuid = z.uuid();
 async function pollAccess(db, user, id, tx, leader = false) {
   const poll = await db.one(
@@ -59,6 +65,7 @@ async function pollView(db, user, id) {
   return {
     id: poll.id,
     groupId: poll.group_id,
+    kind: poll.kind,
     title: poll.title,
     description: poll.description,
     status: poll.status,
@@ -86,7 +93,7 @@ export function pollRoutes(db) {
     const id = uuid.parse(req.params.id);
     const group = await groupAccess(db, req.user, id, { memberOnly: true });
     const items = await db.rows(
-      "SELECT id,title,status,opens_at AS opensAt,closes_at AS closesAt,multiple,version,CASE WHEN closes_at<=SYSUTCDATETIME() THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END AS expired FROM dbo.polls WHERE group_id=@id ORDER BY created_at DESC",
+      "SELECT id,title,kind,status,opens_at AS opensAt,closes_at AS closesAt,multiple,version,CASE WHEN closes_at<=SYSUTCDATETIME() THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END AS expired FROM dbo.polls WHERE group_id=@id ORDER BY created_at DESC",
       { id },
     );
     res.json({ items, isLeader: group.isLeader });
@@ -96,9 +103,23 @@ export function pollRoutes(db) {
       id = randomUUID();
     const input = z
       .object({
+        kind: z.enum(["Work", "Leader", "Topic"]).default("Work"),
+        candidateIds: z.array(uuid).max(5).default([]),
+        optionPlans: z
+          .array(
+            z
+              .object({
+                optionIndex: z.number().int().min(0).max(19),
+                tasks: z.array(taskInput).min(1).max(20),
+              })
+              .strict(),
+          )
+          .max(20)
+          .default([]),
+        topicIds: z.array(uuid).max(20).default([]),
         title: z.string().trim().min(2).max(200),
         description: z.string().max(2000).default(""),
-        options: z.array(z.string().trim().min(1).max(500)).min(2).max(20),
+        options: z.array(z.string().trim().min(1).max(500)).min(1).max(20),
         opensAt: z.iso.datetime({ offset: true }).optional(),
         closesAt: z.iso.datetime({ offset: true }),
         multiple: z.boolean().default(false),
@@ -113,14 +134,167 @@ export function pollRoutes(db) {
       "POLL_OPTIONS",
       "Các phương án không được trùng.",
     );
+    ensure(
+      input.kind === "Work" || input.optionPlans.length === 0,
+      422,
+      "POLL_PLAN_KIND",
+      "Chỉ bình chọn công việc có phương án giao việc.",
+    );
+    ensure(
+      new Set(input.optionPlans.map((x) => x.optionIndex)).size ===
+        input.optionPlans.length &&
+        input.optionPlans.every(
+          (x) =>
+            x.optionIndex < input.options.length &&
+            x.tasks.every((t) => !t.asDraft),
+        ),
+      422,
+      "POLL_PLANS",
+      "Kế hoạch giao việc không hợp lệ.",
+    );
     await db.transaction(async (tx) => {
-      await groupAccess(
+      const group = await groupAccess(
         db,
         req.user,
         groupId,
-        { memberOnly: true, leader: true, write: true },
+        { memberOnly: true, write: true },
         tx,
       );
+      if (input.kind === "Leader") {
+        ensure(
+          group.status === "Draft" && group.isLeader && !group.electedAt,
+          409,
+          "ELECTION_STATE",
+          "Người tạo nhóm mở bầu trưởng nhóm khi còn chờ duyệt và chưa bầu xong.",
+        );
+        ensure(
+          !input.multiple &&
+            !input.allowChange &&
+            input.candidateIds.length === input.options.length &&
+            new Set(input.candidateIds).size === input.candidateIds.length,
+          422,
+          "ELECTION_OPTIONS",
+          "Mỗi ứng viên một phương án, mỗi thành viên một phiếu.",
+        );
+        ensure(
+          !(await db.one(
+            "SELECT id FROM dbo.polls WHERE group_id=@groupId AND kind=\'Leader\' AND status=\'Open\'",
+            { groupId },
+            tx,
+          )),
+          409,
+          "ELECTION_OPEN",
+          "Đã có cuộc bầu cử đang mở.",
+        );
+        for (const userId of input.candidateIds)
+          ensure(
+            await db.one(
+              "SELECT user_id FROM dbo.group_members WHERE group_id=@groupId AND user_id=@userId AND active=1",
+              { groupId, userId },
+              tx,
+            ),
+            422,
+            "CANDIDATE_SCOPE",
+            "Ứng viên phải thuộc nhóm.",
+          );
+      } else {
+        ensure(
+          group.isLeader,
+          403,
+          "LEADER_REQUIRED",
+          "Chỉ trưởng nhóm tạo bình chọn.",
+        );
+        ensure(
+          group.status === "Active",
+          409,
+          "GROUP_NOT_APPROVED",
+          "Chỉ trưởng nhóm của nhóm đã duyệt tạo bình chọn công việc/đề tài.",
+        );
+        if (input.kind === "Work")
+          ensure(
+            input.options.length >= 2,
+            422,
+            "POLL_OPTIONS",
+            "Cần ít nhất hai phương án.",
+          );
+        if (input.kind === "Topic") {
+          const course = await db.one(
+            "SELECT *,SYSUTCDATETIME() AS now FROM dbo.courses WHERE id=@id",
+            { id: group.courseId },
+            tx,
+          );
+          ensure(
+            course.selection_opens_at &&
+              course.now >= course.selection_opens_at &&
+              course.now < course.selection_closes_at &&
+              new Date(input.closesAt) <= course.selection_closes_at,
+            409,
+            "TOPIC_WINDOW",
+            "Chưa mở hoặc đã hết thời gian chọn đề tài.",
+          );
+          ensure(
+            !input.multiple &&
+              input.topicIds.length === input.options.length &&
+              new Set(input.topicIds).size === input.topicIds.length,
+            422,
+            "TOPIC_OPTIONS",
+            "Mỗi đề tài một phương án, chọn một đề tài.",
+          );
+          ensure(
+            !(await db.one(
+              "SELECT group_id FROM dbo.topic_selections WHERE group_id=@groupId AND status IN (\'Pending\',\'Approved\')",
+              { groupId },
+              tx,
+            )),
+            409,
+            "TOPIC_PENDING",
+            "Đề tài đang chờ duyệt hoặc đã duyệt.",
+          );
+          ensure(
+            !(await db.one(
+              "SELECT id FROM dbo.polls WHERE group_id=@groupId AND kind=\'Topic\' AND status=\'Open\'",
+              { groupId },
+              tx,
+            )),
+            409,
+            "TOPIC_VOTING",
+            "Đã có bình chọn đề tài đang mở.",
+          );
+          for (const topicId of input.topicIds)
+            ensure(
+              await db.one(
+                "SELECT id FROM dbo.topics WHERE id=@topicId AND course_id=@courseId AND deleted_at IS NULL AND (available=1 OR proposed_by_group=@groupId)",
+                { topicId, courseId: group.courseId, groupId },
+                tx,
+              ),
+              422,
+              "TOPIC_SCOPE",
+              "Đề tài không thuộc học phần.",
+            );
+        }
+      }
+      for (const plan of input.optionPlans)
+        for (const task of plan.tasks) {
+          await validateTaskScope(db, groupId, task, tx);
+          ensure(
+            task.assigneeIds.length > 0 &&
+              new Set(task.assigneeIds).size === task.assigneeIds.length,
+            422,
+            "ASSIGNEE_REQUIRED",
+            "Chọn thành viên nhận việc cho phương án.",
+          );
+          for (const userId of task.assigneeIds)
+            ensure(
+              await db.one(
+                "SELECT user_id FROM dbo.group_members WHERE group_id=@groupId AND user_id=@userId AND active=1",
+                { groupId, userId },
+                tx,
+              ),
+              422,
+              "ASSIGNEE_SCOPE",
+              "Người nhận việc phải thuộc nhóm.",
+            );
+        }
       const now = (await db.one("SELECT SYSUTCDATETIME() AS now", {}, tx)).now;
       const opensAt = input.opensAt ? new Date(input.opensAt) : now,
         closesAt = new Date(input.closesAt);
@@ -131,14 +305,28 @@ export function pollRoutes(db) {
         "Hạn bình chọn cần sau thời điểm mở và nằm trong tương lai.",
       );
       await db.exec(
-        "INSERT dbo.polls(id,group_id,created_by,title,description,opens_at,closes_at,multiple,allow_change,results_visibility) VALUES(@id,@groupId,@userId,@title,@description,@opensAt,@closesAt,@multiple,@allowChange,@resultsVisibility)",
+        "INSERT dbo.polls(id,group_id,created_by,title,description,opens_at,closes_at,multiple,allow_change,results_visibility,kind) VALUES(@id,@groupId,@userId,@title,@description,@opensAt,@closesAt,@multiple,@allowChange,@resultsVisibility,@kind)",
         { id, groupId, userId: req.user.id, ...input, opensAt, closesAt },
         tx,
       );
       for (const [position, label] of input.options.entries())
         await db.exec(
-          "INSERT dbo.poll_options(id,poll_id,label,position) VALUES(@optionId,@id,@label,@position)",
-          { optionId: randomUUID(), id, label, position },
+          "INSERT dbo.poll_options(id,poll_id,label,position,candidate_id,topic_id,task_plan_json) VALUES(@optionId,@id,@label,@position,@candidateId,@topicId,@taskPlan)",
+          {
+            optionId: randomUUID(),
+            id,
+            label,
+            position,
+            taskPlan: input.optionPlans.some((p) => p.optionIndex === position)
+              ? JSON.stringify(
+                  input.optionPlans.find((p) => p.optionIndex === position)
+                    .tasks,
+                )
+              : null,
+            candidateId:
+              input.kind === "Leader" ? input.candidateIds[position] : null,
+            topicId: input.kind === "Topic" ? input.topicIds[position] : null,
+          },
           tx,
         );
       await db.exec(
@@ -158,7 +346,13 @@ export function pollRoutes(db) {
         .object({ optionIds: z.array(uuid).min(1).max(20) })
         .strict()
         .parse(req.body);
-    const { poll: hint } = await pollAccess(db, req.user, id);
+    const { poll: hint, group: voteGroup } = await pollAccess(db, req.user, id);
+    ensure(
+      hint.kind === "Leader" || voteGroup.status === "Active",
+      409,
+      "GROUP_NOT_APPROVED",
+      "Nhóm chưa được duyệt.",
+    );
     await db.transaction(async (tx) => {
       await groupAccess(
         db,
@@ -280,6 +474,12 @@ export function pollRoutes(db) {
         .strict()
         .parse(req.body);
     const { poll: hint } = await pollAccess(db, req.user, id, undefined, true);
+    ensure(
+      hint.kind === "Work",
+      409,
+      "POLL_KIND",
+      "Bình chọn này tự xử lý theo loại; không tạo nhiệm vụ.",
+    );
     const result = await db.transaction(async (tx) => {
       await groupAccess(
         db,

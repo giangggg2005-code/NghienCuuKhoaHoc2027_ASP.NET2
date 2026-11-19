@@ -43,9 +43,13 @@ export interface Group extends Named {
   isLeader: boolean;
   isTeacher: boolean;
   isMember: boolean;
+  createdBy: string;
+  electedAt: string | null;
+  approvedAt: string | null;
   members: Member[];
 }
 export interface Member extends Named {
+  active: boolean;
   email: string;
   isLeader: boolean;
 }
@@ -111,6 +115,8 @@ export interface Category extends Named {
   active: boolean;
 }
 export interface Expert extends Named {
+  completedCount: number;
+  usefulnessAverage: number | null;
   email: string;
   title: string;
   organization: string;
@@ -133,6 +139,8 @@ export interface Appointment {
 }
 export interface Evaluation {
   id: string;
+  groupId: string | null;
+  isTeacher: boolean;
   title: string;
   description: string;
   objective: string;
@@ -163,6 +171,10 @@ export interface Evaluation {
 }
 export interface Task {
   id: string;
+  workload: number;
+  expectedOutput: string;
+  milestoneId: string | null;
+  revisionCount: number;
   groupId: string;
   groupName: string;
   title: string;
@@ -181,6 +193,7 @@ export interface Task {
     acceptedAt: string | null;
     submittedAt: string | null;
     resultNote: string;
+    late: boolean;
   }[];
   attachments: FileItem[];
   comments: { id: number; author: string; body: string; createdAt: string }[];
@@ -194,6 +207,7 @@ export interface Task {
 }
 export interface Poll {
   id: string;
+  kind: "Work" | "Leader" | "Topic";
   groupId: string;
   title: string;
   description: string;

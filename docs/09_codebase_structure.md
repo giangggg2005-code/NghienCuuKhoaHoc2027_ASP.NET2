@@ -1,5 +1,7 @@
 # 09. Cấu trúc codebase
 
+> **Hiện hành 19/11/2026:** Tách frontend/, backend/, tools/. Học vụ ở backend/src/academics và frontend/src/workspace/academic*.tsx; video ở experts/video.js và workspace/video.tsx; mail/deadline ở backend/src/notifications. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.
+
 > **Cập nhật 14/11/2026:** Cấu trúc thực tế frontend/, backend/, tools/; module nâng cấp và migration xem docs/28. Không scaffold solution .NET theo cây lịch sử. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).
 
 Cập nhật **06/11/2026**: người dùng chốt **ReactJS cho frontend và Node.js cho backend**. Nền backend ASP.NET đã được thay bằng Node.js/Express; source React hiện có được giữ nguyên. Xem ADR-014 trong [sổ quyết định](16_architecture_decision_records.md).

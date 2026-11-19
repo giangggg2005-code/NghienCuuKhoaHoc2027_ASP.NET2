@@ -1,3 +1,11 @@
+import { contributionAdjustmentRoutes } from "../academics/adjustments.js";
+import { academicDashboardRoutes } from "../academics/dashboard.js";
+import { expertExtraRoutes } from "../experts/video.js";
+import { academicAdminRoutes } from "../academics/admin.js";
+import { academicRoutes } from "../academics/routes.js";
+import { topicRoutes } from "../academics/topics.js";
+import { reportRoutes } from "../academics/reports.js";
+import { gradeRoutes } from "../academics/grades.js";
 import { Router } from "express";
 import { chatRoutes } from "../collaboration/chat.js";
 import { pollRoutes } from "../collaboration/polls.js";
@@ -20,9 +28,19 @@ export function platformRouter(db, config) {
   router.use("/public-surveys", publicSurveyRoutes(db, config));
   router.get("/me", authenticated(db), (req, res) => res.json(req.user));
   router.use(authenticated(db), csrf);
+  router.use(
+    academicAdminRoutes(db),
+    academicRoutes(db),
+    topicRoutes(db),
+    reportRoutes(db),
+    gradeRoutes(db),
+  );
+  router.use(academicDashboardRoutes(db));
+  router.use(contributionAdjustmentRoutes(db));
   router.use(groupRoutes(db));
   router.use(fileRoutes(db, config));
   router.use(surveyRoutes(db, config));
+  router.use(expertExtraRoutes(db, config));
   router.use(expertProfileRoutes(db));
   router.use(expertRequestRoutes(db));
   router.use(chatRoutes(db));

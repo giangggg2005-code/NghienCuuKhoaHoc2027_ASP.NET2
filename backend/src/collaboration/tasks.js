@@ -1,7 +1,13 @@
 import { Router } from "express";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
-import { taskInput, insertTask, taskAccess, taskActivity } from "./service.js";
+import {
+  taskInput,
+  insertTask,
+  taskAccess,
+  taskActivity,
+  validateTaskScope,
+} from "./service.js";
 import { groupAccess } from "../groups/access.js";
 import { ensure } from "../lib/errors.js";
 import { paging, notify } from "../lib/repository.js";
@@ -122,9 +128,29 @@ export function taskRoutes(db) {
           { id: task.decisionId },
         )
       : null;
+    const revision = await db.one(
+      "SELECT COUNT(*) AS n FROM dbo.task_activity WHERE task_id=@id AND action=\'reject\'",
+      { id },
+    );
     res.json({
       ...task,
-      assignees,
+      revisionCount: revision.n,
+      revisions: (
+        await db.rows(
+          "SELECT r.id,r.before_json AS beforeJson,r.after_json AS afterJson,r.reason,r.created_at AS createdAt,u.display_name AS actor FROM dbo.task_revisions r JOIN dbo.users u ON u.id=r.actor_id WHERE r.task_id=@id ORDER BY r.id",
+          { id },
+        )
+      ).map(({ beforeJson, afterJson, ...v }) => ({
+        ...v,
+        before: JSON.parse(beforeJson),
+        after: JSON.parse(afterJson),
+      })),
+      assignees: assignees.map((a) => ({
+        ...a,
+        late: Boolean(
+          a.submittedAt && new Date(a.submittedAt) > new Date(task.dueAt),
+        ),
+      })),
       comments,
       activity,
       attachments,
@@ -184,9 +210,27 @@ export function taskRoutes(db) {
           "ASSIGNEE_SCOPE",
           "Người được giao phải là thành viên nhóm.",
         );
+      await validateTaskScope(db, task.groupId, input, tx);
       const old = await db.rows(
         "SELECT user_id FROM dbo.task_assignees WHERE task_id=@id",
         { id },
+        tx,
+      );
+      await db.exec(
+        "INSERT dbo.task_revisions(task_id,actor_id,before_json,after_json,reason) VALUES(@id,@userId,@before,@after,N'Cập nhật công việc')",
+        {
+          id,
+          userId: req.user.id,
+          before: JSON.stringify({
+            title: task.title,
+            description: task.description,
+            workload: task.workload,
+            expectedOutput: task.expectedOutput,
+            milestoneId: task.milestoneId,
+            assigneeIds: old.map((x) => x.user_id),
+          }),
+          after: JSON.stringify(input),
+        },
         tx,
       );
       for (const assignee of old)
@@ -214,7 +258,7 @@ export function taskRoutes(db) {
             );
         }
       await db.exec(
-        "UPDATE dbo.tasks SET title=@title,description=@description,priority=@priority,starts_at=@startsAt,due_at=@dueAt,version=version+1,updated_at=SYSUTCDATETIME() WHERE id=@id",
+        "UPDATE dbo.tasks SET title=@title,description=@description,priority=@priority,starts_at=@startsAt,due_at=@dueAt,workload=@workload,expected_output=@expectedOutput,milestone_id=@milestoneId,version=version+1,updated_at=SYSUTCDATETIME() WHERE id=@id",
         {
           id,
           ...input,
