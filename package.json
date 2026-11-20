@@ -19,7 +19,7 @@
     "build:backend": "npm --prefix backend run build",
     "build:mcp": "npm --prefix tools/uef-pd-ui-mcp run build",
     "check": "npm run check:frontend && npm run check:backend && npm run check:mcp",
-    "check:frontend": "npm --prefix frontend run typecheck",
+    "check:frontend": "npm --prefix frontend run typecheck && npm --prefix frontend test",
     "check:backend": "npm --prefix backend run check",
     "check:mcp": "npm --prefix tools/uef-pd-ui-mcp run smoke && npm --prefix tools/uef-pd-ui-mcp run review",
     "mcp": "node tools/uef-pd-ui-mcp/dist/index.js",

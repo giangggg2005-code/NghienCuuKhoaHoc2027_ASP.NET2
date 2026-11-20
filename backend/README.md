@@ -24,7 +24,7 @@ Cấu hình mẫu: [.env.example](.env.example). Secrets nằm trong .env đư�
 | src/collaboration, jobs | Chat/Socket, vote/snapshot, decision/task, deadline worker |
 | src/files | Quarantine/scan, private ACL/download |
 | src/platform, middleware | Ghép router, admin/notification, ProblemDetails |
-| migrations | SQL 001–004 + checksum registry |
+| migrations | SQL 001–011 + checksum registry |
 | scripts | Configure/migrate, admin CLI, syntax check |
 | test | Foundation HTTP và luồng SQL/HTTP/Socket thật |
 
@@ -35,6 +35,8 @@ npm.cmd run check:backend
 npm.cmd run test:integration
 ~~~
 
-8 test foundation; 29 test hồi quy/tích hợp. Integration assert DB_NAME=ProjectDesign2027_Test, fixture không ghi vào Dev. npm start chạy server không watch; npm run dev dùng watch. Build kiểm cú pháp JavaScript.
+11 test nền tảng/query; 50 test hồi quy/tích hợp. Integration assert DB_NAME=ProjectDesign2027_Test, fixture không ghi vào Dev. npm start chạy server không watch; npm run dev dùng watch. Build kiểm cú pháp JavaScript.
 
 [Hướng dẫn đầy đủ, API/RBAC và bằng chứng](../docs/28_enhancement_implementation_and_operations.md). Production/SSO chưa triển khai.
+
+API lịch cá nhân /api/v1/my-tasks/calendar nhận start/end ISO (UTC hoặc có offset), tối đa 8 ngày và trả đủ việc trong khoảng [start,end). /api/v1/my-tasks hỗ trợ filter=all/completed/incomplete/due-today, timeZone IANA, sort trước paging; giữ status cũ. Cùng ACL assignee/membership/enrollment. Suite integration chạy tuần tự vì dùng chung database Test; không seed Dev. [Chi tiết](../docs/30_role_workflows_implementation.md#bổ-sung-việc-của-tôi--20112026).

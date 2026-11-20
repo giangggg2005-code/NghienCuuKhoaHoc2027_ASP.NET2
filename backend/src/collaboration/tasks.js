@@ -12,16 +12,48 @@ import { groupAccess } from "../groups/access.js";
 import { ensure } from "../lib/errors.js";
 import { paging, notify } from "../lib/repository.js";
 import { bindAttachment } from "../files/service.js";
+import {
+  myTaskQuery,
+  calendarQuery,
+  endOfLocalDay,
+  myTaskScope,
+  myTaskFrom,
+  myTaskSelect,
+} from "./task-queries.js";
 const uuid = z.uuid();
 export function taskRoutes(db) {
   const r = Router();
+  r.get("/my-tasks/calendar", async (req, res) => {
+    const range = calendarQuery.parse(req.query);
+    const now = new Date();
+    const items = req.user.roles.includes("student")
+      ? await db.rows(
+          myTaskSelect +
+            myTaskFrom +
+            " WHERE " +
+            myTaskScope +
+            " AND t.due_at>=@start AND t.due_at<@end ORDER BY t.due_at,t.id",
+          {
+            userId: req.user.id,
+            now,
+            start: new Date(range.start),
+            end: new Date(range.end),
+          },
+        )
+      : [];
+    res.json({ items, ...range, asOf: now.toISOString() });
+  });
   r.get("/my-tasks", async (req, res) => {
     const p = paging(req.query);
+    const input = myTaskQuery.parse(req.query);
+    const now = new Date();
+    const dayEnd = endOfLocalDay(now, input.timeZone);
     if (!req.user.roles.includes("student"))
       return res.json({
         items: [],
         ...p,
         total: 0,
+        asOf: now.toISOString(),
         summary: {
           total: 0,
           assigned: 0,
@@ -31,33 +63,47 @@ export function taskRoutes(db) {
           overdue: 0,
         },
       });
-    const scope =
-      "EXISTS(SELECT 1 FROM dbo.project_groups sg JOIN dbo.enrollments se ON se.course_id=sg.course_id WHERE sg.id=t.group_id AND se.user_id=@userId AND se.role='student' AND se.active=1)";
-    const filter =
-      typeof req.query.status === "string" ? req.query.status : null;
+    const params = {
+      userId: req.user.id,
+      filter: input.status ?? null,
+      view: input.filter,
+      now,
+      dayEnd,
+      ...p,
+    };
     const where =
-      scope +
-      " AND a.user_id=@userId AND m.active=1 AND t.status<>'Draft' AND (@filter IS NULL OR t.status=@filter)";
+      myTaskScope +
+      " AND (@filter IS NULL OR t.status=@filter)" +
+      " AND (@view='all' OR (@view='completed' AND t.status='Completed')" +
+      " OR (@view='incomplete' AND t.status NOT IN ('Completed','Cancelled'))" +
+      " OR (@view='due-today' AND t.status NOT IN ('Completed','Cancelled') AND t.due_at>=@now AND t.due_at<@dayEnd))";
     const items = await db.rows(
-      "SELECT t.id,t.group_id AS groupId,g.name AS groupName,t.title,t.description,t.status,t.priority,t.due_at AS dueAt,t.version,a.progress,a.accepted_at AS acceptedAt,a.submitted_at AS submittedAt,CASE WHEN t.due_at<SYSUTCDATETIME() AND t.status NOT IN ('Completed','Cancelled') THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END AS overdue FROM dbo.tasks t JOIN dbo.task_assignees a ON a.task_id=t.id JOIN dbo.project_groups g ON g.id=t.group_id JOIN dbo.group_members m ON m.group_id=g.id AND m.user_id=@userId WHERE " +
+      myTaskSelect +
+        myTaskFrom +
+        " WHERE " +
         where +
-        " ORDER BY t.due_at OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
-      { userId: req.user.id, filter, ...p },
+        " ORDER BY CASE WHEN t.due_at>=@now THEN 0 ELSE 1 END," +
+        " CASE WHEN t.due_at>=@now THEN t.due_at END ASC," +
+        " CASE WHEN t.due_at<@now THEN t.due_at END DESC,t.id" +
+        " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
+      params,
     );
     const count = await db.one(
-      "SELECT COUNT(*) AS total FROM dbo.tasks t JOIN dbo.task_assignees a ON a.task_id=t.id JOIN dbo.group_members m ON m.group_id=t.group_id AND m.user_id=@userId WHERE " +
-        where,
-      { userId: req.user.id, filter },
+      "SELECT COUNT(*) AS total" + myTaskFrom + " WHERE " + where,
+      params,
     );
     const summary = await db.one(
-      "SELECT COUNT(*) AS total,SUM(CASE WHEN t.status='Assigned' THEN 1 ELSE 0 END) AS assigned,SUM(CASE WHEN t.status IN ('Accepted','InProgress','Rejected') THEN 1 ELSE 0 END) AS inProgress,SUM(CASE WHEN t.status='PendingReview' THEN 1 ELSE 0 END) AS pendingReview,SUM(CASE WHEN t.status='Completed' THEN 1 ELSE 0 END) AS completed,SUM(CASE WHEN t.due_at<SYSUTCDATETIME() AND t.status NOT IN ('Completed','Cancelled') THEN 1 ELSE 0 END) AS overdue FROM dbo.tasks t JOIN dbo.task_assignees a ON a.task_id=t.id JOIN dbo.group_members m ON m.group_id=t.group_id AND m.user_id=@userId AND m.active=1 WHERE a.user_id=@userId AND t.status<>'Draft' AND " +
-        scope,
-      { userId: req.user.id },
+      "SELECT COUNT(*) AS total,SUM(CASE WHEN t.status='Assigned' THEN 1 ELSE 0 END) AS assigned,SUM(CASE WHEN t.status IN ('Accepted','InProgress','Rejected') THEN 1 ELSE 0 END) AS inProgress,SUM(CASE WHEN t.status='PendingReview' THEN 1 ELSE 0 END) AS pendingReview,SUM(CASE WHEN t.status='Completed' THEN 1 ELSE 0 END) AS completed,SUM(CASE WHEN t.due_at<@now AND t.status NOT IN ('Completed','Cancelled') THEN 1 ELSE 0 END) AS overdue" +
+        myTaskFrom +
+        " WHERE " +
+        myTaskScope,
+      params,
     );
     res.json({
       items,
       ...p,
       total: count.total,
+      asOf: now.toISOString(),
       summary: Object.fromEntries(
         Object.entries(summary).map(([k, v]) => [k, v ?? 0]),
       ),

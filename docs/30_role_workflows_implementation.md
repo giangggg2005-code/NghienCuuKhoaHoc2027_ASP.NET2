@@ -185,12 +185,39 @@ Camera/micro cần localhost hoặc HTTPS. WEBRTC_ICE_SERVERS nhận JSON cấu 
 
 ## Kiểm chứng local
 
+Kết quả đợt nâng cấp theo Word ngày 19/11/2026 (trước bổ sung lịch cá nhân):
+
 - Build React/Node/MCP và typecheck đạt; foundation **8/8**; MCP smoke **11 tool, 2 prompt, 65 resource**; review **59 file, 0 lỗi, 0 cảnh báo**.
 - SQL/HTTP/Socket integration: **49/49 đạt**, chạy riêng ProjectDesign2027_Test; gồm enrollment/scope, topic quota đồng thời, report versions, contribution adjustment/history, fixed-point score/publication/privacy, task auto-assignment, expert final feedback/rating, video consent/signaling/freeze, mail render/retry và đóng nhóm cuối kỳ/rời nhóm.
 - Browser admin: đăng nhập thật trên Test DB, tạo học kỳ qua form và mở các phần quản trị. Mobile 390×844: scrollWidth=390, không tràn ngang; nộp báo cáo qua dialog thành công, thấy phiên bản 1 và nội dung đã lưu.
 - Browser media: hai tài khoản với hai Chrome contexts; cả hai camera 640×480, readyState 4, audio/video tracks live. Tệp tải về **2.508.611 byte**, VP8/Opus WebM, **960×360**, một audio track; giải mã/seek và kiểm pixel cả hai nửa ảnh đạt. Audio giải mã: 101,04 giây, 48 kHz, stereo, RMS ≈ 0,122 (có tín hiệu). Lỗi gắn stream cục bộ đã được sửa bằng callback ref.
 - Artifact chỉ ở output/playwright/ và .playwright-cli/ đã ignore. Không có ảnh/video/tài khoản QA trong commit.
 - Không tuyên bố đã deploy production, đã gửi Gmail thật hoặc đã kiểm quyền Drive ngoài hệ thống khi chưa có bằng chứng.
+
+
+## Bổ sung Việc của tôi — 20/11/2026
+
+[SOURCE] Yêu cầu trực tiếp của chủ dự án: lịch giống thời khóa biểu ở trên, danh sách đầy đủ ở dưới, mặc định tuần hiện tại và ưu tiên hạn chót sắp tới.
+
+[IMPLEMENTED] Trang /lam-viec/nhiem-vu có lịch **Thứ Hai–Chủ Nhật**, trục **00:00–24:00**, chế độ Tuần/Ngày, ngày chọn, thời gian trước/sau và nút về hiện tại. Mỗi thẻ nằm đúng ngày/giờ hạn chót, hiển thị tên, nhóm và trạng thái, mở được chi tiết. Thẻ trùng hoặc gần giờ tách làn; lịch cuộn trong khung và giữ tiêu đề/cột giờ. Ngày/tuần được tính bằng lịch địa phương của trình duyệt rồi gửi khoảng UTC [start, end) cho server.
+
+Danh sách và lịch có bộ lọc độc lập. Danh sách có **tất cả / hoàn thành / chưa hoàn thành / sắp đến hạn hôm nay**, phân trang sau khi lọc và sắp xếp trên server:
+
+- Hạn chót từ hiện tại trở đi: tăng dần, gần nhất trước.
+- Hạn chót đã qua: sau toàn bộ việc sắp tới, giảm dần, gần đây trước.
+- Hoàn thành là Completed; chưa hoàn thành loại Completed và Cancelled. Việc đã hủy vẫn có trong Tất cả.
+- Sắp đến hạn hôm nay: chưa hoàn thành/chưa hủy, hạn từ thời gian server hiện tại đến trước nửa đêm tiếp theo trong múi giờ IANA của trình duyệt; loại cả việc đã quá hạn trong ngày. Mặc định API là Asia/Ho_Chi_Minh. Danh sách làm mới mỗi phút/khi trở lại cửa sổ; lịch có nút làm mới riêng.
+
+| API | Hợp đồng |
+|---|---|
+| GET /api/v1/my-tasks/calendar?start=ISO&end=ISO | Trả đủ nhiệm vụ được giao trong [start,end), không cắt theo phân trang; khoảng hợp lệ lớn hơn 0, tối đa 8 ngày để chứa tuần qua DST |
+| GET /api/v1/my-tasks?filter=all&timeZone=Asia%2FHo_Chi_Minh&page=1&pageSize=20 | filter: all/completed/incomplete/due-today; giữ status chính xác cho client cũ; response có asOf và summary tổng không phụ thuộc bộ lọc |
+
+Cả hai API giữ scope sinh viên được giao việc, membership và enrollment đang hiệu lực; không lộ Draft, việc của người khác hoặc việc nhóm ngoài phạm vi. Không thêm migration, seed Dev hoặc thay đổi dữ liệu nghiệp vụ để hiển thị lịch.
+
+Kiểm thử bổ sung: 5 ca frontend về tuần/tháng/năm, local midnight, DST, trùng giờ, 00:00/23:59; 3 ca backend về query và nửa đêm IANA. Integration SQL kiểm lịch hơn 20 việc, loại Draft/assignee khác, trạng thái/quá hạn, biên exclusive end, thứ tự toàn bộ trước phân trang và enrollment bị thu hồi. Suite integration dùng --test-concurrency=1 vì các file cùng thao tác một database Test và chạy job toàn cục; fixture từng ca vẫn cô lập bằng id riêng.
+
+Kiểm chứng bổ sung ngày 20/11/2026: build React/Node/MCP và check đạt; frontend 5/5, backend 11/11; MCP 11 tool, 2 prompt, 68 resource, review 62 file không lỗi/cảnh báo. Chrome Test DB: đổi tuần/ngày, chọn ngày, bốn filter, 33 việc qua hai trang, giữ lịch khi lọc, mở chi tiết, 23:59 sai số vị trí dưới 1 px, trạng thái trống/lỗi/thử lại. Mobile 390×844: scrollWidth=390 ở cả ngày và tuần; cuộn nội bộ hoạt động, không có thẻ chồng nhau. Dữ liệu và ảnh QA chỉ ở Test/output đã ignore.
 
 ## Tài liệu liên quan
 

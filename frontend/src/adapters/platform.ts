@@ -205,6 +205,22 @@ export interface Task {
     optionLabel: string;
   } | null;
 }
+export interface MyTask extends Pick<
+  Task,
+  | "id"
+  | "groupId"
+  | "groupName"
+  | "title"
+  | "description"
+  | "priority"
+  | "dueAt"
+  | "status"
+  | "version"
+  | "overdue"
+> {
+  progress: number;
+  assignees?: Task["assignees"];
+}
 export interface Poll {
   id: string;
   kind: "Work" | "Leader" | "Topic";

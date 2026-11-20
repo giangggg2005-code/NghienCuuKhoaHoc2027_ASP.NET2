@@ -1,0 +1,200 @@
+.task-calendar-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.task-calendar-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.task-calendar-toolbar .live-field {
+  margin: 0;
+}
+.task-calendar-range {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.task-calendar-scroll {
+  max-height: 640px;
+  overflow: auto;
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+  position: relative;
+  isolation: isolate;
+}
+.task-calendar-grid {
+  display: grid;
+  min-width: 100%;
+  width: max-content;
+}
+.task-calendar-corner,
+.task-calendar-day-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--pd-surface);
+  border-bottom: 1px solid var(--pd-border-strong);
+}
+.task-calendar-corner {
+  left: 0;
+  z-index: 5;
+  padding: 20px 8px;
+  text-align: center;
+  font-size: var(--pd-fs-xs);
+}
+.task-calendar-day-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 8px;
+  text-align: center;
+  border-left: 1px solid var(--pd-border);
+  font-size: var(--pd-fs-sm);
+}
+.task-calendar-day-head small {
+  color: var(--pd-ink-3);
+}
+.task-calendar-day-head.is-today {
+  background: var(--pd-warning-soft);
+  color: var(--pd-warning-ink);
+}
+.task-calendar-axis {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--pd-surface);
+  color: var(--pd-ink-3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.task-calendar-axis span {
+  position: absolute;
+  right: 8px;
+  padding-top: 2px;
+}
+.task-calendar-day {
+  position: relative;
+  border-left: 1px solid var(--pd-border);
+  background: var(--pd-surface);
+}
+.task-calendar-day.is-today {
+  background: var(--pd-primary-tint);
+}
+.task-calendar-hour {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--pd-border);
+  pointer-events: none;
+}
+.task-calendar-hour::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px dashed var(--pd-border);
+}
+.task-calendar-now {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  border-top: 2px solid var(--pd-accent);
+  pointer-events: none;
+}
+.task-calendar-event {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 8px;
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--pd-ink);
+  background: var(--pd-primary-soft);
+  border: 1px solid var(--pd-primary-line);
+  border-left: 3px solid var(--pd-primary);
+  border-radius: 8px;
+  box-sizing: border-box;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.task-calendar-event:hover,
+.task-calendar-event:focus-visible {
+  border-color: var(--pd-primary-strong);
+  background: var(--pd-primary-tint);
+}
+.task-calendar-event time {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.task-calendar-event-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 17px;
+}
+.task-calendar-event-group {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--pd-ink-3);
+}
+.task-calendar-event .pd-chip {
+  font-size: 11px;
+  padding: 2px 6px;
+}
+.task-calendar-event.is-overdue {
+  background: var(--pd-overdue-soft);
+  border-color: var(--pd-warning-line);
+  border-left-color: var(--pd-overdue-ink);
+}
+.task-calendar-event.is-completed {
+  background: var(--pd-success-tint);
+  border-color: var(--pd-success-soft);
+  border-left-color: var(--pd-success);
+}
+.task-calendar-hint {
+  margin-bottom: 0;
+}
+.my-tasks-list-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.my-tasks-list-count {
+  color: var(--pd-ink-3);
+  font-size: var(--pd-fs-sm);
+}
+@media (max-width: 640px) {
+  .task-calendar-toolbar {
+    align-items: stretch;
+  }
+  .task-calendar-toolbar .pd-segmented {
+    align-self: flex-start;
+  }
+  .task-calendar-navigation {
+    width: 100%;
+  }
+  .task-calendar-navigation .pd-btn {
+    flex: 1;
+    padding-inline: 10px;
+  }
+  .task-calendar-toolbar .live-field {
+    width: 100%;
+  }
+  .task-calendar-scroll {
+    max-height: 560px;
+  }
+}

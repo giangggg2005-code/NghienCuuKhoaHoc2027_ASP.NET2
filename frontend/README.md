@@ -28,3 +28,5 @@ npm.cmd run check:mcp
 Password/token không lưu localStorage. Auth dùng cookie HttpOnly; phiên bản thao tác và quyền vẫn do server kiểm tra. Giao diện cho các quyền học thuật cũ chưa nối backend vẫn thuộc demo.
 
 [Setup, API và kết quả kiểm tra đầy đủ](../docs/28_enhancement_implementation_and_operations.md).
+
+Việc của tôi (/lam-viec/nhiem-vu): lịch tuần/ngày theo hạn chót, ngày/tuần khác, thẻ trùng giờ tách làn; danh sách dưới lịch có bốn bộ lọc và sắp xếp hạn sắp tới trước, quá hạn sau. check:frontend gồm typecheck và 5 test ngày/lịch; xem [nghiệp vụ và API](../docs/30_role_workflows_implementation.md#bổ-sung-việc-của-tôi--20112026).

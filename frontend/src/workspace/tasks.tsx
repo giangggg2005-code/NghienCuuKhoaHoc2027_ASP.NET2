@@ -1,6 +1,7 @@
+import { TaskCalendar } from "./task-calendar";
 import { Input, Area } from "./academic-fields";
 import type { Milestone } from "./academic-types";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   api,
@@ -9,8 +10,16 @@ import {
   type Group,
   type Page,
   type Task,
+  type MyTask,
 } from "../adapters/platform";
-import { Button, Card, KpiCard, LinkButton, PageHeader } from "../ui";
+import {
+  Button,
+  Card,
+  FilterChips,
+  KpiCard,
+  LinkButton,
+  PageHeader,
+} from "../ui";
 import {
   ActionForm,
   Command,
@@ -214,7 +223,7 @@ export function GroupTasks({ group }: { group: Group }) {
     </>
   );
 }
-function TaskList({ items }: { items: Task[] }) {
+function TaskList({ items }: { items: (Task | MyTask)[] }) {
   return items.length ? (
     <ul className="live-list">
       {items.map((t) => (
@@ -236,81 +245,103 @@ function TaskList({ items }: { items: Task[] }) {
   );
 }
 export function MyTasks() {
-  const [status, setStatus] = useState(""),
-    [page, setPage] = useState(1),
-    state = useData<Page<Task> & { summary: Record<string, number> }>(
-      "/my-tasks" + query({ status, page }),
-    );
+  const [filter, setFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const [now, setNow] = useState(() => new Date());
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const state = useData<Page<MyTask> & { summary: Record<string, number> }>(
+    "/my-tasks" + query({ filter, page, timeZone }),
+  );
+  const reload = state.reload;
+  useEffect(() => {
+    const refresh = () => {
+      setNow(new Date());
+      reload();
+    };
+    const timer = window.setInterval(refresh, 60_000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [reload]);
   return (
     <>
       <PageHeader
         title="Việc của tôi"
-        subtitle="Tiếp nhận, cập nhật tiến độ và nộp kết quả cho trưởng nhóm duyệt."
+        subtitle="Theo dõi hạn chót trên lịch, cập nhật tiến độ và nộp kết quả nhiệm vụ."
       />
-      <Field label="Lọc trạng thái nhiệm vụ">
-        <select
-          data-filter="true"
-          aria-label="Lọc trạng thái nhiệm vụ"
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="">Tất cả</option>
-          {[
-            "Assigned",
-            "Accepted",
-            "InProgress",
-            "Rejected",
-            "PendingReview",
-            "Completed",
-            "Cancelled",
-          ].map((s) => (
-            <option value={s} key={s}>
-              {
-                {
-                  Assigned: "Đã giao",
-                  Accepted: "Tiếp nhận",
-                  InProgress: "Đang làm",
-                  Rejected: "Cần sửa",
-                  PendingReview: "Chờ duyệt",
-                  Completed: "Hoàn thành",
-                  Cancelled: "Đã hủy",
-                }[s]
-              }
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Load state={state}>
-        {(d) => (
-          <>
-            <div className="live-grid">
-              <KpiCard
-                label="Đang thực hiện"
-                value={d.summary.inProgress}
-                icon="kanban"
-              />
-              <KpiCard
-                label="Chờ duyệt"
-                value={d.summary.pendingReview}
-                icon="inbox"
-              />
-              <KpiCard label="Quá hạn" value={d.summary.overdue} icon="clock" />
-              <KpiCard
-                label="Đã hoàn thành"
-                value={d.summary.completed}
-                icon="checkSquare"
-              />
-            </div>
-            <Card>
+      <TaskCalendar now={now} />
+      <Card
+        title="Danh sách nhiệm vụ"
+        titleId="my-task-list-title"
+        meta="Việc sắp tới: gần nhất trước. Sau đó là việc đã qua hạn, gần đây trước."
+      >
+        <div className="my-tasks-list-controls">
+          <FilterChips
+            label="Lọc danh sách nhiệm vụ"
+            value={filter}
+            onChange={(value) => {
+              setFilter(value);
+              setPage(1);
+            }}
+            options={[
+              { value: "all", label: "Tất cả nhiệm vụ" },
+              { value: "completed", label: "Nhiệm vụ hoàn thành" },
+              { value: "incomplete", label: "Nhiệm vụ chưa hoàn thành" },
+              { value: "due-today", label: "Sắp đến hạn hôm nay" },
+            ]}
+          />
+          <Button
+            variant="secondary"
+            icon="refresh"
+            onClick={() => {
+              setNow(new Date());
+              reload();
+            }}
+          >
+            Làm mới danh sách
+          </Button>
+        </div>
+        <Load state={state}>
+          {(d) => (
+            <>
+              <div className="live-grid">
+                <KpiCard
+                  label="Đang thực hiện"
+                  value={d.summary.inProgress}
+                  icon="kanban"
+                />
+                <KpiCard
+                  label="Chờ duyệt"
+                  value={d.summary.pendingReview}
+                  icon="inbox"
+                />
+                <KpiCard
+                  label="Quá hạn"
+                  value={d.summary.overdue}
+                  icon="clock"
+                />
+                <KpiCard
+                  label="Đã hoàn thành"
+                  value={d.summary.completed}
+                  icon="checkSquare"
+                />
+              </div>
+              <p className="my-tasks-list-count" role="status">
+                {d.total} nhiệm vụ phù hợp
+              </p>
               <TaskList items={d.items} />
-              <Pager page={page} total={d.total} onChange={setPage} />
-            </Card>
-          </>
-        )}
-      </Load>
+              <Pager
+                page={page}
+                total={d.total}
+                onChange={setPage}
+                pageSize={d.pageSize}
+              />
+            </>
+          )}
+        </Load>
+      </Card>
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { endOfLocalDay } from "../../src/collaboration/task-queries.js";
 import nodemailer from "nodemailer";
 import { deliverClaimedEmail } from "../../src/notifications/mail.js";
 import { attachRealtime } from "../../src/collaboration/realtime.js";
@@ -544,6 +545,165 @@ test("lecturer assigns milestones to groups and leader breaks down workload", as
       .status,
     404,
   );
+});
+
+test("my tasks calendar includes all deadline events and list filters sort before pagination without exposing others", async () => {
+  const ids = [];
+  const now = new Date();
+  const todayEnd = endOfLocalDay(now, "Asia/Ho_Chi_Minh");
+  // Keep the remaining-today case stable even if this runs immediately before midnight.
+  const todayDue = new Date(
+    now.getTime() + Math.min(3600000, (todayEnd - now) / 2),
+  );
+  const fixtures = [
+    {
+      due: new Date(now.getTime() - 86400000),
+      status: "Assigned",
+      label: "old",
+    },
+    {
+      due: new Date(now.getTime() - 3600000),
+      status: "Completed",
+      label: "done",
+    },
+    { due: todayDue, status: "Assigned", label: "today" },
+    { due: todayEnd, status: "Assigned", label: "next midnight" },
+    { due: todayDue, status: "Cancelled", label: "cancelled" },
+    { due: todayDue, status: "Draft", label: "draft" },
+    { due: todayDue, status: "Assigned", label: "other assignee", other: true },
+    ...Array.from({ length: 24 }, (_, i) => ({
+      due: new Date(todayEnd.getTime() + 3600000 * (i + 1)),
+      status: "InProgress",
+      label: "future " + i,
+    })),
+  ];
+  const start = new Date(now.getTime() - 2 * 86400000).toISOString();
+  const end = new Date(now.getTime() + 5 * 86400000).toISOString();
+  const calendar = "/my-tasks/calendar?" + new URLSearchParams({ start, end });
+  try {
+    for (const f of fixtures) {
+      f.id = randomUUID();
+      ids.push(f.id);
+      await db.exec(
+        "INSERT dbo.tasks(id,group_id,title,description,priority,due_at,status,created_by,command_id) VALUES(@id,@groupId,@title,'','Normal',@dueAt,@status,@actor,@command)",
+        {
+          id: f.id,
+          groupId: g1,
+          title: "Calendar " + run + " " + f.label,
+          dueAt: f.due,
+          status: f.status,
+          actor: students[0].user.id,
+          command: randomUUID(),
+        },
+      );
+      await db.exec(
+        "INSERT dbo.task_assignees(task_id,user_id) VALUES(@id,@userId)",
+        {
+          id: f.id,
+          userId: students[f.other ? 2 : 1].user.id,
+        },
+      );
+    }
+    const expected = fixtures.filter((f) => f.status !== "Draft" && !f.other);
+    const events = await ok(students[1], "GET", calendar + "&pageSize=1");
+    assert.equal(
+      events.items.filter((t) => ids.includes(t.id)).length,
+      expected.length,
+    );
+    assert.equal(
+      events.items.some(
+        (t) => t.id === fixtures[5].id || t.id === fixtures[6].id,
+      ),
+      false,
+    );
+    assert.equal(
+      (await ok(students[3], "GET", calendar)).items.some((t) =>
+        ids.includes(t.id),
+      ),
+      false,
+    );
+    assert.equal((await ok(teacher, "GET", calendar)).items.length, 0);
+    assert.equal((await ok(admin, "GET", calendar)).items.length, 0);
+
+    const list = await ok(students[1], "GET", "/my-tasks?pageSize=100");
+    const selected = list.items.filter((t) => ids.includes(t.id));
+    const future = selected.filter((t) => Date.parse(t.dueAt) >= now.getTime());
+    const past = selected.filter((t) => Date.parse(t.dueAt) < now.getTime());
+    assert.deepEqual(
+      selected.map((t) => t.id),
+      [...future, ...past].map((t) => t.id),
+    );
+    assert.deepEqual(
+      future.map((t) => Date.parse(t.dueAt)),
+      future.map((t) => Date.parse(t.dueAt)).sort((a, b) => a - b),
+    );
+    assert.deepEqual(
+      past.map((t) => Date.parse(t.dueAt)),
+      past.map((t) => Date.parse(t.dueAt)).sort((a, b) => b - a),
+    );
+    const p1 = await ok(students[1], "GET", "/my-tasks?pageSize=3");
+    const p2 = await ok(students[1], "GET", "/my-tasks?pageSize=3&page=2");
+    assert.deepEqual(
+      [...p1.items, ...p2.items].map((t) => t.id),
+      list.items.slice(0, 6).map((t) => t.id),
+    );
+    for (const [filter, predicate] of [
+      ["completed", (f) => f.status === "Completed"],
+      ["incomplete", (f) => !["Completed", "Cancelled"].includes(f.status)],
+      [
+        "due-today",
+        (f) =>
+          !["Completed", "Cancelled"].includes(f.status) &&
+          f.due >= now &&
+          f.due < todayEnd,
+      ],
+    ]) {
+      const r = await ok(
+        students[1],
+        "GET",
+        "/my-tasks?pageSize=100&timeZone=Asia%2FHo_Chi_Minh&filter=" + filter,
+      );
+      assert.deepEqual(
+        new Set(r.items.filter((t) => ids.includes(t.id)).map((t) => t.id)),
+        new Set(expected.filter(predicate).map((f) => f.id)),
+      );
+    }
+    const boundary = await ok(
+      students[1],
+      "GET",
+      "/my-tasks/calendar?" +
+        new URLSearchParams({
+          start: todayEnd.toISOString(),
+          end: new Date(todayEnd.getTime() + 3600000).toISOString(),
+        }),
+    );
+    assert.deepEqual(
+      boundary.items.filter((t) => ids.includes(t.id)).map((t) => t.id),
+      [fixtures[3].id],
+    );
+    assert.equal(
+      (await students[1].request("GET", "/my-tasks/calendar?start=bad&end=bad"))
+        .status,
+      422,
+    );
+    await db.exec(
+      "UPDATE dbo.enrollments SET active=0 WHERE course_id=@courseId AND user_id=@userId",
+      { courseId, userId: students[1].user.id },
+    );
+    assert.equal((await ok(students[1], "GET", calendar)).items.length, 0);
+    assert.equal((await ok(students[1], "GET", "/my-tasks")).total, 0);
+  } finally {
+    await db.exec(
+      "UPDATE dbo.enrollments SET active=1 WHERE course_id=@courseId AND user_id=@userId",
+      { courseId, userId: students[1].user.id },
+    );
+    for (const id of ids) {
+      await db.exec(
+        "DELETE dbo.task_assignees WHERE task_id=@id; DELETE dbo.tasks WHERE id=@id",
+        { id },
+      );
+    }
+  }
 });
 test("report submission is immutable, revision creates another version and rejects cross-group access", async () => {
   const r = await ok(
