@@ -23,6 +23,7 @@ import {
   Command,
   Empty,
   Field,
+  ToolsPanel,
   Load,
   Pager,
   State,
@@ -71,43 +72,45 @@ export function Surveys() {
           </LinkButton>
         }
       />
-      <div className="live-toolbar">
-        <Field label="Tìm khảo sát">
-          <input
-            aria-label="Tìm khảo sát"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-          />
-        </Field>
-        <Field label="Trạng thái khảo sát">
-          <select
-            data-filter="true"
-            aria-label="Trạng thái khảo sát"
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">Tất cả</option>
-            {["Draft", "Open", "Paused", "Closed"].map((s) => (
-              <option key={s} value={s}>
-                {
+      <ToolsPanel label="Tìm kiếm & lọc khảo sát" active={!!(search || status)}>
+        <div className="live-toolbar">
+          <Field label="Tìm khảo sát">
+            <input
+              aria-label="Tìm khảo sát"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+            />
+          </Field>
+          <Field label="Trạng thái khảo sát">
+            <select
+              data-filter="true"
+              aria-label="Trạng thái khảo sát"
+              value={status}
+              onChange={(e) => {
+                setStatus(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">Tất cả</option>
+              {["Draft", "Open", "Paused", "Closed"].map((s) => (
+                <option key={s} value={s}>
                   {
-                    Draft: "Bản nháp",
-                    Open: "Đang mở",
-                    Paused: "Tạm dừng",
-                    Closed: "Đã đóng",
-                  }[s]
-                }
-              </option>
-            ))}
-          </select>
-        </Field>
-      </div>
+                    {
+                      Draft: "Bản nháp",
+                      Open: "Đang mở",
+                      Paused: "Tạm dừng",
+                      Closed: "Đã đóng",
+                    }[s]
+                  }
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+      </ToolsPanel>
       <Load state={state}>
         {(d) => (
           <>
@@ -997,7 +1000,10 @@ export function SurveyDetail() {
               </div>
             )}
           </Card>
-          <Card title="Lọc dữ liệu phản hồi">
+          <ToolsPanel
+            label="Lọc phản hồi & xuất thống kê"
+            active={!!(from || to || status !== "Received")}
+          >
             <div className="live-toolbar">
               <Field label="Từ thời điểm">
                 <input
@@ -1039,7 +1045,7 @@ export function SurveyDetail() {
             >
               Xuất thống kê CSV
             </a>
-          </Card>
+          </ToolsPanel>
           <Load state={stats}>
             {(d) => (
               <>

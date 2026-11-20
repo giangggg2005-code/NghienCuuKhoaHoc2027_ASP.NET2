@@ -110,3 +110,7 @@ Secrets nằm trong cơ chế cấu hình bảo vệ, không đưa vào repo, JS
 TC-041–TC-045 kiểm tra cửa vào HTTP/file; TC-046–TC-051 kiểm tra publication/privacy/concurrency/time; TC-054–TC-056 kiểm tra khôi phục/retention/thu hồi quyền. Ma trận và chi tiết tại [11](11_testing_strategy.md). Threat review phải kiểm cả dashboard, count, autocomplete, download, error body, logs và export tương lai.
 
 [NEEDS CONFIRMATION] Phê duyệt: quyền sửa/nộp báo cáo; ReviewerAssignments và quyền file; privacy mode/raw-response/threshold; thời gian retention; MFA/session; file limits/quota; người duyệt công thức/điểm; quy trình correction và ứng phó sự cố. Theo dõi theo mức ảnh hưởng ở [20](20_open_questions.md). Chưa có kiểm toán bảo mật hoặc xác nhận tuân thủ được thực hiện.
+
+## Hồ sơ cá nhân và ảnh đại diện — 20/11/2026
+
+[IMPLEMENTED] Hồ sơ liên hệ chỉ đọc/sửa bởi chủ phiên; không đưa điện thoại, ngày sinh hoặc địa chỉ vào danh sách nhóm/chat. Email/role chỉ đọc ở UI và bị từ chối trong body PATCH hồ sơ. Ảnh đi qua upload/scanner/ACL private; chỉ ảnh đại diện hiện tại được chia sẻ cho thành viên cùng nhóm có membership/enrollment hiệu lực, admin không có quyền xem ảnh mặc định. Audit chỉ lưu tên trường thay đổi. Gỡ/thay ảnh thu hồi đường truy cập theo nhóm vào ảnh cũ. [Hợp đồng hiện hành](30_role_workflows_implementation.md#sắp-xếp-giao-diện-và-hồ-sơ-cá-nhân--20112026).

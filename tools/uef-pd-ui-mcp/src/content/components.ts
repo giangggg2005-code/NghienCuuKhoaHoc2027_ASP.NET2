@@ -105,10 +105,10 @@ export const COMPONENTS: ComponentDoc[] = [
     name: "Avatar / AvatarStack",
     file: "src/ui/Avatar.tsx",
     category: "display",
-    purpose: "Chữ viết tắt trong ô tròn; AvatarStack cho thành viên nhóm.",
-    props: "Avatar: initials; tone?; size?; label?. AvatarStack: people: {initials,name,tone?}[]; size?",
+    purpose: "Ảnh đại diện được cấp quyền hoặc chữ viết tắt dự phòng trong ô tròn; AvatarStack cho thành viên nhóm.",
+    props: "Avatar: initials; src?; tone?; size?; label?. AvatarStack: people: {initials,name,tone?,src?}[]; size?",
     useWhen: "Người được giao, thành viên nhóm.",
-    avoid: "Không dùng ảnh thật, không hiện người trả lời khảo sát ẩn danh.",
+    avoid: "Chỉ dùng ảnh tải qua API private đúng phạm vi; không dùng URL công khai và không hiện người trả lời khảo sát ẩn danh.",
     example: `<AvatarStack people={group.members.map((m) => ({ initials: m.initials, name: m.name }))} />`
   },
   {

@@ -68,7 +68,7 @@ export async function seedDemo(
   } = {},
 ) {
   const actual = await db.one(
-    "SELECT DB_NAME() AS name,COL_LENGTH('dbo.project_groups','approved_at') AS schemaReady",
+    "SELECT DB_NAME() AS name,OBJECT_ID('dbo.user_profiles') AS schemaReady",
   );
   assertDemoTarget({
     requested: database,
@@ -78,7 +78,7 @@ export async function seedDemo(
   });
   if (!actual.schemaReady)
     throw new Error(
-      "Cần áp dụng migrations 001–011 trước khi tạo dữ liệu mẫu.",
+      "Cần áp dụng migrations 001–012 trước khi tạo dữ liệu mẫu.",
     );
   validatePassword(password);
   const data = buildDemoData(now, namespace);
@@ -108,6 +108,18 @@ export async function seedDemo(
         throw new Error(
           "Bộ mẫu đã thay đổi hoặc thiếu tài khoản. Không tự ghi đè dữ liệu hiện có.",
         );
+      for (const { record } of data.records.filter(
+        (r) => r.table === "user_profiles",
+      )) {
+        if (
+          !(await db.one(
+            "SELECT user_id FROM dbo.user_profiles WHERE user_id=@id",
+            { id: record.user_id },
+            tx,
+          ))
+        )
+          await insert(db, "user_profiles", record, tx);
+      }
       return { created: false };
     }
     for (const user of data.users) {

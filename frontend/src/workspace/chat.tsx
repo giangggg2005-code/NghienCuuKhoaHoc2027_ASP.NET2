@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import {
   api,
+  fileUrl,
   csrfToken,
   query,
   type FileItem,
@@ -9,7 +10,7 @@ import {
   type Message,
   type Page,
 } from "../adapters/platform";
-import { Button, Card } from "../ui";
+import { Avatar, Button, Icon } from "../ui";
 import {
   ActionForm,
   Empty,
@@ -18,6 +19,7 @@ import {
   Load,
   Pager,
   Uploads,
+  ToolsPanel,
   dateIso,
   useData,
   when,
@@ -42,12 +44,16 @@ export function Chat({
   group,
   compact = false,
   onActivity,
+  searchVisible,
+  onCloseSearch,
 }: {
+  searchVisible?: boolean;
+  onCloseSearch?: () => void;
   group: Group;
   compact?: boolean;
   onActivity?: () => void;
 }) {
-  const [showSearch, setShowSearch] = useState(!compact);
+  const [showSearch, setShowSearch] = useState(false);
   const viewport = useRef<HTMLDivElement>(null),
     followLatest = useRef(true),
     preserved = useRef<{ height: number; top: number } | null>(null);
@@ -61,6 +67,8 @@ export function Chat({
     [body, setBody] = useState(""),
     [clientId, setClientId] = useState(() => crypto.randomUUID()),
     [revision, setRevision] = useState(0);
+  const [loading, setLoading] = useState(true),
+    [attachmentsOpen, setAttachmentsOpen] = useState(false);
   const readCursor = useRef(0);
   const markRead = useCallback(
     (id: number) => {
@@ -92,6 +100,7 @@ export function Chat({
     let active = true;
     let close = () => {};
     setItems([]);
+    setLoading(true);
     setFocus(null);
     followLatest.current = true;
     readCursor.current = 0;
@@ -117,6 +126,7 @@ export function Chat({
                 (cursor ? "?after=" + cursor + "&limit=100" : "?limit=30"),
             );
             if (!active) return;
+            setLoading(false);
             setItems((current) => merge(current, data.items));
             if (!cursor) setOlder(data.hasMore);
             const last = data.items.at(-1)?.id ?? cursor;
@@ -126,11 +136,14 @@ export function Chat({
           } while (++pages < 100);
           setError("");
         } catch (e) {
-          if (active) setError((e as Error).message);
+          if (active) {
+            setLoading(false);
+            setError((e as Error).message);
+          }
         }
       }
       socket.on("connect", () => {
-        setConnection("Đã kết nối realtime");
+        setConnection("Đã kết nối");
         socket.emit(
           "group:join",
           { groupId: group.id },
@@ -145,7 +158,7 @@ export function Chat({
         if (active) setConnection("Mất kết nối · đang thử nối lại…");
       });
       socket.on("connect_error", (e: Error) => {
-        if (active) setConnection("Chưa kết nối realtime: " + e.message);
+        if (active) setConnection("Chưa kết nối: " + e.message);
       });
       socket.on("chat:message", (m: Message) => {
         if (active) {
@@ -155,7 +168,10 @@ export function Chat({
       });
       await catchup();
     })().catch((e) => {
-      if (active) setError(e.message);
+      if (active) {
+        setLoading(false);
+        setError(e.message);
+      }
     });
     return () => {
       active = false;
@@ -217,34 +233,63 @@ export function Chat({
       }),
     );
   }
+  const searchShown = searchVisible ?? showSearch;
+  const initials = (name: string) =>
+    name
+      .replace(/^Mẫu\s*[·:-]\s*/u, "")
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0])
+      .join("")
+      .toLocaleUpperCase("vi");
+  const dayLabel = (value: string) => {
+    const date = new Date(value),
+      today = new Date(),
+      yesterday = new Date(today);
+    yesterday.setDate(today.getDate() - 1);
+    return date.toLocaleDateString() === today.toLocaleDateString()
+      ? "Hôm nay"
+      : date.toLocaleDateString() === yesterday.toLocaleDateString()
+        ? "Hôm qua"
+        : date.toLocaleDateString("vi-VN");
+  };
   return (
     <div
       className={
-        "live-chat-workspace" + (compact ? " live-chat-workspace--compact" : "")
+        "live-chat-workspace" +
+        (compact ? " live-chat-workspace--compact" : "") +
+        (searchShown ? " live-chat-workspace--search" : "")
       }
     >
-      <Card title="Trò chuyện nhóm" meta={connection}>
-        <div className="live-row">
-          <Button
-            variant="secondary"
-            icon="search"
-            onClick={() => setShowSearch((value) => !value)}
-          >
-            {showSearch ? "Đóng tìm kiếm" : "Tìm tin nhắn"}
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setRevision((x) => x + 1);
-            }}
-          >
-            Tải tin mới nhất
-          </Button>
-          {older && (
-            <Button variant="secondary" onClick={() => void loadOlder()}>
-              Tải tin cũ hơn
+      <section className="live-chat-thread" aria-label="Trò chuyện nhóm">
+        <div className="chat-thread-toolbar">
+          {!compact && (
+            <Button
+              variant="ghost"
+              icon="search"
+              aria-expanded={searchShown}
+              onClick={() => setShowSearch((v) => !v)}
+            >
+              Tìm tin nhắn
             </Button>
           )}
+          {older && (
+            <Button variant="ghost" size="sm" onClick={() => void loadOlder()}>
+              Tải tin trước
+            </Button>
+          )}
+          <span className="chat-connection" role="status">
+            {connection}
+          </span>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon="refresh"
+            onClick={() => setRevision((x) => x + 1)}
+          >
+            Tin mới nhất
+          </Button>
         </div>
         {error && (
           <p role="alert" className="live-error">
@@ -265,45 +310,105 @@ export function Chat({
             if (followLatest.current) markRead(items.at(-1)?.id ?? 0);
           }}
         >
-          {items.length ? (
-            items.map((m) => (
-              <article
-                id={"message-" + m.id}
-                key={m.id}
-                className={
-                  "live-message" +
-                  (m.senderId === user.id ? " live-message--mine" : "") +
-                  (m.id === focus ? " live-message--focus" : "")
-                }
-              >
-                <strong>{m.senderName}</strong>
-                <small className="live-subtle">
-                  {compact ? "" : " · "}
-                  {when(m.createdAt)}
-                </small>
-                <p>{m.body}</p>
-                {m.attachmentId && (
-                  <Files
-                    items={[
-                      {
-                        id: m.attachmentId,
-                        name: m.fileName || "Tệp đính kèm",
-                        mime: m.fileMime ?? undefined,
-                      },
-                    ]}
-                  />
-                )}
-              </article>
-            ))
+          {loading ? (
+            <p className="chat-loading" role="status">
+              Đang tải cuộc trò chuyện…
+            </p>
+          ) : items.length ? (
+            items.map((m, index) => {
+              const previous = items[index - 1],
+                mine = m.senderId === user.id;
+              const newDay =
+                !previous ||
+                new Date(previous.createdAt).toLocaleDateString() !==
+                  new Date(m.createdAt).toLocaleDateString();
+              const grouped =
+                !newDay &&
+                previous.senderId === m.senderId &&
+                Date.parse(m.createdAt) - Date.parse(previous.createdAt) <
+                  300000;
+              return (
+                <Fragment key={m.id}>
+                  {newDay && (
+                    <div className="chat-day-divider">
+                      <span>{dayLabel(m.createdAt)}</span>
+                    </div>
+                  )}
+                  <article
+                    id={"message-" + m.id}
+                    className={
+                      "chat-message-row" +
+                      (mine ? " chat-message-row--mine" : "") +
+                      (grouped ? " chat-message-row--grouped" : "")
+                    }
+                  >
+                    {!mine && (
+                      <span className="chat-message-avatar">
+                        {!grouped && (
+                          <Avatar
+                            initials={initials(m.senderName)}
+                            src={
+                              m.senderAvatarId
+                                ? fileUrl(m.senderAvatarId, true)
+                                : undefined
+                            }
+                            size={34}
+                            label={m.senderName}
+                          />
+                        )}
+                      </span>
+                    )}
+                    <div
+                      className={
+                        "live-message" +
+                        (mine ? " live-message--mine" : "") +
+                        (m.id === focus ? " live-message--focus" : "")
+                      }
+                    >
+                      {!mine && !grouped && (
+                        <strong className="chat-message-author">
+                          {m.senderName}
+                        </strong>
+                      )}
+                      {m.body && <p>{m.body}</p>}
+                      {m.attachmentId && (
+                        <Files
+                          items={[
+                            {
+                              id: m.attachmentId,
+                              name: m.fileName || "Tệp đính kèm",
+                              mime: m.fileMime ?? undefined,
+                            },
+                          ]}
+                        />
+                      )}
+                      <footer className="chat-message-meta">
+                        <time dateTime={m.createdAt} title={when(m.createdAt)}>
+                          {new Date(m.createdAt).toLocaleTimeString("vi-VN", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </time>
+                        {mine && (
+                          <span>
+                            <Icon name="check" size={12} /> Đã gửi
+                          </span>
+                        )}
+                      </footer>
+                    </div>
+                  </article>
+                </Fragment>
+              );
+            })
           ) : (
             <Empty>Chưa có tin nhắn. Bắt đầu trao đổi với nhóm.</Empty>
           )}
         </div>
-        {group.status !== "Archived" && (
+        {group.status !== "Archived" ? (
           <ActionForm
-            submit="Gửi tin nhắn"
+            submit="Gửi"
             successMessage="Đã gửi tin nhắn."
-            className={compact ? "live-chat-composer" : ""}
+            className="live-chat-composer"
             disabled={!body.trim() && !files.length}
             onSubmit={async () => {
               const message = await api<Message>(
@@ -317,43 +422,83 @@ export function Chat({
               setClientId(crypto.randomUUID());
               followLatest.current = true;
               setFocus(null);
+              onActivity?.();
             }}
           >
-            <Field
-              label="Nội dung tin nhắn"
-              hint={
-                compact ? "Enter để gửi, Shift+Enter để xuống dòng." : undefined
-              }
-            >
-              <textarea
-                aria-label="Nội dung tin nhắn"
-                maxLength={4000}
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-                onKeyDown={(e) => {
-                  if (
-                    compact &&
-                    e.key === "Enter" &&
-                    !e.shiftKey &&
-                    !e.nativeEvent.isComposing
-                  ) {
-                    e.preventDefault();
-                    e.currentTarget.form?.requestSubmit();
-                  }
-                }}
+            <div className="chat-composer-line">
+              <Button
+                variant="ghost"
+                icon="paperclip"
+                aria-label="Đính kèm tệp"
+                title="Đính kèm tệp"
+                aria-expanded={attachmentsOpen}
+                onClick={() => setAttachmentsOpen((v) => !v)}
               />
-            </Field>
-            <details className="live-chat-attachments">
-              <summary>
-                Đính kèm tệp{files.length ? " (" + files.length + ")" : ""}
-              </summary>
-              <Uploads files={files} onChange={setFiles} multiple={false} />
-            </details>
+              <Field label="Nội dung tin nhắn">
+                <textarea
+                  aria-label="Nội dung tin nhắn"
+                  placeholder={"Nhắn cho " + group.name + "…"}
+                  maxLength={4000}
+                  rows={1}
+                  value={body}
+                  onChange={(e) => setBody(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (
+                      e.key === "Enter" &&
+                      !e.shiftKey &&
+                      !e.nativeEvent.isComposing
+                    ) {
+                      e.preventDefault();
+                      e.currentTarget.form?.requestSubmit();
+                    }
+                  }}
+                />
+              </Field>
+            </div>
+            {attachmentsOpen && (
+              <div className="chat-attachment-panel">
+                <Uploads files={files} onChange={setFiles} multiple={false} />
+              </div>
+            )}
+            {!attachmentsOpen && files.length > 0 && (
+              <small>Đã chọn: {files[0].name}</small>
+            )}
+            <small className="chat-composer-hint">
+              Enter để gửi · Shift+Enter để xuống dòng
+            </small>
           </ActionForm>
+        ) : (
+          <p className="chat-readonly">
+            <Icon name="lock" size={16} /> Nhóm đã lưu trữ. Bạn có thể xem lại
+            lịch sử.
+          </p>
         )}
-      </Card>
-      {showSearch && (
-        <Card title="Tìm trong lịch sử nhóm">
+      </section>
+      {searchShown && (
+        <aside
+          className="chat-search-panel"
+          aria-label="Tìm trong cuộc trò chuyện"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.stopPropagation();
+              onCloseSearch?.();
+              setShowSearch(false);
+            }
+          }}
+        >
+          <div className="chat-panel-head">
+            <h3>Tìm tin nhắn</h3>
+            <Button
+              variant="ghost"
+              size="sm"
+              icon="x"
+              aria-label="Đóng tìm tin nhắn"
+              onClick={() => {
+                onCloseSearch?.();
+                setShowSearch(false);
+              }}
+            />
+          </div>
           <form
             className="live-stack"
             onSubmit={(e) => {
@@ -361,62 +506,75 @@ export function Chat({
               doSearch();
             }}
           >
-            <div className="live-toolbar">
-              <Field label="Từ khóa tin nhắn">
-                <input
-                  aria-label="Từ khóa tin nhắn"
-                  required
-                  maxLength={200}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </Field>
-              <Field label="Người gửi">
-                <select
-                  aria-label="Người gửi"
-                  value={sender}
-                  onChange={(e) => setSender(e.target.value)}
-                >
-                  <option value="">Tất cả thành viên</option>
-                  {group.members.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="Tin nhắn từ ngày">
-                <input
-                  aria-label="Tin nhắn từ ngày"
-                  type="datetime-local"
-                  value={from}
-                  onChange={(e) => setFrom(e.target.value)}
-                />
-              </Field>
-              <Field label="Tin nhắn đến ngày">
-                <input
-                  aria-label="Tin nhắn đến ngày"
-                  type="datetime-local"
-                  value={to}
-                  onChange={(e) => setTo(e.target.value)}
-                />
-              </Field>
-            </div>
-            <Button type="submit">Tìm tin nhắn</Button>
+            <Field label="Từ khóa tin nhắn">
+              <input
+                aria-label="Từ khóa tin nhắn"
+                autoFocus
+                type="search"
+                required
+                maxLength={200}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </Field>
+            <ToolsPanel
+              label="Lọc theo người và ngày"
+              active={!!(sender || from || to)}
+            >
+              <div className="live-stack">
+                <Field label="Người gửi">
+                  <select
+                    aria-label="Người gửi"
+                    value={sender}
+                    onChange={(e) => setSender(e.target.value)}
+                  >
+                    <option value="">Tất cả thành viên</option>
+                    {group.members.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Tin nhắn từ ngày">
+                  <input
+                    aria-label="Tin nhắn từ ngày"
+                    type="datetime-local"
+                    value={from}
+                    onChange={(e) => setFrom(e.target.value)}
+                  />
+                </Field>
+                <Field label="Tin nhắn đến ngày">
+                  <input
+                    aria-label="Tin nhắn đến ngày"
+                    type="datetime-local"
+                    value={to}
+                    onChange={(e) => setTo(e.target.value)}
+                  />
+                </Field>
+              </div>
+            </ToolsPanel>
+            <Button type="submit" icon="search">
+              Tìm tin nhắn
+            </Button>
           </form>
           {searchQuery && (
             <Load state={result}>
               {(d) => (
                 <>
+                  <p className="pd-muted pd-small">
+                    {d.total} tin nhắn phù hợp
+                  </p>
                   {d.items.length ? (
-                    <ul className="live-list">
+                    <ul className="chat-search-results">
                       {d.items.map((m) => (
                         <li key={m.id}>
                           <strong>{m.senderName}</strong>
-                          <small>{when(m.createdAt)}</small>
+                          <time>{when(m.createdAt)}</time>
                           <p>{m.body}</p>
                           <Button
-                            variant="secondary"
+                            variant="ghost"
+                            size="sm"
                             onClick={() => void context(m.id)}
                           >
                             Mở ngữ cảnh tin nhắn
@@ -436,7 +594,7 @@ export function Chat({
               )}
             </Load>
           )}
-        </Card>
+        </aside>
       )}
     </div>
   );

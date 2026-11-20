@@ -198,3 +198,29 @@
     max-height: 560px;
   }
 }
+
+.task-calendar-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0;
+}
+.task-calendar-caption .task-calendar-range {
+  margin: 0;
+  order: -1;
+}
+.task-calendar-gap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--pd-muted-bg);
+  border-block: 1px dashed var(--pd-border-strong);
+  pointer-events: none;
+}
+.task-calendar-axis .task-calendar-axis-gap {
+  color: var(--pd-ink-3);
+  font-size: 18px;
+  line-height: 20px;
+}

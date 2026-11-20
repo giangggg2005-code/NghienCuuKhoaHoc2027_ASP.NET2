@@ -19,6 +19,7 @@ import {
   Command,
   Empty,
   Field,
+  ToolsPanel,
   Files,
   History,
   Load,
@@ -53,35 +54,40 @@ export function ExpertDirectory() {
         title="Tìm chuyên gia"
         subtitle="Chọn người phù hợp lĩnh vực để nhận góp ý cho dự án. Góp ý chuyên gia tách riêng điểm học phần."
       />
-      <div className="live-toolbar">
-        <Field label="Tìm chuyên gia theo tên, đơn vị, giới thiệu">
-          <input
-            aria-label="Tìm chuyên gia theo tên, đơn vị, giới thiệu"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-          />
-        </Field>
-        <Field label="Lĩnh vực chuyên gia">
-          <select
-            aria-label="Lĩnh vực chuyên gia"
-            value={categoryId}
-            onChange={(e) => {
-              setCategory(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">Tất cả lĩnh vực</option>
-            {categories.data?.items.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </Field>
-      </div>
+      <ToolsPanel
+        label="Tìm kiếm & lọc chuyên gia"
+        active={!!(search || categoryId)}
+      >
+        <div className="live-toolbar">
+          <Field label="Tìm chuyên gia theo tên, đơn vị, giới thiệu">
+            <input
+              aria-label="Tìm chuyên gia theo tên, đơn vị, giới thiệu"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+            />
+          </Field>
+          <Field label="Lĩnh vực chuyên gia">
+            <select
+              aria-label="Lĩnh vực chuyên gia"
+              value={categoryId}
+              onChange={(e) => {
+                setCategory(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">Tất cả lĩnh vực</option>
+              {categories.data?.items.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+      </ToolsPanel>
       <Load state={state}>
         {(d) => (
           <>
@@ -544,61 +550,70 @@ export function Requests() {
           <LinkButton to="/lam-viec/chuyen-gia">Tìm chuyên gia</LinkButton>
         }
       />
-      <div className="live-toolbar">
-        {user.roles.includes("expert") && (
-          <Field label="Hộp yêu cầu">
-            <select
-              aria-label="Hộp yêu cầu"
-              value={view}
-              onChange={(e) => {
-                setView(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="outgoing">Yêu cầu tôi gửi</option>
-              <option value="incoming">Yêu cầu gửi đến tôi</option>
-            </select>
-          </Field>
-        )}
-        <Field label="Tìm yêu cầu">
-          <input
-            aria-label="Tìm yêu cầu"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-          />
-        </Field>
-        <Field label="Lọc yêu cầu theo trạng thái">
-          <select
-            data-filter="true"
-            aria-label="Lọc yêu cầu theo trạng thái"
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
+      {user.roles.includes("expert") && (
+        <div className="live-row">
+          <Button
+            variant={view === "incoming" ? "primary" : "secondary"}
+            onClick={() => {
+              setView("incoming");
               setPage(1);
             }}
           >
-            <option value="">Tất cả</option>
-            {[
-              "Draft",
-              "Pending",
-              "Accepted",
-              "InProgress",
-              "NeedMoreInformation",
-              "Scheduled",
-              "Completed",
-              "Rejected",
-              "Cancelled",
-            ].map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </Field>
-      </div>
+            Yêu cầu gửi đến tôi
+          </Button>
+          <Button
+            variant={view === "outgoing" ? "primary" : "secondary"}
+            onClick={() => {
+              setView("outgoing");
+              setPage(1);
+            }}
+          >
+            Yêu cầu tôi gửi
+          </Button>
+        </div>
+      )}
+      <ToolsPanel label="Tìm kiếm & lọc yêu cầu" active={!!(search || status)}>
+        <div className="live-toolbar">
+          <Field label="Tìm yêu cầu">
+            <input
+              aria-label="Tìm yêu cầu"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+            />
+          </Field>
+          <Field label="Lọc yêu cầu theo trạng thái">
+            <select
+              data-filter="true"
+              aria-label="Lọc yêu cầu theo trạng thái"
+              value={status}
+              onChange={(e) => {
+                setStatus(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">Tất cả</option>
+              {[
+                "Draft",
+                "Pending",
+                "Accepted",
+                "InProgress",
+                "NeedMoreInformation",
+                "Scheduled",
+                "Completed",
+                "Rejected",
+                "Cancelled",
+              ].map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+      </ToolsPanel>
       <Load state={state}>
         {(d) => (
           <Card>

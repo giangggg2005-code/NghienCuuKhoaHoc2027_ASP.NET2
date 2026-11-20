@@ -1,3 +1,8 @@
+import {
+  profileInput,
+  personalProfile,
+  updatePersonalProfile,
+} from "./profile.js";
 import { Router } from "express";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
@@ -107,16 +112,18 @@ export function authRoutes(db) {
     }),
   );
   router.get("/me", authenticated(db), (req, res) => res.json(req.user));
+  router.get("/profile", authenticated(db), async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    res.json(await personalProfile(db, req.user.id));
+  });
   router.patch("/profile", authenticated(db), csrf, async (req, res) => {
-    const input = z
-      .object({ name: z.string().trim().min(2).max(120) })
-      .strict()
-      .parse(req.body);
-    await db.exec(
-      "UPDATE dbo.users SET display_name=@name,updated_at=SYSUTCDATETIME() WHERE id=@id",
-      { id: req.user.id, ...input },
+    res.json(
+      await updatePersonalProfile(
+        db,
+        req.user.id,
+        profileInput.parse(req.body),
+      ),
     );
-    res.json(await getUser(db, req.user.id));
   });
   return router;
 }

@@ -7,6 +7,7 @@ export interface LiveUser {
   roles: PlatformRole[];
   initials: string;
   isDemo?: boolean;
+  avatarId?: string | null;
 }
 export interface Page<T> {
   items: T[];
@@ -50,6 +51,7 @@ export interface Group extends Named {
   members: Member[];
 }
 export interface Member extends Named {
+  avatarId?: string | null;
   active: boolean;
   email: string;
   isLeader: boolean;
@@ -250,6 +252,7 @@ export interface Message {
   id: number;
   senderId: string;
   senderName: string;
+  senderAvatarId?: string | null;
   body: string;
   attachmentId: string | null;
   fileName: string | null;
@@ -343,4 +346,22 @@ export async function upload(file: File) {
   const f = new FormData();
   f.append("file", file);
   return api<FileItem>("/attachments", "POST", f);
+}
+
+export interface PersonalProfileRecord extends LiveUser {
+  phone: string;
+  birthDate: string | null;
+  gender: "Unspecified" | "Male" | "Female" | "Other";
+  institutionCode: string;
+  faculty: string;
+  major: string;
+  cohort: string;
+  className: string;
+  organization: string;
+  jobTitle: string;
+  contactAddress: string;
+  biography: string;
+  avatarId: string | null;
+  version: number;
+  updatedAt: string | null;
 }

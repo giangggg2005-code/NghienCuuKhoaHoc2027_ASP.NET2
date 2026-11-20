@@ -1,3 +1,7 @@
+import {
+  buildCalendarTimeline,
+  calendarPosition,
+} from "../src/workspace/task-calendar-utils.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -86,4 +90,55 @@ test("simultaneous and nearby deadlines occupy separate lanes without overlap", 
     tasks.map((t) => t.id),
     ["a", "b", "c", "d"],
   );
+});
+
+test("compact calendar hides empty hours while preserving deadline minutes and task count", () => {
+  const day = new Date(2026, 10, 20),
+    items = [
+      item("a", "2026-11-20T02:15:00Z"),
+      item("b", "2026-11-20T09:45:00Z"),
+    ];
+  const compact = buildCalendarTimeline(items, [day], true),
+    full = buildCalendarTimeline(items, [day], false);
+  assert.equal(compact.hiddenHours, 22);
+  assert.ok(compact.height < full.height);
+  assert.deepEqual(
+    compact.bands.filter((b) => b.kind === "hour").map((b) => b.hour),
+    [9, 16],
+  );
+  for (const task of items) {
+    const date = new Date(task.dueAt),
+      band = compact.bands.find(
+        (b) => b.kind === "hour" && b.hour === date.getHours(),
+      );
+    assert.equal(
+      calendarPosition(date, compact) - band.top,
+      (date.getMinutes() * HOUR_HEIGHT) / 60,
+    );
+  }
+  assert.equal(layoutDay(items, day, compact).events.length, 2);
+});
+test("compressed hour ranges contain event cards and avoid overlap across hidden gaps", () => {
+  const day = new Date(2026, 10, 20),
+    items = [
+      item("a", "2026-11-20T02:15:00Z"),
+      item("b", "2026-11-20T02:15:00Z"),
+      item("c", "2026-11-20T09:59:00Z"),
+      item("d", "2026-11-20T16:59:00Z"),
+    ];
+  const timeline = buildCalendarTimeline(items, [day], true),
+    events = layoutDay(items, day, timeline).events;
+  for (const e of events) {
+    assert.ok(e.top + EVENT_HEIGHT <= timeline.height);
+    for (const gap of timeline.bands.filter((b) => b.kind === "gap"))
+      assert.ok(
+        e.top + EVENT_HEIGHT <= gap.top || e.top >= gap.top + gap.height,
+      );
+  }
+  assert.notEqual(events[0].lane, events[1].lane);
+});
+test("empty compact calendar has no fake time slots and full-day mode keeps 24 hours", () => {
+  const day = new Date(2026, 10, 20);
+  assert.equal(buildCalendarTimeline([], [day], true).bands.length, 0);
+  assert.equal(buildCalendarTimeline([], [day], false).bands.length, 24);
 });

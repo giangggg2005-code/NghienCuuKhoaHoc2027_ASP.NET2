@@ -37,7 +37,7 @@ Phụ thuộc runtime: react ≥ 18, react-dom, react-router-dom. Không cần t
 
   visual: `## Phong cách
 - Professional academic SaaS: nền sáng mát \`--pd-bg\`, xanh blueprint \`--pd-primary\` cho hành động chính, hổ phách \`--pd-accent\` chỉ cho "hôm nay"/bước hiện tại/focus.
-- Một điểm nhấn duy nhất mỗi trang: khối Hero xanh (lưới giấy kẻ) với lộ trình 8 bước (\`RouteStepper\`). Mọi thứ khác tiết chế.
+- Mỗi trang có tiêu đề và một hành động chính. Workspace thật dùng các khung Card có tiêu đề rõ, nền sáng, tránh lồng nhiều hộp; Hero xanh chỉ dành cho màn giới thiệu/gallery có lộ trình (\`RouteStepper\`). Mọi thứ khác tiết chế.
 - Font Be Vietnam Pro (\`--pd-font\`), cỡ: tiêu đề trang 28/800, tiêu đề khối 17/700, thân 14.5, chú thích 13. Số dùng tabular-nums.
 - Bo góc theo cấp: hero 24, card 18–20, nút/ô nhập 12, chip tròn.
 - Bóng chỉ cho lớp nổi (drawer, dialog). Card dùng viền \`--pd-border\`.
@@ -46,6 +46,9 @@ Phụ thuộc runtime: react ≥ 18, react-dom, react-router-dom. Không cần t
 
   layout: `## Bố cục
 - Mọi trang trong \`AppShell\` (qua \`StudentShell\`/\`LecturerShell\`/\`AdminShell\`): thanh bên (học phần, menu theo vai trò, người dùng) + thanh trên (tìm kiếm hoặc breadcrumb, "Dữ liệu demo", thông báo) + nội dung tối đa 1260px.
+- Workspace thật: menu chia nhóm chức năng theo role, nút thu gọn/mở rộng trên desktop và drawer trên mobile. Tìm kiếm/bộ lọc/công cụ phụ mở bằng nút có aria-expanded; phần lọc chính của danh sách nhiệm vụ vẫn luôn thấy.
+- Tin nhắn: danh sách nhóm bên trái, hội thoại giữa, bảng tìm kiếm/thông tin mở khi cần; mobile xem từng khung, composer luôn nằm trong vùng hội thoại.
+- Hồ sơ cá nhân: khung ảnh/tóm tắt, các phần thông tin cơ bản, học tập/công tác, liên hệ/giới thiệu. Chỉ sửa người đang đăng nhập; email và role chỉ đọc; ảnh private đã Clean.
 - Dashboard: Hero hoặc PageHeader → hàng 4 KpiCard (\`pd-grid\`, --pd-min 220px) → 2 biểu đồ (--pd-min 440px) → hàng danh sách/hành động (--pd-min 340–360px).
 - Màn thao tác: \`pd-split\` = cột chính + cột phụ 300–420px (tóm tắt điều kiện + nút chính, hoặc drawer chi tiết).
 - Lưới dùng \`repeat(auto-fit, minmax(min(X,100%),1fr))\` để tự xuống 1 cột trên điện thoại. Bảng rộng/kanban bọc trong vùng cuộn ngang.

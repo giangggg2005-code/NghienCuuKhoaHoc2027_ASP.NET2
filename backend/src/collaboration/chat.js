@@ -8,7 +8,7 @@ import { roles } from "../auth/session.js";
 const uuid = z.uuid(),
   cursor = z.coerce.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
 const select =
-  "SELECT m.id,m.group_id AS groupId,m.sender_id AS senderId,u.display_name AS senderName,m.body,m.attachment_id AS attachmentId,m.created_at AS createdAt,f.original_name AS fileName,f.mime AS fileMime FROM dbo.chat_messages m JOIN dbo.users u ON u.id=m.sender_id LEFT JOIN dbo.attachments f ON f.id=m.attachment_id ";
+  "SELECT m.id,m.group_id AS groupId,m.sender_id AS senderId,u.display_name AS senderName,(SELECT p.avatar_id FROM dbo.user_profiles p WHERE p.user_id=u.id) AS senderAvatarId,m.body,m.attachment_id AS attachmentId,m.created_at AS createdAt,f.original_name AS fileName,f.mime AS fileMime FROM dbo.chat_messages m JOIN dbo.users u ON u.id=m.sender_id LEFT JOIN dbo.attachments f ON f.id=m.attachment_id ";
 export function chatRoutes(db) {
   const r = Router();
   r.get("/chat-groups", roles("student"), async (req, res) => {

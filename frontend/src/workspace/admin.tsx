@@ -14,6 +14,7 @@ import {
   Command,
   Empty,
   Field,
+  ToolsPanel,
   Load,
   Pager,
   checked,
@@ -51,16 +52,18 @@ export function Administration() {
         subtitle="Cấp vai trò và ghi danh theo học phần. Quyền chuyên gia được cấp riêng."
       />
       <Card title="Tài khoản">
-        <Field label="Tìm tên hoặc email">
-          <input
-            aria-label="Tìm tên hoặc email"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-          />
-        </Field>
+        <ToolsPanel label="Tìm tài khoản" active={!!search}>
+          <Field label="Tìm tên hoặc email">
+            <input
+              aria-label="Tìm tên hoặc email"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+            />
+          </Field>
+        </ToolsPanel>
         <Load state={users}>
           {(d) => (
             <>
@@ -70,50 +73,67 @@ export function Administration() {
                     <li key={u.id}>
                       <h3>{u.name}</h3>
                       <p>{u.email}</p>
-                      <ActionForm
-                        onSubmit={(f) =>
-                          api("/admin/users/" + u.id, "PATCH", {
-                            roles: values(f, "roles"),
-                            active: checked(f, "active"),
-                          })
-                        }
-                        submit="Cập nhật quyền"
-                        confirm="Xác nhận cập nhật vai trò và trạng thái tài khoản này?"
-                        onDone={users.reload}
-                      >
-                        <div className="live-checks">
-                          {["student", "lecturer", "expert", "admin"].map(
-                            (r, i) => (
-                              <label className="live-check" key={r}>
-                                <input
-                                  name="roles"
-                                  type="checkbox"
-                                  value={r}
-                                  defaultChecked={u.roles.includes(
-                                    r as LiveUser["roles"][number],
-                                  )}
-                                />
-                                {
-                                  [
-                                    "Sinh viên",
-                                    "Giảng viên",
-                                    "Chuyên gia",
-                                    "Quản trị",
-                                  ][i]
-                                }
-                              </label>
-                            ),
-                          )}
-                        </div>
-                        <label className="live-check">
-                          <input
-                            type="checkbox"
-                            name="active"
-                            defaultChecked={u.active}
-                          />
-                          Tài khoản hoạt động
-                        </label>
-                      </ActionForm>
+                      <p className="pd-small pd-muted">
+                        {u.roles
+                          .map(
+                            (r) =>
+                              ({
+                                student: "Sinh viên",
+                                lecturer: "Giảng viên",
+                                expert: "Chuyên gia",
+                                admin: "Quản trị viên",
+                              })[r],
+                          )
+                          .join(" · ")}{" "}
+                        · {u.active ? "Hoạt động" : "Tạm khóa"}
+                      </p>
+                      <ToolsPanel label="Quyền & trạng thái">
+                        {" "}
+                        <ActionForm
+                          onSubmit={(f) =>
+                            api("/admin/users/" + u.id, "PATCH", {
+                              roles: values(f, "roles"),
+                              active: checked(f, "active"),
+                            })
+                          }
+                          submit="Cập nhật quyền"
+                          confirm="Xác nhận cập nhật vai trò và trạng thái tài khoản này?"
+                          onDone={users.reload}
+                        >
+                          <div className="live-checks">
+                            {["student", "lecturer", "expert", "admin"].map(
+                              (r, i) => (
+                                <label className="live-check" key={r}>
+                                  <input
+                                    name="roles"
+                                    type="checkbox"
+                                    value={r}
+                                    defaultChecked={u.roles.includes(
+                                      r as LiveUser["roles"][number],
+                                    )}
+                                  />
+                                  {
+                                    [
+                                      "Sinh viên",
+                                      "Giảng viên",
+                                      "Chuyên gia",
+                                      "Quản trị",
+                                    ][i]
+                                  }
+                                </label>
+                              ),
+                            )}
+                          </div>
+                          <label className="live-check">
+                            <input
+                              type="checkbox"
+                              name="active"
+                              defaultChecked={u.active}
+                            />
+                            Tài khoản hoạt động
+                          </label>
+                        </ActionForm>
+                      </ToolsPanel>
                     </li>
                   ))}
                 </ul>

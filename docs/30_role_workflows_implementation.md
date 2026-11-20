@@ -259,3 +259,27 @@ Kiểm chứng bộ mẫu trên Dev: 54 màn hình/trạng thái của năm vai 
 ## Tài liệu liên quan
 
 [Source Word](31_user_functional_requirements_source.md), [yêu cầu](01_requirements.md), [kiến trúc](04_system_architecture.md), [dữ liệu](06_dataset_and_data_pipeline.md), [API](13_api_and_interface_contracts.md), [bảo mật](14_security_privacy_and_responsible_ai.md), [kiểm thử](11_testing_strategy.md), [ADR](16_architecture_decision_records.md), [vận hành bản trước](28_enhancement_implementation_and_operations.md).
+
+## Sắp xếp giao diện và hồ sơ cá nhân — 20/11/2026
+
+[SOURCE] Chủ dự án yêu cầu thu gọn giờ trống trong lịch, chia giao diện thành từng khung dễ nhìn, menu ẩn/hiện, hồ sơ đầy đủ và nhóm chat theo bố cục Zalo phù hợp Project Design.
+
+[IMPLEMENTED] Workspace /lam-viec dùng khung chung cho bốn role, menu chia nhóm theo phạm vi; desktop có nút thu gọn/mở rộng, mobile mở drawer. Chỉ tùy chọn thu gọn được lưu localStorage, không lưu tài khoản hoặc mật khẩu. Tìm chức năng, tìm/lọc khảo sát, chuyên gia, yêu cầu và quyền tài khoản mở bằng nút; nhóm bộ lọc nhiệm vụ theo yêu cầu trước vẫn hiển thị. Tổng quan hiện dữ liệu/hành động phù hợp role, các vùng nội dung dùng Card có tiêu đề và khoảng cách thống nhất.
+
+Lịch nhiệm vụ mặc định thu gọn các giờ không có việc trong khoảng ngày/tuần đang xem. Khoảng ẩn có dấu phân cách, nút **Hiện đủ 24 giờ** khôi phục toàn bộ trục. Giữ nguyên ngày và phút hạn chót, tất cả nhiệm vụ, làn chống chồng và lối mở chi tiết. Vùng bù chiều cao bảo đảm thẻ cuối giờ không đè khoảng thu gọn.
+
+Tin nhắn nhóm có danh sách hội thoại bên trái, header nhóm, tin nhắn theo ngày/người gửi và khung soạn cố định phía dưới. Nút tìm kiếm mở bảng từ khóa và công cụ nâng cao; nút thông tin mở thành viên cùng liên kết nhiệm vụ/bình chọn/tài liệu. Mobile hiển thị danh sách hoặc hội thoại, có nút quay lại. Giữ HTTP catch-up, lật lịch sử, Socket.IO, trạng thái kết nối thật và ACL nhóm; không giả lập trạng thái đã đọc. Chức năng phân công/bình chọn vẫn thực hiện trong nhóm Project Design theo quyền trưởng nhóm.
+
+Hồ sơ tài khoản được tách thành ảnh/tóm tắt, thông tin cá nhân, học tập/công tác và liên hệ/giới thiệu. Có họ tên, điện thoại, ngày sinh, giới tính, mã sinh viên/nhân sự, khoa/phòng ban, ngành/chuyên môn, lớp, niên khóa, đơn vị, chức danh, địa chỉ liên hệ và giới thiệu. Chỉ họ tên bắt buộc; email và vai trò chỉ đọc. Các trường khác tùy chọn; không thu thập CCCD, mật khẩu hoặc tài khoản đã lưu để làm đầy giao diện. Bộ mẫu có dữ liệu hồ sơ giả ghi rõ nhãn, CLI chạy lại chỉ thêm hồ sơ còn thiếu.
+
+| API / schema | Hợp đồng hiện hành |
+|---|---|
+| Migration 012_personal_profiles.sql | Thêm dbo.user_profiles quan hệ 1–1 với users, version, updated_at và avatar_id; migration 001–011 giữ nguyên |
+| GET /api/v1/auth/profile | Hồ sơ của chính phiên đăng nhập, cache-control no-store |
+| PATCH /api/v1/auth/profile | CSRF, trường hợp lệ và version; 409 khi phiên bản cũ. Cập nhật hồ sơ + tên + audit trong transaction. Tương thích request cũ chỉ có name; không nhận userId/role/email để tự cấp quyền |
+| POST /api/v1/attachments rồi PATCH avatarId | Ảnh PNG/JPEG tối đa 5 MB, chủ sở hữu đúng và scan Clean. Bind user-avatar; không URL công khai |
+| GET /api/v1/attachments/:id/download | Chủ sở hữu hoặc thành viên nhóm hợp lệ đọc ảnh đại diện hiện tại. Hai người phải có membership/enrollment còn hiệu lực; admin không tự có quyền ảnh của mọi người. Gỡ/thay ảnh thu hồi truy cập qua nhóm vào ảnh cũ |
+
+Thông tin liên hệ/ngày sinh/địa chỉ không thêm vào DTO thành viên/tin nhắn. Audit chỉ ghi tên trường thay đổi, không ghi nội dung hồ sơ. Trình duyệt nhận avatarId của người gửi/thành viên trong scope hiện tại; ảnh thiếu/bị thu hồi tải thất bại thì trở về chữ viết tắt.
+
+Kiểm chứng bản bố cục này: build/check đạt; frontend 8/8, backend 19/19, SQL integration 56/56; MCP smoke 11 tool/2 prompt/70 resource, review 64 file không lỗi/cảnh báo. Rà 70 màn hình/trạng thái của năm tài khoản đại diện không có page error/API error. Lịch Dev giữ đủ 21 thẻ, chiều cao trục từ 2.244 px xuống 897 px khi thu gọn. Test DB: lưu/tải lại hồ sơ và ảnh qua scanner thành công; hai tài khoản gửi/nhận trực tiếp, tìm từ khóa và mở ngữ cảnh; lật lịch sử 30 lên 52 tin giữ vị trí đọc (chênh dưới 1 px). Chat mobile 390×844 không tràn ngang, vùng đọc khoảng 474 px và khung soạn nằm trong màn hình. Artifact/tài khoản kiểm thử ở output/storage đã ignore; không tác động dữ liệu nghiệp vụ thật.

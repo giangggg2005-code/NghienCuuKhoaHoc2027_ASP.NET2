@@ -7,6 +7,7 @@ import {
   Command,
   Empty,
   Field,
+  ToolsPanel,
   Load,
   text,
   dateIso,
@@ -44,115 +45,135 @@ export function AcademicDashboard() {
     }>("/academic/dashboard" + query(filter));
   return (
     <>
-      <Card title="Tiến độ học vụ">
-        <ActionForm
-          submit="Lọc tiến độ"
-          onSubmit={async (f) => {
-            setFilter({
-              groupId: text(f, "groupId"),
-              topicId: text(f, "topicId"),
-              from: dateIso(text(f, "from")) ?? "",
-              to: dateIso(text(f, "to")) ?? "",
-            });
-          }}
+      {user.roles.some((r) => ["student", "lecturer", "admin"].includes(r)) && (
+        <Card
+          title={
+            user.roles.includes("admin")
+              ? "Tổng quan quản trị"
+              : "Tiến độ các nhóm dự án"
+          }
         >
-          <div className="live-grid">
-            <Field label="Nhóm theo dõi">
-              <select aria-label="Nhóm theo dõi" name="groupId">
-                <option value="">Tất cả nhóm trong phạm vi</option>
-                {state.data?.groups.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.code} · {g.name} · {g.topicName || "Chưa duyệt đề tài"}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Lọc theo đề tài">
-              <select aria-label="Lọc theo đề tài" name="topicId">
-                <option value="">Tất cả đề tài</option>
-                {state.data?.groups
-                  .filter(
-                    (g, i, rows) =>
-                      g.topicId &&
-                      rows.findIndex((x) => x.topicId === g.topicId) === i,
-                  )
-                  .map((g) => (
-                    <option key={g.topicId} value={g.topicId!}>
-                      {g.topicName}
-                    </option>
-                  ))}
-              </select>
-            </Field>
-            <Input
-              name="from"
-              label="Theo dõi từ ngày"
-              type="datetime-local"
-              required={false}
-            />
-            <Input
-              name="to"
-              label="Theo dõi đến ngày"
-              type="datetime-local"
-              required={false}
-            />
-          </div>
-        </ActionForm>
-        <Load state={state}>
-          {(d) => (
-            <>
-              {d.admin && (
+          {!user.roles.includes("admin") && (
+            <ToolsPanel
+              label="Lọc tiến độ"
+              active={Object.values(filter).some(Boolean)}
+            >
+              {" "}
+              <ActionForm
+                submit="Lọc tiến độ"
+                onSubmit={async (f) => {
+                  setFilter({
+                    groupId: text(f, "groupId"),
+                    topicId: text(f, "topicId"),
+                    from: dateIso(text(f, "from")) ?? "",
+                    to: dateIso(text(f, "to")) ?? "",
+                  });
+                }}
+              >
                 <div className="live-grid">
-                  <KpiCard
-                    icon="chart"
-                    label="Tài khoản hoạt động"
-                    value={d.admin.users}
+                  <Field label="Nhóm theo dõi">
+                    <select aria-label="Nhóm theo dõi" name="groupId">
+                      <option value="">Tất cả nhóm trong phạm vi</option>
+                      {state.data?.groups.map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.code} · {g.name} ·{" "}
+                          {g.topicName || "Chưa duyệt đề tài"}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Lọc theo đề tài">
+                    <select aria-label="Lọc theo đề tài" name="topicId">
+                      <option value="">Tất cả đề tài</option>
+                      {state.data?.groups
+                        .filter(
+                          (g, i, rows) =>
+                            g.topicId &&
+                            rows.findIndex((x) => x.topicId === g.topicId) ===
+                              i,
+                        )
+                        .map((g) => (
+                          <option key={g.topicId} value={g.topicId!}>
+                            {g.topicName}
+                          </option>
+                        ))}
+                    </select>
+                  </Field>
+                  <Input
+                    name="from"
+                    label="Theo dõi từ ngày"
+                    type="datetime-local"
+                    required={false}
                   />
-                  <KpiCard
-                    icon="chart"
-                    label="Học phần"
-                    value={d.admin.courses}
-                  />
-                  <KpiCard
-                    icon="chart"
-                    label="Học kỳ"
-                    value={d.admin.semesters}
-                  />
-                  <KpiCard
-                    icon="chart"
-                    label="Chờ ghi danh"
-                    value={d.admin.enrollmentRequests}
+                  <Input
+                    name="to"
+                    label="Theo dõi đến ngày"
+                    type="datetime-local"
+                    required={false}
                   />
                 </div>
-              )}
-              {d.groups.length ? (
-                <ul className="live-list">
-                  {d.groups.map((g) => (
-                    <li key={g.id}>
-                      <h3>
-                        <Link to={"/lam-viec/hoc-vu/nhom/" + g.id}>
-                          {g.name} · {g.code}
-                        </Link>
-                      </h3>
-                      <p>{g.topicName || "Chưa duyệt đề tài"}</p>
-                      <p>
-                        {g.tasks.reduce((n, x) => n + x.count, 0)} nhiệm vụ ·{" "}
-                        {g.reports.submitted} bản báo cáo ({g.reports.late} trễ)
-                        · {g.surveys.count} khảo sát
-                      </p>
-                      <p>
-                        Điểm nhóm đã công bố:{" "}
-                        {g.grade ? scoreDisplay(g.grade.score) : "Chưa công bố"}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Empty>Chưa có nhóm trong phạm vi theo dõi.</Empty>
-              )}
-            </>
-          )}
-        </Load>
-      </Card>
+              </ActionForm>
+            </ToolsPanel>
+          )}{" "}
+          <Load state={state}>
+            {(d) => (
+              <>
+                {d.admin && (
+                  <div className="live-grid">
+                    <KpiCard
+                      icon="chart"
+                      label="Tài khoản hoạt động"
+                      value={d.admin.users}
+                    />
+                    <KpiCard
+                      icon="chart"
+                      label="Học phần"
+                      value={d.admin.courses}
+                    />
+                    <KpiCard
+                      icon="chart"
+                      label="Học kỳ"
+                      value={d.admin.semesters}
+                    />
+                    <KpiCard
+                      icon="chart"
+                      label="Chờ ghi danh"
+                      value={d.admin.enrollmentRequests}
+                    />
+                  </div>
+                )}
+                {d.groups.length ? (
+                  <ul className="live-list">
+                    {d.groups.map((g) => (
+                      <li key={g.id}>
+                        <h3>
+                          <Link to={"/lam-viec/hoc-vu/nhom/" + g.id}>
+                            {g.name} · {g.code}
+                          </Link>
+                        </h3>
+                        <p>{g.topicName || "Chưa duyệt đề tài"}</p>
+                        <p>
+                          {g.tasks.reduce((n, x) => n + x.count, 0)} nhiệm vụ ·{" "}
+                          {g.reports.submitted} bản báo cáo ({g.reports.late}{" "}
+                          trễ) · {g.surveys.count} khảo sát
+                        </p>
+                        <p>
+                          Điểm nhóm đã công bố:{" "}
+                          {g.grade
+                            ? scoreDisplay(g.grade.score)
+                            : "Chưa công bố"}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                ) : user.roles.includes("admin") ? null : (
+                  <Empty>Chưa có nhóm trong phạm vi theo dõi.</Empty>
+                )}
+              </>
+            )}
+          </Load>
+        </Card>
+      )}
       {user.roles.includes("expert") && <ExpertDashboard />}
     </>
   );
@@ -609,24 +630,4 @@ export function TopicCatalog({
     </>
   );
 }
-export function PersonalProfile() {
-  const user = useLiveUser();
-  return (
-    <>
-      <PageHeader title="Hồ sơ cá nhân" />
-      <Card title="Thông tin tài khoản">
-        <p>{user.email}</p>
-        <p>{user.roles.join(" · ")}</p>
-        <ActionForm
-          submit="Lưu tên hiển thị"
-          onSubmit={(f) =>
-            api("/auth/profile", "PATCH", { name: text(f, "name") })
-          }
-          onDone={() => window.location.reload()}
-        >
-          <Input name="name" label="Họ và tên hiển thị" initial={user.name} />
-        </ActionForm>
-      </Card>
-    </>
-  );
-}
+export { PersonalProfile } from "./personal-profile";

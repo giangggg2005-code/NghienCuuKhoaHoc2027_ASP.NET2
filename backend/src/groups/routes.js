@@ -279,7 +279,7 @@ export function groupRoutes(db) {
     const id = uuid.parse(req.params.id),
       group = await groupAccess(db, req.user, id);
     const members = await db.rows(
-      "SELECT u.id,u.display_name AS name,m.is_leader AS isLeader,m.active,m.joined_at AS joinedAt FROM dbo.group_members m JOIN dbo.users u ON u.id=m.user_id WHERE m.group_id=@id AND (m.active=1 OR (m.course_end_member=1 AND EXISTS(SELECT 1 FROM dbo.project_groups eg WHERE eg.id=m.group_id AND eg.status='Archived'))) ORDER BY m.is_leader DESC,u.display_name",
+      "SELECT u.id,u.display_name AS name,(SELECT p.avatar_id FROM dbo.user_profiles p WHERE p.user_id=u.id) AS avatarId,m.is_leader AS isLeader,m.active,m.joined_at AS joinedAt FROM dbo.group_members m JOIN dbo.users u ON u.id=m.user_id WHERE m.group_id=@id AND (m.active=1 OR (m.course_end_member=1 AND EXISTS(SELECT 1 FROM dbo.project_groups eg WHERE eg.id=m.group_id AND eg.status='Archived'))) ORDER BY m.is_leader DESC,u.display_name",
       { id },
     );
     res.json({ ...group, members });

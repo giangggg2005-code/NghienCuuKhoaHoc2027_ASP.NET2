@@ -1,4 +1,11 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { Tone } from "../domain/status";
 import { Avatar } from "./Avatar";
@@ -8,6 +15,7 @@ import "../styles/shell.css";
 
 export interface NavItem {
   label: string;
+  section?: string;
   icon: IconName;
   href: string;
   /** Chỉ truyền số việc thật từ nguồn dữ liệu của màn hình. */
@@ -18,6 +26,8 @@ export interface ShellUser {
   name: string;
   initials: string;
   subtitle: string;
+  avatarUrl?: string;
+  profileHref?: string;
   tone?: Tone;
   canSwitchRole?: boolean;
   onSwitchRole?: () => void;
@@ -44,13 +54,20 @@ export interface AppShellProps {
   demo?: boolean;
   topbarExtra?: ReactNode;
   wide?: boolean;
+  className?: string;
   children: ReactNode;
 }
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 function normalizeSearch(text: string): string {
-  return text.toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").trim();
+  return text
+    .toLocaleLowerCase("vi")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .trim();
 }
 
 /** Khung theo blueprint: thanh bên, thanh trên và nội dung; điều hướng chỉ dùng menu đã được cấp. */
@@ -67,7 +84,8 @@ export function AppShell({
   demo = false,
   topbarExtra,
   wide = false,
-  children
+  className = "",
+  children,
 }: AppShellProps) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -78,17 +96,39 @@ export function AppShell({
   const sidebarRef = useRef<HTMLElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem("pd.sidebar.collapsed") === "true";
+    } catch {
+      return false;
+    }
+  });
+  const [desktop, setDesktop] = useState(
+    () => window.matchMedia("(min-width:901px)").matches,
+  );
   const [menuOpen, setMenuOpen] = useState(false);
   const [rolesOpen, setRolesOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
 
+  useEffect(() => {
+    try {
+      localStorage.setItem("pd.sidebar.collapsed", String(collapsed));
+    } catch {}
+  }, [collapsed]);
   const normalizedQuery = normalizeSearch(query);
-  const matches = normalizedQuery ? nav.filter((item) => normalizeSearch(item.label).includes(normalizedQuery)) : [];
+  const matches = normalizedQuery
+    ? nav.filter((item) =>
+        normalizeSearch(item.label).includes(normalizedQuery),
+      )
+    : [];
   const showSearch = searchOpen && normalizedQuery.length > 0;
-  const currentHref = location.hash ? location.pathname + location.hash : activeHref;
+  const currentHref = location.hash
+    ? location.pathname + location.hash
+    : activeHref;
   const roleOptions = user.roleOptions ?? [];
-  const canChooseRole = user.canSwitchRole && (roleOptions.length > 1 || !!user.onSwitchRole);
+  const canChooseRole =
+    user.canSwitchRole && (roleOptions.length > 1 || !!user.onSwitchRole);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -100,6 +140,7 @@ export function AppShell({
   useEffect(() => {
     const media = window.matchMedia("(max-width: 900px)");
     const onChange = () => {
+      setDesktop(!media.matches);
       if (!media.matches) setMenuOpen(false);
     };
     media.addEventListener("change", onChange);
@@ -110,7 +151,10 @@ export function AppShell({
     if (!menuOpen) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const focusable = () => Array.from(sidebarRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []).filter((node) => node.getClientRects().length > 0);
+    const focusable = () =>
+      Array.from(
+        sidebarRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [],
+      ).filter((node) => node.getClientRects().length > 0);
     focusable()[0]?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -123,10 +167,18 @@ export function AppShell({
       const first = items[0];
       const last = items[items.length - 1];
       if (!first || !last) return;
-      if (event.shiftKey && (document.activeElement === first || !sidebarRef.current?.contains(document.activeElement))) {
+      if (
+        event.shiftKey &&
+        (document.activeElement === first ||
+          !sidebarRef.current?.contains(document.activeElement))
+      ) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && (document.activeElement === last || !sidebarRef.current?.contains(document.activeElement))) {
+      } else if (
+        !event.shiftKey &&
+        (document.activeElement === last ||
+          !sidebarRef.current?.contains(document.activeElement))
+      ) {
         event.preventDefault();
         first.focus();
       }
@@ -135,7 +187,8 @@ export function AppShell({
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKeyDown);
-      if (menuButtonRef.current?.getClientRects().length) menuButtonRef.current.focus();
+      if (menuButtonRef.current?.getClientRects().length)
+        menuButtonRef.current.focus();
     };
   }, [menuOpen]);
 
@@ -158,7 +211,8 @@ export function AppShell({
     const observer = new MutationObserver(() => {
       if (scrollToTarget()) observer.disconnect();
     });
-    if (mainRef.current) observer.observe(mainRef.current, { childList: true, subtree: true });
+    if (mainRef.current)
+      observer.observe(mainRef.current, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, [location.pathname, location.hash]);
 
@@ -173,11 +227,13 @@ export function AppShell({
 
   const userDetails = (
     <>
-      <Avatar initials={user.initials} tone={user.tone} />
+      <Avatar initials={user.initials} tone={user.tone} src={user.avatarUrl} />
       <span className="pd-user__text">
         <strong>{user.name}</strong>
         <span>{user.subtitle}</span>
-        {canChooseRole && <span>{demo ? "Đổi vai trò xem demo" : "Đổi khu vực làm việc"}</span>}
+        {canChooseRole && (
+          <span>{demo ? "Đổi vai trò xem demo" : "Đổi khu vực làm việc"}</span>
+        )}
       </span>
       {canChooseRole && <Icon name="updown" size={16} strokeWidth={2} />}
     </>
@@ -191,9 +247,23 @@ export function AppShell({
   );
 
   return (
-    <div className="pd-shell">
-      <a className="pd-skip-link" href={"#" + contentId}>Đến nội dung chính</a>
-      {menuOpen && <button type="button" className="pd-sidebar-backdrop" tabIndex={-1} aria-label="Đóng menu điều hướng" onClick={() => setMenuOpen(false)} />}
+    <div
+      className={
+        "pd-shell " + className + (collapsed ? " pd-shell--collapsed" : "")
+      }
+    >
+      <a className="pd-skip-link" href={"#" + contentId}>
+        Đến nội dung chính
+      </a>
+      {menuOpen && (
+        <button
+          type="button"
+          className="pd-sidebar-backdrop"
+          tabIndex={-1}
+          aria-label="Đóng menu điều hướng"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
       <aside
         id={sidebarId}
         ref={sidebarRef}
@@ -204,35 +274,73 @@ export function AppShell({
         aria-label="Điều hướng ứng dụng"
       >
         <div className="pd-sidebar__head">
-          <Link to={nav[0]?.href ?? "/"} className="pd-brand" onClick={() => setMenuOpen(false)}>
-            <span className="pd-brand__mark" aria-hidden="true">PD</span>
+          <Link
+            to={nav[0]?.href ?? "/"}
+            className="pd-brand"
+            onClick={() => setMenuOpen(false)}
+          >
+            <span className="pd-brand__mark" aria-hidden="true">
+              PD
+            </span>
             <span className="pd-brand__name">
               <strong>Project Design</strong>
               <span>{brandSubtitle}</span>
             </span>
           </Link>
-          <button type="button" className="pd-icon-btn pd-mobile-close" aria-label="Đóng menu điều hướng" onClick={() => setMenuOpen(false)}>
+          <button
+            type="button"
+            className="pd-icon-btn pd-mobile-close"
+            aria-label="Đóng menu điều hướng"
+            onClick={() => setMenuOpen(false)}
+          >
             <Icon name="x" />
           </button>
         </div>
 
-        {course && (course.onClick ? (
-          <button type="button" className="pd-switch" onClick={course.onClick}>
-            {courseDetails}
-            <Icon name="chevronDown" size={16} strokeWidth={2} />
-          </button>
-        ) : (
-          <div className="pd-switch pd-switch--static" aria-label={course.label + ": " + course.value}>{courseDetails}</div>
-        ))}
+        {course &&
+          (course.onClick ? (
+            <button
+              type="button"
+              className="pd-switch"
+              onClick={course.onClick}
+            >
+              {courseDetails}
+              <Icon name="chevronDown" size={16} strokeWidth={2} />
+            </button>
+          ) : (
+            <div
+              className="pd-switch pd-switch--static"
+              aria-label={course.label + ": " + course.value}
+            >
+              {courseDetails}
+            </div>
+          ))}
 
         <nav aria-label="Điều hướng chính">
           <ul className="pd-nav">
-            {nav.map((item) => (
+            {nav.map((item, index) => (
               <li className="pd-nav__item" key={item.label}>
-                <Link to={item.href} className="pd-nav__link" aria-current={item.href === currentHref ? "page" : undefined} onClick={() => setMenuOpen(false)}>
+                {item.section && nav[index - 1]?.section !== item.section && (
+                  <span className="pd-nav__section">{item.section}</span>
+                )}
+                <Link
+                  to={item.href}
+                  className="pd-nav__link"
+                  aria-label={item.label}
+                  title={collapsed ? item.label : undefined}
+                  aria-current={item.href === currentHref ? "page" : undefined}
+                  onClick={() => setMenuOpen(false)}
+                >
                   <Icon name={item.icon} />
                   <span className="pd-nav__label">{item.label}</span>
-                  {item.badge ? <span className="pd-nav__badge" aria-label={item.badge + " việc cần xử lý"}>{item.badge}</span> : null}
+                  {item.badge ? (
+                    <span
+                      className="pd-nav__badge"
+                      aria-label={item.badge + " việc cần xử lý"}
+                    >
+                      {item.badge}
+                    </span>
+                  ) : null}
                 </Link>
               </li>
             ))}
@@ -240,17 +348,33 @@ export function AppShell({
         </nav>
 
         <div className="pd-shell-user">
-          {demo && <Link className="pd-gallery-link" to="/thu-vien-giao-dien" onClick={() => setMenuOpen(false)}><Icon name="book" size={16} />Thư viện giao diện</Link>}
+          {demo && (
+            <Link
+              className="pd-gallery-link"
+              to="/thu-vien-giao-dien"
+              onClick={() => setMenuOpen(false)}
+            >
+              <Icon name="book" size={16} />
+              Thư viện giao diện
+            </Link>
+          )}
           <div
             className="pd-role-picker"
             onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setRolesOpen(false);
+              if (
+                !event.currentTarget.contains(
+                  event.relatedTarget as Node | null,
+                )
+              )
+                setRolesOpen(false);
             }}
             onKeyDown={(event) => {
               if (event.key === "Escape" && rolesOpen) {
                 event.stopPropagation();
                 setRolesOpen(false);
-                event.currentTarget.querySelector<HTMLButtonElement>("button")?.focus();
+                event.currentTarget
+                  .querySelector<HTMLButtonElement>("button")
+                  ?.focus();
               }
             }}
           >
@@ -260,16 +384,38 @@ export function AppShell({
                 className="pd-user"
                 aria-expanded={roleOptions.length > 1 ? rolesOpen : undefined}
                 aria-controls={roleOptions.length > 1 ? rolesId : undefined}
-                aria-label={demo ? "Đổi vai trò xem demo" : "Chọn một vai trò được cấp"}
-                onClick={() => roleOptions.length > 1 ? setRolesOpen((open) => !open) : user.onSwitchRole?.()}
+                aria-label={
+                  demo ? "Đổi vai trò xem demo" : "Chọn một vai trò được cấp"
+                }
+                onClick={() =>
+                  roleOptions.length > 1
+                    ? setRolesOpen((open) => !open)
+                    : user.onSwitchRole?.()
+                }
               >
                 {userDetails}
               </button>
-            ) : <div className="pd-user">{userDetails}</div>}
+            ) : user.profileHref ? (
+              <Link
+                to={user.profileHref}
+                className="pd-user"
+                aria-label={"Hồ sơ " + user.name}
+              >
+                {userDetails}
+              </Link>
+            ) : (
+              <div className="pd-user">{userDetails}</div>
+            )}
 
             {rolesOpen && roleOptions.length > 1 && (
-              <section id={rolesId} className="pd-role-options" aria-label={user.rolePickerLabel ?? "Vai trò"}>
-                <strong className="pd-small">{user.rolePickerLabel ?? "Vai trò"}</strong>
+              <section
+                id={rolesId}
+                className="pd-role-options"
+                aria-label={user.rolePickerLabel ?? "Vai trò"}
+              >
+                <strong className="pd-small">
+                  {user.rolePickerLabel ?? "Vai trò"}
+                </strong>
                 <ul>
                   {roleOptions.map((option) => (
                     <li key={option.href}>
@@ -298,11 +444,20 @@ export function AppShell({
           <button
             type="button"
             ref={menuButtonRef}
-            className="pd-icon-btn pd-mobile-menu"
-            aria-label="Mở menu điều hướng"
-            aria-expanded={menuOpen}
+            className="pd-icon-btn pd-navigation-toggle"
+            aria-label={
+              desktop
+                ? collapsed
+                  ? "Mở rộng menu điều hướng"
+                  : "Thu gọn menu điều hướng"
+                : "Mở menu điều hướng"
+            }
+            aria-expanded={desktop ? !collapsed : menuOpen}
             aria-controls={sidebarId}
-            onClick={() => setMenuOpen(true)}
+            onClick={() => {
+              setSearchOpen(false);
+              desktop ? setCollapsed((v) => !v) : setMenuOpen((v) => !v);
+            }}
           >
             <span className="pd-menu-lines" aria-hidden="true" />
           </button>
@@ -312,58 +467,133 @@ export function AppShell({
                 {crumbs.map((crumb, index) => (
                   <li key={crumb.label} style={{ display: "flex", gap: 6 }}>
                     {index > 0 && <span aria-hidden="true">/</span>}
-                    {crumb.href ? <Link to={crumb.href}>{crumb.label}</Link> : <span aria-current="page">{crumb.label}</span>}
+                    {crumb.href ? (
+                      <Link to={crumb.href}>{crumb.label}</Link>
+                    ) : (
+                      <span aria-current="page">{crumb.label}</span>
+                    )}
                   </li>
                 ))}
               </ol>
             </nav>
-          ) : searchPlaceholder ? (
-            <form
-              role="search"
-              className="pd-shell-search"
-              onSubmit={navigateFromSearch}
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSearchOpen(false);
-              }}
-            >
-              <label className="pd-search">
-                <Icon name="search" size={18} strokeWidth={2} />
-                <span className="pd-sr-only">Tìm trang trong menu hiện tại</span>
-                <input
-                  type="search"
-                  autoComplete="off"
-                  placeholder={searchPlaceholder}
-                  value={query}
-                  aria-controls={showSearch ? searchId : undefined}
-                  onFocus={() => setSearchOpen(true)}
-                  onChange={(event) => {
-                    setQuery(event.target.value);
-                    setSearchOpen(true);
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === "Escape") setSearchOpen(false);
-                  }}
-                />
-              </label>
-              <button type="submit" className="pd-search-submit" aria-label="Mở trang đầu tiên phù hợp" disabled={matches.length === 0}><Icon name="arrowRight" size={18} /></button>
-              {showSearch && (
-                <section id={searchId} className="pd-search-results" aria-label="Trang phù hợp trong menu">
-                  {matches.length ? <ul>{matches.map((item) => <li key={item.href}><Link to={item.href} onClick={() => { setSearchOpen(false); setQuery(""); }}><Icon name={item.icon} size={18} />{item.label}</Link></li>)}</ul> : <p>Không tìm thấy trang phù hợp.</p>}
-                </section>
-              )}
-            </form>
           ) : null}
+          {searchPlaceholder && (
+            <>
+              <button
+                type="button"
+                className="pd-icon-btn"
+                aria-label="Tìm chức năng"
+                aria-expanded={searchOpen}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => setSearchOpen((v) => !v)}
+              >
+                <Icon name="search" />
+              </button>
+              {searchOpen && (
+                <form
+                  role="search"
+                  className="pd-shell-search"
+                  onSubmit={navigateFromSearch}
+                  onBlur={(event) => {
+                    if (
+                      !event.currentTarget.contains(
+                        event.relatedTarget as Node | null,
+                      )
+                    )
+                      setSearchOpen(false);
+                  }}
+                >
+                  <label className="pd-search">
+                    <Icon name="search" size={18} strokeWidth={2} />
+                    <span className="pd-sr-only">
+                      Tìm trang trong menu hiện tại
+                    </span>
+                    <input
+                      type="search"
+                      autoFocus
+                      autoComplete="off"
+                      placeholder={searchPlaceholder}
+                      value={query}
+                      aria-controls={showSearch ? searchId : undefined}
+                      onFocus={() => setSearchOpen(true)}
+                      onChange={(event) => {
+                        setQuery(event.target.value);
+                        setSearchOpen(true);
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape") setSearchOpen(false);
+                      }}
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    className="pd-search-submit"
+                    aria-label="Mở trang đầu tiên phù hợp"
+                    disabled={matches.length === 0}
+                  >
+                    <Icon name="arrowRight" size={18} />
+                  </button>
+                  {showSearch && (
+                    <section
+                      id={searchId}
+                      className="pd-search-results"
+                      aria-label="Trang phù hợp trong menu"
+                    >
+                      {matches.length ? (
+                        <ul>
+                          {matches.map((item) => (
+                            <li key={item.href}>
+                              <Link
+                                to={item.href}
+                                onClick={() => {
+                                  setSearchOpen(false);
+                                  setQuery("");
+                                }}
+                              >
+                                <Icon name={item.icon} size={18} />
+                                {item.label}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p>Không tìm thấy trang phù hợp.</p>
+                      )}
+                    </section>
+                  )}
+                </form>
+              )}
+            </>
+          )}
           <span className="pd-topbar__spacer" />
           {topbarExtra}
           {demo && <DemoBadge />}
           {notifications !== undefined && onNotifications && (
-            <button type="button" className="pd-icon-btn" onClick={onNotifications} aria-label={notifications > 0 ? "Thông báo, " + notifications + " chưa đọc" : "Thông báo"}>
+            <button
+              type="button"
+              className="pd-icon-btn"
+              onClick={onNotifications}
+              aria-label={
+                notifications > 0
+                  ? "Thông báo, " + notifications + " chưa đọc"
+                  : "Thông báo"
+              }
+            >
               <Icon name="bell" />
-              {notifications > 0 && <span className="pd-icon-btn__dot" aria-hidden="true" />}
+              {notifications > 0 && (
+                <span className="pd-icon-btn__dot" aria-hidden="true" />
+              )}
             </button>
           )}
         </header>
-        <main id={contentId} ref={mainRef} tabIndex={-1} className={"pd-content" + (wide ? " pd-content--wide" : "")}>{children}</main>
+        <main
+          id={contentId}
+          ref={mainRef}
+          tabIndex={-1}
+          className={"pd-content" + (wide ? " pd-content--wide" : "")}
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

@@ -8,7 +8,8 @@ import {
   calendarDays,
   calendarRange,
   dateKey,
-  DAY_HEIGHT,
+  buildCalendarTimeline,
+  calendarPosition,
   EVENT_HEIGHT,
   HOUR_HEIGHT,
   layoutDay,
@@ -26,10 +27,10 @@ const time = new Intl.DateTimeFormat("vi-VN", {
   minute: "2-digit",
   hour12: false,
 });
-const hours = Array.from({ length: 25 }, (_, i) => i);
 
 export function TaskCalendar({ now }: { now: Date }) {
   const [selected, setSelected] = useState(() => addDays(new Date(), 0));
+  const [compact, setCompact] = useState(true);
   const [view, setView] = useState<"week" | "day">("week");
   const days = calendarDays(selected, view);
   const range = calendarRange(selected, view);
@@ -99,17 +100,28 @@ export function TaskCalendar({ now }: { now: Date }) {
           />
         </Field>
       </div>
-      <p className="task-calendar-range" aria-live="polite">
-        {view === "week"
-          ? shortDate.format(days[0]) + " – " + shortDate.format(days[6])
-          : weekday.format(days[0]) + ", " + shortDate.format(days[0])}
-      </p>
+      <div className="task-calendar-caption">
+        <Button
+          variant="ghost"
+          size="sm"
+          icon="clock"
+          onClick={() => setCompact((v) => !v)}
+        >
+          {compact ? "Hiện đủ 24 giờ" : "Thu gọn giờ trống"}
+        </Button>
+        <p className="task-calendar-range" aria-live="polite">
+          {view === "week"
+            ? shortDate.format(days[0]) + " – " + shortDate.format(days[6])
+            : weekday.format(days[0]) + ", " + shortDate.format(days[0])}
+        </p>
+      </div>
       <Load state={state}>
         {(data) => (
           <CalendarGrid
             key={range.start + view}
             days={days}
             selected={selected}
+            compact={compact}
             items={data.items}
             now={now}
           />
@@ -117,8 +129,10 @@ export function TaskCalendar({ now }: { now: Date }) {
       </Load>
       <p className="pd-muted pd-small task-calendar-hint">
         Nhiệm vụ nằm tại giờ hạn chót theo múi giờ{" "}
-        {Intl.DateTimeFormat().resolvedOptions().timeZone}. Cuộn để xem đủ 24
-        giờ{view === "week" ? " và các ngày" : ""}.
+        {Intl.DateTimeFormat().resolvedOptions().timeZone}.{" "}
+        {compact
+          ? "Các khoảng giờ không có nhiệm vụ đang được thu gọn."
+          : "Đang hiển thị đủ 24 giờ."}
       </p>
     </Card>
   );
@@ -129,14 +143,17 @@ function CalendarGrid({
   items,
   now,
   selected,
+  compact,
 }: {
+  compact: boolean;
   selected: Date;
   days: Date[];
   items: MyTask[];
   now: Date;
 }) {
   const scroll = useRef<HTMLDivElement>(null);
-  const layouts = days.map((day) => layoutDay(items, day));
+  const timeline = buildCalendarTimeline(items, days, compact);
+  const layouts = days.map((day) => layoutDay(items, day, timeline));
   const selectedKey = dateKey(selected);
   useEffect(() => {
     const node = scroll.current;
@@ -154,16 +171,23 @@ function CalendarGrid({
         : positions.length
           ? Math.min(...positions)
           : 8 * HOUR_HEIGHT;
-    node.scrollTop = Math.max(0, firstTop - HOUR_HEIGHT);
+    node.scrollTop = compact ? 0 : Math.max(0, firstTop - HOUR_HEIGHT);
     const index = days.findIndex((day) => dateKey(day) === selectedKey);
-    const column =
-      node.querySelectorAll<HTMLElement>(".task-calendar-day")[index];
-    if (column)
-      node.scrollLeft = Math.max(
-        0,
-        column.offsetLeft + column.offsetWidth / 2 - node.clientWidth / 2,
+    const columns = Array.from(
+      node.querySelectorAll<HTMLElement>(".task-calendar-day"),
+    );
+    const column = columns[index];
+    if (column) {
+      const desired = Math.min(
+        node.scrollWidth - node.clientWidth,
+        Math.max(0, column.offsetLeft - 60),
       );
-  }, [items, selectedKey]);
+      const positions = columns
+        .map((c) => Math.max(0, c.offsetLeft - 60))
+        .filter((x) => x <= desired);
+      node.scrollLeft = Math.max(0, ...positions);
+    }
+  }, [items, selectedKey, compact]);
   return (
     <>
       {!items.length && (
@@ -211,13 +235,28 @@ function CalendarGrid({
           ))}
           <div
             className="task-calendar-axis"
-            style={{ height: DAY_HEIGHT + EVENT_HEIGHT + 8 }}
+            style={{ height: timeline.height }}
           >
-            {hours.map((h) => (
-              <span key={h} style={{ top: h * HOUR_HEIGHT }}>
-                {String(h).padStart(2, "0")}:00
-              </span>
-            ))}
+            {timeline.bands
+              .filter((b) => b.kind !== "padding")
+              .map((band, i) => (
+                <span
+                  key={i}
+                  className={
+                    band.kind === "gap" ? "task-calendar-axis-gap" : undefined
+                  }
+                  style={{ top: band.top }}
+                  title={
+                    band.kind === "gap"
+                      ? "Ẩn " + band.hour + ":00–" + band.endHour + ":00"
+                      : undefined
+                  }
+                >
+                  {band.kind === "hour"
+                    ? String(band.hour).padStart(2, "0") + ":00"
+                    : "···"}
+                </span>
+              ))}
           </div>
           {days.map((day, i) => (
             <div
@@ -226,28 +265,31 @@ function CalendarGrid({
                 "task-calendar-day" +
                 (dateKey(day) === dateKey(now) ? " is-today" : "")
               }
-              style={{ height: DAY_HEIGHT + EVENT_HEIGHT + 8 }}
+              style={{ height: timeline.height }}
               aria-label={weekday.format(day) + " " + shortDate.format(day)}
             >
-              {hours.slice(0, 24).map((h) => (
-                <div
-                  key={h}
-                  className="task-calendar-hour"
-                  aria-hidden="true"
-                  style={{ top: h * HOUR_HEIGHT, height: HOUR_HEIGHT }}
-                />
-              ))}
-              {dateKey(day) === dateKey(now) && (
-                <div
-                  className="task-calendar-now"
-                  style={{
-                    top:
-                      ((now.getHours() * 60 + now.getMinutes()) * HOUR_HEIGHT) /
-                      60,
-                  }}
-                  aria-label={"Hiện tại " + time.format(now)}
-                />
-              )}
+              {timeline.bands
+                .filter((b) => b.kind !== "padding")
+                .map((band, k) => (
+                  <div
+                    key={k}
+                    className={
+                      band.kind === "gap"
+                        ? "task-calendar-gap"
+                        : "task-calendar-hour"
+                    }
+                    aria-hidden="true"
+                    style={{ top: band.top, height: band.height }}
+                  />
+                ))}
+              {dateKey(day) === dateKey(now) &&
+                calendarPosition(now, timeline) !== null && (
+                  <div
+                    className="task-calendar-now"
+                    style={{ top: calendarPosition(now, timeline)! }}
+                    aria-label={"Hiện tại " + time.format(now)}
+                  />
+                )}
               {layouts[i].events.map(({ task, top, lane }) => {
                 const overdue =
                   Date.parse(task.dueAt) < now.getTime() &&

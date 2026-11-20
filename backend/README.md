@@ -24,7 +24,7 @@ Cấu hình mẫu: [.env.example](.env.example). Secrets nằm trong .env đư�
 | src/collaboration, jobs | Chat/Socket, vote/snapshot, decision/task, deadline worker |
 | src/files | Quarantine/scan, private ACL/download |
 | src/platform, middleware | Ghép router, admin/notification, ProblemDetails |
-| migrations | SQL 001–011 + checksum registry |
+| migrations | SQL 001–012 + checksum registry |
 | scripts | Configure/migrate, admin CLI, syntax check |
 | test | Foundation HTTP và luồng SQL/HTTP/Socket thật |
 
@@ -35,10 +35,12 @@ npm.cmd run check:backend
 npm.cmd run test:integration
 ~~~
 
-19 test nền tảng/query/dữ liệu mẫu; 53 test hồi quy/tích hợp. Integration assert DB_NAME=ProjectDesign2027_Test, fixture không ghi vào Dev. npm start chạy server không watch; npm run dev dùng watch. Build kiểm cú pháp JavaScript.
+19 test nền tảng/query/dữ liệu mẫu; 56 test hồi quy/tích hợp. Integration assert DB_NAME=ProjectDesign2027_Test, fixture không ghi vào Dev. npm start chạy server không watch; npm run dev dùng watch. Build kiểm cú pháp JavaScript.
 
 [Hướng dẫn đầy đủ, API/RBAC và bằng chứng](../docs/28_enhancement_implementation_and_operations.md). Production/SSO chưa triển khai.
 
 API lịch cá nhân /api/v1/my-tasks/calendar nhận start/end ISO (UTC hoặc có offset), tối đa 8 ngày và trả đủ việc trong khoảng [start,end). /api/v1/my-tasks hỗ trợ filter=all/completed/incomplete/due-today, timeZone IANA, sort trước paging; giữ status cũ. Cùng ACL assignee/membership/enrollment. Suite integration chạy tuần tự vì dùng chung database Test; không seed Dev. [Chi tiết](../docs/30_role_workflows_implementation.md#bổ-sung-việc-của-tôi--20112026).
 
 Bộ dữ liệu xem thử: npm.cmd run demo:seed -- --database ProjectDesign2027_Dev --allow-dev --with-files --credentials-file storage/demo-accounts.json (từ Git root). CLI riêng theo yêu cầu, không tự seed ở server. Namespace/id cố định, transaction, từ chối production/DB khác, chạy lại giữ nguyên dữ liệu và mật khẩu. [Danh sách chức năng và tài khoản](../docs/30_role_workflows_implementation.md#dữ-liệu-mẫu-để-xem-đầy-đủ-chức-năng--20112026).
+
+Migration 012 bổ sung user_profiles. GET/PATCH /api/v1/auth/profile chỉ đọc/sửa hồ sơ của phiên hiện tại; PATCH hỗ trợ version để phát hiện xung đột, vẫn nhận name-only cho client cũ. Ảnh PNG/JPEG tối đa 5 MB phải thuộc người dùng và đã Clean; ảnh hiện tại chỉ chia sẻ cho thành viên nhóm có enrollment đang hiệu lực, không công khai thông tin liên hệ. Chi tiết ở [baseline hiện hành](../docs/30_role_workflows_implementation.md#sắp-xếp-giao-diện-và-hồ-sơ-cá-nhân--20112026).

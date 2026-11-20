@@ -176,6 +176,13 @@ export async function attachmentAccess(db, user, id) {
         allowed = task.status !== "Draft" || group.isLeader;
       } catch {}
   }
+  if (row.targetType === "user-avatar")
+    allowed = Boolean(
+      await db.one(
+        "SELECT p.user_id FROM dbo.user_profiles p JOIN dbo.users u ON u.id=p.user_id WHERE p.user_id=@id AND p.avatar_id=@fileId AND u.active=1 AND EXISTS(SELECT 1 FROM dbo.group_members mine JOIN dbo.group_members other ON other.group_id=mine.group_id WHERE mine.user_id=@userId AND other.user_id=p.user_id AND mine.active=1 AND other.active=1 AND EXISTS(SELECT 1 FROM dbo.enrollments e WHERE e.course_id=mine.course_id AND e.user_id=mine.user_id AND e.role=\'student\' AND e.active=1) AND EXISTS(SELECT 1 FROM dbo.enrollments e WHERE e.course_id=other.course_id AND e.user_id=other.user_id AND e.role=\'student\' AND e.active=1))",
+        { id: row.targetId, fileId: id, userId: user.id },
+      ),
+    );
   if (row.targetType === "avatar")
     allowed = Boolean(
       await db.one(

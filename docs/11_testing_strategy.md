@@ -133,3 +133,7 @@ Severity: Critical = truy cập trái phép/lộ điểm hoặc mất dữ liệ
 - Hồi quy thêm: command đồng thời trả một task; hai progress cùng version nhận 200/409; revoke member/enrollment chặn quyền; video đổi lịch cùng request và chặn overlap request khác; file draft chuyên gia không thể tải trước khi final.
 
 [28 — Bằng chứng và cách chạy lại](28_enhancement_implementation_and_operations.md). Đây không phải kết quả UAT đại diện sinh viên UEF, kiểm tải, security audit độc lập hay kiểm chứng production.
+
+## Hồi quy bố cục và hồ sơ — 20/11/2026
+
+[VERIFIED] Thêm 3 ca frontend cho giờ ẩn/hiện, vị trí phút, thẻ không đè khoảng thu gọn và ngày không có việc (tổng 8). Thêm 3 ca SQL integration cho lưu hồ sơ/409, validation/chặn tự cấp quyền, ảnh Clean đúng chủ/quyền thành viên/thu hồi ảnh (tổng 56); 19 test backend nền tảng vẫn đạt. Playwright kiểm lưu và tải lại hồ sơ, ảnh private, nhắn hai tài khoản, tìm/ngữ cảnh, giữ vị trí khi tải lịch sử và desktop/mobile; 70 màn hình/trạng thái theo role đã rà. [Kết quả và giới hạn](30_role_workflows_implementation.md#sắp-xếp-giao-diện-và-hồ-sơ-cá-nhân--20112026).

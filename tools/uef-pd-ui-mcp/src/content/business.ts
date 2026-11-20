@@ -92,7 +92,7 @@ export const BUSINESS_RULES: Record<RuleArea, AreaRules> = {
       "Lưu activity, revisionCount và task_revisions; đổi khối lượng giữ bản cũ.",
       "Work poll có optionPlans tự tạo task khi sole winner được chốt; không có plan thì leader xác nhận giao việc sau.",
       "Group/course state, membership và version được kiểm trên server ở mỗi command.",
-      "Việc của tôi: lịch tuần Thứ Hai–Chủ Nhật mặc định hiện tại, trục 24 giờ, xem ngày/tuần khác; đặt thẻ theo dueAt địa phương và tách làn khi trùng giờ. API lịch trả đủ khoảng UTC [start,end), không cắt theo paging.",
+      "Việc của tôi: lịch tuần Thứ Hai–Chủ Nhật mặc định hiện tại; mặc định thu gọn giờ không có nhiệm vụ, đánh dấu khoảng ẩn và có nút hiện đủ 24 giờ. Xem ngày/tuần khác; đặt thẻ theo ngày/phút dueAt địa phương, không bỏ nhiệm vụ khi thu gọn, tách làn khi trùng giờ. API lịch trả đủ khoảng UTC [start,end), không cắt theo paging.",
       "Danh sách dưới lịch lọc all/completed/incomplete/due-today độc lập với lịch. Sort trước paging: hạn tương lai tăng dần, hạn đã qua giảm dần ở cuối. incomplete/due-today loại Completed và Cancelled; due-today chỉ hạn còn lại tới biên ngày IANA, giữ ACL assignee/membership/enrollment.",
     ],
     sources: ["src/workspace/tasks.tsx", "src/workspace/task-calendar.tsx", "src/workspace/polls.tsx"],

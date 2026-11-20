@@ -48,7 +48,7 @@ export function useData<T>(path: string | null) {
       alive = false;
     };
   }, [path, revision]);
-  return { data, error, errorStatus, loading, reload };
+  return { data, error, errorStatus, loading, reload, replaceData: setData };
 }
 export function Load<T>({
   state,
@@ -484,5 +484,37 @@ export function History({ items }: { items: Activity[] }) {
         <Empty />
       )}
     </Card>
+  );
+}
+
+export function ToolsPanel({
+  children,
+  label = "Tìm kiếm & bộ lọc",
+  active = false,
+}: {
+  children: ReactNode;
+  label?: string;
+  active?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <section className="live-tools">
+      <Button
+        variant="secondary"
+        icon={open ? "x" : "sliders"}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {open ? "Đóng công cụ" : label}
+        {active && <small> · Đang áp dụng</small>}
+      </Button>
+      {open && (
+        <div id={id} className="live-tools__body">
+          {children}
+        </div>
+      )}
+    </section>
   );
 }

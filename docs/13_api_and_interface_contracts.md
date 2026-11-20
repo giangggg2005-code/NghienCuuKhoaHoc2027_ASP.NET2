@@ -348,3 +348,7 @@ Task và expert request dùng version hiện tại; stale command →409. Tạo 
 Public response chỉ nhận accepted/message, không trả responseId. Khảo sát anonymous chặn danh sách/detail/export từng response. CSV mode=aggregate hoặc responses, mode responses chỉ hợp lệ với survey không anonymous và user có scope.
 
 [28 — Danh mục endpoint, payload và realtime](28_enhancement_implementation_and_operations.md) là hợp đồng hiện tại cho module nâng cấp. Endpoint chấm điểm/rubric trong baseline chưa được hiện thực trong lần này.
+
+## Hồ sơ cá nhân đang triển khai — 20/11/2026
+
+[IMPLEMENTED] GET /api/v1/auth/profile và PATCH cùng đường dẫn chỉ phục vụ tài khoản trong phiên hiện tại, có no-store; PATCH cần CSRF, hỗ trợ version và trả 409 khi xung đột. Nhận họ tên, điện thoại, ngày sinh, giới tính, mã sinh viên/nhân sự, khoa, ngành, lớp, niên khóa, đơn vị, chức danh, địa chỉ, giới thiệu và avatarId tùy chọn; không cho sửa role/email bằng API này. Tương thích body cũ chỉ có name. Upload dùng POST /api/v1/attachments hiện có; ảnh đại diện PNG/JPEG tối đa 5 MB đã Clean và thuộc chủ hồ sơ. [Schema, phạm vi ảnh và trường cụ thể](30_role_workflows_implementation.md#sắp-xếp-giao-diện-và-hồ-sơ-cá-nhân--20112026).

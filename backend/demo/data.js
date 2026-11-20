@@ -1,3 +1,4 @@
+import { demoProfile } from "./profiles.js";
 import { createHash } from "node:crypto";
 
 export const DEMO_NAMESPACE = "uef-project-design-demo-v1";
@@ -150,6 +151,9 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
         x.roles.includes("student") && !["applicant", "locked"].includes(x.key),
     )
     .map((x) => x.id);
+  users.forEach((user, index) =>
+    add("user_profiles", null, demoProfile(user, index)),
+  );
   const semester = add("semesters", "semester-current", {
     name: "Mẫu · Học kỳ dự án hiện tại",
     school_year: parts.year + "–" + (parts.year + 1),

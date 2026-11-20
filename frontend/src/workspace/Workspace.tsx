@@ -7,7 +7,7 @@ import {
 import { AcademicGroupPage } from "./academic-group";
 import { AcademicAdministration } from "./academic-admin";
 import "../styles/academic.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { UserContext, useLiveUser } from "./session";
 export { useLiveUser } from "./session";
 import {
@@ -20,6 +20,7 @@ import {
 } from "react-router-dom";
 import {
   api,
+  fileUrl,
   resetCsrf,
   type LiveUser,
   type Page,
@@ -61,6 +62,7 @@ import { Administration } from "./admin";
 import { GroupMessenger } from "./messenger";
 import "../styles/messenger.css";
 import "../styles/workspace.css";
+import "../styles/workspace-layout.css";
 const roleLabel: Record<string, string> = {
   student: "Sinh viên",
   lecturer: "Giảng viên",
@@ -72,6 +74,16 @@ export function Workspace() {
   const notices = useData<{ unread: number }>(
     session.data ? "/notifications?pageSize=1" : null,
   );
+  const replaceSession = session.replaceData;
+  useEffect(() => {
+    const update = () => {
+      void api<LiveUser>("/auth/me")
+        .then(replaceSession)
+        .catch(() => {});
+    };
+    window.addEventListener("profile:updated", update);
+    return () => window.removeEventListener("profile:updated", update);
+  }, [replaceSession]);
   const navigate = useNavigate(),
     location = useLocation();
   if (session.loading)
@@ -98,36 +110,63 @@ export function Workspace() {
     );
   const user = session.data;
   const nav: NavItem[] = [
-    { label: "Tổng quan", icon: "home", href: "/lam-viec" },
-    { label: "Học vụ", icon: "cap", href: "/lam-viec/hoc-vu" },
-    { label: "Tài khoản của tôi", icon: "users", href: "/lam-viec/tai-khoan" },
-    { label: "Nhóm dự án", icon: "users", href: "/lam-viec/nhom" },
-    { label: "Khảo sát", icon: "survey", href: "/lam-viec/khao-sat" },
-    { label: "Chuyên gia", icon: "cap", href: "/lam-viec/chuyen-gia" },
-    { label: "Yêu cầu góp ý", icon: "inbox", href: "/lam-viec/yeu-cau" },
-    { label: "Việc của tôi", icon: "checkSquare", href: "/lam-viec/nhiem-vu" },
-    { label: "Thông báo", icon: "bell", href: "/lam-viec/thong-bao" },
+    {
+      label: "Tổng quan",
+      icon: "home",
+      href: "/lam-viec",
+      section: "Không gian làm việc",
+    },
   ];
+  const add = (section: string, items: Omit<NavItem, "section">[]) =>
+    nav.push(...items.map((item) => ({ ...item, section })));
+  if (user.roles.some((r) => r === "student" || r === "lecturer"))
+    add("Học tập & dự án", [
+      { label: "Học vụ", icon: "cap", href: "/lam-viec/hoc-vu" },
+    ]);
   if (user.roles.includes("student"))
-    nav.splice(2, 0, {
-      label: "Tin nhắn nhóm",
-      icon: "message",
-      href: "/lam-viec/tin-nhan",
-    });
+    add("Học tập & dự án", [
+      {
+        label: "Việc của tôi",
+        icon: "checkSquare",
+        href: "/lam-viec/nhiem-vu",
+      },
+      { label: "Nhóm dự án", icon: "users", href: "/lam-viec/nhom" },
+      { label: "Tin nhắn nhóm", icon: "message", href: "/lam-viec/tin-nhan" },
+    ]);
+  if (user.roles.includes("student"))
+    add("Khảo sát & góp ý", [
+      { label: "Khảo sát", icon: "survey", href: "/lam-viec/khao-sat" },
+    ]);
+  if (
+    user.roles.some(
+      (r) => r === "student" || r === "expert" || r === "lecturer",
+    )
+  )
+    add("Khảo sát & góp ý", [
+      { label: "Chuyên gia", icon: "cap", href: "/lam-viec/chuyen-gia" },
+      { label: "Yêu cầu góp ý", icon: "inbox", href: "/lam-viec/yeu-cau" },
+    ]);
   if (user.roles.includes("expert"))
-    nav.push({
-      label: "Hồ sơ chuyên gia",
-      icon: "award",
-      href: "/lam-viec/ho-so",
-    });
+    add("Khảo sát & góp ý", [
+      { label: "Hồ sơ chuyên gia", icon: "award", href: "/lam-viec/ho-so" },
+    ]);
   if (user.roles.includes("admin"))
-    nav.push({ label: "Quản trị", icon: "shield", href: "/lam-viec/quan-tri" });
-  if (user.roles.includes("admin"))
-    nav.push({
-      label: "Quản trị học vụ",
-      icon: "cap",
-      href: "/lam-viec/quan-tri-hoc-vu",
-    });
+    add("Quản trị", [
+      {
+        label: "Quản trị học vụ",
+        icon: "cap",
+        href: "/lam-viec/quan-tri-hoc-vu",
+      },
+      {
+        label: "Tài khoản & lĩnh vực",
+        icon: "shield",
+        href: "/lam-viec/quan-tri",
+      },
+    ]);
+  add("Cá nhân", [
+    { label: "Thông báo", icon: "bell", href: "/lam-viec/thong-bao" },
+    { label: "Tài khoản của tôi", icon: "users", href: "/lam-viec/tai-khoan" },
+  ]);
   const active =
     nav
       .filter(
@@ -140,6 +179,18 @@ export function Workspace() {
     <UserContext.Provider value={user}>
       <AppShell
         nav={nav}
+        className={
+          "pd-shell--workspace" +
+          (location.pathname.startsWith("/lam-viec/tin-nhan")
+            ? " workspace-messaging"
+            : "")
+        }
+        wide={location.pathname.startsWith("/lam-viec/tin-nhan")}
+        searchPlaceholder="Tìm chức năng trong menu"
+        crumbs={[
+          { label: nav.find((n) => n.href === active)?.section ?? "Làm việc" },
+          { label: nav.find((n) => n.href === active)?.label ?? "Tổng quan" },
+        ]}
         notifications={notices.data?.unread ?? 0}
         onNotifications={() => {
           notices.reload();
@@ -149,9 +200,11 @@ export function Workspace() {
         user={{
           name: user.name,
           initials: user.initials,
+          avatarUrl: user.avatarId ? fileUrl(user.avatarId, true) : undefined,
+          profileHref: "/lam-viec/tai-khoan",
           subtitle: user.roles.map((r) => roleLabel[r]).join(" · "),
         }}
-        brandSubtitle="Project Design · Workspace"
+        brandSubtitle="Quản lý dự án học tập"
         topbarExtra={
           <Command
             label="Đăng xuất"
@@ -318,74 +371,147 @@ function Auth({ onLogin, error }: { onLogin: () => void; error: string }) {
 }
 function Overview() {
   const user = useLiveUser(),
-    surveys = useData<{
-      surveys: number;
-      active: number;
-      completed: number;
-      responses: number;
-    }>("/surveys/overview"),
-    tasks = useData<Page<Task> & { summary: Record<string, number> }>(
-      "/my-tasks?pageSize=5",
-    );
+    student = user.roles.includes("student");
+  const surveys = useData<{
+    surveys: number;
+    active: number;
+    responses: number;
+  }>(student ? "/surveys/overview" : null);
+  const tasks = useData<Page<Task> & { summary: Record<string, number> }>(
+    student ? "/my-tasks?pageSize=5" : null,
+  );
+  const primary = student
+    ? {
+        to: "/lam-viec/tin-nhan",
+        label: "Trao đổi với nhóm",
+        icon: "message" as const,
+      }
+    : user.roles.includes("lecturer")
+      ? { to: "/lam-viec/hoc-vu", label: "Mở học phần", icon: "cap" as const }
+      : user.roles.includes("expert")
+        ? {
+            to: "/lam-viec/yeu-cau",
+            label: "Xem yêu cầu góp ý",
+            icon: "inbox" as const,
+          }
+        : {
+            to: "/lam-viec/quan-tri-hoc-vu",
+            label: "Quản trị học vụ",
+            icon: "shield" as const,
+          };
   return (
     <>
-      <section className="pd-hero">
-        <h1 className="pd-hero__title">Chào {user.name}</h1>
-        <p className="pd-hero__lead">
-          Theo dõi phản hồi và những công việc cần làm của bạn.
-        </p>
-        {user.roles.includes("student") && (
-          <LinkButton to="/lam-viec/tin-nhan" variant="on-dark" icon="message">
-            Nhắn tin với nhóm
+      <PageHeader
+        title={"Chào " + user.name}
+        subtitle={
+          student
+            ? "Công việc, tiến độ và trao đổi trong các dự án của bạn."
+            : user.roles.includes("lecturer")
+              ? "Theo dõi nhóm, phản hồi báo cáo và quản lý kết quả học phần."
+              : user.roles.includes("expert")
+                ? "Tiếp nhận và phản hồi các yêu cầu góp ý chuyên môn."
+                : "Theo dõi học vụ, tài khoản và các yêu cầu cần xử lý."
+        }
+        actions={
+          <LinkButton to={primary.to} icon={primary.icon}>
+            {primary.label}
           </LinkButton>
-        )}
-      </section>
-      <Load state={surveys}>
-        {(d) => (
-          <div className="live-grid">
-            <KpiCard
-              label="Khảo sát của tôi"
-              value={d.surveys}
-              icon="survey"
-              to="/lam-viec/khao-sat"
-            />
-            <KpiCard label="Đang thu thập" value={d.active} icon="clock" />
-            <KpiCard
-              label="Phản hồi đã nhận"
-              value={d.responses}
-              icon="inbox"
-            />
-          </div>
-        )}
-      </Load>
-      <AcademicDashboard />
-      <Card
-        title="Việc cần theo dõi"
-        action={<Link to="/lam-viec/nhiem-vu">Xem tất cả</Link>}
-      >
+        }
+      />
+      {student && (
         <Load state={tasks}>
           {(d) => (
-            <>
-              <p>
-                {d.summary.overdue} việc quá hạn · {d.summary.pendingReview}{" "}
-                việc chờ duyệt
-              </p>
-              {d.items.length ? (
-                <ul className="live-list">
-                  {d.items.map((t) => (
-                    <li key={t.id}>
-                      <Link to={"/lam-viec/nhiem-vu/" + t.id}>{t.title}</Link>
-                      <small>Hạn {when(t.dueAt)}</small>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Empty>Bạn chưa được giao nhiệm vụ.</Empty>
-              )}
-            </>
+            <div className="live-grid">
+              <KpiCard
+                label="Nhiệm vụ của tôi"
+                value={d.summary.total}
+                icon="checkSquare"
+                to="/lam-viec/nhiem-vu"
+              />
+              <KpiCard
+                label="Đang thực hiện"
+                value={d.summary.inProgress}
+                icon="kanban"
+              />
+              <KpiCard label="Quá hạn" value={d.summary.overdue} icon="clock" />
+              <KpiCard
+                label="Đã hoàn thành"
+                value={d.summary.completed}
+                icon="check"
+              />
+            </div>
           )}
         </Load>
-      </Card>
+      )}
+      {student && (
+        <div className="live-grid overview-panels">
+          <Card
+            title="Hạn chót cần theo dõi"
+            action={<Link to="/lam-viec/nhiem-vu">Mở lịch nhiệm vụ</Link>}
+          >
+            <Load state={tasks}>
+              {(d) =>
+                d.items.length ? (
+                  <ul className="live-list">
+                    {d.items.map((t) => (
+                      <li key={t.id}>
+                        <h3>
+                          <Link to={"/lam-viec/nhiem-vu/" + t.id}>
+                            {t.title}
+                          </Link>
+                        </h3>
+                        <small>Hạn {when(t.dueAt)}</small>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <Empty>Bạn chưa được giao nhiệm vụ.</Empty>
+                )
+              }
+            </Load>
+          </Card>
+          <Card title="Khảo sát & góp ý">
+            <Load state={surveys}>
+              {(d) => (
+                <dl className="workspace-stat-list">
+                  <div>
+                    <dt>Khảo sát của tôi</dt>
+                    <dd>{d.surveys}</dd>
+                  </div>
+                  <div>
+                    <dt>Đang thu thập</dt>
+                    <dd>{d.active}</dd>
+                  </div>
+                  <div>
+                    <dt>Phản hồi đã nhận</dt>
+                    <dd>{d.responses}</dd>
+                  </div>
+                </dl>
+              )}
+            </Load>
+            <div className="workspace-quick-links">
+              <LinkButton
+                to="/lam-viec/khao-sat"
+                variant="secondary"
+                icon="survey"
+              >
+                Quản lý khảo sát
+              </LinkButton>
+              <LinkButton
+                to="/lam-viec/yeu-cau"
+                variant="secondary"
+                icon="inbox"
+              >
+                Yêu cầu chuyên gia
+              </LinkButton>
+              <LinkButton to="/lam-viec/nhom" variant="ghost" icon="users">
+                Nhóm dự án của tôi
+              </LinkButton>
+            </div>
+          </Card>
+        </div>
+      )}
+      <AcademicDashboard />
     </>
   );
 }

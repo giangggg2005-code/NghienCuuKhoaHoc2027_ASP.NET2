@@ -2,7 +2,7 @@ import { isDemoEmail } from "./demo-identity.js";
 import { randomUUID } from "node:crypto";
 export async function getUser(db, id, tx) {
   const row = await db.one(
-    "SELECT id,display_name AS name,email,active FROM dbo.users WHERE id=@id",
+    "SELECT u.id,u.display_name AS name,u.email,u.active,p.avatar_id AS avatarId FROM dbo.users u LEFT JOIN dbo.user_profiles p ON p.user_id=u.id WHERE u.id=@id",
     { id },
     tx,
   );
@@ -20,6 +20,7 @@ export async function getUser(db, id, tx) {
     active: undefined,
     roles,
     initials: row.name
+      .replace(/^Mẫu\s*[·:-]\s*/u, "")
       .split(/\s+/)
       .filter(Boolean)
       .slice(0, 2)
