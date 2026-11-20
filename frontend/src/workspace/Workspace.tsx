@@ -27,6 +27,7 @@ import {
 } from "../adapters/platform";
 import {
   AppShell,
+  Banner,
   Button,
   Card,
   PageHeader,
@@ -164,6 +165,12 @@ export function Workspace() {
         }
       >
         <div className="live-stack">
+          {user.isDemo && (
+            <Banner tone="info" title="Dữ liệu mẫu">
+              Bạn đang dùng tài khoản xem thử để khám phá các chức năng của dự
+              án.
+            </Banner>
+          )}
           <Routes>
             <Route index element={<Overview />} />
             <Route path="hoc-vu" element={<AcademicHome />} />

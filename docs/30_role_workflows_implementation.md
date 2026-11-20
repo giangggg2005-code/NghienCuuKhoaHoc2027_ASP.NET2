@@ -219,6 +219,43 @@ Kiểm thử bổ sung: 5 ca frontend về tuần/tháng/năm, local midnight, D
 
 Kiểm chứng bổ sung ngày 20/11/2026: build React/Node/MCP và check đạt; frontend 5/5, backend 11/11; MCP 11 tool, 2 prompt, 68 resource, review 62 file không lỗi/cảnh báo. Chrome Test DB: đổi tuần/ngày, chọn ngày, bốn filter, 33 việc qua hai trang, giữ lịch khi lọc, mở chi tiết, 23:59 sai số vị trí dưới 1 px, trạng thái trống/lỗi/thử lại. Mobile 390×844: scrollWidth=390 ở cả ngày và tuần; cuộn nội bộ hoạt động, không có thẻ chồng nhau. Dữ liệu và ảnh QA chỉ ở Test/output đã ignore.
 
+
+## Dữ liệu mẫu để xem đầy đủ chức năng — 20/11/2026
+
+[SOURCE] Chủ dự án yêu cầu bổ sung dữ liệu tĩnh để xem các chức năng. Việc nạp mẫu vào Dev được thực hiện bằng CLI rõ ràng theo yêu cầu này; server không tự seed khi khởi động.
+
+Bộ mẫu dùng API và SQL hiện tại của /lam-viec. Các tài khoản được nhận diện qua hộp thư dự trữ pd-demo.invalid và có nhãn **Dữ liệu mẫu** trên giao diện. Tài khoản mẫu vẫn tuân thủ role, enrollment, membership, ownership và trạng thái; trưởng nhóm là quyền trong nhóm.
+
+| Tài khoản chính | Vai trò / nội dung xem thử |
+|---|---|
+| sinhvien@pd-demo.invalid | Sinh viên: lịch nhiệm vụ, khảo sát/thống kê, yêu cầu chuyên gia, chat, báo cáo và điểm cá nhân đã công bố |
+| truongnhom@pd-demo.invalid | Trưởng nhóm: phân công/duyệt việc, bình chọn, kế hoạch, báo cáo và bảng đóng góp |
+| giangvien@pd-demo.invalid | Giảng viên + expert: duyệt nhóm/đề tài, giao mốc, phản hồi báo cáo, xem góp ý đã công bố, nhập/công bố điểm và hồ sơ chuyên gia |
+| chuyengia@pd-demo.invalid | Chuyên gia: inbox nhiều trạng thái, câu hỏi/bài viết, lịch phỏng vấn, phản hồi nháp/cuối và đánh giá hữu ích |
+| quantri@pd-demo.invalid | Quản trị: tài khoản, học kỳ/học phần, ghi danh, lĩnh vực, rubric, khiếu nại và xuất điểm |
+
+Có thêm tài khoản thành viên, người chờ ghi danh, chuyên gia kinh doanh và tài khoản khóa để xem các tình huống tương ứng. CLI sinh mật khẩu local; không có mật khẩu demo cố định trong source.
+
+Từ Git root:
+
+~~~powershell
+# Tạo đúng bộ mẫu trong Dev khi chủ dự án yêu cầu.
+npm.cmd run demo:seed -- --database ProjectDesign2027_Dev --allow-dev --with-files --credentials-file storage/demo-accounts.json
+~~~
+
+Đường dẫn credentials-file được tính từ backend/ do npm gọi CLI tại đó. Danh sách đăng nhập/mật khẩu cục bộ nằm trong backend/storage/demo-accounts.json đã Git ignore. Không đưa tệp này vào commit. Có thể bỏ credentials-file để chỉ xem mật khẩu trên terminal lúc tạo mới; DEMO_PASSWORD cho phép đặt mật khẩu local qua môi trường. Chạy lại giữ nguyên mật khẩu, tiến độ và các bản ghi đã tạo; không refresh ngày hoặc khôi phục các thay đổi người xem thử đã thực hiện.
+
+Phạm vi mẫu đã nạp: **14 tài khoản, 3 học kỳ, 4 học phần, 5 nhóm, 36 nhiệm vụ, 8 bình chọn, 6 khảo sát/113 phản hồi, 3 hồ sơ chuyên gia/5 lĩnh vực, 16 yêu cầu góp ý, 3 lịch hẹn, 4 bản báo cáo, 4 bảng đóng góp và 2 bản điểm**. Nhóm có Draft/Active/Archived, các nhiệm vụ có đầy đủ trạng thái, hạn hôm nay/trùng giờ/00:00/23:59/quá hạn/tuần tới. Chat có 55 tin văn bản và một tin đính kèm để tìm kiếm/lật lịch sử. Có đề tài/nhóm chờ duyệt, đơn ghi danh và yêu cầu hỗ trợ đang chờ.
+
+- Anonymous chỉ có thống kê tổng hợp; câu trả lời không chứa respondent_id. Khảo sát mẫu đủ số lượng cho các biểu đồ vượt ngưỡng bảo vệ nhóm nhỏ.
+- Điểm công bố nằm ở học phần lịch sử, điểm nháp ở học phần hiện tại. Sinh viên chỉ xem điểm cá nhân của mình; giảng viên đúng học phần mới thấy bản nháp.
+- Thông báo mẫu hiển thị trong ứng dụng. Không xếp email gửi tới hộp thư mẫu dự trữ; outbox của người dùng khác giữ luồng hiện tại.
+- Bốn PDF mẫu được tạo và đi qua upload/Defender bình thường, chỉ gắn/tải khi Clean. PDF có chữ DỮ LIỆU MẪU (bản không dấu trong nội dung PDF). Nếu môi trường khác thiếu scanner, CLI ghi trạng thái tệp chưa sẵn sàng, không tự gán Clean.
+- Lịch sử video chỉ chứa nội dung minh họa; không kèm bản ghi video, link Drive hoặc bằng chứng cuộc gọi thực tế. Lịch hẹn tương lai vẫn tuân thủ thời gian/consent khi tham gia.
+- CLI chỉ nhận đúng ProjectDesign2027_Dev/Test, cần --allow-dev cho Dev, từ chối production và database khác. Một transaction + khóa theo namespace bảo đảm nạp một lần; không sửa tài khoản hay dữ liệu cũ ngoài bộ mẫu.
+
+Kiểm chứng bộ mẫu trên Dev: 54 màn hình/trạng thái của năm vai trò mở thành công; lịch sinh viên có 21 thẻ/28 việc phù hợp, mobile 390 px không tràn ngang; biểu mẫu công khai và thống kê 40 phản hồi hoạt động, tải được bốn PDF có chữ ký định dạng hợp lệ, xuất CSV điểm thành công. SQL Test có thêm 3 ca về dữ liệu theo scope, privacy và rerun; suite tích hợp 53/53 đạt. Build/check cuối: frontend 5/5, backend 19/19 và SQL integration 53/53; MCP smoke 11 tool/2 prompt/68 resource, review 62 file không lỗi/cảnh báo. Danh sách yêu cầu chuyên gia mặc định mở inbox gửi đến cho tài khoản expert không có role student; các trạng thái mới có nhãn tiếng Việt.
+
 ## Tài liệu liên quan
 
 [Source Word](31_user_functional_requirements_source.md), [yêu cầu](01_requirements.md), [kiến trúc](04_system_architecture.md), [dữ liệu](06_dataset_and_data_pipeline.md), [API](13_api_and_interface_contracts.md), [bảo mật](14_security_privacy_and_responsible_ai.md), [kiểm thử](11_testing_strategy.md), [ADR](16_architecture_decision_records.md), [vận hành bản trước](28_enhancement_implementation_and_operations.md).

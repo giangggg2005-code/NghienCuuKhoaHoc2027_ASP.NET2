@@ -6,6 +6,7 @@ export interface LiveUser {
   email: string;
   roles: PlatformRole[];
   initials: string;
+  isDemo?: boolean;
 }
 export interface Page<T> {
   items: T[];

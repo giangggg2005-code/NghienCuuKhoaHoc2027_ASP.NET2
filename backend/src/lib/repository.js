@@ -1,3 +1,4 @@
+import { isDemoEmail } from "./demo-identity.js";
 import { randomUUID } from "node:crypto";
 export async function getUser(db, id, tx) {
   const row = await db.one(
@@ -15,6 +16,7 @@ export async function getUser(db, id, tx) {
   ).map((r) => r.role);
   return {
     ...row,
+    isDemo: isDemoEmail(row.email),
     active: undefined,
     roles,
     initials: row.name
@@ -49,6 +51,12 @@ export async function notify(db, tx, userId, kind, title, path) {
     { id: randomUUID(), userId, kind, title, path },
     tx,
   );
+  const recipient = await db.one(
+    "SELECT email FROM dbo.users WHERE id=@id",
+    { id: userId },
+    tx,
+  );
+  if (isDemoEmail(recipient?.email)) return;
   await db.exec(
     "INSERT dbo.email_outbox(id,user_id,subject,resource_path) VALUES(@id,@userId,@title,@path)",
     { id: randomUUID(), userId, title: title.slice(0, 200), path },

@@ -525,7 +525,11 @@ function RequestEditor({
 }
 export function Requests() {
   const user = useLiveUser(),
-    [view, setView] = useState("outgoing"),
+    [view, setView] = useState(() =>
+      user.roles.includes("expert") && !user.roles.includes("student")
+        ? "incoming"
+        : "outgoing",
+    ),
     [status, setStatus] = useState(""),
     [search, setSearch] = useState(""),
     [page, setPage] = useState(1),

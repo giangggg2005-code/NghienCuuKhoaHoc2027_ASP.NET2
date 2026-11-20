@@ -73,8 +73,9 @@ Phụ thuộc runtime: react ≥ 18, react-dom, react-router-dom. Không cần t
 - Kết quả nhóm KHÔNG phải trung bình kết quả cá nhân. Đóng góp cá nhân "Chưa cấu hình" cho tới khi có chính sách.
 - Không dùng một % chung cho các khái niệm khác nhau. Hoàn thành nhiệm vụ = số task DONE / task hiệu lực (đếm, không %), tiến độ lịch = mốc đạt / mốc đến hạn.
 - Thao tác ghi chỉ báo thành công sau khi adapter trả về. Mock trả \`mock: true\` → câu thông báo phải có "bản thử, chưa lưu lên máy chủ".
-- Dữ liệu demo chỉ nằm trong \`src/adapters/mock.ts\` (PD-DEMO, TOP-DEMO, GRP-DEMO, student-demo-*), màn hình hiển thị \`DemoBadge\` khi \`adapter.isDemo\`. Không viết cứng tên, id, nhóm, nội dung mẫu hay bản nháp trong màn hình.
+- Dữ liệu gallery demo chỉ nằm trong \`src/adapters/mock.ts\` (PD-DEMO, TOP-DEMO, GRP-DEMO, student-demo-*), màn hình hiển thị \`DemoBadge\` khi \`adapter.isDemo\`. Không viết cứng tên, id, nhóm, nội dung mẫu hay bản nháp trong màn hình.
 - Người đang đăng nhập lấy qua \`useViewer()\` (src/hooks/useViewer.ts → \`adapter.getViewer()\`), không hardcode id/tên người dùng.
+- Bộ mẫu SQL được chủ dự án yêu cầu ngày 20/11/2026 nằm ở backend/demo và chạy qua CLI demo:seed với database/allow-dev rõ ràng; workspace vẫn dùng api/useData và hiện Banner theo user.isDemo. Không tự seed khi khởi động server; mật khẩu sinh cục bộ và không vào Git.
 - Không hiển thị/log: token, mật khẩu, storage key, bucket/URL công khai, stack trace, danh tính người trả lời khảo sát ẩn danh, điểm chưa công bố.
 - 403 không tiết lộ tài nguyên có tồn tại; 409 yêu cầu tải lại, không tự gửi lại.`,
 

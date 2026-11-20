@@ -30,3 +30,5 @@ Password/token không lưu localStorage. Auth dùng cookie HttpOnly; phiên bả
 [Setup, API và kết quả kiểm tra đầy đủ](../docs/28_enhancement_implementation_and_operations.md).
 
 Việc của tôi (/lam-viec/nhiem-vu): lịch tuần/ngày theo hạn chót, ngày/tuần khác, thẻ trùng giờ tách làn; danh sách dưới lịch có bốn bộ lọc và sắp xếp hạn sắp tới trước, quá hạn sau. check:frontend gồm typecheck và 5 test ngày/lịch; xem [nghiệp vụ và API](../docs/30_role_workflows_implementation.md#bổ-sung-việc-của-tôi--20112026).
+
+Tài khoản mẫu dùng API/SQL và có nhãn Dữ liệu mẫu theo cờ isDemo của phiên. Dùng [bộ mẫu local](../docs/30_role_workflows_implementation.md#dữ-liệu-mẫu-để-xem-đầy-đủ-chức-năng--20112026) để xem đủ trạng thái theo từng role.

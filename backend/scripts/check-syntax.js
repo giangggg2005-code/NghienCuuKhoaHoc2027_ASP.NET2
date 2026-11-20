@@ -22,4 +22,6 @@ async function check(directory) {
   }
 }
 await check(new URL("../src/", import.meta.url));
+await check(new URL("../demo/", import.meta.url));
+await check(new URL("./", import.meta.url));
 console.log("Backend JavaScript syntax valid; no compilation step required.");

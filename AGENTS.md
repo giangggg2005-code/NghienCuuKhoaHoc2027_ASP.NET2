@@ -4,7 +4,7 @@
 
 Đọc docs/30_role_workflows_implementation.md và docs/31_user_functional_requirements_source.md trước khi làm nghiệp vụ. Word và xác nhận mới thay các quy tắc baseline khác nhau: bầu/duyệt nhóm trước đề tài, 3 ngày/lời mời, 50 MB/tệp, password minimum 6 có chữ hoa/ký tự đặc biệt, admin rubric, giảng viên nhập điểm cá nhân. Backend bốn role student/lecturer/expert/admin; evaluator/reviewer chỉ còn ở gallery/baseline cũ. Không dùng trạng thái chưa triển khai của tài liệu cũ làm hiện trạng code.
 
-Học vụ ở backend/src/academics và frontend/src/workspace/academic*.tsx; context phiên ở workspace/session.ts. SMTP/TURN cấu hình cục bộ; không tuyên bố Gmail/Drive/Internet đã được kiểm chứng nếu chưa có bằng chứng. Không seed Dev; Test preview không tự bật jobs/mailer. Giữ ReactJS + Node.js và anonymous aggregate-only.
+Học vụ ở backend/src/academics và frontend/src/workspace/academic*.tsx; context phiên ở workspace/session.ts. SMTP/TURN cấu hình cục bộ; không tuyên bố Gmail/Drive/Internet đã được kiểm chứng nếu chưa có bằng chứng. Không tự seed Dev. Khi người dùng yêu cầu dữ liệu mẫu (20/11/2026), dùng CLI demo:seed có --database/--allow-dev; không seed lúc server khởi động. Test preview không tự bật jobs/mailer. Giữ ReactJS + Node.js và anonymous aggregate-only.
 
 ## Bắt đầu mỗi yêu cầu
 
@@ -30,7 +30,7 @@ Prompt ban đầu yêu cầu documentation trước. Với tác vụ đọc/vi�
 
 - Quyết định đã xác nhận: SQL Server Dev/Test riêng, đăng nhập cục bộ nhiều role, admin cấp expert, anonymous aggregate-only, cộng tác trong chính nhóm Project Design. Không hỏi lại các lựa chọn này.
 - Workspace thật /lam-viec dùng src/adapters/platform.ts; gallery/mock chỉ ở luồng demo. Không nối mock vào chức năng SQL. Giữ ReactJS + Node.js.
-- Không seed Dev hoặc tạo admin/password mặc định. db:setup và admin:create là CLI rõ ràng; integration chỉ ProjectDesign2027_Test.
+- Không tự seed Dev hoặc tạo admin/password mặc định. Bộ dữ liệu mẫu chỉ do CLI rõ ràng theo yêu cầu người dùng; xem docs/30. db:setup và admin:create là CLI rõ ràng; integration chỉ ProjectDesign2027_Test.
 - Trước push thay đổi nghiệp vụ: build/check, test:integration và MCP review; kiểm đúng DB/ACL/transaction. Không stage env, storage, output, dist hoặc .vscode cá nhân.
 
 ## Chọn skill

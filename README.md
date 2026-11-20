@@ -50,6 +50,16 @@ npm.cmd run test:integration
 
 Có các lệnh setup:frontend/backend/mcp, build:frontend/backend/mcp và check:frontend/backend/mcp để chạy độc lập. Hướng dẫn: [24 — Frontend/backend](docs/24_frontend_backend_setup.md); bằng chứng UI: [23 — UI/MCP](docs/23_ui_setup_and_validation.md).
 
+## Xem thử đầy đủ với dữ liệu mẫu
+
+Bộ mẫu local có tài khoản sinh viên/trưởng nhóm/giảng viên/chuyên gia/admin, nhiệm vụ theo lịch, chat/bình chọn, khảo sát có phản hồi, hồ sơ chuyên gia, báo cáo, đóng góp và điểm. [Tài khoản và hướng dẫn](docs/30_role_workflows_implementation.md#dữ-liệu-mẫu-để-xem-đầy-đủ-chức-năng--20112026).
+
+~~~powershell
+npm.cmd run demo:seed -- --database ProjectDesign2027_Dev --allow-dev --with-files --credentials-file storage/demo-accounts.json
+~~~
+
+CLI in mật khẩu khi tạo mới; tệp cục bộ backend/storage/demo-accounts.json đã ignore. Chạy lại giữ nguyên dữ liệu/mật khẩu, không tự seed khi mở server.
+
 ## Danh mục 18 tài liệu bắt buộc
 
 | Tài liệu | Nội dung chính |
