@@ -244,7 +244,7 @@ export function Workspace() {
             <Route path="hoc-vu/nhom/:id" element={<AcademicGroupPage />} />
             <Route path="tai-khoan" element={<PersonalProfile />} />
             <Route
-              path="quan-tri-hoc-vu"
+              path="quan-tri-hoc-vu/*"
               element={
                 user.roles.includes("admin") ? (
                   <AcademicAdministration />

@@ -294,9 +294,9 @@ export const COMPONENTS: ComponentDoc[] = [
     purpose:
       "Bộ lọc workspace thu gọn; giữ bản nháp, áp dụng rõ ràng và hiện chip điều kiện đang dùng.",
     props:
-      "fields: FilterField[]; value: Record<string,string>; onApply; label?; resultCount?; dates?",
+      "fields: FilterField[]; value: Record<string,string>; onApply; label?; resultCount?; dates?; validate?; FilterField: advanced?, number/min/max/step?",
     useWhen:
-      "Danh sách tài khoản, khảo sát, chuyên gia, yêu cầu, nhóm và tổng quan dự án.",
+      "Danh sách tài khoản, học kỳ/học phần, khảo sát, chuyên gia, yêu cầu, nhóm và tổng quan dự án.",
     avoid:
       "Lọc trên server trước phân trang; chỉ lọc local khi API trả đủ danh sách. Ngày sai/đảo phải báo lỗi; xóa lọc về trang đầu.",
     example:

@@ -1,5 +1,7 @@
 # 01 — Yêu cầu nghiệp vụ và đặc tả hệ thống
 
+> **Cập nhật 21/11/2026 — danh mục học vụ:** Danh sách/form/chi tiết học kỳ và học phần, bộ lọc cơ bản/nâng cao, phân trang, ràng buộc thời gian/version/xóa và kiểm chứng tại [33 — Quản lý học kỳ/học phần](33_academic_catalog_management.md). Giữ bốn role, schema đến 012 và quyền học thuật hiện hành.
+
 > **Hiện hành 19/11/2026:** Word và ma trận Pxxx là yêu cầu hiện hành: password minimum 6 có chữ hoa/ký tự đặc biệt, file 50 MB, invitation 3 ngày; bầu/duyệt nhóm trước đề tài; admin rubric, giảng viên nhập điểm cá nhân. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.
 
 > **Cập nhật 14/11/2026:** Form nâng cấp đã được triển khai với các quyết định chủ dự án xác nhận; traceability bổ sung ở cuối tài liệu. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).

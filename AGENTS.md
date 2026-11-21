@@ -64,3 +64,7 @@ Các node_modules/, dist/, cache Vite, MCP mirror và artifact Playwright sinh k
 ## Hoàn thiện giao diện 21/11/2026
 
 Xem [bố cục, bộ lọc, biểu đồ và quản lý tài khoản](docs/32_ui_refinement_from_shopping_reference.md). Nhân sự là nhóm admin, không phải role mới; vẫn giữ ReactJS/Node.js, privacy của khảo sát và scope học thuật. Dùng FilterPanel/ChartPanel thay vì tạo bộ lọc/biểu đồ riêng không nhất quán.
+
+## Danh mục học vụ 21/11/2026
+
+Xem [quản lý học kỳ/học phần](docs/33_academic_catalog_management.md). Dùng catalog list/detail/editor riêng và FilterPanel cơ bản/nâng cao; lọc/tổng hợp trước paging. Giữ version, lịch sử soft delete, không xóa học kỳ đã dùng hoặc tái dùng mã học phần. Đổi thời gian cần giữ milestone/task trong phạm vi; không tự tính lại điểm đã lưu.

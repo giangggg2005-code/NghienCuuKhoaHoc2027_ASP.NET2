@@ -100,3 +100,7 @@ Chrome/Test DB: kiểm 5 vai trò, đổi các dạng biểu đồ được phé
 Luồng quản trị được thao tác thật trên Test: từ chối khoảng ngày đảo; lọc tài khoản học thuật có hai vai trò nhưng chỉ một hàng; đóng bộ lọc giữ chip; xác nhận rồi lưu/khôi phục quyền; mô phỏng một phiên sửa trước làm UI nhận 409, không ghi đè và tải lại đúng dữ liệu. Không thay quyền tài khoản Dev để kiểm tra giao diện. Các kiểm tra bảo vệ quản trị viên cuối cùng có ca unit; SQL integration kiểm khóa/thu hồi phiên và version. Đổi trạng thái lọc phản hồi sang tập dưới ngưỡng chặn toàn bộ điều khiển/bảng số liệu bị bảo vệ.
 
 Artifact ở output/playwright và dữ liệu/tài khoản Test không vào Git. Không suy ra việc đã deploy production, gửi Gmail thật hay kiểm thử mọi môi trường từ các kết quả trên.
+
+## Danh mục học vụ — 21/11/2026
+
+Đã tách danh sách, chi tiết và form học kỳ/học phần; bổ sung lọc cơ bản/nâng cao, paging, ngoại lệ thời gian/trùng/version/khóa/xóa. Hợp đồng và kiểm chứng hiện hành: [33 — Quản lý học kỳ/học phần](33_academic_catalog_management.md).

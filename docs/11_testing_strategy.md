@@ -1,5 +1,7 @@
 # 11. Chiến lược và bộ ca kiểm thử
 
+> **Cập nhật 21/11/2026 — danh mục học vụ:** Danh sách/form/chi tiết học kỳ và học phần, bộ lọc cơ bản/nâng cao, phân trang, ràng buộc thời gian/version/xóa và kiểm chứng tại [33 — Quản lý học kỳ/học phần](33_academic_catalog_management.md). Giữ bốn role, schema đến 012 và quyền học thuật hiện hành.
+
 > **Hiện hành 19/11/2026:** Thêm academics.test.js, cập nhật flows.test.js. Đã đạt 49 ca SQL/HTTP/Socket trên Test DB, gồm scope, quota đồng thời, report versions, contribution history, điểm private/public, video signaling và mail render/retry. Xem kết quả browser và kiểm tra cuối ở docs/30. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.
 
 > **Cập nhật 14/11/2026:** Đã chạy 8 test foundation, 31 test tích hợp/hồi quy và browser desktop/mobile cho phân hệ nâng cấp. Kết quả có phạm vi local, không thay UAT/kiểm tải production. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).

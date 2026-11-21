@@ -287,3 +287,7 @@ Kiểm chứng bản bố cục này: build/check đạt; frontend 8/8, backend 
 ## Hoàn thiện giao diện — 21/11/2026
 
 [IMPLEMENTED] Bộ lọc thu gọn, biểu đồ theo dữ liệu/phân quyền, quản lý tài khoản theo ba nhóm; Nhân sự là admin hiện có. Hợp đồng API, quyền riêng tư, ngoại lệ và bằng chứng thực thi: [32 — Hoàn thiện giao diện và tham khảo Shopping](32_ui_refinement_from_shopping_reference.md).
+
+## Danh mục học vụ — 21/11/2026
+
+Đã tách danh sách, chi tiết và form học kỳ/học phần; bổ sung lọc cơ bản/nâng cao, paging, ngoại lệ thời gian/trùng/version/khóa/xóa. Hợp đồng và kiểm chứng hiện hành: [33 — Quản lý học kỳ/học phần](33_academic_catalog_management.md).

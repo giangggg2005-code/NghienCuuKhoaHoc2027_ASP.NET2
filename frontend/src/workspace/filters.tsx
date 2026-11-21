@@ -5,10 +5,14 @@ import { filterError, quickPeriod, type FilterValues } from "./filter-utils";
 export interface FilterField {
   key: string;
   label: string;
-  type?: "search" | "select" | "date" | "datetime-local";
+  type?: "search" | "select" | "date" | "datetime-local" | "number";
   options?: { value: string; label: string }[];
   defaultValue?: string;
   maxLength?: number;
+  advanced?: boolean;
+  min?: number;
+  max?: number;
+  step?: number;
 }
 export function FilterPanel({
   label = "Tìm kiếm & bộ lọc",
@@ -17,6 +21,7 @@ export function FilterPanel({
   onApply,
   resultCount,
   dates = false,
+  validate,
 }: {
   label?: string;
   fields: FilterField[];
@@ -24,11 +29,13 @@ export function FilterPanel({
   onApply: (v: FilterValues) => void;
   resultCount?: number;
   dates?: boolean;
+  validate?: (v: FilterValues) => string;
 }) {
   const defaults = Object.fromEntries(
     fields.map((f) => [f.key, f.defaultValue ?? ""]),
   );
   const [open, setOpen] = useState(false),
+    [advanced, setAdvanced] = useState(false),
     [draft, setDraft] = useState<FilterValues>({ ...defaults, ...value }),
     [error, setError] = useState("");
   const id = useId(),
@@ -38,10 +45,14 @@ export function FilterPanel({
     setError("");
   }, [signature]);
   const active = fields.filter(
-    (f) => value[f.key] && value[f.key] !== f.defaultValue,
-  );
+      (f) => value[f.key] && value[f.key] !== f.defaultValue,
+    ),
+    basic = fields.filter((f) => !f.advanced),
+    extra = fields.filter((f) => f.advanced);
+  const advancedCount = active.filter((f) => f.advanced).length,
+    dateAdvanced = fields.some((f) => f.key === "from" && f.advanced);
   const apply = (next: FilterValues) => {
-    const e = filterError(next);
+    const e = filterError(next) || validate?.(next) || "";
     if (e) {
       setError(e);
       return;
@@ -49,6 +60,58 @@ export function FilterPanel({
     setError("");
     onApply(Object.fromEntries(Object.entries(next).filter(([, v]) => v)));
   };
+  const renderFields = (list: FilterField[]) => (
+    <div className="filter-panel__grid">
+      {list.map((f) => (
+        <Field label={f.label} key={f.key}>
+          {f.type === "select" ? (
+            <select
+              aria-label={f.label}
+              data-filter="true"
+              value={draft[f.key] ?? ""}
+              onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}
+            >
+              {f.options?.map((o) => (
+                <option value={o.value} key={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              aria-label={f.label}
+              type={f.type ?? "search"}
+              maxLength={f.type === "number" ? undefined : (f.maxLength ?? 160)}
+              min={f.min}
+              max={f.max}
+              step={f.step}
+              value={draft[f.key] ?? ""}
+              onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}
+            />
+          )}
+        </Field>
+      ))}
+    </div>
+  );
+  const quick = (
+    <div className="filter-quick">
+      <span className="pd-small pd-muted">Khoảng thời gian</span>
+      {[
+        { id: "today", name: "Hôm nay" },
+        { id: "week", name: "Tuần này" },
+        { id: "month", name: "Tháng này" },
+      ].map((x) => (
+        <Button
+          key={x.id}
+          size="sm"
+          variant="ghost"
+          onClick={() => setDraft({ ...draft, ...quickPeriod(x.id) })}
+        >
+          {x.name}
+        </Button>
+      ))}
+    </div>
+  );
   return (
     <section className="filter-panel" aria-label={label}>
       <div className="filter-panel__toolbar">
@@ -115,57 +178,33 @@ export function FilterPanel({
             apply(draft);
           }}
         >
-          {dates && (
-            <div className="filter-quick">
-              <span className="pd-small pd-muted">Khoảng thời gian</span>
-              {[
-                { id: "today", name: "Hôm nay" },
-                { id: "week", name: "Tuần này" },
-                { id: "month", name: "Tháng này" },
-              ].map((x) => (
+          {dates && !dateAdvanced && quick}
+          {renderFields(basic)}
+          {extra.length > 0 && (
+            <>
+              <div>
                 <Button
-                  key={x.id}
-                  size="sm"
                   variant="ghost"
-                  onClick={() => setDraft({ ...draft, ...quickPeriod(x.id) })}
+                  size="sm"
+                  icon="sliders"
+                  aria-expanded={advanced}
+                  aria-controls={id + "-advanced"}
+                  onClick={() => setAdvanced(!advanced)}
                 >
-                  {x.name}
+                  {advanced ? "Ẩn lọc nâng cao" : "Lọc nâng cao"}
+                  {advancedCount > 0 && (
+                    <span className="filter-count">{advancedCount}</span>
+                  )}
                 </Button>
-              ))}
-            </div>
+              </div>
+              {advanced && (
+                <div id={id + "-advanced"} className="filter-panel__advanced">
+                  {dates && dateAdvanced && quick}
+                  {renderFields(extra)}
+                </div>
+              )}
+            </>
           )}
-          <div className="filter-panel__grid">
-            {fields.map((f) => (
-              <Field label={f.label} key={f.key}>
-                {f.type === "select" ? (
-                  <select
-                    aria-label={f.label}
-                    data-filter="true"
-                    value={draft[f.key] ?? ""}
-                    onChange={(e) =>
-                      setDraft({ ...draft, [f.key]: e.target.value })
-                    }
-                  >
-                    {f.options?.map((o) => (
-                      <option value={o.value} key={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    aria-label={f.label}
-                    type={f.type ?? "search"}
-                    maxLength={f.maxLength ?? 160}
-                    value={draft[f.key] ?? ""}
-                    onChange={(e) =>
-                      setDraft({ ...draft, [f.key]: e.target.value })
-                    }
-                  />
-                )}
-              </Field>
-            ))}
-          </div>
           {error && (
             <Banner tone="danger" title="Chưa áp dụng bộ lọc">
               {error}

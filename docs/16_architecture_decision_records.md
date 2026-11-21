@@ -188,3 +188,7 @@ Socket.IO, SQL LIKE search (Full-Text chưa cài), worker deadline trong process
 ## ADR-020 — Bộ lọc và biểu đồ dùng chung, nhóm quản lý tài khoản
 
 Ngày 21/11/2026; accepted theo yêu cầu chủ dự án. Dùng FilterPanel/ChartPanel trong React UI kit, API Node.js lọc trước phân trang; giữ schema đến 012, bốn role hiện có. Nhân sự là nhóm tài khoản admin, Giảng viên & Chuyên gia hợp chung theo người. Không nhập stack/nghiệp vụ cửa hàng từ ZIP; biểu đồ không mở rộng quyền dữ liệu. [Chi tiết](32_ui_refinement_from_shopping_reference.md).
+
+## ADR-021 — Danh mục học vụ theo bố cục quản lý sản phẩm
+
+Ngày 21/11/2026; accepted theo yêu cầu chủ dự án. React tách danh sách/chi tiết/form; FilterPanel thêm điều kiện nâng cao và số lượng. Node lọc và tổng hợp trước paging, mutation có khóa transaction + version, giữ lịch sử khi xóa học phần và chặn xóa học kỳ đã dùng. GET không phân trang cho ô chọn vẫn tương thích. Không đổi schema, role hoặc điểm đã lưu. [33 — Quản lý học kỳ/học phần](33_academic_catalog_management.md).

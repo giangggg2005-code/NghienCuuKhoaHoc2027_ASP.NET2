@@ -123,7 +123,9 @@ export function ActionForm({
   confirm,
   disabled = false,
   onDone,
+  validate,
 }: {
+  validate?: (form: HTMLFormElement) => string;
   onSubmit: (form: HTMLFormElement) => Promise<unknown>;
   children: ReactNode;
   submit?: string;
@@ -148,6 +150,20 @@ export function ActionForm({
   async function handle(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
+    if (validate) {
+      try {
+        const message = validate(form);
+        if (message) {
+          setError(message);
+          setOk(false);
+          return;
+        }
+      } catch (e) {
+        setError((e as Error).message);
+        setOk(false);
+        return;
+      }
+    }
     if (confirm) {
       pendingForm.current = form;
       setConfirming(true);

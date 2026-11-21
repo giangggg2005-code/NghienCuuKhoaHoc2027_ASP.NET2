@@ -47,6 +47,7 @@ Phụ thuộc runtime: react ≥ 18, react-dom, react-router-dom. Không cần t
   layout: `## Bố cục
 - Mọi trang trong \`AppShell\` (qua \`StudentShell\`/\`LecturerShell\`/\`AdminShell\`): thanh bên (học phần, menu theo vai trò, người dùng) + thanh trên (tìm kiếm hoặc breadcrumb, "Dữ liệu demo", thông báo) + nội dung tối đa 1260px.
 - Workspace thật: menu chia nhóm chức năng theo role, nút thu gọn/mở rộng trên desktop và drawer trên mobile. Tìm kiếm/bộ lọc/công cụ phụ mở bằng nút có aria-expanded; phần lọc chính của danh sách nhiệm vụ vẫn luôn thấy.
+- Danh mục học kỳ/học phần: danh sách + KPI + bảng phân trang; FilterPanel đóng mặc định, cơ bản/nâng cao và chip điều kiện; thêm/sửa ở route riêng, chi tiết chia Card thông tin/ghi danh/lịch sử/vòng đời. Form không mặc định trọng số học thuật.
 - Tin nhắn: danh sách nhóm bên trái, hội thoại giữa, bảng tìm kiếm/thông tin mở khi cần; mobile xem từng khung, composer luôn nằm trong vùng hội thoại.
 - Hồ sơ cá nhân: khung ảnh/tóm tắt, các phần thông tin cơ bản, học tập/công tác, liên hệ/giới thiệu. Chỉ sửa người đang đăng nhập; email và role chỉ đọc; ảnh private đã Clean.
 - Dashboard: Hero hoặc PageHeader → hàng 4 KpiCard (\`pd-grid\`, --pd-min 220px) → 2 biểu đồ (--pd-min 440px) → hàng danh sách/hành động (--pd-min 340–360px).

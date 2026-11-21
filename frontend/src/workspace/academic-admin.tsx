@@ -1,3 +1,8 @@
+import { SemesterCatalog, CourseCatalog } from "./academic-catalog";
+import { SemesterEditor, CourseEditor } from "./academic-catalog-editor";
+import { SemesterDetails, CourseDetails } from "./academic-catalog-details";
+import { Routes, Route, useSearchParams } from "react-router-dom";
+import "../styles/academic-catalog.css";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../adapters/platform";
@@ -9,16 +14,23 @@ import {
   Load,
   Empty,
   text,
-  checked,
-  dateIso,
-  localDate,
   useData,
-  when,
 } from "./shared";
 import { Input, Area } from "./academic-fields";
-import type { AcademicCourse, Semester, Rubric } from "./academic-types";
-export function AcademicAdministration() {
-  const [tab, setTab] = useState("semesters");
+import type { AcademicCourse, Rubric } from "./academic-types";
+function AcademicAdminHome() {
+  const [params, setParams] = useSearchParams();
+  const tab = [
+    "semesters",
+    "courses",
+    "enrollments",
+    "rubrics",
+    "appeals",
+    "email",
+  ].includes(params.get("tab") ?? "")
+    ? params.get("tab")!
+    : "semesters";
+  const setTab = (value: string) => setParams({ tab: value });
   return (
     <>
       <PageHeader
@@ -41,6 +53,7 @@ export function AcademicAdministration() {
         ].map(([v, l]) => (
           <Button
             key={v}
+            aria-pressed={tab === v}
             variant={tab === v ? "primary" : "secondary"}
             onClick={() => setTab(v)}
           >
@@ -49,9 +62,9 @@ export function AcademicAdministration() {
         ))}
       </nav>
       {tab === "semesters" ? (
-        <Semesters />
+        <SemesterCatalog />
       ) : tab === "courses" ? (
-        <Courses />
+        <CourseCatalog />
       ) : tab === "enrollments" ? (
         <Enrollment />
       ) : tab === "rubrics" ? (
@@ -61,294 +74,6 @@ export function AcademicAdministration() {
       ) : (
         <MailStatus />
       )}
-    </>
-  );
-}
-function Semesters() {
-  const state = useData<{ items: Semester[] }>("/academic/admin/semesters"),
-    [editing, setEditing] = useState<Semester | null>(null);
-  return (
-    <>
-      <Card title={editing ? "Sửa học kỳ" : "Tạo học kỳ"}>
-        <ActionForm
-          key={editing?.id + ":" + editing?.version}
-          submit={editing ? "Lưu học kỳ" : "Tạo học kỳ"}
-          onSubmit={(f) =>
-            api(
-              "/academic/admin/semesters" + (editing ? "/" + editing.id : ""),
-              editing ? "PATCH" : "POST",
-              {
-                name: text(f, "name"),
-                schoolYear: text(f, "schoolYear"),
-                startsAt: dateIso(text(f, "startsAt")),
-                endsAt: dateIso(text(f, "endsAt")),
-                ...(editing ? { version: editing.version } : {}),
-              },
-            )
-          }
-          onDone={() => {
-            state.reload();
-            setEditing(null);
-          }}
-        >
-          <div className="live-grid">
-            <Input name="name" label="Tên học kỳ" initial={editing?.name} />
-            <Input
-              name="schoolYear"
-              label="Năm học"
-              initial={editing?.schoolYear}
-            />
-            <Input
-              name="startsAt"
-              label="Bắt đầu học kỳ"
-              type="datetime-local"
-              initial={localDate(editing?.startsAt)}
-            />
-            <Input
-              name="endsAt"
-              label="Kết thúc học kỳ"
-              type="datetime-local"
-              initial={localDate(editing?.endsAt)}
-            />
-          </div>
-        </ActionForm>
-        {editing && (
-          <Button variant="ghost" onClick={() => setEditing(null)}>
-            Hủy sửa học kỳ
-          </Button>
-        )}
-      </Card>
-      <Load state={state}>
-        {(d) => (
-          <Card title="Các học kỳ">
-            {d.items.length ? (
-              <ul className="live-list">
-                {d.items.map((x) => (
-                  <li key={x.id}>
-                    <strong>
-                      {x.name} · {x.schoolYear}
-                    </strong>
-                    <p>
-                      {when(x.startsAt)} — {when(x.endsAt)}
-                    </p>
-                    <div className="live-row">
-                      <Button variant="secondary" onClick={() => setEditing(x)}>
-                        Sửa học kỳ
-                      </Button>
-                      <Command
-                        label="Xóa học kỳ"
-                        confirm="Xóa học kỳ chưa có học phần?"
-                        run={() =>
-                          api("/academic/admin/semesters/" + x.id, "DELETE")
-                        }
-                        onDone={state.reload}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <Empty>Chưa có học kỳ.</Empty>
-            )}
-          </Card>
-        )}
-      </Load>
-    </>
-  );
-}
-function Courses() {
-  const state = useData<{ items: AcademicCourse[] }>("/academic/admin/courses"),
-    semesters = useData<{ items: Semester[] }>("/academic/admin/semesters"),
-    [editing, setEditing] = useState<AcademicCourse | null>(null),
-    [deleting, setDeleting] = useState("");
-  return (
-    <>
-      <Card title={editing ? "Sửa học phần" : "Tạo học phần"}>
-        <ActionForm
-          key={editing?.id + ":" + editing?.version}
-          submit={editing ? "Lưu học phần" : "Tạo học phần"}
-          onSubmit={(f) =>
-            api(
-              "/academic/admin/courses" + (editing ? "/" + editing.id : ""),
-              editing ? "PATCH" : "POST",
-              {
-                code: text(f, "code"),
-                name: text(f, "name"),
-                semesterId: text(f, "semesterId"),
-                startsAt: dateIso(text(f, "startsAt")),
-                endsAt: dateIso(text(f, "endsAt")),
-                processWeight: text(f, "processWeight"),
-                finalWeight: text(f, "finalWeight"),
-                selectionOpensAt: dateIso(text(f, "selectionOpensAt")),
-                selectionClosesAt: dateIso(text(f, "selectionClosesAt")),
-                finalDueAt: dateIso(text(f, "finalDueAt")),
-                allowLate: checked(f, "allowLate"),
-                peerGrades: checked(f, "peerGrades"),
-                active: checked(f, "active"),
-                ...(editing ? { version: editing.version } : {}),
-              },
-            )
-          }
-          onDone={() => {
-            state.reload();
-            setEditing(null);
-          }}
-        >
-          <div className="live-grid">
-            <Input name="code" label="Mã học phần" initial={editing?.code} />
-            <Input name="name" label="Tên học phần" initial={editing?.name} />
-            <Field label="Học kỳ của học phần">
-              <select
-                aria-label="Học kỳ của học phần"
-                name="semesterId"
-                required
-                defaultValue={editing?.semester_id ?? ""}
-              >
-                <option value="">Chọn học kỳ</option>
-                {semesters.data?.items.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.name} · {x.schoolYear}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Input
-              name="startsAt"
-              label="Bắt đầu học phần"
-              type="datetime-local"
-              initial={localDate(editing?.starts_at)}
-            />
-            <Input
-              name="endsAt"
-              label="Kết thúc học phần"
-              type="datetime-local"
-              initial={localDate(editing?.ends_at)}
-            />
-            <Input
-              name="selectionOpensAt"
-              label="Mở chọn đề tài"
-              type="datetime-local"
-              initial={localDate(editing?.selection_opens_at)}
-            />
-            <Input
-              name="selectionClosesAt"
-              label="Đóng chọn đề tài"
-              type="datetime-local"
-              initial={localDate(editing?.selection_closes_at)}
-            />
-            <Input
-              name="finalDueAt"
-              label="Hạn báo cáo cuối kỳ và bảng đóng góp"
-              type="datetime-local"
-              initial={localDate(editing?.final_due_at)}
-            />
-            <Input
-              name="processWeight"
-              label="Tỷ trọng điểm quá trình"
-              type="number"
-              step="0.000000001"
-              min={0}
-              max={1}
-              initial={editing?.process_weight}
-            />
-            <Input
-              name="finalWeight"
-              label="Tỷ trọng điểm cuối kỳ"
-              type="number"
-              step="0.000000001"
-              min={0}
-              max={1}
-              initial={editing?.final_weight}
-            />
-          </div>
-          <div className="live-checks">
-            <label>
-              <input
-                name="allowLate"
-                type="checkbox"
-                defaultChecked={editing?.allow_late}
-              />{" "}
-              Cho phép nộp báo cáo trễ
-            </label>
-            <label>
-              <input
-                name="peerGrades"
-                type="checkbox"
-                defaultChecked={editing?.peer_grades}
-              />{" "}
-              Cho thành viên xem điểm đã công bố của nhau
-            </label>
-            <label>
-              <input
-                name="active"
-                type="checkbox"
-                defaultChecked={editing?.active ?? true}
-              />{" "}
-              Học phần đang mở
-            </label>
-          </div>
-        </ActionForm>
-        {editing && (
-          <Button variant="ghost" onClick={() => setEditing(null)}>
-            Hủy sửa học phần
-          </Button>
-        )}
-      </Card>
-      <Load state={state}>
-        {(d) => (
-          <Card title="Danh sách học phần">
-            {d.items.length ? (
-              <ul className="live-list">
-                {d.items.map((x) => (
-                  <li key={x.id}>
-                    <h3>
-                      {x.code} · {x.name}
-                    </h3>
-                    <p>
-                      {x.semesterName || "Cần cấu hình học kỳ"} ·{" "}
-                      {x.active ? "Đang mở" : "Đã khóa"}
-                    </p>
-                    <div className="live-row">
-                      <Button variant="secondary" onClick={() => setEditing(x)}>
-                        Sửa / khóa học phần
-                      </Button>
-                      <Button
-                        variant="danger"
-                        onClick={() => setDeleting(x.id)}
-                      >
-                        Chuẩn bị xóa học phần
-                      </Button>
-                    </div>
-                    {deleting === x.id && (
-                      <ActionForm
-                        submit="Xóa học phần đã chọn"
-                        confirm="Xóa học phần và gửi thông báo cho tài khoản đã ghi danh?"
-                        onSubmit={(f) =>
-                          api("/academic/admin/courses/" + x.id, "DELETE", {
-                            reason: text(f, "reason"),
-                          })
-                        }
-                        onDone={() => {
-                          setDeleting("");
-                          state.reload();
-                        }}
-                      >
-                        <Area
-                          name="reason"
-                          label="Lý do xóa học phần"
-                          required
-                        />
-                      </ActionForm>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <Empty>Chưa có học phần.</Empty>
-            )}
-          </Card>
-        )}
-      </Load>
     </>
   );
 }
@@ -672,5 +397,23 @@ function MailStatus() {
         </Card>
       )}
     </Load>
+  );
+}
+
+export function AcademicAdministration() {
+  return (
+    <Routes>
+      <Route index element={<AcademicAdminHome />} />
+      <Route path="hoc-ky/moi" element={<SemesterEditor />} />
+      <Route path="hoc-ky/:id/sua" element={<SemesterEditor />} />
+      <Route path="hoc-ky/:id" element={<SemesterDetails />} />
+      <Route path="hoc-phan/moi" element={<CourseEditor />} />
+      <Route path="hoc-phan/:id/sua" element={<CourseEditor />} />
+      <Route path="hoc-phan/:id" element={<CourseDetails />} />
+      <Route
+        path="*"
+        element={<Empty>Không tìm thấy trang quản trị học vụ.</Empty>}
+      />
+    </Routes>
   );
 }

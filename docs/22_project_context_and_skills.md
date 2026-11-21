@@ -1,5 +1,7 @@
 # 22 — Bối cảnh dự án và cách chọn skill
 
+> **Cập nhật 21/11/2026 — danh mục học vụ:** Danh sách/form/chi tiết học kỳ và học phần, bộ lọc cơ bản/nâng cao, phân trang, ràng buộc thời gian/version/xóa và kiểm chứng tại [33 — Quản lý học kỳ/học phần](33_academic_catalog_management.md). Giữ bốn role, schema đến 012 và quyền học thuật hiện hành.
+
 > **Hiện hành 19/11/2026:** Đọc docs/30–31 làm baseline. Giữ React/Node, SQL Dev/Test, local auth, anonymous aggregate-only, nhóm Project Design. MCP đã đồng bộ quy tắc Word; Playwright kiểm UI/media thật. Trạng thái 05–14/11 dưới đây là lịch sử. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.
 
 > **Cập nhật 14/11/2026:** Nguồn trạng thái mới nhất là docs/28. Các quyết định SQL Server dev/test, local auth, admin cấp expert, anonymous aggregate-only và nhóm Project Design đã được chủ dự án xác nhận. Giữ skill Playwright/MCP cho UI thật, kiểm DB/ACL cho backend. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).

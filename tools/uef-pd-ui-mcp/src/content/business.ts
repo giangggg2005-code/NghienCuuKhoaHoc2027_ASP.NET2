@@ -160,6 +160,8 @@ export const BUSINESS_RULES: Record<RuleArea, AreaRules> = {
       "Quản lý tài khoản chia Sinh viên, Giảng viên & Chuyên gia, Nhân sự (admin hiện có); không thêm role staff. Đa vai trò có thể ở nhiều nhóm quản lý; nhóm học thuật không đếm trùng người. Lưu quyền kèm version, giữ admin hoạt động cuối cùng.",
       "Instructor = lecturer role + enrollment cùng học phần. Expert = role + assigned request.",
       "Admin không tự có quyền đọc chat, anonymous raw, góp ý riêng hay chấm điểm.",
+      "Danh mục học vụ chỉ admin: học kỳ chứa học phần và các mốc hợp lệ; tỷ trọng decimal9 tổng 1. Đổi thời gian không loại mốc/nhiệm vụ hiện có; UI gửi version và yêu cầu tải lại khi 409.",
+      "Không xóa học kỳ từng có học phần. Học phần chỉ xóa trước khi bắt đầu, có lý do/audit/thông báo, giữ mã và lịch sử; khóa/mở là thao tác riêng. Bộ lọc danh mục xử lý trên server trước paging.",
       "Khóa tài khoản thu hồi HTTP/session/realtime; mỗi command kiểm role + scope + state + version.",
     ],
     sources: ["src/workspace/session.ts", "src/workspace/Workspace.tsx"],

@@ -102,7 +102,8 @@ export function ReasonField({
   error,
   placeholder,
   hint,
-  rows = 3
+  rows = 3,
+  maxLength
 }: {
   label: string;
   value: string;
@@ -111,6 +112,7 @@ export function ReasonField({
   placeholder?: string;
   hint?: string;
   rows?: number;
+  maxLength?: number;
 }) {
   const id = useId();
   const msgId = `${id}-msg`;
@@ -123,6 +125,7 @@ export function ReasonField({
         id={id}
         className="pd-textarea"
         rows={rows}
+        maxLength={maxLength}
         value={value}
         placeholder={placeholder}
         aria-invalid={error ? true : undefined}

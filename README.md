@@ -1,5 +1,7 @@
 # Project Design UEF
 
+**Cập nhật danh mục học vụ 21/11/2026:** đã tách danh sách, chi tiết và form học kỳ/học phần, bổ sung bộ lọc cơ bản/nâng cao và kiểm tra ngoại lệ. [Hướng dẫn và kiểm chứng](docs/33_academic_catalog_management.md).
+
 **Cập nhật 21/11/2026:** đã hoàn thiện bố cục theo từng phần, bộ lọc thu gọn, biểu đồ theo vai trò và ba nhóm quản lý tài khoản. [Thiết kế và kiểm chứng](docs/32_ui_refinement_from_shopping_reference.md).
 
 **Cập nhật 19/11/2026:** đã triển khai học kỳ/học phần, ghi danh, bầu/duyệt nhóm, đề tài, milestone/task, báo cáo phiên bản, đóng góp, rubric/điểm, chuyên gia và video ghi hình theo Word. Xem [triển khai và kiểm chứng](docs/30_role_workflows_implementation.md) và [nguồn yêu cầu](docs/31_user_functional_requirements_source.md). Luồng thật ở /lam-viec; gallery cũ vẫn là demo. Gmail thật chờ SMTP credentials trong .env.
