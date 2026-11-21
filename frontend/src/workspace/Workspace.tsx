@@ -36,22 +36,13 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import {
-  api,
-  fileUrl,
-  resetCsrf,
-  type LiveUser,
-  type Page,
-  type Task,
-} from "../adapters/platform";
+import { api, fileUrl, resetCsrf, type LiveUser } from "../adapters/platform";
 import {
   AppShell,
   Banner,
   Button,
   Card,
   PageHeader,
-  Chip,
-  KpiCard,
   LinkButton,
   type NavItem,
 } from "../ui";
@@ -60,10 +51,9 @@ import {
   Command,
   Empty,
   Field,
-  Load,
   text,
   useData,
-  when,
+  ToolsPanel,
 } from "./shared";
 import { Surveys, SurveyEditor, SurveyDetail } from "./surveys";
 import { Groups, GroupWorkspace } from "./groups";
@@ -74,6 +64,8 @@ import {
   Requests,
   RequestDetail,
 } from "./experts";
+import { WorkCenter } from "./work-center";
+import "../styles/work-center.css";
 import { TaskDetail, MyTasks } from "./tasks";
 import { PollDetail } from "./polls";
 import { Administration } from "./admin";
@@ -306,6 +298,7 @@ export function Workspace() {
             : "")
         }
         wide={location.pathname.startsWith("/lam-viec/tin-nhan")}
+        horizontalNavigation
         searchPlaceholder="Tìm chức năng trong menu"
         crumbs={[
           { label: nav.find((n) => n.href === active)?.section ?? "Làm việc" },
@@ -541,14 +534,6 @@ function Auth({ onLogin, error }: { onLogin: () => void; error: string }) {
 function Overview() {
   const user = useLiveUser(),
     student = user.roles.includes("student");
-  const surveys = useData<{
-    surveys: number;
-    active: number;
-    responses: number;
-  }>(student ? "/surveys/overview" : null);
-  const tasks = useData<Page<Task> & { summary: Record<string, number> }>(
-    student ? "/my-tasks?pageSize=5" : null,
-  );
   const primary = student
     ? {
         to: "/lam-viec/tin-nhan",
@@ -571,15 +556,11 @@ function Overview() {
   return (
     <>
       <PageHeader
-        title={"Chào " + user.name}
+        title={"Xin chào " + user.name}
         subtitle={
           student
-            ? "Công việc, tiến độ và trao đổi trong các dự án của bạn."
-            : user.roles.includes("lecturer")
-              ? "Theo dõi nhóm, phản hồi báo cáo và quản lý kết quả học phần."
-              : user.roles.includes("expert")
-                ? "Tiếp nhận và phản hồi các yêu cầu góp ý chuyên môn."
-                : "Theo dõi học vụ, tài khoản và các yêu cầu cần xử lý."
+            ? "Theo dõi công việc và chuẩn bị các bước thực hiện cho dự án."
+            : "Không gian làm việc theo vai trò của bạn."
         }
         actions={
           <LinkButton to={primary.to} icon={primary.icon}>
@@ -587,107 +568,15 @@ function Overview() {
           </LinkButton>
         }
       />
-      <div className="module-scope" aria-label="Vai trò của tài khoản">
-        <strong>Không gian của bạn</strong>
-        {user.roles.map((role) => (
-          <Chip key={role} tone="info">
-            {roleLabel[role]}
-          </Chip>
-        ))}
-      </div>
-      {student && (
-        <Load state={tasks}>
-          {(d) => (
-            <div className="live-grid">
-              <KpiCard
-                label="Nhiệm vụ của tôi"
-                value={d.summary.total}
-                icon="checkSquare"
-                to="/lam-viec/nhiem-vu"
-              />
-              <KpiCard
-                label="Đang thực hiện"
-                value={d.summary.inProgress}
-                icon="kanban"
-              />
-              <KpiCard label="Quá hạn" value={d.summary.overdue} icon="clock" />
-              <KpiCard
-                label="Đã hoàn thành"
-                value={d.summary.completed}
-                icon="check"
-              />
-            </div>
-          )}
-        </Load>
-      )}
-      <AcademicDashboard />
-      {student && (
-        <div className="live-grid overview-panels">
-          <Card
-            title="Hạn chót cần theo dõi"
-            action={<Link to="/lam-viec/nhiem-vu">Mở lịch nhiệm vụ</Link>}
-          >
-            <Load state={tasks}>
-              {(d) =>
-                d.items.length ? (
-                  <ul className="live-list">
-                    {d.items.map((t) => (
-                      <li key={t.id}>
-                        <h3>
-                          <Link to={"/lam-viec/nhiem-vu/" + t.id}>
-                            {t.title}
-                          </Link>
-                        </h3>
-                        <small>Hạn {when(t.dueAt)}</small>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <Empty>Bạn chưa được giao nhiệm vụ.</Empty>
-                )
-              }
-            </Load>
-          </Card>
-          <Card title="Khảo sát & góp ý">
-            <Load state={surveys}>
-              {(d) => (
-                <dl className="workspace-stat-list">
-                  <div>
-                    <dt>Khảo sát của tôi</dt>
-                    <dd>{d.surveys}</dd>
-                  </div>
-                  <div>
-                    <dt>Đang thu thập</dt>
-                    <dd>{d.active}</dd>
-                  </div>
-                  <div>
-                    <dt>Phản hồi đã nhận</dt>
-                    <dd>{d.responses}</dd>
-                  </div>
-                </dl>
-              )}
-            </Load>
-            <div className="workspace-quick-links">
-              <LinkButton
-                to="/lam-viec/khao-sat"
-                variant="secondary"
-                icon="survey"
-              >
-                Quản lý khảo sát
-              </LinkButton>
-              <LinkButton
-                to="/lam-viec/yeu-cau"
-                variant="secondary"
-                icon="inbox"
-              >
-                Yêu cầu chuyên gia
-              </LinkButton>
-              <LinkButton to="/lam-viec/nhom" variant="ghost" icon="users">
-                Nhóm dự án của tôi
-              </LinkButton>
-            </div>
-          </Card>
-        </div>
+      {student ? (
+        <>
+          <WorkCenter />
+          <ToolsPanel label="Theo dõi học phần, báo cáo và khảo sát">
+            <AcademicDashboard />
+          </ToolsPanel>
+        </>
+      ) : (
+        <AcademicDashboard />
       )}
     </>
   );

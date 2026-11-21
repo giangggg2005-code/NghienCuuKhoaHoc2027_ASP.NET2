@@ -191,7 +191,7 @@
 .pd-shell--workspace.workspace-messaging .pd-content {
   max-width: none;
   padding: 14px 18px 18px;
-  height: calc(100dvh - 72px);
+  height: calc(100dvh - var(--pd-topbar-height, 72px));
   box-sizing: border-box;
   overflow: hidden;
 }

@@ -41,6 +41,7 @@ export interface Crumb {
 }
 
 export interface AppShellProps {
+  horizontalNavigation?: boolean;
   nav: NavItem[];
   activeHref: string;
   user: ShellUser;
@@ -73,6 +74,7 @@ function normalizeSearch(text: string): string {
 /** Khung theo blueprint: thanh bên, thanh trên và nội dung; điều hướng chỉ dùng menu đã được cấp. */
 export function AppShell({
   nav,
+  horizontalNavigation = false,
   activeHref,
   user,
   course,
@@ -93,6 +95,25 @@ export function AppShell({
   const contentId = useId();
   const searchId = useId();
   const rolesId = useId();
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!horizontalNavigation) return;
+    const header = headerRef.current,
+      shell = header?.closest<HTMLElement>(".pd-shell");
+    if (!header || !shell) return;
+    const update = () =>
+      shell.style.setProperty(
+        "--pd-topbar-height",
+        header.getBoundingClientRect().height + "px",
+      );
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    update();
+    return () => {
+      observer.disconnect();
+      shell.style.removeProperty("--pd-topbar-height");
+    };
+  }, [horizontalNavigation]);
   const sidebarRef = useRef<HTMLElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -440,7 +461,12 @@ export function AppShell({
       </aside>
 
       <div className="pd-main">
-        <header className="pd-topbar">
+        <header
+          ref={headerRef}
+          className={
+            "pd-topbar" + (horizontalNavigation ? " pd-topbar--horizontal" : "")
+          }
+        >
           <button
             type="button"
             ref={menuButtonRef}
@@ -477,6 +503,16 @@ export function AppShell({
               </ol>
             </nav>
           ) : null}
+          {horizontalNavigation && (
+            <Link
+              aria-label="Về tổng quan Project Design"
+              className="pd-topbar-brand"
+              to={nav[0]?.href || "/lam-viec"}
+            >
+              <Icon name="cap" />
+              <strong>Project Design</strong>
+            </Link>
+          )}
           {searchPlaceholder && (
             <>
               <button
@@ -584,6 +620,42 @@ export function AppShell({
                 <span className="pd-icon-btn__dot" aria-hidden="true" />
               )}
             </button>
+          )}
+          {horizontalNavigation && (
+            <>
+              <Link
+                className="pd-topbar-profile"
+                to={user.profileHref || nav[0].href}
+                aria-label={"Mở hồ sơ " + user.name}
+              >
+                <Avatar
+                  initials={user.initials}
+                  src={user.avatarUrl}
+                  size={32}
+                />
+              </Link>
+              <nav
+                className="pd-horizontal-nav"
+                aria-label="Menu ngang theo vai trò"
+              >
+                {nav
+                  .filter(
+                    (n) =>
+                      n.href !== "/lam-viec/tai-khoan" &&
+                      n.href !== "/lam-viec/thong-bao",
+                  )
+                  .map((n) => (
+                    <Link
+                      key={n.href}
+                      to={n.href}
+                      aria-current={activeHref === n.href ? "page" : undefined}
+                    >
+                      <Icon name={n.icon} size={16} />
+                      {n.label}
+                    </Link>
+                  ))}
+              </nav>
+            </>
           )}
         </header>
         <main

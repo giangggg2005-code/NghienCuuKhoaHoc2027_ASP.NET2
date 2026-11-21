@@ -1,0 +1,248 @@
+.work-center {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.work-center-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.work-center-toolbar h2 {
+  margin: 0 auto 0 0;
+  font-size: 19px;
+}
+.work-center-toolbar .pd-field {
+  margin: 0;
+  min-width: 160px;
+}
+.work-reminders {
+  border: 1px solid var(--pd-border);
+  background: var(--pd-primary-soft);
+  border-radius: 16px;
+  padding: 18px;
+}
+.work-reminders > .pd-row {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.work-reminders strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.work-reminder-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.work-reminder-grid > a {
+  display: flex;
+  gap: 12px;
+  background: var(--pd-surface);
+  border: 1px solid var(--pd-border);
+  padding: 16px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--pd-ink);
+  font-size: 12px;
+  transition: transform 0.16s;
+}
+.work-reminder-grid > a:hover {
+  transform: translateY(-2px);
+}
+.work-reminder-grid > a > svg {
+  color: var(--pd-primary);
+  flex-shrink: 0;
+}
+.work-reminder-grid > a strong {
+  font-size: 26px;
+  margin-top: 8px;
+}
+.work-dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.work-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.work-center .live-list small {
+  display: block;
+  color: var(--pd-ink-3);
+  font-size: 11px;
+  margin-block: 6px;
+}
+.work-center .live-list {
+  max-height: 350px;
+  overflow: auto;
+}
+.work-assistant {
+  border: 1px solid var(--pd-border);
+  border-radius: 16px;
+  background: var(--pd-primary-soft);
+  padding: 18px;
+  min-width: 0;
+}
+.work-assistant-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.work-assistant-head > svg {
+  color: var(--pd-primary);
+  width: 30px;
+  height: 30px;
+}
+.work-assistant h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.work-assistant-head p {
+  font-size: 12px;
+  color: var(--pd-ink-3);
+  margin-bottom: 0;
+}
+.work-ai-proposal {
+  background: var(--pd-primary-soft);
+  padding: 14px;
+  border-radius: 10px;
+  margin-block: 14px;
+}
+.work-ai-proposal p,
+.work-ai-proposal small {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.work-ai-actions {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.work-checklist {
+  padding: 0;
+  list-style: none;
+}
+.work-checklist > li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--pd-border);
+}
+.work-checklist .live-check {
+  align-items: flex-start;
+  font-size: 13px;
+}
+.work-step-done {
+  text-decoration: line-through;
+  color: var(--pd-ink-3);
+}
+.work-checklist summary {
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--pd-ink-3);
+  padding: 6px;
+}
+.pd-shell .pd-topbar--horizontal {
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 0;
+}
+.pd-topbar--horizontal > nav[aria-label="Vị trí"] {
+  display: none;
+}
+.pd-topbar-brand {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  white-space: nowrap;
+  color: var(--pd-ink);
+  text-decoration: none;
+  margin-right: auto;
+}
+.pd-horizontal-nav {
+  flex: 1 1 100% !important;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  gap: 4px;
+  overflow: auto;
+  border-top: 1px solid var(--pd-border);
+  padding: 7px 0;
+  scrollbar-width: thin;
+}
+.pd-horizontal-nav > a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  padding: 9px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 12px;
+  color: var(--pd-ink-2);
+}
+.pd-horizontal-nav > a[aria-current="page"] {
+  background: var(--pd-primary-soft);
+  color: var(--pd-primary);
+  font-weight: 700;
+}
+.pd-horizontal-nav > a:hover {
+  background: var(--pd-surface-2);
+}
+.pd-topbar-profile {
+  display: flex;
+  align-items: center;
+}
+.pd-topbar--horizontal .pd-topbar__spacer {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .work-reminder-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 750px) {
+  .work-dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .work-reminder-grid > a {
+    padding: 12px;
+  }
+  .work-reminders {
+    padding: 12px;
+  }
+  .pd-topbar-brand strong {
+    font-size: 12px;
+  }
+  .pd-topbar--horizontal {
+    padding-inline: 10px;
+  }
+  .pd-horizontal-nav > a {
+    padding: 8px;
+    font-size: 11px;
+  }
+  .work-center-toolbar .pd-field {
+    flex: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-reminder-grid > a {
+    transition: none;
+    transform: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .pd-topbar-brand strong {
+    display: none;
+  }
+}
+
+.work-checklist .live-check span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}

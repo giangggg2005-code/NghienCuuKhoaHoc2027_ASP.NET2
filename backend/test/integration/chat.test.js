@@ -839,3 +839,201 @@ test("notification queue can lease once on a pooled SERIALIZABLE connection", as
     }
   });
 });
+
+let centerTask, checklistItem;
+test("personal work center filters before limiting and never includes another student's tasks", async () => {
+  const end = (
+    await import("../../src/collaboration/task-queries.js")
+  ).endOfLocalDay(new Date(), "Asia/Ho_Chi_Minh");
+  centerTask = await ok(
+    leader,
+    "POST",
+    route("/tasks"),
+    {
+      commandId: randomUUID(),
+      title: "Thiết kế giao diện khảo sát",
+      description: "Thiết kế bố cục website",
+      dueAt: new Date((Date.now() + end.getTime()) / 2).toISOString(),
+      assigneeIds: [member.user.id],
+    },
+    201,
+  );
+  await ok(
+    leader,
+    "POST",
+    route("/tasks"),
+    {
+      commandId: randomUUID(),
+      title: "Việc quá hạn kiểm thử",
+      dueAt: date(-1),
+      assigneeIds: [member.user.id],
+    },
+    201,
+  );
+  const d = await ok(member, "GET", "/work-center?days=0");
+  assert.ok(d.deadlines.today >= 1);
+  assert.ok(d.deadlines.overdue >= 1);
+  assert.ok(d.buckets.today.some((t) => t.id === centerTask.id));
+  assert.ok(d.buckets.overdue.every((t) => t.overdue));
+  assert.equal(
+    (await ok(outsider, "GET", "/work-center?days=0")).tasks.length,
+    0,
+  );
+  assert.equal(
+    (await member.request("GET", "/work-center?days=999")).status,
+    422,
+  );
+  await ok(member, "PUT", "/tasks/" + centerTask.id + "/personal-pin", {
+    pinned: true,
+  });
+  await ok(member, "PUT", "/tasks/" + centerTask.id + "/personal-pin", {
+    pinned: true,
+  });
+  assert.equal(
+    (await ok(member, "GET", "/work-center?days=0")).pinned.filter(
+      (t) => t.id === centerTask.id,
+    ).length,
+    1,
+  );
+  assert.equal(
+    (await ok(outsider, "GET", "/work-center?days=0")).pinned.length,
+    0,
+  );
+});
+test("checklist suggestions require assignment and never write without confirmation", async () => {
+  for (const a of [leader, third, outsider, admin])
+    assert.equal(
+      (await a.request("GET", "/tasks/" + centerTask.id + "/checklist")).status,
+      404,
+    );
+  const proposal = await ok(
+    member,
+    "POST",
+    "/tasks/" + centerTask.id + "/checklist/suggest",
+    {},
+  );
+  assert.equal(proposal.provider, "local");
+  assert.equal(proposal.requiresReview, true);
+  assert.ok(proposal.items.length >= 4);
+  assert.equal(
+    (await ok(member, "GET", "/tasks/" + centerTask.id + "/checklist")).items
+      .length,
+    0,
+  );
+  const input = { clientId: randomUUID(), items: proposal.items },
+    responses = await Promise.all([
+      member.request("POST", "/tasks/" + centerTask.id + "/checklist", input),
+      member.request("POST", "/tasks/" + centerTask.id + "/checklist", input),
+    ]);
+  assert.ok(responses.every((r) => r.status === 201));
+  assert.deepEqual(responses[0].data.ids, responses[1].data.ids);
+  assert.equal(
+    (
+      await member.request("POST", "/tasks/" + centerTask.id + "/checklist", {
+        ...input,
+        items: ["Nội dung khác"],
+      })
+    ).status,
+    409,
+  );
+  const current = await ok(
+    member,
+    "GET",
+    "/tasks/" + centerTask.id + "/checklist",
+  );
+  assert.equal(current.items.length, proposal.items.length);
+  checklistItem = current.items[0];
+});
+test("co-assignees have separate checklists; checked steps do not update task progress or grades", async () => {
+  await db.exec(
+    "INSERT dbo.task_assignees(task_id,user_id) VALUES(@id,@userId)",
+    { id: centerTask.id, userId: third.user.id },
+  );
+  assert.equal(
+    (await ok(third, "GET", "/tasks/" + centerTask.id + "/checklist")).items
+      .length,
+    0,
+  );
+  const original = await ok(member, "GET", "/tasks/" + centerTask.id);
+  await ok(
+    member,
+    "PATCH",
+    "/tasks/" + centerTask.id + "/checklist/" + checklistItem.id,
+    {
+      version: checklistItem.version,
+      label: checklistItem.label,
+      checked: true,
+    },
+  );
+  assert.equal(
+    (
+      await member.request(
+        "PATCH",
+        "/tasks/" + centerTask.id + "/checklist/" + checklistItem.id,
+        { version: checklistItem.version, label: "stale", checked: false },
+      )
+    ).status,
+    409,
+  );
+  assert.equal(
+    (
+      await third.request(
+        "DELETE",
+        "/tasks/" + centerTask.id + "/checklist/" + checklistItem.id,
+        { version: 2 },
+      )
+    ).status,
+    404,
+  );
+  const current = await ok(member, "GET", "/tasks/" + centerTask.id);
+  assert.equal(current.version, original.version);
+  assert.deepEqual(
+    current.assignees.map((a) => a.progress),
+    original.assignees.map((a) => a.progress),
+  );
+});
+test("personal checklists are read-only after own submission and course closure", async () => {
+  await db.exec(
+    "UPDATE dbo.task_assignees SET submitted_at=SYSUTCDATETIME() WHERE task_id=@id AND user_id=@userId",
+    { id: centerTask.id, userId: member.user.id },
+  );
+  assert.equal(
+    (await ok(member, "GET", "/tasks/" + centerTask.id + "/checklist"))
+      .writable,
+    false,
+  );
+  assert.equal(
+    (
+      await member.request("POST", "/tasks/" + centerTask.id + "/checklist", {
+        clientId: randomUUID(),
+        items: ["Không thêm sau nộp"],
+      })
+    ).status,
+    409,
+  );
+  await db.exec(
+    "UPDATE dbo.task_assignees SET submitted_at=NULL WHERE task_id=@id AND user_id=@userId",
+    { id: centerTask.id, userId: member.user.id },
+  );
+  await db.exec("UPDATE dbo.courses SET active=0 WHERE id=@id", {
+    id: courseId,
+  });
+  assert.equal(
+    (await ok(member, "GET", "/tasks/" + centerTask.id + "/checklist"))
+      .writable,
+    false,
+  );
+  assert.equal(
+    (
+      await member.request(
+        "POST",
+        "/tasks/" + centerTask.id + "/checklist/suggest",
+        {},
+      )
+    ).status,
+    409,
+  );
+  await db.exec("UPDATE dbo.courses SET active=1 WHERE id=@id", {
+    id: courseId,
+  });
+});

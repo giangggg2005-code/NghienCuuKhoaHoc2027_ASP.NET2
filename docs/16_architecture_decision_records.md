@@ -212,3 +212,7 @@ Ngày 21/11/2026; accepted theo yêu cầu chủ dự án. React tách danh sác
 ## ADR-026 — Chat học phần và trợ lý phân loại bình chọn cục bộ
 
 **Accepted, 21/11/2026**, theo yêu cầu chủ dự án. Dùng nhóm Project Design hiện có, ReactJS/Node.js/SQL Server; thêm General để không suy mọi quyết định thành giao việc. Naive Bayes chạy cục bộ, từ/cặp từ từ 76 câu cố định, có điểm/ngưỡng từ chối và người duyệt. Không gọi dịch vụ AI hoặc gửi lịch sử chat ra ngoài; không đưa AI vào chấm điểm. Form hai cột theo ảnh, responsive, API kiểm scope/state độc lập AI; khóa bầu/giao việc atomic, replay an toàn và lịch sử chỉ đọc cuối kỳ. Chi tiết và kiểm chứng ở [39](39_group_chat_and_ai_polls.md).
+
+## ADR-027 — Checklist cá nhân và tổng quan công việc
+
+Accepted, 21/11/2026, theo ảnh chủ dự án. Checklist tách khỏi workflow/điểm nhiệm vụ, riêng từng assignee và có version/idempotency. Naive Bayes cục bộ gợi ý bộ bước mẫu theo loại công việc; người dùng xác nhận trước ghi. Menu ngang dùng chung danh mục quyền; dashboard tính/lọc từ SQL, không dùng dữ liệu mẫu gắn cứng. Xem [40](40_work_center_and_horizontal_menu.md).

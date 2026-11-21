@@ -1,5 +1,7 @@
 # Backend — Node.js / Express / SQL Server
 
+**Tổng quan công việc & AI checklist:** menu ngang theo role, nhắc việc, biểu đồ, ghim và checklist cá nhân. Schema 018. [Hướng dẫn](../docs/40_work_center_and_horizontal_menu.md).
+
 **Chat và AI bình chọn:** Hội thoại/bảng tin, form hai cột theo mẫu, bầu trưởng nhóm/chọn đề tài/giao việc/quyết định chung; AI cục bộ, không cần API key. [Hướng dẫn](../docs/39_group_chat_and_ai_polls.md). Schema hiện hành 017.
 
 **Gmail 21/11/2026:** Cấu hình qua trang quản trị Gửi thư, HTML/verify/test/history, schema 014; kiểm thử local. [Hướng dẫn](../docs/38_gmail_from_shopping_reference.md).

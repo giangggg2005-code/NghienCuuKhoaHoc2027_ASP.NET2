@@ -14,6 +14,7 @@ import { Router } from "express";
 import { chatBoardRoutes } from "../collaboration/chat-board.js";
 import { chatRoutes } from "../collaboration/chat.js";
 import { pollRoutes } from "../collaboration/polls.js";
+import { workCenterRoutes } from "../collaboration/work-center.js";
 import { taskRoutes } from "../collaboration/tasks.js";
 import { expertProfileRoutes } from "../experts/profiles.js";
 import { expertRequestRoutes } from "../experts/requests.js";
@@ -53,6 +54,7 @@ export function platformRouter(db, config) {
   router.use(chatRoutes(db));
   router.use(pollRoutes(db));
   router.use(taskRoutes(db));
+  router.use(workCenterRoutes(db));
   router.get("/notifications", async (req, res) => {
     const q = listingInput({
         status: z.enum(["read", "unread"]).optional(),

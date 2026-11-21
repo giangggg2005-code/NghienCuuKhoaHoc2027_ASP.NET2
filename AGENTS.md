@@ -92,3 +92,7 @@ Xem [38](docs/38_gmail_from_shopping_reference.md), schema 014. MailAdministrati
 ## Nhóm chat và AI bình chọn 21/11/2026
 
 Xem [39](docs/39_group_chat_and_ai_polls.md); schema hiện hành 017. Group chat member-only trong nhóm học phần, General không giao việc. Leader/Topic/Work giữ state và quyền hiện hành. AI Naive Bayes cục bộ chỉ gợi ý từ nội dung chủ động gửi; không là LLM, không dùng lịch sử để train hoặc gửi ra ngoài. Giữ người tạo duyệt trước đăng, nhiệm vụ chỉ từ kế hoạch rõ ràng. Form bình chọn hai cột + switch, mobile một cột. Không gọi ẩn danh phiếu như anonymous survey; identity chỉ che với thành viên. Không thêm quyền rời/kick Active hay liên kết tham gia công khai từ mẫu Zalo. Giữ private Clean files/50MB, versions, idempotency, scheduler và kiểm thử chat/Socket.
+
+## Tổng quan công việc và menu ngang
+
+Xem [40](docs/40_work_center_and_horizontal_menu.md), schema 018. Checklist riêng theo task/assignee, không là task con tính điểm hoặc tiến độ. AI cục bộ gợi ý bộ bước theo loại nhiệm vụ, cần chỉnh/xác nhận trước lưu. Menu ngang dùng cùng nav đã được cấp; giữ sidebar và responsive. Work center lọc trên server trước giới hạn, các trạng thái biểu đồ không trộn số quá hạn giao nhau. Không tự seed Dev.

@@ -1,3 +1,4 @@
+import { TaskChecklist } from "./task-checklist";
 import { ModuleSections } from "./module-sections";
 import { TaskCalendar } from "./task-calendar";
 import { Input, Area } from "./academic-fields";
@@ -471,6 +472,9 @@ function TaskBody({ task: t, reload }: { task: Task; reload: () => void }) {
                     </Load>
                   )}
                 </Card>
+                {own && user.roles.includes("student") && (
+                  <TaskChecklist taskId={t.id} />
+                )}
                 {open && (
                   <Card
                     title={
