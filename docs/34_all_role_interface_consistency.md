@@ -1,5 +1,7 @@
 # 34 — Đồng bộ giao diện cho tất cả vai trò
 
+**Đường dẫn hiện hành 21/11/2026:** Website dùng /project-design/{vai-tro}/{man-chinh}/{man-con}; bốn vai trò có không gian riêng. /lam-viec là hợp đồng nội bộ/alias cũ. [Bản đồ URL, tương thích và kiểm chứng](36_role_based_web_routes.md).
+
 Ngày 21/11/2026. [IMPLEMENTED] Theo yêu cầu chủ dự án, áp dụng bố cục rõ từng phần cho **student, lecturer, expert, admin**. Trưởng nhóm là quyền trong vai trò sinh viên; người có nhiều vai trò vẫn sử dụng được các chức năng tương ứng. Nguồn nghiệp vụ là [31](31_user_functional_requirements_source.md); các bản bố cục trước tại [32](32_ui_refinement_from_shopping_reference.md) và [33](33_academic_catalog_management.md).
 
 ## Phạm vi giao diện thật

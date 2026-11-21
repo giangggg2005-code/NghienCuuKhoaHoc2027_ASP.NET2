@@ -1,5 +1,7 @@
 # 24 — Phân chia frontend, backend và công cụ UI
 
+**Đường dẫn hiện hành 21/11/2026:** Website dùng /project-design/{vai-tro}/{man-chinh}/{man-con}; bốn vai trò có không gian riêng. /lam-viec là hợp đồng nội bộ/alias cũ. [Bản đồ URL, tương thích và kiểm chứng](36_role_based_web_routes.md).
+
 > **Hiện hành 19/11/2026:** Có migrations 001–011, học vụ/điểm/đóng góp, WebRTC/SMTP. db:setup rồi admin:create khi cần admin đầu tiên. SMTP/TURN xem backend/.env.example. Preview Test không tự bật jobs/mailer; không dùng Test credentials làm Dev. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.
 
 > **Cập nhật 14/11/2026:** Bổ sung DB/auth/nghiệp vụ đã chạy: dùng db:setup và admin:create theo docs/28. Cấu trúc frontend/backend giữ nguyên; các nhận xét foundation-only bên dưới là trạng thái lịch sử trước nâng cấp. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).

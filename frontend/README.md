@@ -1,8 +1,8 @@
 # Frontend — ReactJS
 
-> Cập nhật 19/11/2026: [baseline triển khai hiện hành](../docs/30_role_workflows_implementation.md). Luồng thật ở /lam-viec; Word mới ưu tiên hơn gallery cũ. SMTP/TURN cấu hình theo môi trường.
+> Cập nhật 19/11/2026: [baseline triển khai hiện hành](../docs/30_role_workflows_implementation.md). Luồng thật dùng URL theo vai trò /project-design; Word mới ưu tiên hơn gallery cũ. SMTP/TURN cấu hình theo môi trường.
 
-React 19 / Vite / TypeScript. **Workspace thật** ở /lam-viec, dùng API Node.js + SQL Server. UI kit/demo cũ được giữ ở /thu-vien-giao-dien và các route demo có nhãn.
+React 19 / Vite / TypeScript. **Workspace thật** ở /project-design/{vai-tro}/tong-quan, dùng API Node.js + SQL Server. UI kit/demo nằm trong /project-design/cong-khai/thu-vien, có nhãn demo. /lam-viec là hợp đồng route nội bộ/alias cũ.
 
 ~~~powershell
 # Từ Git root, sau setup SQL theo README
@@ -11,7 +11,7 @@ npm.cmd run dev:backend
 npm.cmd run dev:frontend
 ~~~
 
-Mở http://127.0.0.1:5173/lam-viec. Vite proxy /api và /socket.io tới 5080; API_PROXY_TARGET đổi backend local. Production cần reverse proxy riêng cho hai đường dẫn, không dùng Vite dev như hosting.
+Mở http://127.0.0.1:5173/project-design. Vite proxy /api và /socket.io tới 5080; API_PROXY_TARGET đổi backend local. Production cần reverse proxy riêng cho hai đường dẫn, không dùng Vite dev như hosting.
 
 - src/adapters/platform.ts: API/DTO/CSRF/upload cho workspace thật.
 - src/workspace/: identity, survey builder/public/results, experts/requests, groups/chat/polls/tasks, admin/notifications.
@@ -29,16 +29,18 @@ Password/token không lưu localStorage. Auth dùng cookie HttpOnly; phiên bả
 
 [Setup, API và kết quả kiểm tra đầy đủ](../docs/28_enhancement_implementation_and_operations.md).
 
-Việc của tôi (/lam-viec/nhiem-vu): lịch tuần/ngày theo hạn chót, mặc định thu gọn giờ trống và có nút hiện đủ 24 giờ, ngày/tuần khác, thẻ trùng giờ tách làn; danh sách dưới lịch có bốn bộ lọc và sắp xếp hạn sắp tới trước, quá hạn sau. check:frontend gồm typecheck và 12 test (8 ngày/lịch, 4 bộ lọc/biểu đồ); xem [nghiệp vụ và API](../docs/30_role_workflows_implementation.md#bổ-sung-việc-của-tôi--20112026).
+Việc của tôi (/project-design/sinh-vien/nhiem-vu): lịch tuần/ngày theo hạn chót, mặc định thu gọn giờ trống và có nút hiện đủ 24 giờ, ngày/tuần khác, thẻ trùng giờ tách làn; danh sách dưới lịch có bốn bộ lọc và sắp xếp hạn sắp tới trước, quá hạn sau. check:frontend gồm typecheck và 23 test (ngày/lịch, lọc/biểu đồ, quy tắc workspace và URL); xem [nghiệp vụ và API](../docs/30_role_workflows_implementation.md#bổ-sung-việc-của-tôi--20112026).
 
 Tài khoản mẫu dùng API/SQL và có nhãn Dữ liệu mẫu theo cờ isDemo của phiên. Dùng [bộ mẫu local](../docs/30_role_workflows_implementation.md#dữ-liệu-mẫu-để-xem-đầy-đủ-chức-năng--20112026) để xem đủ trạng thái theo từng role.
 
-Bố cục workspace chia theo các khung chức năng và role. Menu desktop có thể thu gọn (chỉ lưu tùy chọn giao diện); mobile mở menu dạng drawer. Tìm kiếm/lọc phụ mở bằng nút. Tin nhắn nhóm có danh sách hội thoại, luồng tin, bảng tìm kiếm/thông tin tùy mở. Hồ sơ cá nhân ở /lam-viec/tai-khoan gồm ảnh đại diện, thông tin cơ bản, học tập/công tác và liên hệ; dữ liệu lưu qua API, không phải dữ liệu tĩnh trong component.
+Bố cục workspace chia theo các khung chức năng và role. Menu desktop có thể thu gọn (chỉ lưu tùy chọn giao diện); mobile mở menu dạng drawer. Tìm kiếm/lọc phụ mở bằng nút. Tin nhắn nhóm có danh sách hội thoại, luồng tin, bảng tìm kiếm/thông tin tùy mở. Hồ sơ cá nhân ở /project-design/{vai-tro}/tai-khoan-ca-nhan gồm ảnh đại diện, thông tin cơ bản, học tập/công tác và liên hệ; dữ liệu lưu qua API, không phải dữ liệu tĩnh trong component.
 
 Bản 21/11/2026 có FilterPanel và ChartPanel dùng chung, các khung tổng quan theo role và ba nhóm quản lý tài khoản. [Thiết kế, ngoại lệ và kiểm chứng](../docs/32_ui_refinement_from_shopping_reference.md).
 
-Quản trị học vụ có danh sách/chi tiết/form học kỳ và học phần riêng, bộ lọc hai mức và bảng cuộn trong khung trên mobile. [Hướng dẫn](../docs/33_academic_catalog_management.md). Frontend hiện có 18 test.
+Quản trị học vụ có danh sách/chi tiết/form học kỳ và học phần riêng, bộ lọc hai mức và bảng cuộn trong khung trên mobile. [Hướng dẫn](../docs/33_academic_catalog_management.md). Frontend hiện có 23 test.
 
 Bốn vai trò dùng chung ModuleSections và bộ lọc, với nội dung theo quyền API. [Phạm vi/bản nháp/kiểm chứng](../docs/34_all_role_interface_consistency.md).
 
 Giữ ReactJS/Vite. Hộp yêu cầu theo vai trò thực, ẩn thao tác kế hoạch chỉ đọc và điều kiện lọc không áp dụng. [Rà mức phù hợp](../docs/35_project_fit_review.md).
+
+URL được chuyển đổi tại src/navigation/WebRouter.tsx và ../shared/navigation.js; bộ chọn role chỉ dùng quyền thực từ auth/me. API/Socket gửi ngữ cảnh role, remount workspace khi đổi role. Vite chỉ cho đọc frontend và shared. Khi clone phải giữ shared ở Git root. [Bản đồ đường dẫn và kiểm chứng](../docs/36_role_based_web_routes.md).

@@ -2,7 +2,7 @@ import { LocalCollection } from "./local-collection";
 import { matchesText, sortByName } from "./collection-utils";
 import { AccountManagement } from "./account-management";
 import { SegmentedTabs } from "../ui";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useState } from "react";
 import {
   api,
@@ -311,9 +311,13 @@ function SystemSettings({ section }: { section: "categories" | "enrollment" }) {
 }
 
 export function Administration() {
-  const [section, setSection] = useState<
-    "accounts" | "categories" | "enrollment"
-  >("accounts");
+  const [params, setParams] = useSearchParams(),
+    section = ["accounts", "categories", "enrollment"].includes(
+      params.get("adminSection") ?? "",
+    )
+      ? params.get("adminSection")!
+      : "accounts";
+  const setSection = (value: string) => setParams({ adminSection: value });
   return (
     <>
       <PageHeader
@@ -333,7 +337,7 @@ export function Administration() {
       {section === "accounts" ? (
         <AccountManagement />
       ) : (
-        <SystemSettings section={section} />
+        <SystemSettings section={section as "categories" | "enrollment"} />
       )}
     </>
   );

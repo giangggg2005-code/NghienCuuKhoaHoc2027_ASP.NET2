@@ -1,3 +1,17 @@
+import {
+  useWebRole,
+  setWebRoles,
+  replaceWebUrl,
+} from "../navigation/WebRouter";
+import { RoleSwitcher } from "../navigation/RoleSwitcher";
+import {
+  WEB_BASE,
+  allowedRoles,
+  fromWebPath,
+  isAppPath,
+  toWebPath,
+  roleHome,
+} from "../../../shared/navigation.js";
 import { NotificationCenter as Notifications } from "./notifications";
 import { AccountDetails } from "./account-management";
 import {
@@ -9,7 +23,7 @@ import {
 import { AcademicGroupPage } from "./academic-group";
 import { AcademicAdministration } from "./academic-admin";
 import "../styles/academic.css";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { UserContext, useLiveUser } from "./session";
 export { useLiveUser } from "./session";
 import {
@@ -95,14 +109,67 @@ export function Workspace() {
   }, [replaceSession]);
   const navigate = useNavigate(),
     location = useLocation();
+  const routeRole = useWebRole();
+  useLayoutEffect(() => {
+    if (session.loading) return;
+    const physical =
+        window.location.pathname +
+        window.location.search +
+        window.location.hash,
+      parsed = fromWebPath(physical);
+    if (!session.data) {
+      setWebRoles([]);
+      if (parsed?.role) {
+        const query = new URLSearchParams({ returnTo: physical });
+        replaceWebUrl(WEB_BASE + "/cong-khai/dang-nhap?" + query);
+      } else if (!parsed?.canonical || window.location.pathname === WEB_BASE) {
+        replaceWebUrl(toWebPath(physical, { roles: [] }));
+      }
+      return;
+    }
+    setWebRoles(session.data.roles);
+    if (!parsed?.role) {
+      const q = new URLSearchParams(location.search),
+        requested = q.get("returnTo");
+      q.delete("auth");
+      q.delete("returnTo");
+      const target =
+        requested && isAppPath(requested)
+          ? requested
+          : location.pathname + (q.toString() ? "?" + q : "") + location.hash;
+      replaceWebUrl(toWebPath(target, { roles: session.data.roles }));
+    } else
+      replaceWebUrl(
+        toWebPath(physical, { roles: session.data.roles, role: parsed.role }),
+      );
+  }, [
+    session.loading,
+    session.data,
+    location.pathname,
+    location.search,
+    location.hash,
+  ]);
   useEffect(() => {
-    const changed = () => {
-      session.reload();
-      navigate("/lam-viec");
+    const changed = async () => {
+      try {
+        const current = await api<LiveUser>("/auth/me");
+        setWebRoles(current.roles);
+        session.replaceData(current);
+        const selected =
+          routeRole && current.roles.includes(routeRole)
+            ? routeRole
+            : current.roles[0];
+        if (selected) navigate(roleHome(selected));
+        else navigate(WEB_BASE + "/cong-khai/dang-nhap");
+      } catch {
+        setWebRoles([]);
+        session.reload();
+        navigate(WEB_BASE + "/cong-khai/dang-nhap");
+      }
     };
     window.addEventListener("account:updated", changed);
     return () => window.removeEventListener("account:updated", changed);
-  }, [navigate]);
+  }, [navigate, routeRole]);
   if (session.loading)
     return (
       <main className="live-auth">
@@ -115,17 +182,34 @@ export function Workspace() {
         onLogin={() => {
           session.reload();
           const next = new URLSearchParams(location.search).get("returnTo");
-          if (
-            next &&
-            (next.startsWith("/lam-viec") ||
-              next.startsWith("/khao-sat-cong-khai/"))
-          )
-            navigate(next);
+          if (next && isAppPath(next)) navigate(next);
         }}
         error={session.error}
       />
     );
-  const user = session.data;
+  const actualUser = session.data;
+  if (!routeRole)
+    return (
+      <main className="live-auth">
+        <p role="status">Đang mở không gian làm việc…</p>
+      </main>
+    );
+  const allowed = allowedRoles(location.pathname);
+  if (
+    !actualUser.roles.includes(routeRole) ||
+    (allowed.length > 0 && !allowed.includes(routeRole))
+  )
+    return (
+      <main className="live-auth live-stack">
+        <Banner tone="danger" title="Không thể mở giao diện ở vai trò này">
+          Bạn cần chọn vai trò đã được cấp và phù hợp với chức năng.
+        </Banner>
+        <LinkButton to={roleHome(actualUser.roles[0] ?? "student")}>
+          Về không gian của tôi
+        </LinkButton>
+      </main>
+    );
+  const user: LiveUser = { ...actualUser, roles: [routeRole] };
   const nav: NavItem[] = [
     {
       label: "Tổng quan",
@@ -196,7 +280,7 @@ export function Workspace() {
       )
       .at(-1)?.href ?? "/lam-viec";
   return (
-    <UserContext.Provider value={user}>
+    <UserContext.Provider key={routeRole} value={user}>
       <AppShell
         nav={nav}
         className={
@@ -232,12 +316,18 @@ export function Workspace() {
               await api("/auth/logout", "POST");
               resetCsrf();
             }}
-            onDone={session.reload}
+            onDone={() => {
+              setWebRoles([]);
+              session.replaceData(null);
+              session.reload();
+              navigate(WEB_BASE + "/cong-khai/dang-nhap");
+            }}
             confirm="Kết thúc phiên làm việc trên trình duyệt này?"
           />
         }
       >
         <div className="live-stack">
+          <RoleSwitcher roles={actualUser.roles} active={routeRole} />
           {user.isDemo && (
             <Banner tone="info" title="Dữ liệu mẫu">
               Bạn đang dùng tài khoản xem thử để khám phá các chức năng của dự
@@ -324,7 +414,10 @@ export function Workspace() {
   );
 }
 function Auth({ onLogin, error }: { onLogin: () => void; error: string }) {
-  const [register, setRegister] = useState(false);
+  const location = useLocation(),
+    navigate = useNavigate(),
+    params = new URLSearchParams(location.search),
+    register = params.get("auth") === "register";
   return (
     <main className="live-auth live-stack">
       <PageHeader
@@ -336,11 +429,16 @@ function Auth({ onLogin, error }: { onLogin: () => void; error: string }) {
           key={String(register)}
           submit={register ? "Tạo tài khoản" : "Đăng nhập"}
           onSubmit={async (f) => {
-            await api("/auth/" + (register ? "register" : "login"), "POST", {
-              email: text(f, "email"),
-              password: String(new FormData(f).get("password") ?? ""),
-              ...(register ? { name: text(f, "name") } : {}),
-            });
+            const authenticated = await api<{ user: LiveUser }>(
+              "/auth/" + (register ? "register" : "login"),
+              "POST",
+              {
+                email: text(f, "email"),
+                password: String(new FormData(f).get("password") ?? ""),
+                ...(register ? { name: text(f, "name") } : {}),
+              },
+            );
+            setWebRoles(authenticated.user.roles);
             resetCsrf();
             onLogin();
           }}
@@ -386,7 +484,13 @@ function Auth({ onLogin, error }: { onLogin: () => void; error: string }) {
             />
           </Field>
         </ActionForm>
-        <Button variant="ghost" onClick={() => setRegister((x) => !x)}>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            params.set("auth", register ? "login" : "register");
+            navigate("/lam-viec?" + params);
+          }}
+        >
           {register
             ? "Đã có tài khoản? Đăng nhập"
             : "Chưa có tài khoản? Đăng ký"}

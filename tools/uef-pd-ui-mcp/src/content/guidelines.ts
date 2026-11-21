@@ -16,14 +16,14 @@ export const GUIDELINE_TOPICS = [
 export type GuidelineTopic = (typeof GUIDELINE_TOPICS)[number];
 
 export const GUIDELINES: Record<GuidelineTopic, string> = {
-  workflow: `## Quy trình sinh một màn hình (bắt buộc theo thứ tự)\nNguồn hiện hành: docs/30 và docs/31 (19/11/2026). Workspace thật ở /lam-viec; blueprint gallery cũ chỉ tham khảo bố cục.
+  workflow: `## Quy trình sinh một màn hình (bắt buộc theo thứ tự)\nNguồn hiện hành: docs/30 và docs/31 (19/11/2026). Workspace thật dùng /project-design/{vai-tro}/{man-chinh}/{man-con}; /lam-viec chỉ là hợp đồng route nội bộ/alias. Xem docs/36. Blueprint gallery cũ chỉ tham khảo bố cục.
 1. \`uefui_get_guidelines\` (topic=all) — đọc một lần mỗi phiên.
 2. \`uefui_list_screens\` để chọn màn gần nhất với yêu cầu → \`uefui_get_screen\` lấy blueprint + mã tham chiếu.
 3. \`uefui_get_business_rules\` cho đúng khu vực (task, registration, result…) trước khi viết logic trạng thái.
 4. Dùng component có sẵn (\`uefui_list_components\` / \`uefui_get_component\`). KHÔNG tự vẽ lại nút, chip, card, biểu đồ.
 5. Workspace thật dùng api (src/adapters/platform.ts), useData/Load (workspace/shared.tsx) và useLiveUser (workspace/session.ts). Gallery demo giữ DataAdapter. Dữ liệu chỉ đi qua \`DataAdapter\` (src/adapters) và \`<Resource>\` (src/hooks/useResource.tsx). Không nhúng mảng dữ liệu trong component.
 6. Viết xong, gọi \`uefui_review_code\` với mã vừa viết; sửa hết lỗi mức "error" và cân nhắc "warn".
-7. Màn mới cần thêm route vào \`ROUTES\` và menu theo vai trò trong \`src/layouts.tsx\`.`,
+7. Workspace mới: cập nhật bảng URL shared/navigation.js, route/menu workspace/Workspace.tsx và test roundtrip; giữ WebRouter ở root. Màn gallery mới dùng ROUTES/layouts.tsx và nhánh công khai thu-vien.`,
 
   setup: `## Thiết lập dự án
 **Dự án mới (React + Vite + TypeScript):**
@@ -32,6 +32,8 @@ export const GUIDELINES: Record<GuidelineTopic, string> = {
 3. Nối backend thật: \`VITE_DATA_SOURCE=http\`, \`VITE_API_BASE=/api/v1\` và sửa endpoint trong \`src/adapters/http.ts\` theo docs/13_api_and_interface_contracts.md (endpoint nghiệp vụ hiện là PROPOSED).
 
 **Dự án React có sẵn (Next.js, CRA…):** chép \`src/styles/tokens.css\`, \`src/styles/ui.css\`, \`src/ui/*\`, \`src/domain/*\`, \`src/adapters/*\`, \`src/hooks/*\`. Import \`ui.css\` một lần ở root. Component dùng \`react-router-dom\` (\`Link\`); với Next.js thay \`Link\` bằng \`next/link\` (prop \`to\` → \`href\`) trong AppShell, Basics, Charts.
+
+Bản kit có shared/navigation.js tại shared/; lấy cả shared khi dựng lại kit. WebRouter dùng bảng này, không thêm BrowserRouter lồng. Vite chỉ allow thư mục frontend/shared, không mở backend.
 
 Phụ thuộc runtime: react ≥ 18, react-dom, react-router-dom. Không cần thư viện UI hay chart nào khác.`,
 
@@ -102,7 +104,7 @@ Phụ thuộc runtime: react ≥ 18, react-dom, react-router-dom. Không cần t
 - Bản đã gửi/đã duyệt/đã chốt: chỉ đọc + nút "Tạo bản sửa đổi"/"Mở lại" (kèm lý do).`,
 
   roles: `## Vai trò & phạm vi
-- Vai trò hệ thống: student, lecturer, expert, admin. Evaluator chỉ còn trong gallery demo. Một người có thể nhiều vai trò; nút đổi vai trò chỉ hiện khi có ≥ 2 vai trò (\`ShellUser.canSwitchRole\`).
+- Vai trò hệ thống: student, lecturer, expert, admin. Evaluator chỉ còn trong gallery demo. Một người có thể nhiều vai trò; nút đổi vai trò chỉ hiện khi có ≥ 2 vai trò (workspace dùng RoleSwitcher, gallery dùng ShellUser.canSwitchRole). Role trên URL/HTTP/Socket chỉ thu hẹp role đã cấp; auth/me trả đủ role.
 - Trưởng nhóm là vai trò theo membership của MỘT nhóm, không phải vai trò hệ thống.
 - Menu thật theo role trong workspace/Workspace.tsx; backend quyết định scope. Menu StudentShell/LecturerShell là gallery cũ.
 - Mọi dữ liệu lọc theo vai trò + phạm vi tài nguyên (học phần, nhóm, phân công, chủ sở hữu). Ẩn nút ở frontend chỉ hỗ trợ UX, máy chủ vẫn quyết định (403).

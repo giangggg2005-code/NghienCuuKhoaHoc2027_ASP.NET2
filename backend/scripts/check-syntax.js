@@ -21,6 +21,7 @@ async function check(directory) {
     }
   }
 }
+await check(new URL("../../shared/", import.meta.url));
 await check(new URL("../src/", import.meta.url));
 await check(new URL("../demo/", import.meta.url));
 await check(new URL("./", import.meta.url));

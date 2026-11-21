@@ -1,3 +1,4 @@
+import { notificationUrl } from "../lib/navigation.js";
 import nodemailer from "nodemailer";
 export function mailConfig(env = process.env) {
   return {
@@ -77,9 +78,7 @@ export async function deliverClaimedEmail(db, next, config, client) {
       throw Object.assign(Error("Recipient inactive"), {
         code: "RECIPIENT_INACTIVE",
       });
-    const path = next.path.startsWith("/lam-viec")
-      ? next.path
-      : "/lam-viec/thong-bao";
+    const path = await notificationUrl(db, next.userId, next.path);
     await client.sendMail({
       from: config.from,
       to: u.email,

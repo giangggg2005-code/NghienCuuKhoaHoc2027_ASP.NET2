@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { api } from "../adapters/platform";
@@ -282,9 +283,9 @@ export function CourseEditor() {
               title="Cần có học kỳ trước khi cấu hình học phần"
             >
               <p>Thêm một học kỳ rồi quay lại tạo học phần.</p>
-              <a href={CATALOG_BASE + "/hoc-ky/moi?tab=semesters"}>
+              <Link to={CATALOG_BASE + "/hoc-ky/moi?tab=semesters"}>
                 Thêm học kỳ
-              </a>
+              </Link>
             </Banner>
           </>
         ) : id ? (
@@ -304,8 +305,8 @@ export function CourseEditor() {
                   <Banner tone="info" title="Học phần đã xóa">
                     Chỉ xem lịch sử, không chỉnh sửa học phần đã xóa.
                   </Banner>
-                  <a
-                    href={
+                  <Link
+                    to={
                       CATALOG_BASE +
                       "/hoc-phan/" +
                       c.id +
@@ -314,7 +315,7 @@ export function CourseEditor() {
                     }
                   >
                     Về chi tiết học phần
-                  </a>
+                  </Link>
                 </>
               )
             }

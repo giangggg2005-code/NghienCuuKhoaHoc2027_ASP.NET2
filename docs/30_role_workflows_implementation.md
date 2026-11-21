@@ -1,5 +1,7 @@
 # 30 — Triển khai theo yêu cầu chức năng 19/11/2026
 
+**Đường dẫn hiện hành 21/11/2026:** Website dùng /project-design/{vai-tro}/{man-chinh}/{man-con}; bốn vai trò có không gian riêng. /lam-viec là hợp đồng nội bộ/alias cũ. [Bản đồ URL, tương thích và kiểm chứng](36_role_based_web_routes.md).
+
 ## Phạm vi và nguồn hiện hành
 
 [SOURCE] [Bản chép file Word](31_user_functional_requirements_source.md) và các xác nhận trực tiếp của chủ dự án ngày 19/11/2026. Đây là baseline hiện hành khi mâu thuẫn với docs/00–29 hoặc blueprint demo trước ngày này. Không coi các quy định này là văn bản chính thức của UEF.

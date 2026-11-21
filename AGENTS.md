@@ -76,3 +76,7 @@ Xem [34](docs/34_all_role_interface_consistency.md). Phạm vi UI là cả stude
 ## Rà mức phù hợp trước bàn giao
 
 Yêu cầu chủ dự án 21/11/2026: bắt buộc giữ ReactJS frontend/Node.js backend; ý tưởng tham khảo phải điều chỉnh cho Project Design, bỏ phần dư không áp dụng, giữ chức năng gốc. Xem [35](docs/35_project_fit_review.md). planningOpen theo server; đề tài dùng canEdit/canDelete; inbox gửi student, nhận expert, lecturer thuần xem góp ý từ hồ sơ nhóm. Khi đổi role/lọc, không giữ điều kiện đã mất ý nghĩa.
+
+## Đường dẫn theo vai trò 21/11/2026
+
+Xem [36](docs/36_role_based_web_routes.md). URL trình duyệt dùng /project-design/{sinh-vien|giang-vien|chuyen-gia|quan-tri-vien}/{man-chinh}/{man-con}; public dùng cong-khai, gallery không là quyền thật. shared/navigation.js là bảng chuẩn; frontend WebRouter chuyển đổi hợp đồng nội bộ /lam-viec, không thêm BrowserRouter lồng. Link/navigate và thông báo/email phải dùng mapping chung. X-Project-Role/Socket role chỉ thu hẹp quyền được cấp; không thay ACL. Khi thêm màn, đồng bộ mapping, menu, test roundtrip và docs36. Vite chỉ allow frontend/shared, không mở backend.

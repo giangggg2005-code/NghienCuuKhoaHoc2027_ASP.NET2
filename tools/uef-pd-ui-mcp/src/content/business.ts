@@ -30,7 +30,7 @@ export const BUSINESS_RULES: Record<RuleArea, AreaRules> = {
     summary:
       "Luồng hiện hành: Học kỳ → Học phần → Lập nhóm/bầu trưởng nhóm → Giảng viên duyệt nhóm → Chọn/duyệt đề tài → Công việc → Báo cáo → Điểm.",
     rules: [
-      "Workspace thật ở /lam-viec dùng React + Node.js + SQL Server. Màn /sinh-vien, /giang-vien, /cham là gallery/demo cũ.",
+      "Workspace thật dùng /project-design/{vai-tro}/{man-chinh}/{man-con}, React + Node.js + SQL Server; mapping ở shared/navigation.js (docs/36). /lam-viec là hợp đồng nội bộ/alias; gallery cũ nằm trong cong-khai/thu-vien.",
       "Course, Topic, Group, Milestone, Task, Report và Expert Feedback là các tài nguyên riêng.",
       "Nguồn nghiệp vụ mới: docs/30 và docs/31 (19/11/2026), ưu tiên hơn blueprint demo.",
     ],

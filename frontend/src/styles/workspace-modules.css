@@ -147,3 +147,25 @@
 .live-tools__body[hidden] {
   display: none;
 }
+
+.workspace-role-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pd-s-3);
+  flex-wrap: wrap;
+  padding: var(--pd-s-3) var(--pd-s-4);
+  background: var(--pd-surface);
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-md);
+  font-size: var(--pd-fs-sm);
+}
+.workspace-role-select {
+  display: flex;
+  align-items: center;
+  gap: var(--pd-s-2);
+}
+.workspace-role-select select {
+  max-width: 190px;
+  min-height: var(--pd-hit);
+}

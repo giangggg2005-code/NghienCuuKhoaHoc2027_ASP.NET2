@@ -130,6 +130,7 @@ export function academicAdminRoutes(db) {
           ? "Yêu cầu ghi danh đã được duyệt"
           : "Yêu cầu ghi danh bị từ chối: " + p.note,
         "/lam-viec/hoc-vu",
+        x.role,
       );
     });
     res.json({ ok: true });

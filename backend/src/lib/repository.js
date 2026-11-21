@@ -1,3 +1,4 @@
+import { notificationUrl } from "./navigation.js";
 import { isDemoEmail } from "./demo-identity.js";
 import { randomUUID } from "node:crypto";
 export async function getUser(db, id, tx) {
@@ -45,7 +46,8 @@ export async function audit(db, tx, actor, action, type, id, detail = {}) {
     tx,
   );
 }
-export async function notify(db, tx, userId, kind, title, path) {
+export async function notify(db, tx, userId, kind, title, path, roleHint) {
+  path = await notificationUrl(db, userId, path, kind, tx, undefined, roleHint);
   title = String(title).slice(0, 200);
   await db.exec(
     "INSERT dbo.notifications(id,user_id,kind,title,resource_path) VALUES(@id,@userId,@kind,@title,@path)",

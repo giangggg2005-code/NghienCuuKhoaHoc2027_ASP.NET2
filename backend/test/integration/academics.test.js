@@ -1332,7 +1332,11 @@ test("SMTP delivery renders the recipient/link and persists success or retry wit
     },
   );
   assert.ok(rendered.includes(students[1].user.email));
-  assert.ok(rendered.includes("http://127.0.0.1:5173/lam-viec/thong-bao"));
+  assert.ok(
+    rendered.includes(
+      "http://127.0.0.1:5173/project-design/sinh-vien/thong-bao",
+    ),
+  );
   assert.equal(
     (await db.one("SELECT status FROM dbo.email_outbox WHERE id=@id", { id }))
       .status,

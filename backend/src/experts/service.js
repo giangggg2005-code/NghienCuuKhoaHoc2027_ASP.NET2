@@ -47,7 +47,9 @@ export async function requestAccess(db, user, id, tx) {
     tx,
   );
   ensure(row, 404, "NOT_FOUND", "Không tìm thấy yêu cầu.");
-  const isStudent = row.studentId.toLowerCase() === user.id.toLowerCase(),
+  const isOwner = row.studentId.toLowerCase() === user.id.toLowerCase();
+  const isStudent =
+      isOwner && (!user.activeRole || user.activeRole === "student"),
     isExpert =
       row.status !== "Draft" &&
       row.expertId.toLowerCase() === user.id.toLowerCase() &&
@@ -63,7 +65,7 @@ export async function requestAccess(db, user, id, tx) {
     } catch {}
   }
   ensure(
-    isStudent || isExpert || isTeacher,
+    isOwner || isExpert || isTeacher,
     404,
     "NOT_FOUND",
     "Không tìm thấy yêu cầu.",

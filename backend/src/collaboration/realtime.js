@@ -1,3 +1,4 @@
+import { scopedUser } from "../auth/role-context.js";
 import { videoAccess } from "../experts/video.js";
 import { Server } from "socket.io";
 import { z } from "zod";
@@ -40,7 +41,8 @@ export function attachRealtime(server, app, db, config) {
         socket.handshake.auth?.csrfToken !== request.session.csrfToken
       )
         return next(new Error("Bạn cần đăng nhập lại."));
-      socket.data.user = user;
+      socket.data.role = socket.handshake.auth?.role;
+      socket.data.user = scopedUser(user, socket.data.role);
       next();
     } catch {
       next(new Error("Không xác thực được phiên kết nối."));
@@ -59,7 +61,8 @@ export function attachRealtime(server, app, db, config) {
             error ? reject(error) : resolve(),
           ),
         );
-        const user = await getUser(db, socket.request.session.userId);
+        const original = await getUser(db, socket.request.session.userId);
+        const user = original ? scopedUser(original, socket.data.role) : null;
         if (!user) throw new Error("Unauthenticated");
         await groupAccess(db, user, id, { memberOnly: true });
         await socket.join(room(id));
@@ -74,7 +77,8 @@ export function attachRealtime(server, app, db, config) {
           error ? reject(error) : resolve(),
         ),
       );
-      const user = await getUser(db, socket.request.session.userId);
+      const original = await getUser(db, socket.request.session.userId);
+      const user = original ? scopedUser(original, socket.data.role) : null;
       if (!user) throw Error("Unauthenticated");
       const access = await videoAccess(db, user, id, { live: true });
       if (

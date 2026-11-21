@@ -1,3 +1,5 @@
+import { notificationUrl } from "../lib/navigation.js";
+import { roleContext } from "../auth/role-context.js";
 import { accountAdminRoutes } from "./accounts.js";
 import { contributionAdjustmentRoutes } from "../academics/adjustments.js";
 import { academicDashboardRoutes } from "../academics/dashboard.js";
@@ -28,7 +30,7 @@ export function platformRouter(db, config) {
   router.use("/auth", authRoutes(db));
   router.use("/public-surveys", publicSurveyRoutes(db, config));
   router.get("/me", authenticated(db), (req, res) => res.json(req.user));
-  router.use(authenticated(db), csrf);
+  router.use(authenticated(db), roleContext, csrf);
   router.use(
     academicAdminRoutes(db),
     academicRoutes(db),
@@ -89,6 +91,15 @@ export function platformRouter(db, config) {
       );
       return { items, ...count, unread: unread.unread };
     });
+    for (const notice of data.items)
+      notice.path = await notificationUrl(
+        db,
+        req.user.id,
+        notice.path,
+        notice.kind,
+        undefined,
+        req.user.allRoles ?? req.user.roles,
+      );
     res.set("Cache-Control", "no-store").json({ ...data, ...p });
   });
   router.post("/notifications/:id/read", async (req, res) => {

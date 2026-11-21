@@ -1,3 +1,4 @@
+import { publicSurveyPath } from "../../../shared/navigation.js";
 import { FilterPanel, type FilterField } from "./filters";
 import { listingQuery, type FilterValues } from "./filter-utils";
 import { ChartPanel } from "./analytics";
@@ -946,14 +947,14 @@ export function SurveyDetail() {
           <Card title="Phát hành và chia sẻ">
             <p className="live-linkbox">
               <Link to={"/khao-sat-cong-khai/" + s.publicSlug}>
-                {location.origin + "/khao-sat-cong-khai/" + s.publicSlug}
+                {window.location.origin + publicSurveyPath(s.publicSlug)}
               </Link>
             </p>
             <Command
               label="Sao chép liên kết"
               run={() =>
                 navigator.clipboard.writeText(
-                  location.origin + "/khao-sat-cong-khai/" + s.publicSlug,
+                  window.location.origin + publicSurveyPath(s.publicSlug),
                 )
               }
             />

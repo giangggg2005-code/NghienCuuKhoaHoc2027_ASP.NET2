@@ -1,3 +1,4 @@
+import { currentPlatformRole } from "../adapters/platform";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import { api, csrfToken, type Evaluation } from "../adapters/platform";
@@ -183,7 +184,7 @@ export function VideoInterview({ request: r }: { request: Evaluation }) {
       setJoined(true);
       const channel = io({
         withCredentials: true,
-        auth: { csrfToken: await csrfToken() },
+        auth: { csrfToken: await csrfToken(), role: currentPlatformRole() },
         autoConnect: false,
       });
       socket.current = channel;

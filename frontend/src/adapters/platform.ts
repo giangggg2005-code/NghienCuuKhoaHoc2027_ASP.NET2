@@ -1,3 +1,4 @@
+import { fromWebPath } from "../../../shared/navigation.js";
 /** API cho workspace thật. Cookie phiên và CSRF chỉ ở bộ nhớ trình duyệt. */
 export type PlatformRole = "student" | "lecturer" | "expert" | "admin";
 export interface LiveUser {
@@ -290,12 +291,25 @@ export async function csrfToken(): Promise<string> {
 export function resetCsrf() {
   csrf = "";
 }
+export function currentPlatformRole() {
+  return typeof window === "undefined"
+    ? null
+    : (fromWebPath(window.location.pathname + window.location.search)?.role ??
+        null);
+}
 export async function api<T>(
   path: string,
   method = "GET",
   body?: unknown,
 ): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
+  const role = currentPlatformRole();
+  if (
+    role &&
+    !path.startsWith("/auth/") &&
+    !path.startsWith("/public-surveys/")
+  )
+    headers["X-Project-Role"] = role;
   if (method !== "GET" && !path.startsWith("/public-surveys/"))
     headers["X-CSRF-Token"] = await csrfToken();
   if (body !== undefined && !(body instanceof FormData))

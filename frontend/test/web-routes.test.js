@@ -1,0 +1,139 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  toWebPath,
+  fromWebPath,
+  isAppPath,
+  allowedRoles,
+  roleHome,
+} from "../../shared/navigation.js";
+test("every real role has a named site and overview URL", () => {
+  for (const [role, slug] of Object.entries({
+    student: "sinh-vien",
+    lecturer: "giang-vien",
+    expert: "chuyen-gia",
+    admin: "quan-tri-vien",
+  })) {
+    assert.equal(
+      toWebPath("/lam-viec", { role, roles: [role] }),
+      "/project-design/" + slug + "/tong-quan",
+    );
+    assert.equal(fromWebPath(roleHome(role)).role, role);
+  }
+});
+test("main and subsidiary screens encode section selectors as path segments", () => {
+  const cases = [
+    [
+      "/lam-viec/hoc-vu?studySection=enrollment",
+      "student",
+      "/project-design/sinh-vien/hoc-vu/xin-ghi-danh",
+    ],
+    [
+      "/lam-viec/hoc-vu/hoc-phan/abc?courseSection=students&search=test",
+      "lecturer",
+      "/project-design/giang-vien/hoc-vu/hoc-phan/abc/sinh-vien?search=test",
+    ],
+    [
+      "/lam-viec/hoc-vu/nhom/g?groupSection=reports",
+      "student",
+      "/project-design/sinh-vien/hoc-vu/nhom/g/bao-cao",
+    ],
+    [
+      "/lam-viec/nhiem-vu/t?taskSection=history",
+      "student",
+      "/project-design/sinh-vien/nhiem-vu/t/lich-su",
+    ],
+    [
+      "/lam-viec/yeu-cau/r?requestSection=response",
+      "expert",
+      "/project-design/chuyen-gia/yeu-cau-gop-y/r/phan-hoi",
+    ],
+    [
+      "/lam-viec/quan-tri-hoc-vu?tab=courses&page=2",
+      "admin",
+      "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-phan?page=2",
+    ],
+    [
+      "/lam-viec/quan-tri?adminSection=categories",
+      "admin",
+      "/project-design/quan-tri-vien/quan-tri-he-thong/linh-vuc",
+    ],
+    [
+      "/lam-viec/quan-tri?group=academic",
+      "admin",
+      "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/giang-vien-va-chuyen-gia",
+    ],
+    [
+      "/lam-viec/quan-tri-hoc-vu/hoc-phan/abc/sua?tab=courses",
+      "admin",
+      "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-phan/abc/sua",
+    ],
+  ];
+  for (const [path, role, expected] of cases) {
+    const canonical = toWebPath(path, { role, roles: [role] });
+    assert.equal(canonical, expected);
+    assert.equal(toWebPath(canonical, { roles: [role] }), canonical);
+    const decoded = fromWebPath(canonical);
+    assert.ok(decoded.pathname.startsWith("/lam-viec"));
+  }
+});
+test("path selector wins over a conflicting query while ordinary filters and hash survive", () => {
+  const p = fromWebPath(
+    "/project-design/sinh-vien/hoc-vu/nhom/g/bao-cao?groupSection=grades&page=2#content",
+  );
+  assert.equal(new URLSearchParams(p.search).get("groupSection"), "reports");
+  assert.equal(new URLSearchParams(p.search).get("page"), "2");
+  assert.equal(p.hash, "#content");
+});
+test("legacy public surveys, gallery and login remain separate from authenticated role routes", () => {
+  assert.equal(
+    toWebPath("/khao-sat-cong-khai/abc"),
+    "/project-design/cong-khai/khao-sat/abc",
+  );
+  assert.equal(
+    fromWebPath("/project-design/cong-khai/khao-sat/abc").pathname,
+    "/khao-sat-cong-khai/abc",
+  );
+  assert.equal(
+    toWebPath("/sinh-vien"),
+    "/project-design/cong-khai/thu-vien/sinh-vien/tong-quan",
+  );
+  assert.equal(
+    toWebPath("/lam-viec?auth=register"),
+    "/project-design/cong-khai/dang-ky",
+  );
+  const deep = "/project-design/sinh-vien/nhiem-vu/t/lich-su";
+  const login =
+    "/project-design/cong-khai/dang-nhap?returnTo=" + encodeURIComponent(deep);
+  assert.equal(fromWebPath(login).pathname, "/lam-viec");
+  assert.equal(
+    new URLSearchParams(fromWebPath(login).search).get("returnTo"),
+    deep,
+  );
+  assert.equal(toWebPath(login), login);
+  const next = "/lam-viec/hoc-vu/nhom/g";
+  assert.equal(
+    new URLSearchParams(
+      toWebPath("/lam-viec?returnTo=" + encodeURIComponent(next)).split("?")[1],
+    ).get("returnTo"),
+    next,
+  );
+});
+test("unsafe return targets and unknown roles cannot become authorized routes", () => {
+  for (const target of [
+    "//evil.invalid",
+    "https://evil.invalid/lam-viec",
+    "javascript:alert(1)",
+    "/lam-viec\\evil",
+    "/project-design/x/%2f%2fevil",
+  ])
+    assert.equal(isAppPath(target), false, target);
+  assert.equal(fromWebPath("/project-design/super-admin/tong-quan"), null);
+  assert.ok(!allowedRoles("/lam-viec/quan-tri").includes("student"));
+  const admin = "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky";
+  assert.equal(
+    toWebPath(admin, { roles: ["student"] }),
+    admin,
+    "explicit role must remain visible for the authorization boundary to reject",
+  );
+});

@@ -1,5 +1,7 @@
 # 35 — Rà soát mức phù hợp với Project Design và giữ ReactJS/Node.js
 
+**Đường dẫn hiện hành 21/11/2026:** Website dùng /project-design/{vai-tro}/{man-chinh}/{man-con}; bốn vai trò có không gian riêng. /lam-viec là hợp đồng nội bộ/alias cũ. [Bản đồ URL, tương thích và kiểm chứng](36_role_based_web_routes.md).
+
 Ngày 21/11/2026. [IMPLEMENTED] Theo yêu cầu chủ dự án: giữ **ReactJS frontend + Node.js backend**, rà kỹ và điều chỉnh/bỏ các phần tham khảo không phù hợp. Nguồn chức năng vẫn là [Word](31_user_functional_requirements_source.md), [nghiệp vụ hiện hành](30_role_workflows_implementation.md) và [giao diện các vai trò](34_all_role_interface_consistency.md).
 
 ## Nguyên tắc áp dụng

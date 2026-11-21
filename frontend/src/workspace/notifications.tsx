@@ -1,3 +1,4 @@
+import { isAppPath } from "../../../shared/navigation.js";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, query, type Page } from "../adapters/platform";
@@ -108,8 +109,7 @@ export function NotificationCenter() {
                           }
                           onDone={() => {
                             updated();
-                            if (n.path.startsWith("/lam-viec"))
-                              navigate(n.path);
+                            if (isAppPath(n.path)) navigate(n.path);
                           }}
                         />
                         {!n.readAt && (

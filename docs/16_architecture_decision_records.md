@@ -196,3 +196,7 @@ Ngày 21/11/2026; accepted theo yêu cầu chủ dự án. React tách danh sác
 ## ADR-022 — Các phần giao diện dùng chung cho bốn vai trò
 
 21/11/2026, triển khai theo yêu cầu chủ dự án. ModuleSections lưu mục trên URL, mount theo nhu cầu và giữ form sau khi mở; LocalCollection chỉ dùng với mảng đầy đủ trong scope API. Danh sách server paging tiếp tục lọc trên server, bao gồm thông báo. Không thay role, schema hoặc quyền dữ liệu. [34 — Giao diện tất cả vai trò](34_all_role_interface_consistency.md).
+
+## ADR-023 — URL theo website/vai trò/màn hình và ngữ cảnh role
+
+21/11/2026, triển khai theo yêu cầu chủ dự án. React Router Navigator chuyển đổi URL canonical /project-design/{vai-tro}/{man-chinh}/{man-con} với hợp đồng nội bộ /lam-viec. Mapping JS thuần ở shared/ được dùng bởi frontend và Node để link thông báo/email nhất quán. Mục màn nằm trong path, bộ lọc giữ query; alias cũ vẫn nhận. Một phiên đa role chọn một không gian, HTTP/Socket chỉ thu hẹp quyền đã cấp; auth/me giữ đầy đủ danh tính. Không thay schema, endpoint API hoặc cấp thêm quyền qua URL. [Chi tiết và kiểm chứng](36_role_based_web_routes.md).

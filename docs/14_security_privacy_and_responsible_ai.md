@@ -1,5 +1,7 @@
 # 14. Bảo mật, quyền riêng tư và ranh giới dữ liệu
 
+**Đường dẫn hiện hành 21/11/2026:** Website dùng /project-design/{vai-tro}/{man-chinh}/{man-con}; bốn vai trò có không gian riêng. /lam-viec là hợp đồng nội bộ/alias cũ. [Bản đồ URL, tương thích và kiểm chứng](36_role_based_web_routes.md).
+
 > **Cập nhật 21/11/2026 — danh mục học vụ:** Danh sách/form/chi tiết học kỳ và học phần, bộ lọc cơ bản/nâng cao, phân trang, ràng buộc thời gian/version/xóa và kiểm chứng tại [33 — Quản lý học kỳ/học phần](33_academic_catalog_management.md). Giữ bốn role, schema đến 012 và quyền học thuật hiện hành.
 
 > **Hiện hành 19/11/2026:** Admin không tự đọc chat/anonymous raw/góp ý riêng. Instructor đúng enrollment xem phản hồi final gắn nhóm; anonymous chỉ aggregate. Điểm nháp không trả sinh viên, peerGrades mặc định tắt. Private/Clean/50 MB. Video consent/ACL/15 phút; SMTP secrets chỉ .env. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.

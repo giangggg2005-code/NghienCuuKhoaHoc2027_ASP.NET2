@@ -1,6 +1,6 @@
 # MCP — Công cụ phát triển UI
 
-> Cập nhật 19/11/2026: [baseline triển khai hiện hành](../../docs/30_role_workflows_implementation.md). Luồng thật ở /lam-viec; Word mới ưu tiên hơn gallery cũ. SMTP/TURN cấu hình theo môi trường.
+> Cập nhật 19/11/2026: [baseline triển khai hiện hành](../../docs/30_role_workflows_implementation.md). Luồng thật dùng URL theo vai trò /project-design; Word mới ưu tiên hơn gallery cũ. SMTP/TURN cấu hình theo môi trường.
 
 Server MCP cung cấp design system, component, 13 màn mẫu và review source. Đây là **công cụ phát triển**, không phải backend nghiệp vụ.
 
@@ -20,3 +20,5 @@ Nguồn UI chuẩn nằm ở [frontend](../../frontend/README.md). Bước build
 Config project ở [.codex/config.toml](../../.codex/config.toml) dùng cwd=tools/uef-pd-ui-mcp. Sau khi chuyển cấu trúc hoặc sửa config, mở lại Codex tại Git root để nạp MCP.
 
 Hướng dẫn kết nối Codex/Claude/Cursor ở [INTEGRATION.md](INTEGRATION.md); file mẫu ở examples/. Giữ nguyên tên server uef-pd-ui và contract 11 tool, 2 prompt.
+
+Build đồng bộ thêm shared/navigation.js và .d.ts vào kit/shared, điều chỉnh import chỉ trong bản sinh. Workspace dùng WebRouter và bảng mapping chung; gallery là nhánh công khai riêng. [Bản đồ URL và role context](../../docs/36_role_based_web_routes.md).

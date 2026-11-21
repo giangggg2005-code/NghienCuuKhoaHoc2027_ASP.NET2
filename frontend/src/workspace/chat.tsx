@@ -1,3 +1,4 @@
+import { currentPlatformRole } from "../adapters/platform";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import {
@@ -110,7 +111,10 @@ export function Chat({
     (async () => {
       const csrf = await csrfToken();
       if (!active) return;
-      const socket = io({ auth: { csrfToken: csrf }, withCredentials: true });
+      const socket = io({
+        auth: { csrfToken: csrf, role: currentPlatformRole() },
+        withCredentials: true,
+      });
       close = () => {
         socket.disconnect();
       };

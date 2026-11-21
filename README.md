@@ -1,5 +1,7 @@
 # Project Design UEF
 
+**Đường dẫn theo vai trò 21/11/2026:** /project-design/{vai-tro}/{man-chinh}/{man-con}. Menu, mục con, thông báo và chia sẻ đã dùng cùng cấu trúc. [Bản đồ và kiểm chứng](docs/36_role_based_web_routes.md).
+
 **Rà soát phù hợp 21/11/2026:** giữ ReactJS/Node.js; điều chỉnh hộp yêu cầu theo vai trò, trạng thái chỉ đọc và thao tác đề tài, bỏ bộ lọc/lượt tải dư. [Chi tiết và kiểm chứng](docs/35_project_fit_review.md).
 
 **Giao diện tất cả vai trò 21/11/2026:** đồng bộ các phần học vụ, nhiệm vụ, chuyên gia, quản trị và thông báo cho sinh viên, giảng viên, chuyên gia và admin. [Hướng dẫn và kiểm chứng](docs/34_all_role_interface_consistency.md).
@@ -8,7 +10,7 @@
 
 **Cập nhật 21/11/2026:** đã hoàn thiện bố cục theo từng phần, bộ lọc thu gọn, biểu đồ theo vai trò và ba nhóm quản lý tài khoản. [Thiết kế và kiểm chứng](docs/32_ui_refinement_from_shopping_reference.md).
 
-**Cập nhật 19/11/2026:** đã triển khai học kỳ/học phần, ghi danh, bầu/duyệt nhóm, đề tài, milestone/task, báo cáo phiên bản, đóng góp, rubric/điểm, chuyên gia và video ghi hình theo Word. Xem [triển khai và kiểm chứng](docs/30_role_workflows_implementation.md) và [nguồn yêu cầu](docs/31_user_functional_requirements_source.md). Luồng thật ở /lam-viec; gallery cũ vẫn là demo. Gmail thật chờ SMTP credentials trong .env.
+**Cập nhật 19/11/2026:** đã triển khai học kỳ/học phần, ghi danh, bầu/duyệt nhóm, đề tài, milestone/task, báo cáo phiên bản, đóng góp, rubric/điểm, chuyên gia và video ghi hình theo Word. Xem [triển khai và kiểm chứng](docs/30_role_workflows_implementation.md) và [nguồn yêu cầu](docs/31_user_functional_requirements_source.md). Luồng thật dùng URL theo vai trò tại /project-design; gallery cũ vẫn là demo. Gmail thật chờ SMTP credentials trong .env.
 
 **Xây dựng hệ thống hỗ trợ quản lý và đánh giá quá trình thực hiện dự án trong học phần Project Design tại UEF**
 
@@ -45,9 +47,9 @@ npm.cmd run dev:backend
 npm.cmd run dev:frontend
 ```
 
-Frontend: http://127.0.0.1:5173/; thư viện màn mẫu ở /thu-vien-giao-dien. Backend: http://127.0.0.1:5080/health. Khi hai phần cùng chạy, http://127.0.0.1:5173/api/v1/system/status kiểm tra proxy frontend → backend.
+Frontend: http://127.0.0.1:5173/project-design; thư viện màn mẫu ở /project-design/cong-khai/thu-vien. Backend: http://127.0.0.1:5080/health. Khi hai phần cùng chạy, http://127.0.0.1:5173/api/v1/system/status kiểm tra proxy frontend → backend.
 
-Workspace thật ở **/lam-viec**, mặc định mở từ /. Khảo sát công khai ở /khao-sat-cong-khai/:slug. Gallery và route UI kit cũ giữ nhãn **Dữ liệu demo**. Backend có auth cục bộ, SQL Server, survey, chuyên gia, chat/poll/task, file private và notification; SSO chưa nối. MCP là công cụ phát triển riêng. [28 — Triển khai và vận hành nâng cấp](docs/28_enhancement_implementation_and_operations.md) có API/RBAC, setup và bằng chứng kiểm tra.
+Workspace thật ở **/project-design/{vai-tro}/tong-quan**, mặc định mở từ /. Đăng nhập ở /project-design/cong-khai/dang-nhap; khảo sát công khai ở /project-design/cong-khai/khao-sat/:slug. /lam-viec chỉ còn hợp đồng nội bộ/alias tương thích. Gallery và route UI kit cũ giữ nhãn **Dữ liệu demo**. Backend có auth cục bộ, SQL Server, survey, chuyên gia, chat/poll/task, file private và notification; SSO chưa nối. MCP là công cụ phát triển riêng. [28 — Triển khai và vận hành nâng cấp](docs/28_enhancement_implementation_and_operations.md) có API/RBAC, setup và bằng chứng kiểm tra.
 
 ```powershell
 npm.cmd run build
@@ -102,9 +104,9 @@ Tài liệu bổ trợ: [câu hỏi cần xác nhận](docs/20_open_questions.md
 
 ## Phương án kỹ thuật và phạm vi
 
-Backend hiện dùng modular monolith Node.js/Express và frontend ReactJS theo ADR-014. Phương án ASP.NET/EF/Identity/Razor trong tài liệu baseline là lịch sử; SQL Server và auth cục bộ đã triển khai trong bản nâng cấp; các module chấm điểm học phần vẫn là baseline thiết kế. Phiên bản patch/package và license môi trường production phải chốt theo 03, 08 và 16.
+Backend hiện dùng modular monolith Node.js/Express và frontend ReactJS theo ADR-014. Phương án ASP.NET/EF/Identity/Razor trong tài liệu baseline là lịch sử; SQL Server và auth cục bộ đã triển khai trong bản nâng cấp; các module chấm điểm học phần đã triển khai theo docs/30–31. Phiên bản patch/package và license môi trường production phải chốt theo 03, 08 và 16.
 
-MVP bao phủ tài khoản/học phần, đề tài/nhóm, kế hoạch/nhiệm vụ, báo cáo/phản hồi, minh chứng riêng tư, rubric/đóng góp, khảo sát và dashboard. Audit và khả năng phục hồi là đề xuất nền tảng để vận hành MVP. Thông báo trong ứng dụng và CSV khảo sát đã triển khai theo form nâng cấp; email/SMS, Excel/PDF và AI chưa triển khai.
+MVP bao phủ tài khoản/học phần, đề tài/nhóm, kế hoạch/nhiệm vụ, báo cáo/phản hồi, minh chứng riêng tư, rubric/đóng góp, khảo sát và dashboard. Audit và khả năng phục hồi là đề xuất nền tảng để vận hành MVP. Thông báo trong ứng dụng và CSV khảo sát đã triển khai theo form nâng cấp; email SMTP outbox đã có, Gmail thật cần cấu hình và kiểm chứng riêng; SMS, Excel/PDF và AI chưa triển khai.
 
 Các nhãn được dùng tại chỗ: **[SOURCE]** = nội dung đã được chép trong nguồn hiện có; **[PROPOSED]** = phương án thiết kế; **[ASSUMPTION]** = giả định lập hồ sơ; **[NEEDS CONFIRMATION]** = phải xác nhận với người có thẩm quyền; **[NOT APPLICABLE]** = không áp dụng. Dữ liệu gắn **SAMPLE** là giả lập.
 
@@ -116,7 +118,7 @@ Theo yêu cầu đồng bộ toàn bộ thư mục dự án, repository bao gồ
 
 Đã triển khai theo [25 — Form](docs/25_enhancement_request.md), [26 — Audit](docs/26_enhancement_audit_and_implementation_plan.md), [27 — Thiết kế](docs/27_enhancement_business_and_data_design.md) và [28 — Triển khai và vận hành nâng cấp](docs/28_enhancement_implementation_and_operations.md). Build/typecheck, 8 test foundation, 31 test SQL/HTTP/Socket/validation và MCP review 51 file (0 lỗi/0 cảnh báo) đạt. Browser kiểm tra survey, chuyên gia, hai user chat realtime, poll → task và admin; có desktop/mobile. Không tự seed Dev khi setup; dữ liệu xem thử chỉ tạo theo yêu cầu riêng.
 
-Chat sinh viên mở từ menu **Tin nhắn nhóm** hoặc trực tiếp http://127.0.0.1:5173/lam-viec/tin-nhan. Có danh sách nhóm, xem trước tin mới, số chưa đọc và liên kết Bình chọn/Nhiệm vụ.
+Chat sinh viên mở từ menu **Tin nhắn nhóm** hoặc trực tiếp http://127.0.0.1:5173/project-design/sinh-vien/tin-nhan. Có danh sách nhóm, xem trước tin mới, số chưa đọc và liên kết Bình chọn/Nhiệm vụ.
 
 ## Yêu cầu chức năng theo vai trò
 
