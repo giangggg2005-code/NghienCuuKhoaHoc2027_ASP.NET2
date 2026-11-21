@@ -169,3 +169,28 @@
   max-width: 190px;
   min-height: var(--pd-hit);
 }
+
+.privacy-page {
+  max-width: 960px;
+  margin: auto;
+  padding: 24px 16px;
+}
+.privacy-toc {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: var(--pd-s-3);
+}
+.privacy-section {
+  scroll-margin-top: 24px;
+}
+.privacy-section p {
+  line-height: 1.8;
+}
+.privacy-page .pd-card p:last-child {
+  margin-bottom: 0;
+}
+
+.account-security-panel {
+  grid-column: 1/-1;
+  min-width: 0;
+}

@@ -8,6 +8,8 @@ export interface LiveUser {
   roles: PlatformRole[];
   initials: string;
   isDemo?: boolean;
+  mustChangePassword?: boolean;
+  credentialVersion?: number;
   avatarId?: string | null;
 }
 export interface Page<T> {

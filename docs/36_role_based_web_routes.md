@@ -1,5 +1,7 @@
 # 36 — Đường dẫn website theo vai trò và màn hình
 
+**Cập nhật bảo mật/tài khoản 21/11/2026:** Chính sách theo đề tài, 28 tài khoản mẫu theo Word, khôi phục mật khẩu tạm ngẫu nhiên và SMTP thử nghiệm; schema đến 013. [Nguồn, luồng, API và kiểm chứng](37_privacy_accounts_and_password_recovery.md).
+
 Ngày 21/11/2026. [IMPLEMENTED] Theo yêu cầu chủ dự án: đường dẫn gồm tên website / vai trò / màn chính / màn con nếu có. Giữ ReactJS/Vite frontend, Node.js/Express backend, SQL Server và bốn vai trò hiện có. Nguồn nghiệp vụ vẫn là [30](30_role_workflows_implementation.md) và [31](31_user_functional_requirements_source.md).
 
 ## Cấu trúc

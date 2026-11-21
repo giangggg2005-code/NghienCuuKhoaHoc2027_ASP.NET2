@@ -200,3 +200,7 @@ Ngày 21/11/2026; accepted theo yêu cầu chủ dự án. React tách danh sác
 ## ADR-023 — URL theo website/vai trò/màn hình và ngữ cảnh role
 
 21/11/2026, triển khai theo yêu cầu chủ dự án. React Router Navigator chuyển đổi URL canonical /project-design/{vai-tro}/{man-chinh}/{man-con} với hợp đồng nội bộ /lam-viec. Mapping JS thuần ở shared/ được dùng bởi frontend và Node để link thông báo/email nhất quán. Mục màn nằm trong path, bộ lọc giữ query; alias cũ vẫn nhận. Một phiên đa role chọn một không gian, HTTP/Socket chỉ thu hẹp quyền đã cấp; auth/me giữ đầy đủ danh tính. Không thay schema, endpoint API hoặc cấp thêm quyền qua URL. [Chi tiết và kiểm chứng](36_role_based_web_routes.md).
+
+## ADR-024 — Chính sách chung, mật khẩu tạm và khôi phục có xác minh
+
+21/11/2026, theo yêu cầu chủ dự án và hai Word mẫu. React hiển thị policy/version chung trong shared; API ghi consent khi đăng ký. Token xác minh một lần/hết hạn; mật khẩu tạm ngẫu nhiên từng lần và phải đổi. Credential generation chống phiên cũ tiếp tục ghi; thu hồi Socket. Outbox payload khôi phục mã hóa, chỉ hash token ở bảng xác minh. Danh sách 28 tài khoản vẫn là mẫu, không tự gửi Internet tới email chỉ vì có hậu tố thật; dùng SMTP capture theo lựa chọn đã xác nhận. Thêm migration 013, giữ 001–012. [37](37_privacy_accounts_and_password_recovery.md).

@@ -22,3 +22,5 @@ Config project ở [.codex/config.toml](../../.codex/config.toml) dùng cwd=tool
 Hướng dẫn kết nối Codex/Claude/Cursor ở [INTEGRATION.md](INTEGRATION.md); file mẫu ở examples/. Giữ nguyên tên server uef-pd-ui và contract 11 tool, 2 prompt.
 
 Build đồng bộ thêm shared/navigation.js và .d.ts vào kit/shared, điều chỉnh import chỉ trong bản sinh. Workspace dùng WebRouter và bảng mapping chung; gallery là nhánh công khai riêng. [Bản đồ URL và role context](../../docs/36_role_based_web_routes.md).
+
+Policy, khôi phục và mẫu tài khoản tuân theo [37](../../docs/37_privacy_accounts_and_password_recovery.md); đồng bộ shared/privacy-policy.js và kiểu cùng bảng URL trong kit. Không đóng gói credentials/storage/capture mail.

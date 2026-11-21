@@ -3,6 +3,8 @@ import {
   personalProfile,
   updatePersonalProfile,
 } from "./profile.js";
+import { securityRoutes } from "./security-routes.js";
+import { PRIVACY_VERSION } from "../../../shared/privacy-policy.js";
 import { Router } from "express";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
@@ -20,6 +22,8 @@ const account = z.object({
 const registration = account
   .extend({
     name: z.string().trim().min(2).max(120),
+    privacyVersion: z.literal(PRIVACY_VERSION),
+    privacyAccepted: z.literal(true),
     password: z
       .string()
       .min(6)
@@ -38,8 +42,13 @@ const save = (req) =>
   new Promise((resolve, reject) =>
     req.session.save((e) => (e ? reject(e) : resolve())),
   );
-export function authRoutes(db) {
+export function authRoutes(db, config) {
   const router = Router();
+  router.use((_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  });
+  router.use(securityRoutes(db, config));
   router.get("/csrf", (req, res) => {
     res.set("Cache-Control", "no-store");
     res.json({ csrfToken: sessionToken(req) });
@@ -69,10 +78,16 @@ export function authRoutes(db) {
         { id },
         tx,
       );
+      await db.exec(
+        "INSERT dbo.privacy_acceptances(user_id,policy_version) VALUES(@id,@version)",
+        { id, version: PRIVACY_VERSION },
+        tx,
+      );
       await audit(db, tx, id, "account.register", "user", id);
     });
     await regenerate(req);
     req.session.userId = id;
+    req.session.credentialVersion = 0;
     const token = sessionToken(req);
     await save(req);
     res.status(201).json({ user: await getUser(db, id), csrfToken: token });
@@ -80,7 +95,7 @@ export function authRoutes(db) {
   router.post("/login", rateLimit({ limit: 30 }), csrf, async (req, res) => {
     const input = account.strict().parse(req.body);
     const user = await db.one(
-      "SELECT id,password_hash,active FROM dbo.users WHERE normalized_email=@email",
+      "SELECT id,password_hash,active,credential_version FROM dbo.users WHERE normalized_email=@email",
       { email: input.email },
     );
     const valid = await verifyPassword(input.password, user?.password_hash);
@@ -99,6 +114,7 @@ export function authRoutes(db) {
     );
     await regenerate(req);
     req.session.userId = user.id;
+    req.session.credentialVersion = user.credential_version;
     const token = sessionToken(req);
     await save(req);
     res.json({ user: await getUser(db, user.id), csrfToken: token });
@@ -111,7 +127,11 @@ export function authRoutes(db) {
       res.status(204).end();
     }),
   );
-  router.get("/me", authenticated(db), (req, res) => res.json(req.user));
+  router.get(
+    "/me",
+    authenticated(db, { allowPasswordChange: true }),
+    (req, res) => res.json(req.user),
+  );
   router.get("/profile", authenticated(db), async (req, res) => {
     res.set("Cache-Control", "no-store");
     res.json(await personalProfile(db, req.user.id));

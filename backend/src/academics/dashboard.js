@@ -84,7 +84,10 @@ export function academicDashboardRoutes(db) {
       "Cần quyền quản trị.",
     );
     res.json({
-      configured: Boolean(process.env.SMTP_USER && process.env.SMTP_PASS),
+      configured:
+        process.env.SMTP_MODE === "capture" ||
+        Boolean(process.env.SMTP_USER && process.env.SMTP_PASS),
+      mode: process.env.SMTP_MODE === "capture" ? "capture" : "smtp",
       items: await db.rows(
         "SELECT status,COUNT(*) AS count FROM dbo.email_outbox GROUP BY status",
       ),

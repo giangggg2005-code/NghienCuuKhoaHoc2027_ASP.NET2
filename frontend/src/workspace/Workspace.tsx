@@ -3,6 +3,8 @@ import {
   setWebRoles,
   replaceWebUrl,
 } from "../navigation/WebRouter";
+import { PasswordGate } from "./account-security";
+import { PRIVACY_VERSION } from "../../../shared/privacy-policy.js";
 import { RoleSwitcher } from "../navigation/RoleSwitcher";
 import {
   WEB_BASE,
@@ -90,7 +92,9 @@ const roleLabel: Record<string, string> = {
 export function Workspace() {
   const session = useData<LiveUser>("/auth/me");
   const notices = useData<{ unread: number }>(
-    session.data ? "/notifications?pageSize=1" : null,
+    session.data && !session.data.mustChangePassword
+      ? "/notifications?pageSize=1"
+      : null,
   );
   const replaceSession = session.replaceData;
   useEffect(() => {
@@ -188,6 +192,18 @@ export function Workspace() {
       />
     );
   const actualUser = session.data;
+  if (actualUser.mustChangePassword)
+    return (
+      <PasswordGate
+        user={actualUser}
+        onDone={session.reload}
+        onLogout={() => {
+          setWebRoles([]);
+          session.replaceData(null);
+          navigate(WEB_BASE + "/cong-khai/dang-nhap");
+        }}
+      />
+    );
   if (!routeRole)
     return (
       <main className="live-auth">
@@ -435,7 +451,14 @@ function Auth({ onLogin, error }: { onLogin: () => void; error: string }) {
               {
                 email: text(f, "email"),
                 password: String(new FormData(f).get("password") ?? ""),
-                ...(register ? { name: text(f, "name") } : {}),
+                ...(register
+                  ? {
+                      name: text(f, "name"),
+                      privacyVersion: PRIVACY_VERSION,
+                      privacyAccepted:
+                        new FormData(f).get("privacyAccepted") === "on",
+                    }
+                  : {}),
               },
             );
             setWebRoles(authenticated.user.roles);
@@ -483,6 +506,16 @@ function Auth({ onLogin, error }: { onLogin: () => void; error: string }) {
               autoComplete={register ? "new-password" : "current-password"}
             />
           </Field>
+          {register && (
+            <label className="live-check">
+              <input type="checkbox" name="privacyAccepted" required />
+              Tôi đã đọc và đồng ý với{" "}
+              <Link to="/chinh-sach-bao-mat" target="_blank" rel="noreferrer">
+                chính sách bảo vệ dữ liệu cá nhân
+              </Link>{" "}
+              cho chức năng đã mô tả.
+            </label>
+          )}
         </ActionForm>
         <Button
           variant="ghost"
@@ -499,6 +532,8 @@ function Auth({ onLogin, error }: { onLogin: () => void; error: string }) {
       {error && !error.includes("đăng nhập") && (
         <p className="live-subtle">{error}</p>
       )}
+      {!register && <Link to="/quen-mat-khau">Quên mật khẩu?</Link>}
+      <Link to="/chinh-sach-bao-mat">Chính sách bảo mật</Link>
       <Link to="/thu-vien-giao-dien">Xem thư viện giao diện demo</Link>
     </main>
   );

@@ -217,6 +217,16 @@ export function fromWebPath(value) {
     role = slugRoles[parts[0]];
   if (parts[0] === "cong-khai") {
     const sub = parts.slice(1).join("/");
+    if (
+      ["chinh-sach-bao-mat", "quen-mat-khau", "dat-lai-mat-khau"].includes(sub)
+    )
+      return {
+        pathname: "/" + sub,
+        search: u.search,
+        hash,
+        role: null,
+        canonical: true,
+      };
     if (sub === "dang-nhap" || sub === "dang-ky") {
       params.set("auth", sub === "dang-ky" ? "register" : "login");
       return {
@@ -329,6 +339,12 @@ export function toWebPath(value, { role, roles = [] } = {}) {
     params = new URLSearchParams(parsed.search);
   }
   if (path === "/") return join(WEB_BASE, params, hash);
+  if (
+    ["/chinh-sach-bao-mat", "/quen-mat-khau", "/dat-lai-mat-khau"].includes(
+      path,
+    )
+  )
+    return join(WEB_BASE + "/cong-khai" + path, params, hash);
   if (path in GALLERY)
     return join(
       WEB_BASE +

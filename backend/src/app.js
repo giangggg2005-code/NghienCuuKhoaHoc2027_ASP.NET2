@@ -10,7 +10,7 @@ export function createApp(config = {}) {
   const { allowedOrigins = [], database: db } = config;
   const app = express();
   app.disable("x-powered-by");
-  app.set("trust proxy",config.trustProxy||false);
+  app.set("trust proxy", config.trustProxy || false);
   app.locals.database = db ?? null;
   app.use((_req, res, next) => {
     res.locals.traceId = randomUUID();
@@ -25,6 +25,7 @@ export function createApp(config = {}) {
         "Content-Type",
         "Accept",
         "X-CSRF-Token",
+        "X-Project-Role",
         "Idempotency-Key",
         "If-Match",
       ],

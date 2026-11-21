@@ -468,13 +468,20 @@ function AdminAppeals() {
 function MailStatus() {
   const state = useData<{
     configured: boolean;
+    mode: "capture" | "smtp";
     items: { status: string; count: number }[];
   }>("/academic/admin/mail-status");
   return (
     <Load state={state}>
       {(d) => (
         <Card title="Thông báo qua email">
-          <p>{d.configured ? "SMTP đã cấu hình" : "SMTP chưa cấu hình"}</p>
+          <p>
+            {d.mode === "capture"
+              ? "SMTP thử nghiệm · thư chỉ lưu cục bộ, chưa gửi đến hộp thư thật"
+              : d.configured
+                ? "SMTP đã cấu hình · trạng thái gửi không bảo đảm thư đã vào hộp thư đến"
+                : "SMTP chưa cấu hình"}
+          </p>
           <ul>
             {d.items.map((x) => (
               <li key={x.status}>

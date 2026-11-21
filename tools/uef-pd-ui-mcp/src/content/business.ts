@@ -155,6 +155,8 @@ export const BUSINESS_RULES: Record<RuleArea, AreaRules> = {
     summary:
       "Bốn role hệ thống: student, lecturer, expert, admin; leader là quyền membership.",
     rules: [
+      "Policy/version ở shared/privacy-policy.js, ghi consent khi đăng ký. Quên mật khẩu cần link xác minh một lần/hết hạn; reset sinh mật khẩu tạm ngẫu nhiên riêng, bắt đổi, thu hồi HTTP/Socket. Admin reset cần reauthenticate/version/lý do; không xem mật khẩu cũ. Schema 013 và docs/37.",
+      "Tài khoản Word là dữ liệu mẫu, giữ is_sample dù dùng gmail.com/uef.edu.vn. SMTP capture local không là gửi email thật; không tự gửi Internet đến email mẫu.",
       "Local account đa vai trò; password tối thiểu 6 có Unicode chữ hoa và ký tự đặc biệt.",
       "Hồ sơ chỉ tài khoản đang đăng nhập; không lưu password hoặc account chooser.",
       "Quản lý tài khoản chia Sinh viên, Giảng viên & Chuyên gia, Nhân sự (admin hiện có); không thêm role staff. Đa vai trò có thể ở nhiều nhóm quản lý; nhóm học thuật không đếm trùng người. Lưu quyền kèm version, giữ admin hoạt động cuối cùng.",

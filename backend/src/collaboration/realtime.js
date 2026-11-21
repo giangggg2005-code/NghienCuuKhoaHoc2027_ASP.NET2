@@ -37,6 +37,9 @@ export function attachRealtime(server, app, db, config) {
           : null;
       if (
         !user ||
+        user.mustChangePassword ||
+        Number(request.session.credentialVersion ?? 0) !==
+          user.credentialVersion ||
         !request.session.csrfToken ||
         socket.handshake.auth?.csrfToken !== request.session.csrfToken
       )
@@ -63,7 +66,13 @@ export function attachRealtime(server, app, db, config) {
         );
         const original = await getUser(db, socket.request.session.userId);
         const user = original ? scopedUser(original, socket.data.role) : null;
-        if (!user) throw new Error("Unauthenticated");
+        if (
+          !user ||
+          user.mustChangePassword ||
+          Number(socket.request.session.credentialVersion ?? 0) !==
+            user.credentialVersion
+        )
+          throw new Error("Unauthenticated");
         await groupAccess(db, user, id, { memberOnly: true });
         await socket.join(room(id));
         respond({ ok: true });
@@ -79,7 +88,13 @@ export function attachRealtime(server, app, db, config) {
       );
       const original = await getUser(db, socket.request.session.userId);
       const user = original ? scopedUser(original, socket.data.role) : null;
-      if (!user) throw Error("Unauthenticated");
+      if (
+        !user ||
+        user.mustChangePassword ||
+        Number(socket.request.session.credentialVersion ?? 0) !==
+          user.credentialVersion
+      )
+        throw Error("Unauthenticated");
       const access = await videoAccess(db, user, id, { live: true });
       if (
         !(await db.one(

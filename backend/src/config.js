@@ -26,6 +26,10 @@ export function readConfig(env = process.env) {
             .split(",")
             .map((v) => v.trim())
             .filter(Boolean),
+    mailMode:
+      env.SMTP_MODE === "capture" && env.NODE_ENV !== "production"
+        ? "capture"
+        : "smtp",
     sessionSecret: env.SESSION_SECRET,
     surveySecret: env.SURVEY_HMAC_SECRET,
     database: {

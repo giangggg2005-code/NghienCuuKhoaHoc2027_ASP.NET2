@@ -1,3 +1,4 @@
+import { PRIVACY_VERSION } from "../../../shared/privacy-policy.js";
 import assert from "node:assert/strict";
 import { normalizeAnswers } from "../../src/surveys/service.js";
 import { before, after, test } from "node:test";
@@ -49,6 +50,8 @@ let admin, student, outsider, expert;
 async function register(label) {
   const client = await agent();
   const result = await client.request("POST", "/api/v1/auth/register", {
+    privacyVersion: PRIVACY_VERSION,
+    privacyAccepted: true,
     name: "Kiểm thử " + label,
     email: label + "-" + runId + "@example.invalid",
     password: randomUUID() + "-Password",
@@ -127,6 +130,8 @@ test("registration cannot self-assign admin and unknown users cannot access priv
   assert.equal(
     (
       await bad.request("POST", "/api/v1/auth/register", {
+        privacyVersion: PRIVACY_VERSION,
+        privacyAccepted: true,
         name: "Not Admin",
         email: "bad-" + runId + "@example.invalid",
         password: randomUUID(),

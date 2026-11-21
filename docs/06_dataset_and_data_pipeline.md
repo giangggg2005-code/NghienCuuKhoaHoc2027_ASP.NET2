@@ -1,5 +1,7 @@
 # 06 — Database design và vòng đời dữ liệu
 
+**Cập nhật bảo mật/tài khoản 21/11/2026:** Chính sách theo đề tài, 28 tài khoản mẫu theo Word, khôi phục mật khẩu tạm ngẫu nhiên và SMTP thử nghiệm; schema đến 013. [Nguồn, luồng, API và kiểm chứng](37_privacy_accounts_and_password_recovery.md).
+
 > **Hiện hành 19/11/2026:** Schema hiện hành ở backend/migrations/001–011: học kỳ, đề tài, milestone, report versions/reviews, rubric/grades, contribution versions/confirmations, expert ratings, video consent, email outbox/deadline, task revisions và cohort cuối kỳ. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.
 
 > **Cập nhật 14/11/2026:** Schema thực thi mới ở backend/migrations/001–004; đã áp dụng riêng Dev/Test. ERD học thuật cũ bên dưới vẫn là thiết kế. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).

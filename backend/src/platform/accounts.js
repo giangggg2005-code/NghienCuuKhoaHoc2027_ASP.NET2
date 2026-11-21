@@ -1,3 +1,5 @@
+import { resetByAdmin } from "../auth/security.js";
+import { rateLimit } from "../auth/session.js";
 import { Router } from "express";
 import { z } from "zod";
 import { createHash } from "node:crypto";
@@ -47,7 +49,7 @@ function account(row) {
   return { ...u, version: permissionVersion(u) };
 }
 const columns =
-  "u.id,u.display_name AS name,u.email,u.active,u.created_at AS createdAt,u.updated_at AS updatedAt,(SELECT role FROM dbo.user_roles r WHERE r.user_id=u.id ORDER BY role FOR JSON PATH) AS rolesJson";
+  "u.id,u.display_name AS name,u.email,u.active,u.is_sample AS isSample,u.must_change_password AS mustChangePassword,u.credential_version AS credentialVersion,u.created_at AS createdAt,u.updated_at AS updatedAt,(SELECT role FROM dbo.user_roles r WHERE r.user_id=u.id ORDER BY role FOR JSON PATH) AS rolesJson";
 export function assertAdminRetention(id, admins, input) {
   if (
     admins.some((a) => a.user_id.toLowerCase() === id.toLowerCase()) &&
@@ -120,15 +122,39 @@ export function accountAdminRoutes(db) {
     const admins = await db.one(
       "SELECT COUNT(*) AS count FROM dbo.user_roles r JOIN dbo.users u ON u.id=r.user_id WHERE r.role='admin' AND u.active=1",
     );
-    res
-      .set("Cache-Control", "no-store")
-      .json({
-        ...u,
-        isLastActiveAdmin: Boolean(
-          u.active && u.roles.includes("admin") && admins.count === 1,
-        ),
-      });
+    res.set("Cache-Control", "no-store").json({
+      ...u,
+      isLastActiveAdmin: Boolean(
+        u.active && u.roles.includes("admin") && admins.count === 1,
+      ),
+    });
   });
+  r.post(
+    "/admin/users/:id/password/reset",
+    rateLimit({ limit: 10 }),
+    async (req, res) => {
+      const targetId = z.uuid().parse(req.params.id),
+        p = z
+          .object({
+            version: z.number().int().min(0),
+            administratorPassword: z.string().min(1).max(128),
+            reason: z.string().trim().min(5).max(500),
+          })
+          .strict()
+          .parse(req.body);
+      const password = await resetByAdmin(db, {
+        actorId: req.user.id,
+        targetId,
+        version: p.version,
+        administratorPassword: p.administratorPassword,
+        reason: p.reason,
+      });
+      req.app.locals.events?.refreshUser(targetId);
+      res
+        .set("Cache-Control", "no-store")
+        .json({ temporaryPassword: password, mustChangePassword: true });
+    },
+  );
   r.patch("/admin/users/:id", async (req, res) => {
     const id = z.uuid().parse(req.params.id);
     const input = z

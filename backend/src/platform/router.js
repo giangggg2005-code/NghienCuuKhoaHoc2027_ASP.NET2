@@ -27,7 +27,7 @@ import { ensure } from "../lib/errors.js";
 
 export function platformRouter(db, config) {
   const router = Router();
-  router.use("/auth", authRoutes(db));
+  router.use("/auth", authRoutes(db, config));
   router.use("/public-surveys", publicSurveyRoutes(db, config));
   router.get("/me", authenticated(db), (req, res) => res.json(req.user));
   router.use(authenticated(db), roleContext, csrf);

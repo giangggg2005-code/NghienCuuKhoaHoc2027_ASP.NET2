@@ -78,12 +78,24 @@ export function csrf(req, _res, next) {
   );
   next();
 }
-export function authenticated(db) {
+export function authenticated(db, { allowPasswordChange = false } = {}) {
   return async (req, _res, next) => {
     const user = req.session?.userId
       ? await getUser(db, req.session.userId)
       : null;
     ensure(user, 401, "UNAUTHENTICATED", "Bạn cần đăng nhập.");
+    ensure(
+      Number(req.session.credentialVersion ?? 0) === user.credentialVersion,
+      401,
+      "SESSION_REVOKED",
+      "Mật khẩu đã thay đổi. Hãy đăng nhập lại.",
+    );
+    ensure(
+      allowPasswordChange || !user.mustChangePassword,
+      403,
+      "PASSWORD_CHANGE_REQUIRED",
+      "Bạn cần đổi mật khẩu tạm thời trước khi tiếp tục.",
+    );
     req.user = user;
     next();
   };
@@ -118,4 +130,18 @@ export function rateLimit({ limit = 30, windowMs = 15 * 60 * 1000 } = {}) {
     buckets.set(key, current);
     next();
   };
+}
+
+export async function establishSession(req, user) {
+  req.app.locals.events?.disconnectSession(req.sessionID);
+  await new Promise((resolve, reject) =>
+    req.session.regenerate((error) => (error ? reject(error) : resolve())),
+  );
+  req.session.userId = user.id;
+  req.session.credentialVersion = user.credentialVersion;
+  const token = sessionToken(req);
+  await new Promise((resolve, reject) =>
+    req.session.save((error) => (error ? reject(error) : resolve())),
+  );
+  return token;
 }

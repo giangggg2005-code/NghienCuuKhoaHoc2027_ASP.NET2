@@ -1,3 +1,4 @@
+import { PersonalSecurity } from "./account-security";
 import { useRef, useState } from "react";
 import {
   api,
@@ -41,6 +42,7 @@ export function PersonalProfile() {
           />
         )}
       </Load>
+      <PersonalSecurity />
     </>
   );
 }

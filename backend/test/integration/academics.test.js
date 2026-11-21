@@ -1,3 +1,4 @@
+import { PRIVACY_VERSION } from "../../../shared/privacy-policy.js";
 import { endOfLocalDay } from "../../src/collaboration/task-queries.js";
 import nodemailer from "nodemailer";
 import { deliverClaimedEmail } from "../../src/notifications/mail.js";
@@ -71,6 +72,8 @@ async function client(label) {
   await state.request("GET", "/auth/csrf");
   if (label) {
     const result = await state.request("POST", "/auth/register", {
+      privacyVersion: PRIVACY_VERSION,
+      privacyAccepted: true,
       name: "Học vụ " + label,
       email: label + "-" + run + "@example.invalid",
       password: "Abc!12",
@@ -170,6 +173,8 @@ test("password composition, locked-account guidance and profile access", async (
     assert.equal(
       (
         await guest.request("POST", "/auth/register", {
+          privacyVersion: PRIVACY_VERSION,
+          privacyAccepted: true,
           name: "Không hợp lệ",
           email: randomUUID() + "@example.invalid",
           password,

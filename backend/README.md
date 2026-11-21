@@ -1,5 +1,7 @@
 # Backend — Node.js / Express / SQL Server
 
+**Cập nhật 21/11/2026:** Chính sách và quên/đổi/đặt lại mật khẩu; 28 tài khoản mẫu theo Word, SMTP capture, schema 013. [Hướng dẫn hiện hành](../docs/37_privacy_accounts_and_password_recovery.md).
+
 > Cập nhật 19/11/2026: [baseline triển khai hiện hành](../docs/30_role_workflows_implementation.md). Luồng thật dùng URL theo vai trò /project-design; Word mới ưu tiên hơn gallery cũ. SMTP/TURN cấu hình theo môi trường.
 
 Backend JavaScript ES Modules, Node.js 24, Express 5. Gồm auth cục bộ, nhóm, survey, chuyên gia, tệp private, Socket.IO, poll/task và scheduler. Frontend ReactJS ở ../frontend; MCP ở ../tools là công cụ phát triển.
@@ -24,7 +26,7 @@ Cấu hình mẫu: [.env.example](.env.example). Secrets nằm trong .env đư�
 | src/collaboration, jobs | Chat/Socket, vote/snapshot, decision/task, deadline worker |
 | src/files | Quarantine/scan, private ACL/download |
 | src/platform, middleware | Ghép router, admin/notification, ProblemDetails |
-| migrations | SQL 001–012 + checksum registry |
+| migrations | SQL 001–013 + checksum registry |
 | scripts | Configure/migrate, admin CLI, syntax check |
 | test | Foundation HTTP và luồng SQL/HTTP/Socket thật |
 
@@ -35,7 +37,7 @@ npm.cmd run check:backend
 npm.cmd run test:integration
 ~~~
 
-21 test nền tảng/query/dữ liệu mẫu/quyền tài khoản; 76 test hồi quy/tích hợp. Integration assert DB_NAME=ProjectDesign2027_Test, fixture không ghi vào Dev. npm start chạy server không watch; npm run dev dùng watch. Build kiểm cú pháp JavaScript.
+24 test nền tảng/query/dữ liệu mẫu/quyền tài khoản/bảo mật; 84 test hồi quy/tích hợp. Integration assert DB_NAME=ProjectDesign2027_Test, fixture không ghi vào Dev. npm start chạy server không watch; npm run dev dùng watch. Build kiểm cú pháp JavaScript.
 
 [Hướng dẫn đầy đủ, API/RBAC và bằng chứng](../docs/28_enhancement_implementation_and_operations.md). Production/SSO chưa triển khai.
 

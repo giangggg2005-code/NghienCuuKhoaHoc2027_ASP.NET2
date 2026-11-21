@@ -111,6 +111,16 @@ test("legacy public surveys, gallery and login remain separate from authenticate
     deep,
   );
   assert.equal(toWebPath(login), login);
+  for (const page of [
+    "chinh-sach-bao-mat",
+    "quen-mat-khau",
+    "dat-lai-mat-khau",
+  ]) {
+    const target = "/project-design/cong-khai/" + page;
+    assert.equal(toWebPath("/" + page), target);
+    assert.equal(fromWebPath(target).pathname, "/" + page);
+    assert.equal(toWebPath(target), target);
+  }
   const next = "/lam-viec/hoc-vu/nhom/g";
   assert.equal(
     new URLSearchParams(

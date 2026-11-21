@@ -1,3 +1,4 @@
+import { AdminPasswordReset } from "./account-security";
 import { useState } from "react";
 import {
   Link,
@@ -37,6 +38,9 @@ interface ManagedAccount {
   createdAt: string;
   updatedAt: string;
   isLastActiveAdmin?: boolean;
+  credentialVersion?: number;
+  mustChangePassword?: boolean;
+  isSample?: boolean;
 }
 interface Accounts extends Page<ManagedAccount> {
   summary: { active: number; locked: number };
@@ -318,6 +322,16 @@ export function AccountDetails() {
                   <dd>{when(d.updatedAt)}</dd>
                 </div>
                 <div>
+                  <dt>Bảo mật</dt>
+                  <dd>
+                    {d.mustChangePassword ? (
+                      <Chip tone="warning">Cần đổi mật khẩu tạm thời</Chip>
+                    ) : (
+                      "Đang dùng mật khẩu cá nhân"
+                    )}
+                  </dd>
+                </div>
+                <div>
                   <dt>Vai trò hiện tại</dt>
                   <dd>{d.roles.map((r) => ROLE_NAMES[r]).join(", ")}</dd>
                 </div>
@@ -346,6 +360,9 @@ export function AccountDetails() {
                 onDone={state.reload}
               />
             </Card>
+            <div className="account-security-panel">
+              <AdminPasswordReset account={d} onDone={state.reload} />
+            </div>
           </div>
         )}
       </Load>

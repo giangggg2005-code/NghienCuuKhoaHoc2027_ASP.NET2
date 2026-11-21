@@ -142,6 +142,7 @@ export async function seedDemo(
           normalized_email: user.email,
           display_name: user.name,
           password_hash: hash,
+          is_sample: true,
           active: user.active,
         },
         tx,
@@ -288,6 +289,11 @@ export async function seedDemo(
     );
     return { created: true };
   });
+  const savedAccounts = await db.rows(
+    "SELECT id,email,display_name AS name,active FROM dbo.users WHERE id IN (SELECT TRY_CONVERT(uniqueidentifier,[value]) FROM OPENJSON(@ids))",
+    { ids: JSON.stringify(data.users.map((u) => u.id)) },
+  );
+  const savedById = new Map(savedAccounts.map((u) => [u.id.toLowerCase(), u]));
   return {
     ...result,
     database,
@@ -295,10 +301,10 @@ export async function seedDemo(
     createdAt: data.createdAt,
     accounts: data.users.map(({ key, email, name, roles, active, id }) => ({
       key,
-      email,
-      name,
+      email: savedById.get(id.toLowerCase())?.email ?? email,
+      name: savedById.get(id.toLowerCase())?.name ?? name,
       roles,
-      active,
+      active: Boolean(savedById.get(id.toLowerCase())?.active ?? active),
       id,
     })),
     ids: data.ids,

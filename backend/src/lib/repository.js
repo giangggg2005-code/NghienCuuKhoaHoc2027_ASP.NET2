@@ -3,7 +3,7 @@ import { isDemoEmail } from "./demo-identity.js";
 import { randomUUID } from "node:crypto";
 export async function getUser(db, id, tx) {
   const row = await db.one(
-    "SELECT u.id,u.display_name AS name,u.email,u.active,p.avatar_id AS avatarId FROM dbo.users u LEFT JOIN dbo.user_profiles p ON p.user_id=u.id WHERE u.id=@id",
+    "SELECT u.id,u.display_name AS name,u.email,u.active,u.is_sample AS isSample,u.must_change_password AS mustChangePassword,u.credential_version AS credentialVersion,p.avatar_id AS avatarId FROM dbo.users u LEFT JOIN dbo.user_profiles p ON p.user_id=u.id WHERE u.id=@id",
     { id },
     tx,
   );
@@ -17,7 +17,8 @@ export async function getUser(db, id, tx) {
   ).map((r) => r.role);
   return {
     ...row,
-    isDemo: isDemoEmail(row.email),
+    isDemo: Boolean(row.isSample) || isDemoEmail(row.email),
+    isSample: undefined,
     active: undefined,
     roles,
     initials: row.name
@@ -55,11 +56,11 @@ export async function notify(db, tx, userId, kind, title, path, roleHint) {
     tx,
   );
   const recipient = await db.one(
-    "SELECT email FROM dbo.users WHERE id=@id",
+    "SELECT email,is_sample FROM dbo.users WHERE id=@id",
     { id: userId },
     tx,
   );
-  if (isDemoEmail(recipient?.email)) return;
+  if (recipient?.is_sample || isDemoEmail(recipient?.email)) return;
   await db.exec(
     "INSERT dbo.email_outbox(id,user_id,subject,resource_path) VALUES(@id,@userId,@title,@path)",
     { id: randomUUID(), userId, title: title.slice(0, 200), path },

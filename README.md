@@ -1,5 +1,7 @@
 # Project Design UEF
 
+**Bảo mật và tài khoản 21/11/2026:** Đã bổ sung chính sách, tài khoản mẫu theo Word, quên/đổi/đặt lại mật khẩu và SMTP local theo lựa chọn của chủ dự án. [Hướng dẫn](docs/37_privacy_accounts_and_password_recovery.md).
+
 **Đường dẫn theo vai trò 21/11/2026:** /project-design/{vai-tro}/{man-chinh}/{man-con}. Menu, mục con, thông báo và chia sẻ đã dùng cùng cấu trúc. [Bản đồ và kiểm chứng](docs/36_role_based_web_routes.md).
 
 **Rà soát phù hợp 21/11/2026:** giữ ReactJS/Node.js; điều chỉnh hộp yêu cầu theo vai trò, trạng thái chỉ đọc và thao tác đề tài, bỏ bộ lọc/lượt tải dư. [Chi tiết và kiểm chứng](docs/35_project_fit_review.md).

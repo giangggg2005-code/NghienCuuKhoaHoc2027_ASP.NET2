@@ -80,3 +80,7 @@ Yêu cầu chủ dự án 21/11/2026: bắt buộc giữ ReactJS frontend/Node.j
 ## Đường dẫn theo vai trò 21/11/2026
 
 Xem [36](docs/36_role_based_web_routes.md). URL trình duyệt dùng /project-design/{sinh-vien|giang-vien|chuyen-gia|quan-tri-vien}/{man-chinh}/{man-con}; public dùng cong-khai, gallery không là quyền thật. shared/navigation.js là bảng chuẩn; frontend WebRouter chuyển đổi hợp đồng nội bộ /lam-viec, không thêm BrowserRouter lồng. Link/navigate và thông báo/email phải dùng mapping chung. X-Project-Role/Socket role chỉ thu hẹp quyền được cấp; không thay ACL. Khi thêm màn, đồng bộ mapping, menu, test roundtrip và docs36. Vite chỉ allow frontend/shared, không mở backend.
+
+## Chính sách và tài khoản 21/11/2026
+
+Xem [37](docs/37_privacy_accounts_and_password_recovery.md). Schema hiện hành đến 013; không sửa migration đã áp dụng. shared/privacy-policy.js là nội dung/version chung; đăng ký ghi consent rõ ràng. Mật khẩu tạm mỗi reset là CSPRNG riêng, bắt đổi, thu hồi session generation và Socket; token hash trong DB, payload thư mã hóa, không log/commit. Roster Word có 28 tài khoản MẪU, không là quyền sở hữu mailbox; dùng CLI demo:accounts rõ ràng, giữ ID/liên kết và password đã đổi. User chọn SMTP capture trước; hai đích test được cho phép là hunght23@uef.edu.vn và sanlb24@uef.edu.vn. Capture local không chứng minh Gmail/UEF đã nhận, không đưa thư/token/credentials trong storage vào Git.
