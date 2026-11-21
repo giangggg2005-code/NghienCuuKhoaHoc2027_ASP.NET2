@@ -10,6 +10,7 @@ import {
   type Group,
   type Message,
   type Page,
+  type Poll,
 } from "../adapters/platform";
 import { Avatar, Button, Icon } from "../ui";
 import {
@@ -25,6 +26,17 @@ import {
   useData,
   when,
 } from "./shared";
+import { ChatBoard } from "./chat-board";
+import {
+  ChatDialog,
+  MessageText,
+  REACTIONS,
+  CHAT_EXPRESSIONS,
+  type ChatBoardData,
+  type ChatSettings,
+} from "./chat-tools";
+import { PollComposer, POLL_LABELS } from "./poll-composer";
+import { Command } from "./shared";
 import { useLiveUser } from "./session";
 interface Messages {
   items: Message[];
@@ -33,11 +45,14 @@ interface Messages {
   after: number | null;
 }
 const merge = (a: Message[], b: Message[]) => {
-  const next = Array.from(
-    new Map([...a, ...b].map((m) => [m.id, m])).values(),
-  ).sort((x, y) => x.id - y.id);
+  const byId = new Map(a.map((m) => [m.id, m]));
+  for (const message of b) {
+    const old = byId.get(message.id);
+    if (!old || old.version <= message.version) byId.set(message.id, message);
+  }
+  const next = [...byId.values()].sort((x, y) => x.id - y.id);
   return next.length === a.length &&
-    next.every((m, index) => m.id === a[index].id)
+    next.every((m, index) => JSON.stringify(m) === JSON.stringify(a[index]))
     ? a
     : next;
 };
@@ -47,14 +62,81 @@ export function Chat({
   onActivity,
   searchVisible,
   onCloseSearch,
+  infoVisible,
+  onCloseInfo,
+  onGroupRefresh,
 }: {
+  infoVisible?: boolean;
+  onCloseInfo?: () => void;
+  onGroupRefresh?: () => void;
   searchVisible?: boolean;
   onCloseSearch?: () => void;
   group: Group;
   compact?: boolean;
   onActivity?: () => void;
 }) {
-  const [showSearch, setShowSearch] = useState(false);
+  const [showSearch, setShowSearch] = useState(false),
+    [showBoard, setShowBoard] = useState(false),
+    [boardTab, setBoardTab] = useState<"overview" | "polls" | "pins">(
+      "overview",
+    );
+  const [settings, setSettings] = useState<ChatSettings | null>(null),
+    [board, setBoard] = useState<ChatBoardData | null>(null),
+    [polls, setPolls] = useState<Poll[]>([]),
+    [boardRevision, setBoardRevision] = useState(0),
+    [creatingPoll, setCreatingPoll] = useState(false);
+  const [reply, setReply] = useState<Message | null>(null),
+    [editing, setEditing] = useState<Message | null>(null),
+    [editBody, setEditBody] = useState(""),
+    [mentionIds, setMentionIds] = useState<string[]>([]),
+    [mentionOpen, setMentionOpen] = useState(false),
+    [emojiOpen, setEmojiOpen] = useState(false),
+    [typing, setTyping] = useState<
+      Record<string, { name: string; at: number }>
+    >({});
+  const socketRef = useRef<ReturnType<typeof io> | null>(null),
+    draftRef = useRef<HTMLTextAreaElement>(null),
+    boardRefreshRef = useRef(() => {}),
+    groupRefreshRef = useRef(onGroupRefresh);
+  groupRefreshRef.current = onGroupRefresh;
+  const refreshBoard = useCallback(() => {
+    setBoardRevision((v) => v + 1);
+    onActivity?.();
+  }, [onActivity]);
+  boardRefreshRef.current = refreshBoard;
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      api<ChatSettings>("/groups/" + group.id + "/chat-settings"),
+      api<ChatBoardData>("/groups/" + group.id + "/chat-board"),
+      api<{ items: Poll[] }>("/groups/" + group.id + "/polls"),
+    ])
+      .then(([s, b, p]) => {
+        if (active) {
+          setSettings(s);
+          setBoard(b);
+          setPolls(p.items);
+        }
+      })
+      .catch((e) => {
+        if (active) setError(e.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [group.id, boardRevision]);
+  useEffect(() => {
+    const t = setInterval(
+      () =>
+        setTyping((xs) =>
+          Object.fromEntries(
+            Object.entries(xs).filter(([, v]) => Date.now() - v.at < 4500),
+          ),
+        ),
+      2000,
+    );
+    return () => clearInterval(t);
+  }, []);
   const viewport = useRef<HTMLDivElement>(null),
     followLatest = useRef(true),
     preserved = useRef<{ height: number; top: number } | null>(null);
@@ -73,7 +155,12 @@ export function Chat({
   const readCursor = useRef(0);
   const markRead = useCallback(
     (id: number) => {
-      if (!id || id <= readCursor.current) return;
+      if (
+        !id ||
+        id <= readCursor.current ||
+        document.visibilityState !== "visible"
+      )
+        return;
       readCursor.current = id;
       void api("/groups/" + group.id + "/messages/read", "POST", {
         messageId: id,
@@ -115,7 +202,9 @@ export function Chat({
         auth: { csrfToken: csrf, role: currentPlatformRole() },
         withCredentials: true,
       });
+      socketRef.current = socket;
       close = () => {
+        socketRef.current = null;
         socket.disconnect();
       };
       async function catchup() {
@@ -153,8 +242,12 @@ export function Chat({
           { groupId: group.id },
           (ack: { ok: boolean; message?: string }) => {
             if (!active) return;
-            if (ack.ok) void catchup();
-            else setError(ack.message || "Không vào được nhóm.");
+            if (ack.ok) {
+              latest.current = 0;
+              setItems([]);
+              void catchup();
+              boardRefreshRef.current();
+            } else setError(ack.message || "Không vào được nhóm.");
           },
         );
       });
@@ -170,6 +263,77 @@ export function Chat({
           latest.current = Math.max(latest.current, m.id);
         }
       });
+      socket.on("chat:changed", ({ id }: { id: number }) => {
+        void api<Message>("/groups/" + group.id + "/messages/" + id)
+          .then((m) => {
+            if (!active) return;
+            setItems((xs) =>
+              merge(
+                xs.map((x) =>
+                  x.replyToId === id
+                    ? {
+                        ...x,
+                        replyBody: m.recalledAt
+                          ? "Tin nhắn đã thu hồi"
+                          : m.body,
+                      }
+                    : x,
+                ),
+                [m],
+              ),
+            );
+            boardRefreshRef.current();
+          })
+          .catch(() => {});
+      });
+      socket.on("chat:board", () => {
+        if (active) {
+          boardRefreshRef.current();
+          groupRefreshRef.current?.();
+        }
+      });
+      socket.on("poll:changed", () => {
+        if (active) {
+          boardRefreshRef.current();
+          groupRefreshRef.current?.();
+        }
+      });
+      socket.on(
+        "chat:read",
+        (r: { userId: string; messageId: number; name: string }) => {
+          if (active)
+            setBoard((b) =>
+              b
+                ? {
+                    ...b,
+                    receipts: [
+                      ...b.receipts.filter((x) => x.userId !== r.userId),
+                      {
+                        ...r,
+                        messageId: Math.max(
+                          r.messageId,
+                          b.receipts.find((x) => x.userId === r.userId)
+                            ?.messageId ?? 0,
+                        ),
+                      },
+                    ],
+                  }
+                : b,
+            );
+        },
+      );
+      socket.on(
+        "chat:typing",
+        (t: { userId: string; name: string; typing: boolean }) => {
+          if (active)
+            setTyping((xs) => {
+              const next = { ...xs };
+              if (t.typing) next[t.userId] = { name: t.name, at: Date.now() };
+              else delete next[t.userId];
+              return next;
+            });
+        },
+      );
       await catchup();
     })().catch((e) => {
       if (active) {
@@ -238,6 +402,39 @@ export function Chat({
     );
   }
   const searchShown = searchVisible ?? showSearch;
+  const boardShown = infoVisible ?? showBoard;
+  const featuredPoll =
+    polls.find((p) => p.pinned) || polls.find((p) => p.status === "Open");
+  const writable = settings?.writable ?? false,
+    canSend = writable && !!(settings?.isLeader || settings?.membersCanSend);
+  function openBoard(tab: "overview" | "polls" | "pins") {
+    setBoardTab(tab);
+    setShowBoard(true);
+    refreshBoard();
+  }
+  function closeBoard() {
+    setShowBoard(false);
+    onCloseInfo?.();
+  }
+  async function updateMessage(
+    m: Message,
+    path: string,
+    method: string,
+    payload: unknown,
+  ) {
+    try {
+      const next = await api<Message>(
+        "/groups/" + group.id + "/messages/" + m.id + path,
+        method,
+        payload,
+      );
+      setItems((xs) => merge(xs, [next]));
+      setError("");
+      refreshBoard();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
   const initials = (name: string) =>
     name
       .replace(/^Mẫu\s*[·:-]\s*/u, "")
@@ -263,7 +460,7 @@ export function Chat({
       className={
         "live-chat-workspace" +
         (compact ? " live-chat-workspace--compact" : "") +
-        (searchShown ? " live-chat-workspace--search" : "")
+        (searchShown || boardShown ? " live-chat-workspace--search" : "")
       }
     >
       <section className="live-chat-thread" aria-label="Trò chuyện nhóm">
@@ -278,6 +475,30 @@ export function Chat({
               Tìm tin nhắn
             </Button>
           )}
+          <Button
+            variant="ghost"
+            size="sm"
+            icon="book"
+            aria-expanded={boardShown}
+            onClick={() => {
+              setShowBoard((v) => !v);
+              setBoardTab("overview");
+            }}
+          >
+            Bảng tin
+          </Button>
+          {writable &&
+            settings?.isLeader &&
+            !(group.status === "Draft" && group.electedAt) && (
+              <Button
+                variant="ghost"
+                size="sm"
+                icon="survey"
+                onClick={() => setCreatingPoll(true)}
+              >
+                Bình chọn + AI
+              </Button>
+            )}
           {older && (
             <Button variant="ghost" size="sm" onClick={() => void loadOlder()}>
               Tải tin trước
@@ -299,6 +520,36 @@ export function Chat({
           <p role="alert" className="live-error">
             {error}
           </p>
+        )}
+        {board?.pins[0] && (
+          <div className="chat-pinned-bar">
+            <Button
+              variant="ghost"
+              size="sm"
+              icon="flag"
+              onClick={() => void context(board.pins[0].id)}
+            >
+              {board.pins[0].body || board.pins[0].fileName || "Tin ghim"}
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => openBoard("pins")}>
+              {board.pins.length} ghim
+            </Button>
+          </div>
+        )}
+        {featuredPoll && (
+          <div className="chat-pinned-bar chat-poll-banner">
+            <span>
+              <strong>{POLL_LABELS[featuredPoll.kind]}</strong> ·{" "}
+              {featuredPoll.title}
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => openBoard("polls")}
+            >
+              Xem & bỏ phiếu
+            </Button>
+          </div>
         )}
         <div
           ref={viewport}
@@ -374,7 +625,36 @@ export function Chat({
                           {m.senderName}
                         </strong>
                       )}
-                      {m.body && <p>{m.body}</p>}
+                      {m.replyToId && (
+                        <button
+                          className="chat-quote"
+                          onClick={() => void context(m.replyToId!)}
+                        >
+                          <strong>{m.replySenderName}</strong>
+                          <span>{m.replyBody || "Tệp đính kèm"}</span>
+                        </button>
+                      )}
+                      {m.recalledAt ? (
+                        <p className="chat-recalled">Tin nhắn đã thu hồi</p>
+                      ) : (
+                        m.body && (
+                          <p>
+                            <MessageText body={m.body} />
+                          </p>
+                        )
+                      )}
+                      {!!m.mentionIds?.length && !m.recalledAt && (
+                        <small className="chat-mentioned">
+                          {m.mentionIds
+                            .map(
+                              (id) =>
+                                "@" +
+                                (group.members.find((x) => x.id === id)?.name ||
+                                  "Thành viên"),
+                            )
+                            .join(" ")}
+                        </small>
+                      )}
                       {m.attachmentId && (
                         <Files
                           items={[
@@ -393,12 +673,166 @@ export function Chat({
                             minute: "2-digit",
                           })}
                         </time>
+                        {m.editedAt && !m.recalledAt && (
+                          <span>Đã chỉnh sửa</span>
+                        )}
                         {mine && (
-                          <span>
-                            <Icon name="check" size={12} /> Đã gửi
+                          <span
+                            title={(
+                              board?.receipts
+                                .filter(
+                                  (r) =>
+                                    r.userId !== user.id && r.messageId >= m.id,
+                                )
+                                .map((r) => r.name) || []
+                            ).join(", ")}
+                          >
+                            <Icon name="check" size={12} />{" "}
+                            {board?.receipts.some(
+                              (r) =>
+                                r.userId !== user.id && r.messageId >= m.id,
+                            )
+                              ? "Đã xem"
+                              : "Đã gửi"}
                           </span>
                         )}
                       </footer>
+                      {!m.recalledAt && (
+                        <div className="chat-reactions">
+                          {m.reactions?.map((r) => (
+                            <Button
+                              key={r.reaction}
+                              size="sm"
+                              variant={r.mine ? "secondary" : "ghost"}
+                              aria-pressed={r.mine}
+                              disabled={!writable}
+                              onClick={() =>
+                                void updateMessage(m, "/reaction", "PUT", {
+                                  reaction: r.reaction,
+                                  active: !r.mine,
+                                })
+                              }
+                            >
+                              {REACTIONS[r.reaction]} {r.count}
+                            </Button>
+                          ))}
+                        </div>
+                      )}
+                      {!m.recalledAt && writable && (
+                        <details className="chat-message-actions">
+                          <summary
+                            aria-label={"Thao tác tin nhắn của " + m.senderName}
+                          >
+                            Thao tác
+                          </summary>
+                          <div className="chat-action-menu">
+                            {canSend && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => {
+                                  setReply(m);
+                                  draftRef.current?.focus();
+                                }}
+                              >
+                                Trả lời
+                              </Button>
+                            )}
+                            {(settings?.isLeader ||
+                              settings?.membersCanPin) && (
+                              <Command
+                                label={
+                                  board?.pins.some((x) => x.id === m.id)
+                                    ? "Bỏ ghim"
+                                    : "Ghim tin"
+                                }
+                                run={() =>
+                                  api(
+                                    "/groups/" +
+                                      group.id +
+                                      "/messages/" +
+                                      m.id +
+                                      "/pin",
+                                    "PUT",
+                                    {
+                                      pinned: !board?.pins.some(
+                                        (x) => x.id === m.id,
+                                      ),
+                                    },
+                                  )
+                                }
+                                onDone={refreshBoard}
+                              />
+                            )}
+                            <details>
+                              <summary>Thả cảm xúc</summary>
+                              <div className="chat-reaction-picker">
+                                {Object.entries(REACTIONS).map(
+                                  ([key, label]) => (
+                                    <Button
+                                      key={key}
+                                      size="sm"
+                                      variant="ghost"
+                                      onClick={() =>
+                                        void updateMessage(
+                                          m,
+                                          "/reaction",
+                                          "PUT",
+                                          {
+                                            reaction: key,
+                                            active: !m.reactions?.some(
+                                              (x) =>
+                                                x.reaction === key && x.mine,
+                                            ),
+                                          },
+                                        )
+                                      }
+                                    >
+                                      {label}
+                                    </Button>
+                                  ),
+                                )}
+                              </div>
+                            </details>
+                            {mine &&
+                              Date.now() - Date.parse(m.createdAt) <=
+                                86400000 && (
+                                <>
+                                  {canSend && (
+                                    <Button
+                                      size="sm"
+                                      variant="ghost"
+                                      onClick={() => {
+                                        setEditing(m);
+                                        setEditBody(m.body);
+                                      }}
+                                    >
+                                      Chỉnh sửa
+                                    </Button>
+                                  )}
+                                  <Command
+                                    label="Thu hồi"
+                                    variant="danger"
+                                    confirm="Thu hồi tin nhắn này với tất cả thành viên?"
+                                    run={async () => {
+                                      const next = await api<Message>(
+                                        "/groups/" +
+                                          group.id +
+                                          "/messages/" +
+                                          m.id +
+                                          "/recall",
+                                        "POST",
+                                        { version: m.version },
+                                      );
+                                      setItems((xs) => merge(xs, [next]));
+                                      refreshBoard();
+                                    }}
+                                  />
+                                </>
+                              )}
+                          </div>
+                        </details>
+                      )}
                     </div>
                   </article>
                 </Fragment>
@@ -408,7 +842,15 @@ export function Chat({
             <Empty>Chưa có tin nhắn. Bắt đầu trao đổi với nhóm.</Empty>
           )}
         </div>
-        {group.status !== "Archived" ? (
+        {Object.keys(typing).length > 0 && (
+          <p className="chat-typing" role="status">
+            {Object.values(typing)
+              .map((t) => t.name)
+              .join(", ")}{" "}
+            đang nhập…
+          </p>
+        )}
+        {canSend ? (
           <ActionForm
             submit="Gửi"
             successMessage="Đã gửi tin nhắn."
@@ -418,10 +860,24 @@ export function Chat({
               const message = await api<Message>(
                 "/groups/" + group.id + "/messages",
                 "POST",
-                { clientId, body, attachmentId: files[0]?.id ?? null },
+                {
+                  clientId,
+                  body,
+                  attachmentId: files[0]?.id ?? null,
+                  replyToId: reply?.id ?? null,
+                  mentionIds,
+                },
               );
               setItems((current) => merge(current, [message]));
               setBody("");
+              setReply(null);
+              setMentionIds([]);
+              setMentionOpen(false);
+              setEmojiOpen(false);
+              socketRef.current?.emit("chat:typing", {
+                groupId: group.id,
+                typing: false,
+              });
               setFiles([]);
               setClientId(crypto.randomUUID());
               followLatest.current = true;
@@ -429,6 +885,80 @@ export function Chat({
               onActivity?.();
             }}
           >
+            {reply && (
+              <div className="chat-reply-draft">
+                <span>
+                  <strong>Trả lời {reply.senderName}</strong>
+                  <small>{reply.body || reply.fileName}</small>
+                </span>
+                <Button
+                  variant="ghost"
+                  icon="x"
+                  aria-label="Hủy trả lời"
+                  onClick={() => setReply(null)}
+                />
+              </div>
+            )}
+            <div className="chat-composer-tools">
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-expanded={mentionOpen}
+                onClick={() => setMentionOpen((v) => !v)}
+              >
+                @ Nhắc tên
+                {mentionIds.length ? " (" + mentionIds.length + ")" : ""}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-expanded={emojiOpen}
+                onClick={() => setEmojiOpen((v) => !v)}
+              >
+                Biểu cảm
+              </Button>
+            </div>
+            {mentionOpen && (
+              <div className="chat-mention-picker">
+                {group.members
+                  .filter((m) => m.active)
+                  .map((m) => (
+                    <label key={m.id} className="live-check">
+                      <input
+                        type="checkbox"
+                        checked={mentionIds.includes(m.id)}
+                        onChange={(e) =>
+                          setMentionIds((xs) =>
+                            e.target.checked
+                              ? [...xs, m.id]
+                              : xs.filter((id) => id !== m.id),
+                          )
+                        }
+                      />
+                      {m.name}
+                    </label>
+                  ))}
+              </div>
+            )}
+            {emojiOpen && (
+              <div className="chat-reaction-picker">
+                {CHAT_EXPRESSIONS.map((expression) => (
+                  <Button
+                    key={expression.label}
+                    variant="ghost"
+                    size="sm"
+                    icon={expression.icon}
+                    aria-label={"Chèn biểu cảm " + expression.label}
+                    onClick={() => {
+                      setBody((xs) => (xs + expression.text).slice(0, 4000));
+                      draftRef.current?.focus();
+                    }}
+                  >
+                    {expression.label}
+                  </Button>
+                ))}
+              </div>
+            )}
             <div className="chat-composer-line">
               <Button
                 variant="ghost"
@@ -440,12 +970,19 @@ export function Chat({
               />
               <Field label="Nội dung tin nhắn">
                 <textarea
+                  ref={draftRef}
                   aria-label="Nội dung tin nhắn"
                   placeholder={"Nhắn cho " + group.name + "…"}
                   maxLength={4000}
                   rows={1}
                   value={body}
-                  onChange={(e) => setBody(e.target.value)}
+                  onChange={(e) => {
+                    setBody(e.target.value);
+                    socketRef.current?.emit("chat:typing", {
+                      groupId: group.id,
+                      typing: !!e.target.value,
+                    });
+                  }}
                   onKeyDown={(e) => {
                     if (
                       e.key === "Enter" &&
@@ -473,11 +1010,70 @@ export function Chat({
           </ActionForm>
         ) : (
           <p className="chat-readonly">
-            <Icon name="lock" size={16} /> Nhóm đã lưu trữ. Bạn có thể xem lại
-            lịch sử.
+            <Icon name="lock" size={16} />{" "}
+            {writable
+              ? "Trưởng nhóm đã giới hạn gửi tin."
+              : "Cuộc trò chuyện chỉ đọc hoặc đang tải quyền."}
           </p>
         )}
       </section>
+      {boardShown && !searchShown && (
+        <ChatBoard
+          key={boardTab}
+          initialTab={boardTab}
+          group={group}
+          settings={settings}
+          data={board}
+          polls={polls}
+          revision={boardRevision}
+          onRefresh={refreshBoard}
+          onContext={(id) => void context(id)}
+          onCreatePoll={() => setCreatingPoll(true)}
+          onClose={closeBoard}
+        />
+      )}
+      {creatingPoll && (
+        <ChatDialog
+          title="Tạo bình chọn"
+          onClose={() => setCreatingPoll(false)}
+        >
+          <PollComposer
+            group={group}
+            onCancel={() => setCreatingPoll(false)}
+            initialText={body}
+            onCreated={() => {
+              setCreatingPoll(false);
+              refreshBoard();
+              openBoard("polls");
+            }}
+          />
+        </ChatDialog>
+      )}
+      {editing && (
+        <ChatDialog title="Chỉnh sửa tin nhắn" onClose={() => setEditing(null)}>
+          <ActionForm
+            submit="Lưu tin nhắn"
+            onSubmit={async () => {
+              const m = await api<Message>(
+                "/groups/" + group.id + "/messages/" + editing.id,
+                "PATCH",
+                { body: editBody, version: editing.version },
+              );
+              setItems((xs) => merge(xs, [m]));
+              setEditing(null);
+            }}
+          >
+            <Field label="Nội dung chỉnh sửa">
+              <textarea
+                aria-label="Nội dung chỉnh sửa"
+                value={editBody}
+                maxLength={4000}
+                onChange={(e) => setEditBody(e.target.value)}
+              />
+            </Field>
+          </ActionForm>
+        </ChatDialog>
+      )}
       {searchShown && (
         <aside
           className="chat-search-panel"

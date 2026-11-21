@@ -1,14 +1,13 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, NavLink, useParams } from "react-router-dom";
 import {
   api,
-  fileUrl,
   query,
   type Conversation,
   type Group,
   type Page,
 } from "../adapters/platform";
-import { Avatar, Button, Chip, Icon, LinkButton } from "../ui";
+import { Avatar, Button, Icon, LinkButton } from "../ui";
 import { Empty, Field, Load, Pager, useData } from "./shared";
 import { Chat } from "./chat";
 const initials = (name: string) =>
@@ -36,8 +35,7 @@ export function GroupMessenger() {
   const [desktop, setDesktop] = useState(
     () => window.matchMedia("(min-width:751px)").matches,
   );
-  const panelId = useId(),
-    infoButton = useRef<HTMLButtonElement>(null),
+  const infoButton = useRef<HTMLButtonElement>(null),
     searchButton = useRef<HTMLButtonElement>(null);
   const path = "/chat-groups" + query({ search, page });
   const conversations = useData<Page<Conversation>>(path),
@@ -62,13 +60,6 @@ export function GroupMessenger() {
     setSearchOpen(false);
     setInfoOpen(false);
   }, [id]);
-  useEffect(() => {
-    if (infoOpen)
-      document
-        .getElementById(panelId)
-        ?.querySelector<HTMLButtonElement>("button")
-        ?.focus();
-  }, [infoOpen, panelId]);
   if (!id && desktop && conversations.data?.items[0])
     return (
       <Navigate
@@ -81,9 +72,7 @@ export function GroupMessenger() {
       <h1 className="pd-sr-only">Tin nhắn nhóm</h1>
       <div
         className={
-          "live-messenger" +
-          (id ? " live-messenger--selected" : "") +
-          (infoOpen ? " live-messenger--info" : "")
+          "live-messenger" + (id ? " live-messenger--selected" : "") + ""
         }
       >
         <aside
@@ -163,6 +152,8 @@ export function GroupMessenger() {
                                   )}
                                 </span>
                                 <small>
+                                  {g.pinned ? "Ghim · " : ""}
+                                  {g.muted ? "Tắt nhắc · " : ""}
                                   {g.courseCode} · {g.memberCount} thành viên
                                 </small>
                                 <span className="live-conversation__preview">
@@ -262,7 +253,6 @@ export function GroupMessenger() {
                           aria-label="Thông tin nhóm"
                           title="Thông tin nhóm"
                           aria-expanded={infoOpen}
-                          aria-controls={panelId}
                           onClick={() => {
                             setInfoOpen((v) => !v);
                             setSearchOpen(false);
@@ -274,6 +264,16 @@ export function GroupMessenger() {
                       key={group.id}
                       group={group}
                       compact
+                      infoVisible={infoOpen || undefined}
+                      onCloseInfo={() => {
+                        setInfoOpen(false);
+                        infoButton.current?.focus();
+                      }}
+                      onGroupRefresh={() => {
+                        void api<Group>("/groups/" + group.id)
+                          .then(selected.replaceData)
+                          .catch(() => {});
+                      }}
                       onActivity={refresh}
                       searchVisible={searchOpen}
                       onCloseSearch={() => {
@@ -303,70 +303,6 @@ export function GroupMessenger() {
             </div>
           )}
         </section>
-        {infoOpen && selected.data && (
-          <aside
-            id={panelId}
-            className="chat-group-info"
-            aria-label="Thông tin nhóm"
-            onKeyDown={(e) => {
-              if (e.key === "Escape") {
-                e.stopPropagation();
-                setInfoOpen(false);
-                infoButton.current?.focus();
-              }
-            }}
-          >
-            <div className="chat-panel-head">
-              <h3>Thông tin nhóm</h3>
-              <Button
-                variant="ghost"
-                icon="x"
-                size="sm"
-                aria-label="Đóng thông tin nhóm"
-                onClick={() => {
-                  setInfoOpen(false);
-                  infoButton.current?.focus();
-                }}
-              />
-            </div>
-            <div className="chat-info-overview">
-              <Avatar initials={initials(selected.data.name)} size={64} />
-              <h3>{selected.data.name}</h3>
-              <p>{selected.data.description}</p>
-            </div>
-            <section className="chat-info-section">
-              <h4>Không gian dự án</h4>
-              <Link to={"/lam-viec/nhom/" + id + "/binh-chon"}>
-                <Icon name="survey" /> Bình chọn của nhóm
-              </Link>
-              <Link to={"/lam-viec/nhom/" + id + "/nhiem-vu"}>
-                <Icon name="checkSquare" /> Nhiệm vụ và phân công
-              </Link>
-              <Link to={"/lam-viec/hoc-vu/nhom/" + id}>
-                <Icon name="book" /> Hồ sơ, báo cáo và điểm
-              </Link>
-            </section>
-            <section className="chat-info-section">
-              <h4>Thành viên · {selected.data.members.length}</h4>
-              <ul className="chat-members">
-                {selected.data.members.map((m) => (
-                  <li key={m.id}>
-                    <Avatar
-                      initials={initials(m.name)}
-                      src={m.avatarId ? fileUrl(m.avatarId, true) : undefined}
-                      size={34}
-                    />
-                    <span>
-                      {m.name}
-                      {m.isLeader && <Chip tone="info">Trưởng nhóm</Chip>}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <Link to={"/lam-viec/nhom/" + id}>Xem thông tin thành viên</Link>
-            </section>
-          </aside>
-        )}
       </div>
     </>
   );

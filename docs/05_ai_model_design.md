@@ -1,6 +1,6 @@
-# 05 — Engine tính điểm theo rubric; AI không áp dụng cho MVP
+# 05 — Engine tính điểm theo rubric và AI phân loại bình chọn
 
-[NOT APPLICABLE] Không có mô hình ML/LLM, training, inference, dataset train/validation/test hoặc MLOps trong MVP. [SOURCE] Đề bài yêu cầu hỗ trợ quản lý và đánh giá quá trình thực hiện dự án, không yêu cầu AI. Không dùng dự đoán để suy ra điểm, mức đóng góp hoặc tính trung thực của sinh viên.
+[IMPLEMENTED 21/11/2026] AI phân loại mục đích bình chọn bằng mô hình Naive Bayes cục bộ, theo yêu cầu mới; kiến trúc, 76 câu huấn luyện, ngưỡng từ chối và đánh giá 14/16 câu giữ riêng xem [39](39_group_chat_and_ai_polls.md). AI không tham gia chấm điểm. Phần engine rubric dưới đây vẫn xác định, không dùng ML/LLM. [SOURCE] Đề bài ban đầu không yêu cầu AI; chủ dự án đã bổ sung riêng trợ lý bình chọn ngày 21/11/2026. Không dùng dự đoán để suy ra điểm, mức đóng góp hoặc tính trung thực của sinh viên.
 
 [PROPOSED] Phần thay thế là engine xác định: cùng dữ liệu đầu vào đã đóng băng, cùng cấu hình và cùng phiên bản quy tắc phải cho cùng kết quả. Liên kết: [yêu cầu](01_requirements.md), [dữ liệu](06_dataset_and_data_pipeline.md), [hợp đồng](13_api_and_interface_contracts.md), [kiểm thử](11_testing_strategy.md).
 

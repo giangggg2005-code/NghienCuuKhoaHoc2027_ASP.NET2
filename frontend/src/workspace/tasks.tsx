@@ -45,10 +45,12 @@ export function TaskFields({
   group,
   initial,
   prefix = "",
+  hideAssignees = false,
 }: {
   group: Group;
   initial?: Task;
   prefix?: string;
+  hideAssignees?: boolean;
 }) {
   const milestones = useData<{ milestones: Milestone[] }>(
     "/academic/groups/" + group.id + "/plan",
@@ -131,22 +133,24 @@ export function TaskFields({
           />
         </Field>
       </div>
-      <fieldset>
-        <legend>Giao cho thành viên</legend>
-        <div className="live-checks">
-          {group.members.map((m) => (
-            <label className="live-check" key={m.id}>
-              <input
-                type="checkbox"
-                name={prefix + "assigneeIds"}
-                value={m.id}
-                defaultChecked={initial?.assignees.some((a) => a.id === m.id)}
-              />
-              {m.name}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      {!hideAssignees && (
+        <fieldset>
+          <legend>Giao cho thành viên</legend>
+          <div className="live-checks">
+            {group.members.map((m) => (
+              <label className="live-check" key={m.id}>
+                <input
+                  type="checkbox"
+                  name={prefix + "assigneeIds"}
+                  value={m.id}
+                  defaultChecked={initial?.assignees.some((a) => a.id === m.id)}
+                />
+                {m.name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
     </>
   );
 }

@@ -208,3 +208,7 @@ Ngày 21/11/2026; accepted theo yêu cầu chủ dự án. React tách danh sác
 ## ADR-025 — Cấu hình Gmail quản trị và chẩn đoán gửi thư
 
 21/11/2026, theo yêu cầu áp dụng ý tưởng gửi Gmail từ Shopping. React quản trị form/verify/test/history; Node/Nodemailer Gmail STARTTLS 587, settings SQL mã hóa và version, runtime worker giữ outbox. Không nhập nghiệp vụ cửa hàng, không đọc lại password trong UI, không nhận SMTP receipt là inbox; giữ allowlist mẫu. Thêm migration 014, giữ 001–013. [38](38_gmail_from_shopping_reference.md).
+
+## ADR-026 — Chat học phần và trợ lý phân loại bình chọn cục bộ
+
+**Accepted, 21/11/2026**, theo yêu cầu chủ dự án. Dùng nhóm Project Design hiện có, ReactJS/Node.js/SQL Server; thêm General để không suy mọi quyết định thành giao việc. Naive Bayes chạy cục bộ, từ/cặp từ từ 76 câu cố định, có điểm/ngưỡng từ chối và người duyệt. Không gọi dịch vụ AI hoặc gửi lịch sử chat ra ngoài; không đưa AI vào chấm điểm. Form hai cột theo ảnh, responsive, API kiểm scope/state độc lập AI; khóa bầu/giao việc atomic, replay an toàn và lịch sử chỉ đọc cuối kỳ. Chi tiết và kiểm chứng ở [39](39_group_chat_and_ai_polls.md).

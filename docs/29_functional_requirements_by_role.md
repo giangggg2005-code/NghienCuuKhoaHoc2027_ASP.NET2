@@ -1,5 +1,7 @@
 # 29 — Yêu cầu chức năng theo từng vai trò
 
+**Chat và AI bình chọn 21/11/2026:** Giao diện theo ảnh mẫu, hội thoại/bảng tin, bốn loại bình chọn và trợ lý phân loại cục bộ; schema đến 017. [Luồng, quyền, API và kiểm chứng](39_group_chat_and_ai_polls.md).
+
 > **Hiện hành 19/11/2026:** Baseline role 17/11 được thay ở các điểm khác nhau bởi Word Pxxx tại docs/30–31: bầu trưởng nhóm, học kỳ, admin rubric, điểm cá nhân, video trực tiếp và cohort cuối kỳ. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.
 
 **Ngày soạn:** 17/11/2026 — Asia/Saigon.

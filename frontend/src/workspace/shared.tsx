@@ -124,7 +124,9 @@ export function ActionForm({
   disabled = false,
   onDone,
   validate,
+  onCancel,
 }: {
+  onCancel?: () => void;
   validate?: (form: HTMLFormElement) => string;
   onSubmit: (form: HTMLFormElement) => Promise<unknown>;
   children: ReactNode;
@@ -206,9 +208,20 @@ export function ActionForm({
           {successMessage}
         </p>
       )}
-      <Button type="submit" disabled={busy || disabled}>
-        {busy ? "Đang xử lý…" : submit}
-      </Button>
+      {onCancel ? (
+        <div className="live-form-actions">
+          <Button variant="secondary" disabled={busy} onClick={onCancel}>
+            Hủy
+          </Button>
+          <Button type="submit" disabled={busy || disabled}>
+            {busy ? "Đang xử lý…" : submit}
+          </Button>
+        </div>
+      ) : (
+        <Button type="submit" disabled={busy || disabled}>
+          {busy ? "Đang xử lý…" : submit}
+        </Button>
+      )}
       <ConfirmDialog
         open={confirming}
         title={submit}

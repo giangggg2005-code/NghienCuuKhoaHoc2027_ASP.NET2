@@ -11,6 +11,7 @@ import { topicRoutes } from "../academics/topics.js";
 import { reportRoutes } from "../academics/reports.js";
 import { gradeRoutes } from "../academics/grades.js";
 import { Router } from "express";
+import { chatBoardRoutes } from "../collaboration/chat-board.js";
 import { chatRoutes } from "../collaboration/chat.js";
 import { pollRoutes } from "../collaboration/polls.js";
 import { taskRoutes } from "../collaboration/tasks.js";
@@ -48,6 +49,7 @@ export function platformRouter(db, config) {
   router.use(expertExtraRoutes(db, config));
   router.use(expertProfileRoutes(db));
   router.use(expertRequestRoutes(db));
+  router.use(chatBoardRoutes(db));
   router.use(chatRoutes(db));
   router.use(pollRoutes(db));
   router.use(taskRoutes(db));

@@ -45,7 +45,7 @@ export const BUSINESS_RULES: Record<RuleArea, AreaRules> = {
     rules: [
       "GROUP_SIZE min=3, max=5; dùng checkGroupSize khi phù hợp.",
       "Một membership hiệu lực mỗi học phần; lời mời có hạn 3 ngày và kiểm tra sức chứa atomic.",
-      "Draft được chat và bầu trưởng nhóm. Work poll/task chỉ sau Active.",
+      "Draft được chat và bầu trưởng nhóm. Work/Topic/General polls chỉ sau Active; General không tạo nhiệm vụ. AI cục bộ chỉ đề xuất loại, server kiểm quyền/state và người tạo duyệt trước đăng (docs/39).",
       "Mỗi người một phiếu bầu trưởng nhóm, được tự bầu; hòa bầu lại; sole winner nhận quyền tự động.",
       "Chỉ sửa tên/mô tả hoặc kick khi Draft. Rời nhóm trước duyệt hoặc sau kết thúc; không kick Active.",
       "Khóa nhóm khi học phần kết thúc. Lưu cohort cuối kỳ để rời nhóm vẫn xem hồ sơ và điểm cũ.",

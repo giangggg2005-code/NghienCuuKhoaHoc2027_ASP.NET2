@@ -1,5 +1,7 @@
 # Project Design UEF
 
+**Chat và AI bình chọn:** Hội thoại/bảng tin, form hai cột theo mẫu, bầu trưởng nhóm/chọn đề tài/giao việc/quyết định chung; AI cục bộ, không cần API key. [Hướng dẫn](docs/39_group_chat_and_ai_polls.md). Schema hiện hành 017.
+
 **Gmail theo mẫu Shopping 21/11/2026:** Mục quản trị Gửi thư có cấu hình Gmail, kiểm tra kết nối, gửi thử và lịch sử. [Hướng dẫn](docs/38_gmail_from_shopping_reference.md).
 
 **Bảo mật và tài khoản 21/11/2026:** Đã bổ sung chính sách, tài khoản mẫu theo Word, quên/đổi/đặt lại mật khẩu và SMTP local theo lựa chọn của chủ dự án. [Hướng dẫn](docs/37_privacy_accounts_and_password_recovery.md).
@@ -83,7 +85,7 @@ CLI in mật khẩu khi tạo mới; tệp cục bộ backend/storage/demo-accou
 | [02 — Khả thi](docs/02_feasibility_study.md) | Năng lực, chi phí cần xác minh, rủi ro và go/no-go |
 | [03 — Nghiên cứu, tham khảo](docs/03_research_and_references.md) | Nguồn chính thức, công nghệ, giải pháp và license |
 | [04 — Kiến trúc](docs/04_system_architecture.md) | Modular monolith, boundaries, luồng dữ liệu, sequence |
-| [05 — Engine đánh giá](docs/05_ai_model_design.md) | AI không áp dụng; rubric và cách tính điểm xác định |
+| [05 — Engine đánh giá](docs/05_ai_model_design.md) | Rubric xác định; AI chỉ phân loại mục đích bình chọn trong chat |
 | [06 — Cơ sở dữ liệu](docs/06_dataset_and_data_pipeline.md) | ERD, từ điển dữ liệu, constraints, vòng đời và SAMPLE |
 | [07 — Đánh giá sản phẩm](docs/07_experiment_and_evaluation.md) | Baseline thủ công, usability, performance và độ chính xác |
 | [08 — Môi trường](docs/08_environment_and_setup.md) | Setup dự kiến, cấu hình, secrets, lệnh chưa thực thi |
@@ -110,7 +112,7 @@ Tài liệu bổ trợ: [câu hỏi cần xác nhận](docs/20_open_questions.md
 
 Backend hiện dùng modular monolith Node.js/Express và frontend ReactJS theo ADR-014. Phương án ASP.NET/EF/Identity/Razor trong tài liệu baseline là lịch sử; SQL Server và auth cục bộ đã triển khai trong bản nâng cấp; các module chấm điểm học phần đã triển khai theo docs/30–31. Phiên bản patch/package và license môi trường production phải chốt theo 03, 08 và 16.
 
-MVP bao phủ tài khoản/học phần, đề tài/nhóm, kế hoạch/nhiệm vụ, báo cáo/phản hồi, minh chứng riêng tư, rubric/đóng góp, khảo sát và dashboard. Audit và khả năng phục hồi là đề xuất nền tảng để vận hành MVP. Thông báo trong ứng dụng và CSV khảo sát đã triển khai theo form nâng cấp; email SMTP outbox đã có, Gmail thật cần cấu hình và kiểm chứng riêng; SMS, Excel/PDF và AI chưa triển khai.
+MVP bao phủ tài khoản/học phần, đề tài/nhóm, kế hoạch/nhiệm vụ, báo cáo/phản hồi, minh chứng riêng tư, rubric/đóng góp, khảo sát và dashboard. Audit và khả năng phục hồi là đề xuất nền tảng để vận hành MVP. Thông báo trong ứng dụng và CSV khảo sát đã triển khai theo form nâng cấp; email SMTP outbox đã có, Gmail thật cần cấu hình và kiểm chứng riêng; SMS, Excel/PDF chưa triển khai; AI phân loại bình chọn cục bộ đã có theo yêu cầu mới.
 
 Các nhãn được dùng tại chỗ: **[SOURCE]** = nội dung đã được chép trong nguồn hiện có; **[PROPOSED]** = phương án thiết kế; **[ASSUMPTION]** = giả định lập hồ sơ; **[NEEDS CONFIRMATION]** = phải xác nhận với người có thẩm quyền; **[NOT APPLICABLE]** = không áp dụng. Dữ liệu gắn **SAMPLE** là giả lập.
 

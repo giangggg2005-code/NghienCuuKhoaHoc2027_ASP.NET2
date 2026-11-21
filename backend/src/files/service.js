@@ -148,9 +148,15 @@ export async function attachmentAccess(db, user, id) {
   let allowed = false;
   if (row.targetType === "chat") {
     try {
-      allowed = (
-        await groupAccess(db, user, row.targetId, { memberOnly: true })
-      ).isMember;
+      allowed =
+        (await groupAccess(db, user, row.targetId, { memberOnly: true }))
+          .isMember &&
+        Boolean(
+          await db.one(
+            "SELECT id FROM dbo.chat_messages WHERE group_id=@groupId AND attachment_id=@id AND recalled_at IS NULL",
+            { groupId: row.targetId, id: row.id },
+          ),
+        );
     } catch {}
   }
   if (row.targetType === "evaluation")

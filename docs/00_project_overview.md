@@ -1,5 +1,7 @@
 # 00 — Tổng quan dự án
 
+**Chat và AI bình chọn 21/11/2026:** Giao diện theo ảnh mẫu, hội thoại/bảng tin, bốn loại bình chọn và trợ lý phân loại cục bộ; schema đến 017. [Luồng, quyền, API và kiểm chứng](39_group_chat_and_ai_polls.md).
+
 **Gmail theo dự án mẫu 21/11/2026:** Đã có form cấu hình, verify/gửi thử, HTML, lịch sử và chính sách email mẫu được phép; schema đến 014. Hiện kiểm chứng bằng SMTP cục bộ. [Hướng dẫn hiện hành](38_gmail_from_shopping_reference.md).
 
 **Cập nhật bảo mật/tài khoản 21/11/2026:** Chính sách theo đề tài, 28 tài khoản mẫu theo Word, khôi phục mật khẩu tạm ngẫu nhiên và SMTP thử nghiệm; schema đến 013. [Nguồn, luồng, API và kiểm chứng](37_privacy_accounts_and_password_recovery.md).
@@ -78,7 +80,7 @@
 
 **Giai đoạn sau [PROPOSED] [NEEDS CONFIRMATION]:** xuất CSV/Excel/PDF theo nhu cầu, email/push, SSO/SIS/LMS, SPA/mobile, kho mẫu rubric nâng cao, quản lý nhiều người phản biện. Chỉ thêm khi có nhu cầu và khả năng vận hành.
 
-**Ngoài MVP:** thanh toán, quản lý đào tạo toàn trường, chấm điểm tự động bằng AI, huấn luyện mô hình, RAG, MLOps, microservices. [NOT APPLICABLE] AI không cần thiết để thực hiện các phép tính rubric xác định.
+**Ngoài MVP:** thanh toán, quản lý đào tạo toàn trường, chấm điểm tự động bằng AI, huấn luyện trên dữ liệu người học, RAG, MLOps, microservices. [NOT APPLICABLE] AI không cần thiết để thực hiện các phép tính rubric xác định.
 
 ## 6. Luồng sử dụng xuyên suốt
 

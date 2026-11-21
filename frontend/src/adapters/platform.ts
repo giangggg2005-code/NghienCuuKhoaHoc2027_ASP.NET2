@@ -70,6 +70,8 @@ export interface Conversation {
   lastSenderName: string | null;
   lastAt: string | null;
   unreadCount: number;
+  muted?: boolean;
+  pinned?: boolean;
 }
 export interface Question {
   id: string;
@@ -211,25 +213,32 @@ export interface Task {
     optionLabel: string;
   } | null;
 }
-export interface MyTask extends Pick<
-  Task,
-  | "id"
-  | "groupId"
-  | "groupName"
-  | "title"
-  | "description"
-  | "priority"
-  | "dueAt"
-  | "status"
-  | "version"
-  | "overdue"
-> {
+export interface MyTask
+  extends Pick<
+    Task,
+    | "id"
+    | "groupId"
+    | "groupName"
+    | "title"
+    | "description"
+    | "priority"
+    | "dueAt"
+    | "status"
+    | "version"
+    | "overdue"
+  > {
   progress: number;
   assignees?: Task["assignees"];
 }
 export interface Poll {
   id: string;
-  kind: "Work" | "Leader" | "Topic";
+  kind: "Work" | "Leader" | "Topic" | "General";
+  pinned: boolean;
+  allowAddOptions: boolean;
+  hideResultsUntilVote: boolean;
+  anonymousVoters: boolean;
+  canManage: boolean;
+  voters: { userId: string; name: string; optionId: string }[];
   groupId: string;
   title: string;
   description: string;
@@ -240,7 +249,11 @@ export interface Poll {
   allowChange: boolean;
   isLeader: boolean;
   canVote: boolean;
-  options: { id: string; label: string }[];
+  options: {
+    id: string;
+    label: string;
+    taskPlan?: { title: string; dueAt: string; assigneeIds: string[] }[];
+  }[];
   myVote: string[];
   results: {
     ballots: number;
@@ -253,6 +266,16 @@ export interface Poll {
 }
 export interface Message {
   id: number;
+  groupId: string;
+  version: number;
+  editedAt: string | null;
+  recalledAt: string | null;
+  replyToId: number | null;
+  replySenderId: string | null;
+  replySenderName: string | null;
+  replyBody: string | null;
+  mentionIds: string[];
+  reactions: { reaction: string; count: number; mine: boolean }[];
   senderId: string;
   senderName: string;
   senderAvatarId?: string | null;

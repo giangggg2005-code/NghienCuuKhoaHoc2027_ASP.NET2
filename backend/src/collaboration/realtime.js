@@ -80,6 +80,38 @@ export function attachRealtime(server, app, db, config) {
         respond({ ok: false, message: "Bạn không có quyền vào nhóm này." });
       }
     });
+    let lastTyping = 0;
+    socket.on("chat:typing", async (payload) => {
+      if (Date.now() - lastTyping < 900) return;
+      lastTyping = Date.now();
+      try {
+        const { groupId, typing } = z
+          .object({ groupId: z.uuid(), typing: z.boolean() })
+          .strict()
+          .parse(payload);
+        if (!socket.rooms.has(room(groupId))) return;
+        await new Promise((resolve, reject) =>
+          socket.request.session.reload((error) =>
+            error ? reject(error) : resolve(),
+          ),
+        );
+        const original = await getUser(db, socket.request.session.userId);
+        if (
+          !original ||
+          original.mustChangePassword ||
+          original.credentialVersion !==
+            Number(socket.request.session.credentialVersion ?? 0)
+        )
+          throw Error("Unauthenticated");
+        const user = scopedUser(original, socket.data.role);
+        await groupAccess(db, user, groupId, { memberOnly: true, write: true });
+        socket
+          .to(room(groupId))
+          .emit("chat:typing", { userId: user.id, name: user.name, typing });
+      } catch {
+        /* A stale/revoked connection cannot publish presence. */
+      }
+    });
     const freshVideo = async (id) => {
       await new Promise((resolve, reject) =>
         socket.request.session.reload((error) =>

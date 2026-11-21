@@ -1,3 +1,4 @@
+import { dueChatReminders } from "./chat-service.js";
 import { autoAssignPoll } from "../academics/poll-tasks.js";
 import { resolveTypedPoll, academicDue } from "../academics/service.js";
 import { z } from "zod";
@@ -324,13 +325,14 @@ export async function closePoll(
     return snapshot;
   });
 }
-export async function expireDue(db) {
+export async function expireDue(db, onPollClosed = () => {}) {
   const due = await db.rows(
-    "SELECT TOP(100) id FROM dbo.polls WHERE status='Open' AND closes_at<=SYSUTCDATETIME() ORDER BY closes_at",
+    "SELECT TOP(100) id,group_id AS groupId FROM dbo.polls WHERE status='Open' AND closes_at<=SYSUTCDATETIME() ORDER BY closes_at",
   );
   for (const poll of due) {
     try {
       await closePoll(db, poll.id);
+      onPollClosed({ id: poll.id, groupId: poll.groupId });
     } catch (error) {
       console.error(
         JSON.stringify({
@@ -348,5 +350,6 @@ export async function expireDue(db) {
     "DELETE TOP(1000) FROM dbo.sessions WHERE expires_at<=SYSUTCDATETIME()",
   );
   await academicDue(db);
+  await dueChatReminders(db);
   return due.length;
 }

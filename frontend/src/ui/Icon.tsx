@@ -1,7 +1,17 @@
 /** Bộ icon nét (stroke) 24×24. Thêm icon mới vào ICONS, không dùng emoji. */
 export const ICONS = {
+  smile:
+    "M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0M8 14s1.5 3 4 3 4-3 4-3M8 9h.01M16 9h.01",
+  heart:
+    "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z",
+  thumbsUp:
+    "M7 10v11H3V10zM7 10l5-8c2 0 3 2 2 5l-1 3h6a2 2 0 0 1 2 2l-2 7a3 3 0 0 1-3 2H7",
+  celebrate: "M3 21l4-13 9 9-13 4zM15 3v4M21 8h-4M20 3l-4 4M9 3l1 3M21 14l-3-1",
+  hands:
+    "M12 3v15M12 6l-3 2-2 8-4 3M12 6l3 2 2 8 4 3M8 15l4 3 4-3M6 22l6-4 6 4",
   home: "M3 11l9-7 9 7v9H3zM9 20v-6h6v6",
-  users: "M9 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7.5M18 15a5 5 0 0 1 4 5v1",
+  users:
+    "M9 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7.5M18 15a5 5 0 0 1 4 5v1",
   map: "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14",
   kanban: "M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z",
   file: "M14 3H6v18h12V7l-4-4zM14 3v4h4M9 13h6M9 17h6",
@@ -9,7 +19,8 @@ export const ICONS = {
   award: "M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14 7 22l5-3 5 3-1.5-8",
   inbox: "M3 13h5l1 3h6l1-3h5M5 5h14l2 8v6H3v-6l2-8z",
   check: "M20 6 9 17l-5-5",
-  checkSquare: "M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9",
+  checkSquare:
+    "M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9",
   x: "M18 6 6 18M6 6l12 12",
   flag: "M5 21V4h11l-2 4 2 4H5",
   clock: "M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0zM12 7v5l3 2",
@@ -17,7 +28,8 @@ export const ICONS = {
   lock: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4",
   shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z",
   shieldCheck: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3zM9 12l2 2 4-4",
-  eyeOff: "M2 12s3.5-7 10-7c2 0 3.7.6 5 1.5M22 12s-3.5 7-10 7c-2 0-3.7-.6-5-1.5M3 3l18 18",
+  eyeOff:
+    "M2 12s3.5-7 10-7c2 0 3.7.6 5 1.5M22 12s-3.5 7-10 7c-2 0-3.7-.6-5-1.5M3 3l18 18",
   calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
   bell: "M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0",
   search: "M11 4a7 7 0 1 1 0 14a7 7 0 1 1 0-14zM20 20l-4-4",
@@ -40,12 +52,23 @@ export const ICONS = {
   key: "M15 7a4 4 0 1 1-3.9 5H3v3h3v3h3v-3h2.1A4 4 0 0 1 15 7z",
   chart: "M4 20V10M10 20V4M16 20v-7M22 20H2",
   message: "M4 5h16v11H9l-5 4V5z",
-  paperclip: "M21 11l-9 9a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"
+  paperclip:
+    "M21 11l-9 9a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8",
 } as const;
 
 export type IconName = keyof typeof ICONS;
 
-export function Icon({ name, size = 20, strokeWidth = 1.9, label }: { name: IconName; size?: number; strokeWidth?: number; label?: string }) {
+export function Icon({
+  name,
+  size = 20,
+  strokeWidth = 1.9,
+  label,
+}: {
+  name: IconName;
+  size?: number;
+  strokeWidth?: number;
+  label?: string;
+}) {
   return (
     <svg
       width={size}

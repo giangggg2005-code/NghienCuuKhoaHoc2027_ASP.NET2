@@ -25,7 +25,10 @@ const realtime = database
   : null;
 const scheduler =
   database && config.database.name !== "ProjectDesign2027_Test"
-    ? startScheduler(database)
+    ? startScheduler(database, {
+        onPollClosed: ({ id, groupId }) =>
+          realtime?.events.group(groupId, "poll:changed", { id }),
+      })
     : null;
 const mailer =
   database && config.database.name !== "ProjectDesign2027_Test"

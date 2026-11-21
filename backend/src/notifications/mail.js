@@ -10,6 +10,13 @@ import { createMailTransport, acceptedRecipient } from "./transport.js";
 import { resolveMailConfig } from "./settings.js";
 import { renderMail } from "./template.js";
 export { mailConfig, createMailTransport };
+// One atomic UPDATE leases a row even when a pooled connection retains SERIALIZABLE.
+// READPAST requires a weaker isolation level and previously broke the background worker.
+export async function claimNextEmail(db) {
+  return db.one(
+    "UPDATE TOP(1) dbo.email_outbox WITH(UPDLOCK,ROWLOCK) SET status='Sending',last_attempt_at=SYSUTCDATETIME(),next_attempt_at=DATEADD(minute,2,SYSUTCDATETIME()),attempts=attempts+1 OUTPUT inserted.id,inserted.user_id AS userId,inserted.subject,inserted.resource_path AS path,inserted.attempts,inserted.kind,inserted.reset_id AS resetId,inserted.payload_encrypted AS payloadEncrypted WHERE (status='Pending' OR status='Sending') AND next_attempt_at<=SYSUTCDATETIME() AND attempts<8",
+  );
+}
 export function startMailer(
   db,
   config = mailConfig(),
@@ -40,9 +47,7 @@ export function startMailer(
         client = createMailTransport(active);
         identity = key;
       }
-      const next = await db.one(
-        "UPDATE TOP(1) dbo.email_outbox WITH(UPDLOCK,READPAST,ROWLOCK) SET status='Sending',last_attempt_at=SYSUTCDATETIME(),next_attempt_at=DATEADD(minute,2,SYSUTCDATETIME()),attempts=attempts+1 OUTPUT inserted.id,inserted.user_id AS userId,inserted.subject,inserted.resource_path AS path,inserted.attempts,inserted.kind,inserted.reset_id AS resetId,inserted.payload_encrypted AS payloadEncrypted WHERE (status='Pending' OR status='Sending') AND next_attempt_at<=SYSUTCDATETIME() AND attempts<8",
-      );
+      const next = await claimNextEmail(db);
       if (next) await deliverClaimedEmail(db, next, active, client);
     } catch (e) {
       console.error(

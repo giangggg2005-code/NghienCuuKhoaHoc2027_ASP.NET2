@@ -50,7 +50,7 @@ Prompt ban đầu yêu cầu documentation trước. Với tác vụ đọc/vi�
 - Policy gồm role + enrollment + ownership/ReviewerAssignments + state. Admin kỹ thuật không có quyền học thuật mặc định; Reviewer chỉ đọc/Comment nhóm được giao, không mặc định đọc điểm/rubric/dashboard.
 - Leader quản lý plan/task/assignment và sửa/nộp Draft report; assignee cập nhật own progress. Report đã nộp bất biến, sửa bằng version mới. Chỉ Instructor finalize/publish; điểm cũ giữ tới atomic replacement.
 - Điểm decimal: raw chuẩn hóa 9 số AwayFromZero, display 2 số từ raw; Group score theo rubric/tỷ trọng học phần cấu hình theo Word; điểm cá nhân do Instructor nhập. Không tự áp công thức F/G/I/C baseline vào luồng mới. Khảo sát anonymous không nối response với user/invitation; receipt/idempotency không chứa responseId.
-- File private, chỉ Clean được tải/đính kèm; dùng server UTC, rowversion/ETag, audit đã redacted. AI không thuộc MVP; CSV/in-app/SMTP outbox đã triển khai, Gmail thật cần cấu hình cục bộ.
+- File private, chỉ Clean được tải/đính kèm; dùng server UTC, rowversion/ETag, audit đã redacted. AI chỉ phân loại bình chọn cục bộ theo docs/39, không chấm điểm; CSV/in-app/SMTP outbox đã triển khai, Gmail thật cần cấu hình cục bộ.
 - Khi đổi nghiệp vụ phải cập nhật đồng bộ requirement/rule, schema, quyền, API/UI, test thiết kế và ADR có liên quan.
 
 ## Kiểm chứng và Git
@@ -88,3 +88,7 @@ Xem [37](docs/37_privacy_accounts_and_password_recovery.md). Schema hiện hành
 ## Gmail theo mẫu Shopping 21/11/2026
 
 Xem [38](docs/38_gmail_from_shopping_reference.md), schema 014. MailAdministration cấu hình gửi/verify/test/history theo admin; SQL settings mã hóa, env fallback, worker đọc lúc chạy. Giữ sender khác recipient; HTML escape và plain text; SMTP accepted không là inbox. Roster mẫu chỉ gửi thật khi email trong sampleRecipients đã được cho phép, chặn lại ở enqueue/delivery. Luồng hiện vẫn kiểm bằng capture. Không đưa credential từ ZIP lên source hoặc dùng dịch vụ thật khi chưa có phạm vi ủy quyền cụ thể.
+
+## Nhóm chat và AI bình chọn 21/11/2026
+
+Xem [39](docs/39_group_chat_and_ai_polls.md); schema hiện hành 017. Group chat member-only trong nhóm học phần, General không giao việc. Leader/Topic/Work giữ state và quyền hiện hành. AI Naive Bayes cục bộ chỉ gợi ý từ nội dung chủ động gửi; không là LLM, không dùng lịch sử để train hoặc gửi ra ngoài. Giữ người tạo duyệt trước đăng, nhiệm vụ chỉ từ kế hoạch rõ ràng. Form bình chọn hai cột + switch, mobile một cột. Không gọi ẩn danh phiếu như anonymous survey; identity chỉ che với thành viên. Không thêm quyền rời/kick Active hay liên kết tham gia công khai từ mẫu Zalo. Giữ private Clean files/50MB, versions, idempotency, scheduler và kiểm thử chat/Socket.

@@ -29,8 +29,17 @@ async function pollAccess(db, user, id, tx, leader = false) {
 }
 async function pollView(db, user, id) {
   const { poll, group } = await pollAccess(db, user, id);
+  const course = await db.one(
+    "SELECT active,ends_at,deleted_at FROM dbo.courses WHERE id=@id",
+    { id: group.courseId },
+  );
+  const writable =
+    group.status !== "Archived" &&
+    course.active &&
+    !course.deleted_at &&
+    (!course.ends_at || course.ends_at > poll.now);
   const options = await db.rows(
-    "SELECT id,label,position FROM dbo.poll_options WHERE poll_id=@id ORDER BY position",
+    "SELECT id,label,position,task_plan_json AS taskPlan FROM dbo.poll_options WHERE poll_id=@id ORDER BY position",
     { id },
   );
   const vote = await db.rows(
@@ -58,6 +67,15 @@ async function pollView(db, user, id) {
       })),
     };
   }
+  if (poll.status === "Open" && poll.hide_results_until_vote && !vote.length)
+    results = null;
+  const voters =
+    results && !poll.anonymous_voters
+      ? await db.rows(
+          "SELECT b.user_id AS userId,u.display_name AS name,v.option_id AS optionId FROM dbo.poll_ballots b JOIN dbo.users u ON u.id=b.user_id JOIN dbo.poll_vote_items v ON v.ballot_id=b.id WHERE b.poll_id=@id",
+          { id },
+        )
+      : [];
   const decision = await db.one(
     "SELECT id,option_id AS optionId,note,created_at AS createdAt FROM dbo.group_decisions WHERE poll_id=@id",
     { id },
@@ -72,16 +90,27 @@ async function pollView(db, user, id) {
     opensAt: poll.opens_at,
     closesAt: poll.closes_at,
     multiple: poll.multiple,
+    pinned: poll.pinned,
+    allowAddOptions: poll.allow_add_options,
+    hideResultsUntilVote: poll.hide_results_until_vote,
+    anonymousVoters: poll.anonymous_voters,
+    voters,
     allowChange: poll.allow_change,
     resultsVisibility: poll.results_visibility,
     isLeader: group.isLeader,
+    canManage: Boolean(writable && group.isLeader),
     version: poll.version,
     expired: poll.closes_at <= poll.now,
     canVote:
+      writable &&
+      (poll.kind === "Leader" || group.status === "Active") &&
       poll.status === "Open" &&
       poll.opens_at <= poll.now &&
       poll.closes_at > poll.now,
-    options,
+    options: options.map((o) => ({
+      ...o,
+      taskPlan: o.taskPlan ? JSON.parse(o.taskPlan) : [],
+    })),
     myVote: vote.map((v) => v.optionId),
     results,
     decision,
@@ -93,17 +122,23 @@ export function pollRoutes(db) {
     const id = uuid.parse(req.params.id);
     const group = await groupAccess(db, req.user, id, { memberOnly: true });
     const items = await db.rows(
-      "SELECT id,title,kind,status,opens_at AS opensAt,closes_at AS closesAt,multiple,version,CASE WHEN closes_at<=SYSUTCDATETIME() THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END AS expired FROM dbo.polls WHERE group_id=@id ORDER BY created_at DESC",
+      "SELECT id,title,kind,status,opens_at AS opensAt,closes_at AS closesAt,multiple,pinned,version,CASE WHEN closes_at<=SYSUTCDATETIME() THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END AS expired FROM dbo.polls WHERE group_id=@id ORDER BY created_at DESC",
       { id },
     );
     res.json({ items, isLeader: group.isLeader });
   });
   r.post("/groups/:id/polls", async (req, res) => {
-    const groupId = uuid.parse(req.params.id),
-      id = randomUUID();
+    const groupId = uuid.parse(req.params.id);
+    let id = randomUUID(),
+      created = false;
     const input = z
       .object({
-        kind: z.enum(["Work", "Leader", "Topic"]).default("Work"),
+        clientId: uuid.optional(),
+        pinned: z.boolean().default(false),
+        allowAddOptions: z.boolean().default(false),
+        hideResultsUntilVote: z.boolean().default(false),
+        anonymousVoters: z.boolean().default(true),
+        kind: z.enum(["Work", "Leader", "Topic", "General"]).default("Work"),
         candidateIds: z.array(uuid).max(5).default([]),
         optionPlans: z
           .array(
@@ -128,6 +163,12 @@ export function pollRoutes(db) {
       })
       .strict()
       .parse(req.body);
+    ensure(
+      !input.allowAddOptions || input.kind === "General",
+      422,
+      "POLL_OPTIONS_KIND",
+      "Chỉ bình chọn quyết định chung cho thêm phương án khi đang mở.",
+    );
     ensure(
       new Set(input.options).size === input.options.length,
       422,
@@ -160,6 +201,23 @@ export function pollRoutes(db) {
         { memberOnly: true, write: true },
         tx,
       );
+      if (input.clientId) {
+        const old = await db.one(
+          "SELECT id,command_hash AS digest FROM dbo.polls WHERE group_id=@groupId AND created_by=@userId AND client_id=@clientId",
+          { groupId, userId: req.user.id, clientId: input.clientId },
+          tx,
+        );
+        if (old) {
+          ensure(
+            old.digest === commandHash(input),
+            409,
+            "IDEMPOTENCY_REUSED",
+            "Bình chọn đã được đăng với nội dung khác. Đóng form và mở lại để tạo bình chọn mới.",
+          );
+          id = old.id;
+          return;
+        }
+      }
       if (input.kind === "Leader") {
         ensure(
           group.status === "Draft" && group.isLeader && !group.electedAt,
@@ -210,7 +268,7 @@ export function pollRoutes(db) {
           "GROUP_NOT_APPROVED",
           "Chỉ trưởng nhóm của nhóm đã duyệt tạo bình chọn công việc/đề tài.",
         );
-        if (input.kind === "Work")
+        if (["Work", "General"].includes(input.kind))
           ensure(
             input.options.length >= 2,
             422,
@@ -273,6 +331,19 @@ export function pollRoutes(db) {
             );
         }
       }
+      if (input.pinned)
+        ensure(
+          (
+            await db.one(
+              "SELECT COUNT(*) total FROM dbo.polls WHERE group_id=@groupId AND pinned=1",
+              { groupId },
+              tx,
+            )
+          ).total < 10,
+          422,
+          "PIN_LIMIT",
+          "Tối đa 10 bình chọn ghim.",
+        );
       for (const plan of input.optionPlans)
         for (const task of plan.tasks) {
           await validateTaskScope(db, groupId, task, tx);
@@ -298,6 +369,17 @@ export function pollRoutes(db) {
       const now = (await db.one("SELECT SYSUTCDATETIME() AS now", {}, tx)).now;
       const opensAt = input.opensAt ? new Date(input.opensAt) : now,
         closesAt = new Date(input.closesAt);
+      const courseEnd = await db.one(
+        "SELECT ends_at FROM dbo.courses WHERE id=@id",
+        { id: group.courseId },
+        tx,
+      );
+      ensure(
+        !courseEnd.ends_at || closesAt <= courseEnd.ends_at,
+        422,
+        "POLL_COURSE_DATES",
+        "Bình chọn phải kết thúc trong thời gian học phần.",
+      );
       ensure(
         closesAt > opensAt && closesAt > now,
         422,
@@ -305,10 +387,20 @@ export function pollRoutes(db) {
         "Hạn bình chọn cần sau thời điểm mở và nằm trong tương lai.",
       );
       await db.exec(
-        "INSERT dbo.polls(id,group_id,created_by,title,description,opens_at,closes_at,multiple,allow_change,results_visibility,kind) VALUES(@id,@groupId,@userId,@title,@description,@opensAt,@closesAt,@multiple,@allowChange,@resultsVisibility,@kind)",
-        { id, groupId, userId: req.user.id, ...input, opensAt, closesAt },
+        "INSERT dbo.polls(id,group_id,created_by,title,description,opens_at,closes_at,multiple,allow_change,results_visibility,kind,pinned,allow_add_options,hide_results_until_vote,anonymous_voters,client_id,command_hash) VALUES(@id,@groupId,@userId,@title,@description,@opensAt,@closesAt,@multiple,@allowChange,@resultsVisibility,@kind,@pinned,@allowAddOptions,@hideResultsUntilVote,@anonymousVoters,@clientId,@digest)",
+        {
+          id,
+          groupId,
+          userId: req.user.id,
+          ...input,
+          clientId: input.clientId ?? null,
+          digest: commandHash(input),
+          opensAt,
+          closesAt,
+        },
         tx,
       );
+      created = true;
       for (const [position, label] of input.options.entries())
         await db.exec(
           "INSERT dbo.poll_options(id,poll_id,label,position,candidate_id,topic_id,task_plan_json) VALUES(@optionId,@id,@label,@position,@candidateId,@topicId,@taskPlan)",
@@ -335,11 +427,116 @@ export function pollRoutes(db) {
         tx,
       );
     });
+    if (created) req.app.locals.events?.group(groupId, "poll:changed", { id });
     res.status(201).json({ id });
   });
   r.get("/polls/:id", async (req, res) =>
     res.json(await pollView(db, req.user, uuid.parse(req.params.id))),
   );
+  r.post("/polls/:id/options", async (req, res) => {
+    const id = uuid.parse(req.params.id),
+      input = z
+        .object({ label: z.string().trim().min(1).max(500) })
+        .strict()
+        .parse(req.body);
+    const { poll: hint } = await pollAccess(db, req.user, id);
+    const result = await db.transaction(async (tx) => {
+      await groupAccess(
+        db,
+        req.user,
+        hint.group_id,
+        { memberOnly: true, write: true, active: true },
+        tx,
+      );
+      const poll = await db.one(
+        "SELECT *,SYSUTCDATETIME() AS now FROM dbo.polls WITH(UPDLOCK,HOLDLOCK) WHERE id=@id",
+        { id },
+        tx,
+      );
+      ensure(
+        poll.kind === "General" && poll.allow_add_options,
+        403,
+        "POLL_ADD_DISABLED",
+        "Bình chọn này không cho thêm phương án.",
+      );
+      ensure(
+        poll.status === "Open" &&
+          poll.opens_at <= poll.now &&
+          poll.closes_at > poll.now,
+        409,
+        "POLL_CLOSED",
+        "Bình chọn chưa mở hoặc đã đóng.",
+      );
+      const options = await db.rows(
+        "SELECT id,label,position FROM dbo.poll_options WHERE poll_id=@id",
+        { id },
+        tx,
+      );
+      const norm = (s) =>
+        s.normalize("NFKC").toLocaleLowerCase("vi").replace(/\s+/g, " ").trim();
+      const old = options.find((o) => norm(o.label) === norm(input.label));
+      if (old) return { id: old.id };
+      ensure(
+        options.length < 20,
+        422,
+        "POLL_OPTIONS_LIMIT",
+        "Tối đa 20 phương án.",
+      );
+      const optionId = randomUUID();
+      await db.exec(
+        "INSERT dbo.poll_options(id,poll_id,label,position) VALUES(@optionId,@id,@label,@position)",
+        {
+          optionId,
+          id,
+          label: input.label,
+          position: Math.max(-1, ...options.map((o) => o.position)) + 1,
+        },
+        tx,
+      );
+      await db.exec(
+        "INSERT dbo.poll_activity(poll_id,actor_id,action) VALUES(@id,@userId,'option.added')",
+        { id, userId: req.user.id },
+        tx,
+      );
+      return { id: optionId };
+    });
+    req.app.locals.events?.group(hint.group_id, "poll:changed", { id });
+    res.status(201).json(result);
+  });
+  r.put("/polls/:id/pin", async (req, res) => {
+    const id = uuid.parse(req.params.id),
+      { pinned } = z.object({ pinned: z.boolean() }).strict().parse(req.body),
+      { poll } = await pollAccess(db, req.user, id);
+    await db.transaction(async (tx) => {
+      await groupAccess(
+        db,
+        req.user,
+        poll.group_id,
+        { memberOnly: true, write: true, leader: true },
+        tx,
+      );
+      if (pinned && !poll.pinned)
+        ensure(
+          (
+            await db.one(
+              "SELECT COUNT(*) total FROM dbo.polls WHERE group_id=@groupId AND pinned=1",
+              { groupId: poll.group_id },
+              tx,
+            )
+          ).total < 10,
+          422,
+          "PIN_LIMIT",
+          "Tối đa 10 bình chọn ghim.",
+        );
+      await db.exec(
+        "UPDATE dbo.polls SET pinned=@pinned,version=version+1 WHERE id=@id",
+        { id, pinned },
+        tx,
+      );
+    });
+    req.app.locals.events?.group(poll.group_id, "poll:changed", { id });
+    res.json({ ok: true });
+  });
   r.post("/polls/:id/vote", async (req, res) => {
     const id = uuid.parse(req.params.id),
       input = z

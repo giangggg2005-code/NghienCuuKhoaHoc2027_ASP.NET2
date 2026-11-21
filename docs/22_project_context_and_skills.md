@@ -1,5 +1,7 @@
 # 22 — Bối cảnh dự án và cách chọn skill
 
+**Chat và AI bình chọn 21/11/2026:** Giao diện theo ảnh mẫu, hội thoại/bảng tin, bốn loại bình chọn và trợ lý phân loại cục bộ; schema đến 017. [Luồng, quyền, API và kiểm chứng](39_group_chat_and_ai_polls.md).
+
 **Gmail theo dự án mẫu 21/11/2026:** Đã có form cấu hình, verify/gửi thử, HTML, lịch sử và chính sách email mẫu được phép; schema đến 014. Hiện kiểm chứng bằng SMTP cục bộ. [Hướng dẫn hiện hành](38_gmail_from_shopping_reference.md).
 
 **Cập nhật bảo mật/tài khoản 21/11/2026:** Chính sách theo đề tài, 28 tài khoản mẫu theo Word, khôi phục mật khẩu tạm ngẫu nhiên và SMTP thử nghiệm; schema đến 013. [Nguồn, luồng, API và kiểm chứng](37_privacy_accounts_and_password_recovery.md).
@@ -52,7 +54,7 @@ Nguồn thứ tự đọc: [README](../README.md) → [00](00_project_overview.m
 
 **Stack hiện hành: ReactJS + Node.js/Express**, modular monolith backend. .NET/EF/Identity/Razor trong baseline 05/11 chỉ là lịch sử. Database, driver/ORM và auth/session chưa triển khai; không tự chọn MongoDB/JWT hoặc đổi schema nghiệp vụ chỉ vì backend dùng Node.
 
-MVP bao phủ FR-001–018: tài khoản/học phần, đề tài/nhóm, kế hoạch/nhiệm vụ, báo cáo/phản hồi, minh chứng, rubric/đóng góp, khảo sát, dashboard và khả năng audit/phục hồi đề xuất. FR-019 export và FR-020 notifications thuộc giai đoạn sau. AI/ML/RAG/training/MLOps không áp dụng cho MVP.
+MVP bao phủ FR-001–018: tài khoản/học phần, đề tài/nhóm, kế hoạch/nhiệm vụ, báo cáo/phản hồi, minh chứng, rubric/đóng góp, khảo sát, dashboard và khả năng audit/phục hồi đề xuất. FR-019 export và FR-020 notifications thuộc giai đoạn sau. Baseline cũ không có AI. Yêu cầu mới 21/11/2026 bổ sung mô hình phân loại bình chọn cục bộ theo docs/39; RAG/LLM/MLOps và AI chấm điểm không áp dụng.
 
 Lộ trình ở [10](10_implementation_roadmap.md): M0 xác nhận → M1 database/auth → M2 nhóm/đề tài → M3 kế hoạch/task/report/file → M4 rubric/contribution/survey → M5 dashboard/audit → M6 security/performance/UAT → M7 deployment/restore.
 
