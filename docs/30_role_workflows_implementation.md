@@ -291,3 +291,7 @@ Kiểm chứng bản bố cục này: build/check đạt; frontend 8/8, backend 
 ## Danh mục học vụ — 21/11/2026
 
 Đã tách danh sách, chi tiết và form học kỳ/học phần; bổ sung lọc cơ bản/nâng cao, paging, ngoại lệ thời gian/trùng/version/khóa/xóa. Hợp đồng và kiểm chứng hiện hành: [33 — Quản lý học kỳ/học phần](33_academic_catalog_management.md).
+
+## Đồng bộ các vai trò — 21/11/2026
+
+Bố cục học vụ, nhiệm vụ, chuyên gia, quản trị và thông báo đã đồng bộ cho bốn role; hợp đồng thông báo và kiểm chứng hiện hành tại [34 — Giao diện tất cả vai trò](34_all_role_interface_consistency.md).

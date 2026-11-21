@@ -103,6 +103,7 @@ export function AcademicDashboard() {
     },
     {
       key: "topicId",
+      advanced: true,
       label: "Đề tài theo dõi",
       type: "select",
       options: [
@@ -113,8 +114,8 @@ export function AcademicDashboard() {
         })),
       ],
     },
-    { key: "from", label: "Theo dõi từ ngày", type: "date" },
-    { key: "to", label: "Theo dõi đến ngày", type: "date" },
+    { key: "from", advanced: true, label: "Theo dõi từ ngày", type: "date" },
+    { key: "to", advanced: true, label: "Theo dõi đến ngày", type: "date" },
   ];
   return (
     <Load state={state}>

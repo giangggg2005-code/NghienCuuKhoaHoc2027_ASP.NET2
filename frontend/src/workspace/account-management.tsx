@@ -98,8 +98,8 @@ export function AccountManagement() {
           .map(([value, label]) => ({ value, label })),
       ],
     },
-    { key: "from", label: "Ngày tạo từ", type: "date" },
-    { key: "to", label: "Ngày tạo đến", type: "date" },
+    { key: "from", advanced: true, label: "Ngày tạo từ", type: "date" },
+    { key: "to", advanced: true, label: "Ngày tạo đến", type: "date" },
     {
       key: "sort",
       label: "Sắp xếp tài khoản",

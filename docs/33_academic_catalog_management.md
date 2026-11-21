@@ -91,3 +91,7 @@ Thông báo in-app và email outbox dùng cơ chế hiện tại. Tài khoản m
 - SQL kiểm thêm tạo trùng đồng thời, số đếm trước paging, tìm kiếm an toàn, roster/ACL, legacy, exact decimal 1e-9, chặn thu hẹp cả milestone và task, giữ mã/audit/thông báo khi xóa và không xóa học kỳ đã dùng.
 
 Artifact tại output/playwright và tài khoản Test không vào Git. Đây là bằng chứng local; không tuyên bố production, Gmail hoặc mọi trình duyệt đã được kiểm chứng.
+
+## Đồng bộ các vai trò — 21/11/2026
+
+Bố cục học vụ, nhiệm vụ, chuyên gia, quản trị và thông báo đã đồng bộ cho bốn role; hợp đồng thông báo và kiểm chứng hiện hành tại [34 — Giao diện tất cả vai trò](34_all_role_interface_consistency.md).

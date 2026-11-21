@@ -68,3 +68,7 @@ Xem [bố cục, bộ lọc, biểu đồ và quản lý tài khoản](docs/32_u
 ## Danh mục học vụ 21/11/2026
 
 Xem [quản lý học kỳ/học phần](docs/33_academic_catalog_management.md). Dùng catalog list/detail/editor riêng và FilterPanel cơ bản/nâng cao; lọc/tổng hợp trước paging. Giữ version, lịch sử soft delete, không xóa học kỳ đã dùng hoặc tái dùng mã học phần. Đổi thời gian cần giữ milestone/task trong phạm vi; không tự tính lại điểm đã lưu.
+
+## Giao diện tất cả vai trò 21/11/2026
+
+Xem [34](docs/34_all_role_interface_consistency.md). Phạm vi UI là cả student (gồm leader contextual), lecturer, expert và admin. Dùng ModuleSections/LocalCollection đúng nguồn dữ liệu đầy đủ, giữ bản nháp khi chuyển mục/đóng ToolsPanel. Thông báo lọc trên server, unread tổng vẫn theo tài khoản. Không coi gallery cũ là quyền thật.

@@ -288,6 +288,36 @@ export const COMPONENTS: ComponentDoc[] = [
     example: `const r = await adapter.transitionTask({ taskId, to: "REVIEW" });\nsetToast(r.mock ? "Đã chuyển sang Chờ duyệt (bản thử, chưa lưu lên máy chủ)" : "Đã chuyển sang Chờ duyệt");`,
   },
   {
+    name: "ModuleSections",
+    file: "src/workspace/module-sections.tsx",
+    category: "layout",
+    purpose:
+      "Chia màn nhiều chức năng thành từng mục, lưu mục trên URL và giữ form sau lần mở đầu.",
+    props:
+      "label; sections: {id,label,count?,description?,content}[]; initial?; parameter?",
+    useWhen:
+      "Học vụ sinh viên/giảng viên, chi tiết nhiệm vụ và yêu cầu chuyên gia.",
+    avoid:
+      "Dùng parameter riêng cho từng màn. Giữ guard quyền ở nội dung; không dùng mục giao diện thay authorization. Không đặt phiên gọi video trong phần bị unmount.",
+    example:
+      '<ModuleSections label="Các phần" parameter="courseSection" sections={[{id:"overview",label:"Tổng quan",content:<Overview/>}]} />',
+  },
+  {
+    name: "LocalCollection",
+    file: "src/workspace/local-collection.tsx",
+    category: "form",
+    purpose:
+      "Bộ lọc/đếm/phân trang cục bộ cho mảng đầy đủ đã được API giới hạn quyền.",
+    props:
+      "items; fields: FilterField[]; select(items,filter); children(rows); label?; empty?; pageSize?",
+    useWhen:
+      "Toàn bộ học phần đã ghi danh, nhóm/sinh viên trong một học phần, đề tài, lĩnh vực, bảng tiêu chí, khiếu nại và yêu cầu ghi danh không có phân trang server.",
+    avoid:
+      "Không dùng trên một trang kết quả API; những API đã phân trang phải gửi điều kiện lên server trước paging. Chỉ thống kê tập dữ liệu thực trả về.",
+    example:
+      "<LocalCollection items={allRows} fields={fields} select={selectRows}>{rows=><List rows={rows}/>}</LocalCollection>",
+  },
+  {
     name: "FilterPanel",
     file: "src/workspace/filters.tsx",
     category: "form",

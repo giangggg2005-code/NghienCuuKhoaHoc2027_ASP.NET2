@@ -1,9 +1,19 @@
+import { LocalCollection } from "./local-collection";
+import { matchesText, sortByName } from "./collection-utils";
+import { ModuleSections } from "./module-sections";
+import {
+  MyCourseCards,
+  CourseGroups,
+  CourseStudents,
+  type MyCourseRow,
+} from "./course-workspace";
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { api, type Course, type Group } from "../adapters/platform";
+import { useParams } from "react-router-dom";
+import { api, type Group } from "../adapters/platform";
 import { Button, Card, PageHeader, LinkButton } from "../ui";
 import {
   ActionForm,
+  ToolsPanel,
   Command,
   Empty,
   Field,
@@ -20,7 +30,7 @@ import { useLiveUser } from "./session";
 export { AcademicDashboard } from "./academic-dashboard";
 export function AcademicHome() {
   const user = useLiveUser(),
-    courses = useData<{ items: (Course & { roles: string[] })[] }>("/courses"),
+    courses = useData<{ items: MyCourseRow[] }>("/courses"),
     catalog = useData<{
       items: { id: string; code: string; name: string; semesterName: string }[];
     }>("/academic/catalog"),
@@ -45,100 +55,154 @@ export function AcademicHome() {
           ) : undefined
         }
       />
-      <Load state={courses}>
-        {(d) => (
-          <Card title="Học phần của tôi">
-            {d.items.filter((c) =>
-              c.roles?.some((r) => ["student", "lecturer"].includes(r)),
-            ).length ? (
-              <ul className="live-list">
-                {d.items
-                  .filter((c) =>
-                    c.roles?.some((r) => ["student", "lecturer"].includes(r)),
-                  )
-                  .map((c) => (
-                    <li key={c.id}>
-                      <Link to={"/lam-viec/hoc-vu/hoc-phan/" + c.id}>
-                        {c.code} · {c.name}
-                      </Link>
-                    </li>
-                  ))}
-              </ul>
-            ) : (
-              <Empty>Bạn chưa được ghi danh học phần.</Empty>
-            )}
-          </Card>
-        )}
-      </Load>
-      <Card title="Xin ghi danh học phần">
-        <ActionForm
-          submit="Gửi yêu cầu ghi danh"
-          onSubmit={(f) =>
-            api(
-              "/academic/courses/" +
-                text(f, "courseId") +
-                "/enrollment-requests",
-              "POST",
-              { role: text(f, "role") },
-            )
-          }
-        >
-          <Field label="Học phần muốn tham gia">
-            <select
-              aria-label="Học phần muốn tham gia"
-              name="courseId"
-              required
-            >
-              <option value="">Chọn học phần</option>
-              {catalog.data?.items.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.code} · {c.name} · {c.semesterName}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Vai trò xin ghi danh">
-            <select aria-label="Vai trò xin ghi danh" name="role">
-              {user.roles
-                .filter((x) => x === "student" || x === "lecturer")
-                .map((x) => (
-                  <option key={x} value={x}>
-                    {x === "student" ? "Sinh viên" : "Giảng viên"}
-                  </option>
-                ))}
-            </select>
-          </Field>
-        </ActionForm>
-      </Card>
-      <Card title="Gửi khiếu nại">
-        <ActionForm
-          submit="Gửi khiếu nại"
-          onSubmit={(f) =>
-            api("/academic/appeals", "POST", {
-              subject: text(f, "subject"),
-              content: text(f, "content"),
-            })
-          }
-          onDone={appeals.reload}
-        >
-          <Input name="subject" label="Tiêu đề khiếu nại" />
-          <Area name="content" label="Nội dung khiếu nại" required />
-        </ActionForm>
-        <Load state={appeals}>
-          {(d) => (
-            <ul className="live-list">
-              {d.items.map((a) => (
-                <li key={a.id}>
-                  <strong>{a.subject}</strong>
-                  <p>
-                    {a.status === "Pending" ? "Đang chờ xử lý" : a.resolution}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Load>
-      </Card>
+      <ModuleSections
+        label="Các phần học vụ cá nhân"
+        parameter="studySection"
+        initial="courses"
+        sections={[
+          {
+            id: "courses",
+            label: "Học phần của tôi",
+            content: (
+              <>
+                <Load state={courses}>
+                  {(d) => <MyCourseCards items={d.items} />}
+                </Load>
+              </>
+            ),
+          },
+          {
+            id: "enrollment",
+            label: "Xin ghi danh",
+            content: (
+              <>
+                <Card title="Xin ghi danh học phần">
+                  <Load state={catalog}>
+                    {() => (
+                      <ActionForm
+                        submit="Gửi yêu cầu ghi danh"
+                        onSubmit={(f) =>
+                          api(
+                            "/academic/courses/" +
+                              text(f, "courseId") +
+                              "/enrollment-requests",
+                            "POST",
+                            { role: text(f, "role") },
+                          )
+                        }
+                      >
+                        <Field label="Học phần muốn tham gia">
+                          <select
+                            aria-label="Học phần muốn tham gia"
+                            name="courseId"
+                            required
+                          >
+                            <option value="">Chọn học phần</option>
+                            {catalog.data?.items.map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.code} · {c.name} · {c.semesterName}
+                              </option>
+                            ))}
+                          </select>
+                        </Field>
+                        <Field label="Vai trò xin ghi danh">
+                          <select aria-label="Vai trò xin ghi danh" name="role">
+                            {user.roles
+                              .filter(
+                                (x) => x === "student" || x === "lecturer",
+                              )
+                              .map((x) => (
+                                <option key={x} value={x}>
+                                  {x === "student" ? "Sinh viên" : "Giảng viên"}
+                                </option>
+                              ))}
+                          </select>
+                        </Field>
+                      </ActionForm>
+                    )}
+                  </Load>
+                </Card>
+              </>
+            ),
+          },
+          {
+            id: "appeals",
+            label: "Khiếu nại",
+            content: (
+              <>
+                <Card title="Gửi khiếu nại">
+                  <ToolsPanel label="Soạn khiếu nại mới">
+                    <ActionForm
+                      submit="Gửi khiếu nại"
+                      onSubmit={(f) =>
+                        api("/academic/appeals", "POST", {
+                          subject: text(f, "subject"),
+                          content: text(f, "content"),
+                        })
+                      }
+                      onDone={appeals.reload}
+                    >
+                      <Input name="subject" label="Tiêu đề khiếu nại" />
+                      <Area
+                        name="content"
+                        label="Nội dung khiếu nại"
+                        required
+                      />
+                    </ActionForm>
+                  </ToolsPanel>
+                  <Load state={appeals}>
+                    {(d) => (
+                      <LocalCollection
+                        items={d.items}
+                        label="Tìm kiếm & lọc khiếu nại của tôi"
+                        fields={[
+                          {
+                            key: "search",
+                            label: "Tìm tiêu đề hoặc kết quả khiếu nại",
+                            type: "search",
+                          },
+                          {
+                            key: "status",
+                            label: "Tình trạng khiếu nại",
+                            type: "select",
+                            options: [
+                              { value: "", label: "Tất cả" },
+                              { value: "Pending", label: "Chờ xử lý" },
+                              { value: "Resolved", label: "Đã xử lý" },
+                            ],
+                          },
+                        ]}
+                        select={(rows, f) =>
+                          rows.filter(
+                            (a) =>
+                              matchesText(f.search, a.subject, a.resolution) &&
+                              (!f.status || a.status === f.status),
+                          )
+                        }
+                      >
+                        {(rows) => (
+                          <ul className="live-list">
+                            {rows.map((a) => (
+                              <li key={a.id}>
+                                <strong>{a.subject}</strong>
+                                <p>
+                                  {a.status === "Pending"
+                                    ? "Đang chờ xử lý"
+                                    : a.resolution}
+                                </p>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </LocalCollection>
+                    )}
+                  </Load>
+                </Card>
+              </>
+            ),
+          },
+        ]}
+      />
     </>
   );
 }
@@ -174,115 +238,166 @@ export function AcademicCoursePage() {
               when(d.course.ends_at)
             }
           />
-          {d.course.isTeacher && (
-            <Card title="Sinh viên học phần">
-              <div className="academic-table">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Họ tên</th>
-                      <th>Email</th>
-                      <th>Nhóm</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {d.students.map((s) => (
-                      <tr key={s.id}>
-                        <td>{s.name}</td>
-                        <td>{s.email}</td>
-                        <td>{s.groupName || "Chưa có nhóm"}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-          )}
-          <Card title="Nhóm dự án">
-            {d.groups.length ? (
-              <ul className="live-list">
-                {d.groups.map((g) => (
-                  <li key={g.id}>
-                    <Link to={"/lam-viec/hoc-vu/nhom/" + g.id}>{g.name}</Link>
-                    <p>
-                      {g.status === "Draft"
-                        ? "Chờ duyệt"
-                        : g.status === "Active"
-                          ? "Đã duyệt"
-                          : "Đã khóa cuối kỳ"}{" "}
-                      · {g.topicName || "Chưa chọn đề tài"}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <Empty>Chưa có nhóm.</Empty>
-            )}
-          </Card>
-          <TopicCatalog courseId={id!} teacher={Boolean(d.course.isTeacher)} />
-          {d.course.isTeacher && (
-            <Card title="Giao công việc cho nhóm">
-              <ActionForm
-                submit="Giao mốc công việc"
-                onSubmit={(f) => {
-                  const groupIds = values(f, "groupIds");
-                  return api(
-                    "/academic/courses/" + id + "/milestones",
-                    "POST",
+          <ModuleSections
+            key={d.course.id}
+            label="Các phần của học phần"
+            parameter="courseSection"
+            initial="overview"
+            sections={[
+              {
+                id: "overview",
+                label: "Tổng quan & nhóm",
+                count: d.groups.length,
+                content: (
+                  <>
+                    <Card title="Thông tin học phần">
+                      <dl className="module-facts">
+                        <div>
+                          <dt>Học kỳ</dt>
+                          <dd>{d.course.semesterName || "Chưa cấu hình"}</dd>
+                        </div>
+                        <div>
+                          <dt>Truy cập</dt>
+                          <dd>
+                            {d.course.active ? "Không khóa" : "Đang khóa"}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Hạn cuối kỳ</dt>
+                          <dd>{when(d.course.final_due_at)}</dd>
+                        </div>
+                        <div>
+                          <dt>Nộp trễ</dt>
+                          <dd>
+                            {d.course.allow_late
+                              ? "Cho phép"
+                              : "Không cho phép"}
+                          </dd>
+                        </div>
+                      </dl>
+                    </Card>
+                    <CourseGroups items={d.groups} />
+                  </>
+                ),
+              },
+              ...(d.course.isTeacher
+                ? [
                     {
-                      ...(groupIds.length ? { groupIds } : {}),
-                      title: text(f, "title"),
-                      description: text(f, "description"),
-                      expectedOutput: text(f, "expectedOutput"),
-                      startsAt: dateIso(text(f, "startsAt")),
-                      dueAt: dateIso(text(f, "dueAt")),
-                      kind: text(f, "kind"),
+                      id: "students",
+                      label: "Sinh viên",
+                      count: d.students.length,
+                      content: (
+                        <>
+                          <CourseStudents items={d.students} />
+                        </>
+                      ),
                     },
-                  );
-                }}
-              >
-                <Field
-                  label="Nhóm nhận mốc công việc"
-                  hint="Chọn nhiều nhóm; để trống để giao tất cả nhóm đã duyệt."
-                >
-                  <select
-                    multiple
-                    aria-label="Nhóm nhận mốc công việc"
-                    name="groupIds"
-                  >
-                    {d.groups
-                      .filter((g) => g.status === "Active")
-                      .map((g) => (
-                        <option key={g.id} value={g.id}>
-                          {g.name}
-                        </option>
-                      ))}
-                  </select>
-                </Field>
-                <Input name="title" label="Tên mốc công việc" />
-                <Area name="description" label="Nội dung giảng viên giao" />
-                <Area name="expectedOutput" label="Kết quả cần có" />
-                <div className="live-grid">
-                  <Input
-                    name="startsAt"
-                    label="Bắt đầu giai đoạn"
-                    type="datetime-local"
-                  />
-                  <Input
-                    name="dueAt"
-                    label="Hạn nộp giai đoạn"
-                    type="datetime-local"
-                  />
-                  <Field label="Loại báo cáo">
-                    <select aria-label="Loại báo cáo" name="kind">
-                      <option value="Progress">Báo cáo tiến độ</option>
-                      <option value="Final">Báo cáo cuối kỳ</option>
-                    </select>
-                  </Field>
-                </div>
-              </ActionForm>
-            </Card>
-          )}
+                  ]
+                : []),
+              {
+                id: "topics",
+                label: "Đề tài",
+                content: (
+                  <>
+                    <TopicCatalog
+                      courseId={id!}
+                      teacher={Boolean(d.course.isTeacher)}
+                    />
+                  </>
+                ),
+              },
+              ...(d.course.isTeacher
+                ? [
+                    {
+                      id: "milestones",
+                      label: "Giao mốc công việc",
+                      description:
+                        "Giao mốc cho các nhóm đã duyệt trong học phần đang phụ trách.",
+                      content: (
+                        <>
+                          {d.course.isTeacher && (
+                            <Card title="Giao công việc cho nhóm">
+                              <ActionForm
+                                submit="Giao mốc công việc"
+                                onSubmit={(f) => {
+                                  const groupIds = values(f, "groupIds");
+                                  return api(
+                                    "/academic/courses/" + id + "/milestones",
+                                    "POST",
+                                    {
+                                      ...(groupIds.length ? { groupIds } : {}),
+                                      title: text(f, "title"),
+                                      description: text(f, "description"),
+                                      expectedOutput: text(f, "expectedOutput"),
+                                      startsAt: dateIso(text(f, "startsAt")),
+                                      dueAt: dateIso(text(f, "dueAt")),
+                                      kind: text(f, "kind"),
+                                    },
+                                  );
+                                }}
+                              >
+                                <Field
+                                  label="Nhóm nhận mốc công việc"
+                                  hint="Chọn nhiều nhóm; để trống để giao tất cả nhóm đã duyệt."
+                                >
+                                  <select
+                                    multiple
+                                    aria-label="Nhóm nhận mốc công việc"
+                                    name="groupIds"
+                                  >
+                                    {d.groups
+                                      .filter((g) => g.status === "Active")
+                                      .map((g) => (
+                                        <option key={g.id} value={g.id}>
+                                          {g.name}
+                                        </option>
+                                      ))}
+                                  </select>
+                                </Field>
+                                <Input name="title" label="Tên mốc công việc" />
+                                <Area
+                                  name="description"
+                                  label="Nội dung giảng viên giao"
+                                />
+                                <Area
+                                  name="expectedOutput"
+                                  label="Kết quả cần có"
+                                />
+                                <div className="live-grid">
+                                  <Input
+                                    name="startsAt"
+                                    label="Bắt đầu giai đoạn"
+                                    type="datetime-local"
+                                  />
+                                  <Input
+                                    name="dueAt"
+                                    label="Hạn nộp giai đoạn"
+                                    type="datetime-local"
+                                  />
+                                  <Field label="Loại báo cáo">
+                                    <select
+                                      aria-label="Loại báo cáo"
+                                      name="kind"
+                                    >
+                                      <option value="Progress">
+                                        Báo cáo tiến độ
+                                      </option>
+                                      <option value="Final">
+                                        Báo cáo cuối kỳ
+                                      </option>
+                                    </select>
+                                  </Field>
+                                </div>
+                              </ActionForm>
+                            </Card>
+                          )}
+                        </>
+                      ),
+                    },
+                  ]
+                : []),
+            ]}
+          />
         </>
       )}
     </Load>
@@ -396,44 +511,94 @@ export function TopicCatalog({
           </ActionForm>
         )}
         <Load state={state}>
-          {(d) =>
-            d.items.length ? (
-              <ul className="live-list">
-                {d.items.map((t) => (
-                  <li key={t.id}>
-                    <h3>{t.name}</h3>
-                    <p>{t.goal}</p>
-                    <p>Kỹ năng: {t.skills || "Chưa ghi"}</p>
-                    <p>
-                      {t.approvedGroups} / {t.max_groups} nhóm đã duyệt
-                    </p>
-                    {teacher && (
-                      <div className="live-row">
-                        <Button
-                          variant="secondary"
-                          disabled={t.approvedGroups > 0}
-                          onClick={() => {
-                            setEditing(t);
-                            setCreating(false);
-                          }}
-                        >
-                          Sửa đề tài
-                        </Button>
-                        <Command
-                          label="Xóa đề tài"
-                          confirm="Xóa đề tài chưa được duyệt?"
-                          run={() => api("/academic/topics/" + t.id, "DELETE")}
-                          onDone={state.reload}
-                        />
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <Empty>Chưa có đề tài trong học phần.</Empty>
-            )
-          }
+          {(d) => (
+            <LocalCollection
+              items={d.items}
+              label="Tìm kiếm & lọc đề tài"
+              fields={[
+                {
+                  key: "search",
+                  label: "Tìm đề tài, mục tiêu hoặc kỹ năng",
+                  type: "search",
+                },
+                {
+                  key: "capacity",
+                  label: "Sức chứa đề tài",
+                  type: "select",
+                  options: [
+                    { value: "", label: "Tất cả đề tài" },
+                    { value: "available", label: "Còn chỗ" },
+                    { value: "full", label: "Đã đủ nhóm" },
+                  ],
+                },
+                {
+                  key: "sort",
+                  label: "Sắp xếp đề tài",
+                  type: "select",
+                  defaultValue: "name-asc",
+                  options: [
+                    { value: "name-asc", label: "Tên A → Z" },
+                    { value: "name-desc", label: "Tên Z → A" },
+                  ],
+                },
+              ]}
+              select={(rows, f) =>
+                sortByName(
+                  rows.filter(
+                    (t) =>
+                      matchesText(f.search, t.name, t.goal, t.skills) &&
+                      (!f.capacity ||
+                        (f.capacity === "available"
+                          ? t.approvedGroups < t.max_groups
+                          : t.approvedGroups >= t.max_groups)),
+                  ),
+                  (t) => t.name,
+                  f.sort,
+                )
+              }
+            >
+              {(rows) =>
+                rows.length ? (
+                  <ul className="live-list">
+                    {rows.map((t) => (
+                      <li key={t.id}>
+                        <h3>{t.name}</h3>
+                        <p>{t.goal}</p>
+                        <p>Kỹ năng: {t.skills || "Chưa ghi"}</p>
+                        <p>
+                          {t.approvedGroups} / {t.max_groups} nhóm đã duyệt
+                        </p>
+                        {teacher && (
+                          <div className="live-row">
+                            <Button
+                              variant="secondary"
+                              disabled={t.approvedGroups > 0}
+                              onClick={() => {
+                                setEditing(t);
+                                setCreating(false);
+                              }}
+                            >
+                              Sửa đề tài
+                            </Button>
+                            <Command
+                              label="Xóa đề tài"
+                              confirm="Xóa đề tài chưa được duyệt?"
+                              run={() =>
+                                api("/academic/topics/" + t.id, "DELETE")
+                              }
+                              onDone={state.reload}
+                            />
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <Empty>Chưa có đề tài trong học phần.</Empty>
+                )
+              }
+            </LocalCollection>
+          )}
         </Load>
       </Card>
     </>

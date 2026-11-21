@@ -1,7 +1,8 @@
+import { ModuleSections } from "./module-sections";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, type Group, type FileItem } from "../adapters/platform";
-import { Button, Card, PageHeader, LinkButton } from "../ui";
+import { Card, PageHeader, LinkButton } from "../ui";
 import {
   ActionForm,
   Command,
@@ -28,8 +29,7 @@ import { TopicCatalog } from "./academics";
 import { useLiveUser } from "./session";
 export function AcademicGroupPage() {
   const { id } = useParams(),
-    state = useData<Group>("/groups/" + id),
-    [tab, setTab] = useState("plan");
+    state = useData<Group>("/groups/" + id);
   return (
     <Load state={state}>
       {(g) => (
@@ -71,37 +71,68 @@ export function AcademicGroupPage() {
               />
             </Card>
           )}
-          <nav aria-label="Hồ sơ học vụ nhóm" className="live-row">
-            {[
-              ["plan", "Kế hoạch & lịch trình"],
-              ["topic", "Đề tài"],
-              ["reports", "Báo cáo"],
-              ["opinions", "Ý kiến đã thu thập"],
-              ["contributions", "Bảng đóng góp"],
-              ["grades", "Điểm học phần"],
-            ].map(([v, l]) => (
-              <Button
-                key={v}
-                variant={tab === v ? "primary" : "secondary"}
-                onClick={() => setTab(v)}
-              >
-                {l}
-              </Button>
-            ))}
-          </nav>
-          {tab === "plan" ? (
-            <GroupPlan group={g} />
-          ) : tab === "topic" ? (
-            <GroupTopic group={g} />
-          ) : tab === "reports" ? (
-            <GroupReports group={g} />
-          ) : tab === "opinions" ? (
-            <GroupOpinions group={g} />
-          ) : tab === "contributions" ? (
-            <Contributions group={g} />
-          ) : (
-            <Grades group={g} />
-          )}
+          <ModuleSections
+            key={g.id}
+            label="Hồ sơ học vụ nhóm"
+            parameter="groupSection"
+            initial="plan"
+            sections={[
+              {
+                id: "plan",
+                label: "Kế hoạch & lịch trình",
+                content: (
+                  <>
+                    <GroupPlan group={g} />
+                  </>
+                ),
+              },
+              {
+                id: "topic",
+                label: "Đề tài",
+                content: (
+                  <>
+                    <GroupTopic group={g} />
+                  </>
+                ),
+              },
+              {
+                id: "reports",
+                label: "Báo cáo",
+                content: (
+                  <>
+                    <GroupReports group={g} />
+                  </>
+                ),
+              },
+              {
+                id: "opinions",
+                label: "Ý kiến đã thu thập",
+                content: (
+                  <>
+                    <GroupOpinions group={g} />
+                  </>
+                ),
+              },
+              {
+                id: "contributions",
+                label: "Bảng đóng góp",
+                content: (
+                  <>
+                    <Contributions group={g} />
+                  </>
+                ),
+              },
+              {
+                id: "grades",
+                label: "Điểm học phần",
+                content: (
+                  <>
+                    <Grades group={g} />
+                  </>
+                ),
+              },
+            ]}
+          />
         </>
       )}
     </Load>

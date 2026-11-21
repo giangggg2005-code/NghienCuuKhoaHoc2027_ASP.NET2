@@ -513,21 +513,25 @@ export function ToolsPanel({
   active?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [visited, setVisited] = useState(false);
   const id = useId();
   return (
-    <section className="live-tools">
+    <section className="live-tools" aria-label={label}>
       <Button
         variant="secondary"
         icon={open ? "x" : "sliders"}
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setVisited(true);
+          setOpen((v) => !v);
+        }}
       >
         {open ? "Đóng công cụ" : label}
         {active && <small> · Đang áp dụng</small>}
       </Button>
-      {open && (
-        <div id={id} className="live-tools__body">
+      {(open || visited) && (
+        <div id={id} hidden={!open} className="live-tools__body">
           {children}
         </div>
       )}

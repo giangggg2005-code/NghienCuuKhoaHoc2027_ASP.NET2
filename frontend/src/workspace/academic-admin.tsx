@@ -1,3 +1,5 @@
+import { LocalCollection } from "./local-collection";
+import { matchesText } from "./collection-utils";
 import { SemesterCatalog, CourseCatalog } from "./academic-catalog";
 import { SemesterEditor, CourseEditor } from "./academic-catalog-editor";
 import { SemesterDetails, CourseDetails } from "./academic-catalog-details";
@@ -9,6 +11,7 @@ import { api } from "../adapters/platform";
 import { Button, Card, PageHeader } from "../ui";
 import {
   ActionForm,
+  ToolsPanel,
   Command,
   Field,
   Load,
@@ -106,75 +109,81 @@ function Enrollment() {
             Tìm tài khoản và ghi danh từng người
           </Link>
         </p>
-        <ActionForm
-          submit="Ghi danh danh sách email"
-          onSubmit={async (f) => {
-            const data = await api<{
-              enrolled: string[];
-              missing: string[];
-              wrongRole: string[];
-            }>("/academic/admin/courses/" + selected + "/enroll-bulk", "POST", {
-              emails: emails
-                .split(/[,;\s]+/)
-                .map((x) => x.replaceAll('"', "").trim())
-                .filter(Boolean),
-              role: text(f, "role"),
-            });
-            setResult(data);
-          }}
-        >
-          <Field label="Học phần ghi danh">
-            <select
-              aria-label="Học phần ghi danh"
-              value={selected}
-              onChange={(e) => setSelected(e.target.value)}
-              required
-            >
-              <option value="">Chọn học phần</option>
-              {courses.data?.items.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.code} · {x.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Vai trò ghi danh hàng loạt">
-            <select aria-label="Vai trò ghi danh hàng loạt" name="role">
-              <option value="student">Sinh viên</option>
-              <option value="lecturer">Giảng viên</option>
-            </select>
-          </Field>
-          <Field label="Danh sách email">
-            <textarea
-              aria-label="Danh sách email"
-              required
-              value={emails}
-              onChange={(e) => setEmails(e.target.value)}
-            />
-          </Field>
-          <Field label="Đọc danh sách từ tệp CSV hoặc TXT">
-            <input
-              aria-label="Đọc danh sách từ tệp CSV hoặc TXT"
-              type="file"
-              accept=".csv,.txt"
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                if (file.size > 50_000_000) {
-                  setFileError("Tệp không được quá 50 MB.");
-                  return;
-                }
-                setEmails(
-                  (await file.text())
-                    .replace(/^\uFEFF/, "")
-                    .replace(/^email[\r\n,;]/i, ""),
-                );
-                setFileError("");
-              }}
-            />
-          </Field>
-          {fileError && <p role="alert">{fileError}</p>}
-        </ActionForm>
+        <ToolsPanel label="Mở ghi danh danh sách email">
+          <ActionForm
+            submit="Ghi danh danh sách email"
+            onSubmit={async (f) => {
+              const data = await api<{
+                enrolled: string[];
+                missing: string[];
+                wrongRole: string[];
+              }>(
+                "/academic/admin/courses/" + selected + "/enroll-bulk",
+                "POST",
+                {
+                  emails: emails
+                    .split(/[,;\s]+/)
+                    .map((x) => x.replaceAll('"', "").trim())
+                    .filter(Boolean),
+                  role: text(f, "role"),
+                },
+              );
+              setResult(data);
+            }}
+          >
+            <Field label="Học phần ghi danh">
+              <select
+                aria-label="Học phần ghi danh"
+                value={selected}
+                onChange={(e) => setSelected(e.target.value)}
+                required
+              >
+                <option value="">Chọn học phần</option>
+                {courses.data?.items.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.code} · {x.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Vai trò ghi danh hàng loạt">
+              <select aria-label="Vai trò ghi danh hàng loạt" name="role">
+                <option value="student">Sinh viên</option>
+                <option value="lecturer">Giảng viên</option>
+              </select>
+            </Field>
+            <Field label="Danh sách email">
+              <textarea
+                aria-label="Danh sách email"
+                required
+                value={emails}
+                onChange={(e) => setEmails(e.target.value)}
+              />
+            </Field>
+            <Field label="Đọc danh sách từ tệp CSV hoặc TXT">
+              <input
+                aria-label="Đọc danh sách từ tệp CSV hoặc TXT"
+                type="file"
+                accept=".csv,.txt"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  if (file.size > 50_000_000) {
+                    setFileError("Tệp không được quá 50 MB.");
+                    return;
+                  }
+                  setEmails(
+                    (await file.text())
+                      .replace(/^\uFEFF/, "")
+                      .replace(/^email[\r\n,;]/i, ""),
+                  );
+                  setFileError("");
+                }}
+              />
+            </Field>
+            {fileError && <p role="alert">{fileError}</p>}
+          </ActionForm>
+        </ToolsPanel>
         {result && (
           <div role="status">
             <p>Đã ghi danh: {result.enrolled.length}</p>
@@ -190,46 +199,77 @@ function Enrollment() {
       </Card>
       <Load state={requests}>
         {(d) => (
-          <Card title="Yêu cầu xin ghi danh">
-            {d.items.length ? (
-              <ul className="live-list">
-                {d.items.map((x) => (
-                  <li key={x.id}>
-                    <p>
-                      {x.name} · {x.email} · {x.courseName} · {x.role}
-                    </p>
-                    <ActionForm
-                      submit="Xử lý yêu cầu ghi danh"
-                      onSubmit={(f) =>
-                        api(
-                          "/academic/admin/enrollment-requests/" + x.id,
-                          "POST",
-                          {
-                            approve: text(f, "decision") === "approve",
-                            note: text(f, "note"),
-                          },
-                        )
-                      }
-                      onDone={requests.reload}
-                    >
-                      <Field label="Quyết định ghi danh">
-                        <select
-                          aria-label="Quyết định ghi danh"
-                          name="decision"
+          <LocalCollection
+            items={d.items}
+            label="Tìm kiếm & lọc yêu cầu ghi danh"
+            fields={[
+              {
+                key: "search",
+                label: "Tìm tài khoản hoặc học phần ghi danh",
+                type: "search",
+              },
+              {
+                key: "role",
+                label: "Vai trò xin ghi danh",
+                type: "select",
+                options: [
+                  { value: "", label: "Tất cả" },
+                  { value: "student", label: "Sinh viên" },
+                  { value: "lecturer", label: "Giảng viên" },
+                ],
+              },
+            ]}
+            select={(rows, f) =>
+              rows.filter(
+                (r) =>
+                  matchesText(f.search, r.name, r.email, r.courseName) &&
+                  (!f.role || r.role === f.role),
+              )
+            }
+          >
+            {(rows) => (
+              <Card title="Yêu cầu xin ghi danh">
+                {rows.length ? (
+                  <ul className="live-list">
+                    {rows.map((x) => (
+                      <li key={x.id}>
+                        <p>
+                          {x.name} · {x.email} · {x.courseName} · {x.role}
+                        </p>
+                        <ActionForm
+                          submit="Xử lý yêu cầu ghi danh"
+                          onSubmit={(f) =>
+                            api(
+                              "/academic/admin/enrollment-requests/" + x.id,
+                              "POST",
+                              {
+                                approve: text(f, "decision") === "approve",
+                                note: text(f, "note"),
+                              },
+                            )
+                          }
+                          onDone={requests.reload}
                         >
-                          <option value="approve">Duyệt</option>
-                          <option value="reject">Từ chối</option>
-                        </select>
-                      </Field>
-                      <Area name="note" label="Phản hồi ghi danh" />
-                    </ActionForm>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <Empty>Không có yêu cầu chờ duyệt.</Empty>
+                          <Field label="Quyết định ghi danh">
+                            <select
+                              aria-label="Quyết định ghi danh"
+                              name="decision"
+                            >
+                              <option value="approve">Duyệt</option>
+                              <option value="reject">Từ chối</option>
+                            </select>
+                          </Field>
+                          <Area name="note" label="Phản hồi ghi danh" />
+                        </ActionForm>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <Empty>Không có yêu cầu chờ duyệt.</Empty>
+                )}
+              </Card>
             )}
-          </Card>
+          </LocalCollection>
         )}
       </Load>
     </>
@@ -241,80 +281,101 @@ function Rubrics() {
   return (
     <>
       <Card title="Nhập bảng tiêu chí nhà trường">
-        <ActionForm
-          submit="Ban hành bảng tiêu chí"
-          confirm="Lưu bảng tiêu chí này? Các phiếu chấm sẽ giữ nguyên bảng đã chọn."
-          onSubmit={(f) =>
-            api("/academic/admin/rubrics", "POST", {
-              name: text(f, "name"),
-              criteria: ids.map((id) => ({
-                id,
-                name: text(f, id + "name"),
-                max: text(f, id + "max"),
-                weight: text(f, id + "weight"),
-              })),
-            })
-          }
-          onDone={state.reload}
-        >
-          <Input name="name" label="Tên bảng tiêu chí" />
-          {ids.map((id, i) => (
-            <fieldset key={id}>
-              <legend>Tiêu chí {i + 1}</legend>
-              <div className="live-grid">
-                <Input name={id + "name"} label={"Tên tiêu chí " + (i + 1)} />
-                <Input
-                  name={id + "max"}
-                  label={"Điểm tối đa tiêu chí " + (i + 1)}
-                  type="number"
-                  min={0}
-                  step="0.000000001"
-                />
-                <Input
-                  name={id + "weight"}
-                  label={"Trọng số tiêu chí " + (i + 1)}
-                  type="number"
-                  min={0}
-                  max={1}
-                  step="0.000000001"
-                />
-              </div>
-              {ids.length > 1 && (
-                <Button
-                  variant="danger"
-                  onClick={() => setIds((xs) => xs.filter((x) => x !== id))}
-                >
-                  Bỏ tiêu chí {i + 1}
-                </Button>
-              )}
-            </fieldset>
-          ))}
-          <Button
-            variant="secondary"
-            disabled={ids.length >= 50}
-            onClick={() => setIds((xs) => [...xs, crypto.randomUUID()])}
+        <ToolsPanel label="Thêm bảng tiêu chí nhà trường">
+          <ActionForm
+            submit="Ban hành bảng tiêu chí"
+            confirm="Lưu bảng tiêu chí này? Các phiếu chấm sẽ giữ nguyên bảng đã chọn."
+            onSubmit={(f) =>
+              api("/academic/admin/rubrics", "POST", {
+                name: text(f, "name"),
+                criteria: ids.map((id) => ({
+                  id,
+                  name: text(f, id + "name"),
+                  max: text(f, id + "max"),
+                  weight: text(f, id + "weight"),
+                })),
+              })
+            }
+            onDone={state.reload}
           >
-            Thêm tiêu chí
-          </Button>
-          <p>Tổng trọng số phải đúng bằng 1.</p>
-        </ActionForm>
+            <Input name="name" label="Tên bảng tiêu chí" />
+            {ids.map((id, i) => (
+              <fieldset key={id}>
+                <legend>Tiêu chí {i + 1}</legend>
+                <div className="live-grid">
+                  <Input name={id + "name"} label={"Tên tiêu chí " + (i + 1)} />
+                  <Input
+                    name={id + "max"}
+                    label={"Điểm tối đa tiêu chí " + (i + 1)}
+                    type="number"
+                    min={0}
+                    step="0.000000001"
+                  />
+                  <Input
+                    name={id + "weight"}
+                    label={"Trọng số tiêu chí " + (i + 1)}
+                    type="number"
+                    min={0}
+                    max={1}
+                    step="0.000000001"
+                  />
+                </div>
+                {ids.length > 1 && (
+                  <Button
+                    variant="danger"
+                    onClick={() => setIds((xs) => xs.filter((x) => x !== id))}
+                  >
+                    Bỏ tiêu chí {i + 1}
+                  </Button>
+                )}
+              </fieldset>
+            ))}
+            <Button
+              variant="secondary"
+              disabled={ids.length >= 50}
+              onClick={() => setIds((xs) => [...xs, crypto.randomUUID()])}
+            >
+              Thêm tiêu chí
+            </Button>
+            <p>Tổng trọng số phải đúng bằng 1.</p>
+          </ActionForm>
+        </ToolsPanel>
       </Card>
       <Load state={state}>
         {(d) => (
-          <Card title="Bảng tiêu chí đã ban hành">
-            {d.items.map((x) => (
-              <div key={x.id}>
-                <h3>{x.name}</h3>
-                <ul>
-                  {x.criteria.map((c) => (
-                    <li key={c.id}>
-                      {c.name} · tối đa {c.max} · trọng số {c.weight}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </Card>
+          <LocalCollection
+            items={d.items}
+            label="Tìm kiếm & lọc bảng tiêu chí"
+            fields={[
+              {
+                key: "search",
+                label: "Tìm tên bảng hoặc tiêu chí",
+                type: "search",
+              },
+            ]}
+            select={(rows, f) =>
+              rows.filter((r) =>
+                matchesText(f.search, r.name, ...r.criteria.map((c) => c.name)),
+              )
+            }
+          >
+            {(rows) => (
+              <Card title="Bảng tiêu chí đã ban hành">
+                {rows.map((x) => (
+                  <div key={x.id}>
+                    <h3>{x.name}</h3>
+                    <ul>
+                      {x.criteria.map((c) => (
+                        <li key={c.id}>
+                          {c.name} · tối đa {c.max} · trọng số {c.weight}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </Card>
+            )}
+          </LocalCollection>
         )}
       </Load>
     </>
@@ -334,39 +395,72 @@ function AdminAppeals() {
   return (
     <Load state={state}>
       {(d) => (
-        <Card title="Tiếp nhận khiếu nại">
-          {d.items.length ? (
-            d.items.map((x) => (
-              <section key={x.id}>
-                <h3>
-                  {x.subject} · {x.name}
-                </h3>
-                <p className="live-pre">{x.content}</p>
-                {x.status === "Pending" ? (
-                  <ActionForm
-                    submit="Gửi kết quả xử lý"
-                    onSubmit={(f) =>
-                      api("/academic/admin/appeals/" + x.id, "PATCH", {
-                        resolution: text(f, "resolution"),
-                      })
-                    }
-                    onDone={state.reload}
-                  >
-                    <Area
-                      name="resolution"
-                      label="Kết quả xử lý khiếu nại"
-                      required
-                    />
-                  </ActionForm>
-                ) : (
-                  <p>{x.resolution}</p>
-                )}
-              </section>
-            ))
-          ) : (
-            <Empty>Chưa có khiếu nại.</Empty>
+        <LocalCollection
+          items={d.items}
+          label="Tìm kiếm & lọc khiếu nại"
+          fields={[
+            {
+              key: "search",
+              label: "Tìm người gửi, tiêu đề hoặc nội dung",
+              type: "search",
+            },
+            {
+              key: "status",
+              label: "Trạng thái xử lý",
+              type: "select",
+              options: [
+                { value: "", label: "Tất cả" },
+                { value: "Pending", label: "Chờ xử lý" },
+                { value: "Resolved", label: "Đã xử lý" },
+              ],
+            },
+          ]}
+          select={(rows, f) =>
+            rows.filter(
+              (r) =>
+                matchesText(f.search, r.name, r.subject, r.content) &&
+                (!f.status || r.status === f.status),
+            )
+          }
+        >
+          {(rows) => (
+            <Card title="Tiếp nhận khiếu nại">
+              {rows.length ? (
+                rows.map((x) => (
+                  <section key={x.id}>
+                    <h3>
+                      {x.subject} · {x.name}
+                    </h3>
+                    <p className="live-pre">{x.content}</p>
+                    {x.status === "Pending" ? (
+                      <ToolsPanel label="Soạn kết quả xử lý khiếu nại">
+                        <ActionForm
+                          submit="Gửi kết quả xử lý"
+                          onSubmit={(f) =>
+                            api("/academic/admin/appeals/" + x.id, "PATCH", {
+                              resolution: text(f, "resolution"),
+                            })
+                          }
+                          onDone={state.reload}
+                        >
+                          <Area
+                            name="resolution"
+                            label="Kết quả xử lý khiếu nại"
+                            required
+                          />
+                        </ActionForm>
+                      </ToolsPanel>
+                    ) : (
+                      <p>{x.resolution}</p>
+                    )}
+                  </section>
+                ))
+              ) : (
+                <Empty>Chưa có khiếu nại.</Empty>
+              )}
+            </Card>
           )}
-        </Card>
+        </LocalCollection>
       )}
     </Load>
   );

@@ -1,3 +1,5 @@
+import { LocalCollection } from "./local-collection";
+import { matchesText, sortByName } from "./collection-utils";
 import { AccountManagement } from "./account-management";
 import { SegmentedTabs } from "../ui";
 import { Link } from "react-router-dom";
@@ -43,105 +45,173 @@ function SystemSettings({ section }: { section: "categories" | "enrollment" }) {
   }>(
     selectedCourse ? "/admin/courses/" + selectedCourse + "/enrollments" : null,
   );
-  const [editing, setEditing] = useState<Category | null>(null);
+  const [editing, setEditing] = useState<Category | null>(null),
+    [creating, setCreating] = useState(false);
   return (
     <>
       <div className="live-grid">
         {section === "categories" && (
-          <Card title="Lĩnh vực chuyên môn">
+          <Card
+            title="Lĩnh vực chuyên môn"
+            action={
+              <Button
+                icon="plus"
+                aria-expanded={creating || !!editing}
+                onClick={() => {
+                  setCreating(!(creating || editing));
+                  setEditing(null);
+                }}
+              >
+                {creating || editing ? "Đóng biểu mẫu" : "Thêm lĩnh vực"}
+              </Button>
+            }
+          >
             <Load state={categories}>
               {(d) => (
-                <ul className="live-list">
-                  {d.items.map((c) => (
-                    <li key={c.id}>
-                      <strong>{c.name}</strong>
-                      <p>
-                        {c.description} · {c.active ? "Đang dùng" : "Đã ẩn"}
-                      </p>
-                      <div className="live-row">
-                        <Button
-                          variant="secondary"
-                          onClick={() => setEditing(c)}
-                        >
-                          Sửa
-                        </Button>
-                        <Command
-                          label={c.active ? "Ẩn lĩnh vực" : "Hiện lĩnh vực"}
-                          confirm={
-                            c.active
-                              ? "Ẩn lĩnh vực khỏi danh sách tiếp nhận mới?"
-                              : "Cho phép sử dụng lĩnh vực này?"
-                          }
-                          run={() =>
-                            api(
-                              "/admin/expertise-categories/" + c.id,
-                              "PATCH",
-                              {
-                                name: c.name,
-                                description: c.description,
-                                active: !c.active,
-                              },
-                            )
-                          }
-                          onDone={categories.reload}
-                        />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                <LocalCollection
+                  items={d.items}
+                  label="Tìm kiếm & lọc lĩnh vực"
+                  fields={[
+                    {
+                      key: "search",
+                      label: "Tìm tên hoặc mô tả lĩnh vực",
+                      type: "search",
+                    },
+                    {
+                      key: "status",
+                      label: "Hiển thị lĩnh vực",
+                      type: "select",
+                      options: [
+                        { value: "", label: "Tất cả" },
+                        { value: "active", label: "Đang sử dụng" },
+                        { value: "hidden", label: "Đã ẩn" },
+                      ],
+                    },
+                    {
+                      key: "sort",
+                      label: "Sắp xếp lĩnh vực",
+                      type: "select",
+                      defaultValue: "name-asc",
+                      options: [
+                        { value: "name-asc", label: "Tên A → Z" },
+                        { value: "name-desc", label: "Tên Z → A" },
+                      ],
+                    },
+                  ]}
+                  select={(rows, f) =>
+                    sortByName(
+                      rows.filter(
+                        (c) =>
+                          matchesText(f.search, c.name, c.description) &&
+                          (!f.status || c.active === (f.status === "active")),
+                      ),
+                      (c) => c.name,
+                      f.sort,
+                    )
+                  }
+                >
+                  {(rows) => (
+                    <ul className="live-list">
+                      {rows.map((c) => (
+                        <li key={c.id}>
+                          <strong>{c.name}</strong>
+                          <p>
+                            {c.description} · {c.active ? "Đang dùng" : "Đã ẩn"}
+                          </p>
+                          <div className="live-row">
+                            <Button
+                              variant="secondary"
+                              onClick={() => {
+                                setCreating(false);
+                                setEditing(c);
+                              }}
+                            >
+                              Sửa
+                            </Button>
+                            <Command
+                              label={c.active ? "Ẩn lĩnh vực" : "Hiện lĩnh vực"}
+                              confirm={
+                                c.active
+                                  ? "Ẩn lĩnh vực khỏi danh sách tiếp nhận mới?"
+                                  : "Cho phép sử dụng lĩnh vực này?"
+                              }
+                              run={() =>
+                                api(
+                                  "/admin/expertise-categories/" + c.id,
+                                  "PATCH",
+                                  {
+                                    name: c.name,
+                                    description: c.description,
+                                    active: !c.active,
+                                  },
+                                )
+                              }
+                              onDone={categories.reload}
+                            />
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </LocalCollection>
               )}
             </Load>
-            <ActionForm
-              key={editing?.id ?? "new"}
-              submit={editing ? "Lưu lĩnh vực" : "Thêm lĩnh vực"}
-              onSubmit={(f) =>
-                api(
-                  "/admin/expertise-categories" +
-                    (editing ? "/" + editing.id : ""),
-                  editing ? "PATCH" : "POST",
-                  {
-                    name: text(f, "name"),
-                    description: text(f, "description"),
-                    active: checked(f, "active"),
-                  },
-                )
-              }
-              onDone={() => {
-                setEditing(null);
-                categories.reload();
-              }}
-            >
-              <Field label="Tên lĩnh vực">
-                <input
-                  aria-label="Tên lĩnh vực"
-                  name="name"
-                  required
-                  minLength={2}
-                  maxLength={120}
-                  defaultValue={editing?.name}
-                />
-              </Field>
-              <Field label="Mô tả lĩnh vực">
-                <textarea
-                  aria-label="Mô tả lĩnh vực"
-                  name="description"
-                  maxLength={1000}
-                  defaultValue={editing?.description}
-                />
-              </Field>
-              <label className="live-check">
-                <input
-                  type="checkbox"
-                  name="active"
-                  defaultChecked={editing?.active ?? true}
-                />
-                Đang sử dụng
-              </label>
-            </ActionForm>
-            {editing && (
-              <Button variant="ghost" onClick={() => setEditing(null)}>
-                Hủy sửa
-              </Button>
+            {(creating || editing) && (
+              <div className="module-form-section">
+                <ActionForm
+                  key={editing?.id ?? "new"}
+                  submit={editing ? "Lưu lĩnh vực" : "Thêm lĩnh vực"}
+                  onSubmit={(f) =>
+                    api(
+                      "/admin/expertise-categories" +
+                        (editing ? "/" + editing.id : ""),
+                      editing ? "PATCH" : "POST",
+                      {
+                        name: text(f, "name"),
+                        description: text(f, "description"),
+                        active: checked(f, "active"),
+                      },
+                    )
+                  }
+                  onDone={() => {
+                    setEditing(null);
+                    setCreating(false);
+                    categories.reload();
+                  }}
+                >
+                  <Field label="Tên lĩnh vực">
+                    <input
+                      aria-label="Tên lĩnh vực"
+                      name="name"
+                      required
+                      minLength={2}
+                      maxLength={120}
+                      defaultValue={editing?.name}
+                    />
+                  </Field>
+                  <Field label="Mô tả lĩnh vực">
+                    <textarea
+                      aria-label="Mô tả lĩnh vực"
+                      name="description"
+                      maxLength={1000}
+                      defaultValue={editing?.description}
+                    />
+                  </Field>
+                  <label className="live-check">
+                    <input
+                      type="checkbox"
+                      name="active"
+                      defaultChecked={editing?.active ?? true}
+                    />
+                    Đang sử dụng
+                  </label>
+                </ActionForm>
+                {editing && (
+                  <Button variant="ghost" onClick={() => setEditing(null)}>
+                    Hủy sửa
+                  </Button>
+                )}
+              </div>
             )}
           </Card>
         )}

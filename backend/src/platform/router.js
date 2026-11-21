@@ -19,7 +19,8 @@ import { groupRoutes } from "../groups/routes.js";
 import { z } from "zod";
 import { authRoutes } from "../auth/routes.js";
 import { authenticated, csrf } from "../auth/session.js";
-import { paging } from "../lib/repository.js";
+import { listingInput } from "../lib/list-query.js";
+import { like, paging } from "../lib/repository.js";
 import { ensure } from "../lib/errors.js";
 
 export function platformRouter(db, config) {
@@ -47,16 +48,48 @@ export function platformRouter(db, config) {
   router.use(pollRoutes(db));
   router.use(taskRoutes(db));
   router.get("/notifications", async (req, res) => {
-    const p = paging(req.query);
-    const items = await db.rows(
-      "SELECT id,kind,title,resource_path AS path,read_at AS readAt,created_at AS createdAt FROM dbo.notifications WHERE user_id=@userId ORDER BY created_at DESC OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
-      { userId: req.user.id, ...p },
-    );
-    const count = await db.one(
-      "SELECT COUNT(*) AS total,SUM(CASE WHEN read_at IS NULL THEN 1 ELSE 0 END) AS unread FROM dbo.notifications WHERE user_id=@userId",
-      { userId: req.user.id },
-    );
-    res.json({ items, ...p, total: count.total, unread: count.unread ?? 0 });
+    const q = listingInput({
+        status: z.enum(["read", "unread"]).optional(),
+        sort: z.enum(["newest", "oldest"]).default("newest"),
+      }).parse(req.query),
+      p = paging(q);
+    const params = {
+      userId: req.user.id,
+      ...p,
+      search: like(q.search),
+      status: q.status || null,
+      from: q.from || null,
+      to: q.to || null,
+    };
+    const where =
+      " FROM dbo.notifications WHERE user_id=@userId AND title LIKE @search AND (@status IS NULL OR (@status='read' AND read_at IS NOT NULL) OR (@status='unread' AND read_at IS NULL)) AND (@from IS NULL OR created_at>=@from) AND (@to IS NULL OR created_at<@to)";
+    const direction = q.sort === "oldest" ? "ASC" : "DESC";
+    const data = await db.transaction(async (tx) => {
+      const items = await db.rows(
+        "SELECT id,kind,title,resource_path AS path,read_at AS readAt,created_at AS createdAt" +
+          where +
+          " ORDER BY created_at " +
+          direction +
+          ",id " +
+          direction +
+          " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
+        params,
+        tx,
+      );
+      const count = await db.one(
+        "SELECT COUNT(*) AS total,COUNT(CASE WHEN read_at IS NULL THEN 1 END) AS filteredUnread" +
+          where,
+        params,
+        tx,
+      );
+      const unread = await db.one(
+        "SELECT COUNT(*) AS unread FROM dbo.notifications WHERE user_id=@userId AND read_at IS NULL",
+        { userId: req.user.id },
+        tx,
+      );
+      return { items, ...count, unread: unread.unread };
+    });
+    res.set("Cache-Control", "no-store").json({ ...data, ...p });
   });
   router.post("/notifications/:id/read", async (req, res) => {
     const id = z.uuid().parse(req.params.id);

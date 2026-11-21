@@ -1,3 +1,4 @@
+import { NotificationCenter as Notifications } from "./notifications";
 import { AccountDetails } from "./account-management";
 import {
   AcademicHome,
@@ -33,6 +34,7 @@ import {
   Button,
   Card,
   PageHeader,
+  Chip,
   KpiCard,
   LinkButton,
   type NavItem,
@@ -43,7 +45,6 @@ import {
   Empty,
   Field,
   Load,
-  Pager,
   text,
   useData,
   when,
@@ -64,6 +65,7 @@ import { GroupMessenger } from "./messenger";
 import "../styles/messenger.css";
 import "../styles/workspace.css";
 import "../styles/workspace-layout.css";
+import "../styles/workspace-modules.css";
 import "../styles/workspace-insights.css";
 const roleLabel: Record<string, string> = {
   student: "Sinh viên",
@@ -77,6 +79,11 @@ export function Workspace() {
     session.data ? "/notifications?pageSize=1" : null,
   );
   const replaceSession = session.replaceData;
+  useEffect(() => {
+    const updated = () => notices.reload();
+    window.addEventListener("notifications:updated", updated);
+    return () => window.removeEventListener("notifications:updated", updated);
+  }, [notices.reload]);
   useEffect(() => {
     const update = () => {
       void api<LiveUser>("/auth/me")
@@ -438,6 +445,14 @@ function Overview() {
           </LinkButton>
         }
       />
+      <div className="module-scope" aria-label="Vai trò của tài khoản">
+        <strong>Không gian của bạn</strong>
+        {user.roles.map((role) => (
+          <Chip key={role} tone="info">
+            {roleLabel[role]}
+          </Chip>
+        ))}
+      </div>
       {student && (
         <Load state={tasks}>
           {(d) => (
@@ -532,55 +547,6 @@ function Overview() {
           </Card>
         </div>
       )}
-    </>
-  );
-}
-function Notifications() {
-  const [page, setPage] = useState(1),
-    state = useData<
-      Page<{
-        id: string;
-        title: string;
-        path: string;
-        readAt: string | null;
-        createdAt: string;
-      }> & { unread: number }
-    >("/notifications?page=" + page);
-  const navigate = useNavigate();
-  return (
-    <>
-      <PageHeader title="Thông báo" />
-      <Load state={state}>
-        {(d) => (
-          <Card title={d.unread + " thông báo chưa đọc"}>
-            {d.items.length ? (
-              <ul className="live-list">
-                {d.items.map((n) => (
-                  <li key={n.id}>
-                    <strong>{n.title}</strong>
-                    <small>
-                      {when(n.createdAt)} · {n.readAt ? "Đã đọc" : "Chưa đọc"}
-                    </small>
-                    <Command
-                      label="Mở nội dung"
-                      run={() =>
-                        api("/notifications/" + n.id + "/read", "POST")
-                      }
-                      onDone={() => {
-                        if (n.path.startsWith("/lam-viec")) navigate(n.path);
-                        else state.reload();
-                      }}
-                    />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <Empty />
-            )}
-            <Pager page={page} total={d.total} onChange={setPage} />
-          </Card>
-        )}
-      </Load>
     </>
   );
 }

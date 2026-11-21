@@ -1,3 +1,4 @@
+import { ModuleSections } from "./module-sections";
 import { TaskCalendar } from "./task-calendar";
 import { Input, Area } from "./academic-fields";
 import type { Milestone } from "./academic-types";
@@ -391,209 +392,256 @@ function TaskBody({ task: t, reload }: { task: Task; reload: () => void }) {
           </LinkButton>
         }
       />
-      <Card title="Thông tin nhiệm vụ">
-        <p>
-          Khối lượng: {t.workload} · Số lần yêu cầu sửa: {t.revisionCount}
-        </p>
-        <p>Kết quả cần có: {t.expectedOutput || "Chưa ghi"}</p>
-        <p>
-          Ưu tiên: <State value={t.priority} /> · Hạn {when(t.dueAt)}{" "}
-          {t.overdue ? "· Quá hạn" : ""}
-        </p>
-        {t.decision && (
-          <p className="live-note">
-            Từ quyết định:{" "}
-            <Link to={"/lam-viec/binh-chon/" + t.decision.pollId}>
-              {t.decision.optionLabel}
-            </Link>
-            <br />
-            {t.decision.note}
-          </p>
-        )}
-        <Files items={t.attachments} />
-        <ul className="live-list">
-          {t.assignees.map((a) => (
-            <li key={a.id}>
-              <strong>{a.name}</strong>
-              <p>
-                Tiến độ cá nhân: {a.progress}/100 ·{" "}
-                {a.acceptedAt ? "Đã nhận" : "Chưa nhận"} ·{" "}
-                {a.submittedAt ? "Đã nộp kết quả" : "Chưa nộp"}
-              </p>
-              {a.resultNote && <p>{a.resultNote}</p>}
-            </li>
-          ))}
-        </ul>
-        {leader && open && t.status !== "PendingReview" && (
-          <Button variant="secondary" onClick={() => setEditing((x) => !x)}>
-            {editing ? "Đóng chỉnh sửa" : "Chỉnh thông tin và người được giao"}
-          </Button>
-        )}
-        {editing && (
-          <Load state={groupState}>
-            {(g) => (
-              <ActionForm
-                submit="Lưu nhiệm vụ đã sửa"
-                onSubmit={(f) =>
-                  api("/tasks/" + t.id, "PATCH", {
-                    ...taskPayload(f),
-                    attachmentIds: files.map((f) => f.id),
-                    version: t.version,
-                  })
-                }
-                onDone={reload}
-              >
-                <TaskFields group={g} initial={t} />
-                <Uploads files={files} onChange={setFiles} />
-              </ActionForm>
-            )}
-          </Load>
-        )}
-      </Card>
-      {open && (
-        <Card
-          title={
-            t.status === "PendingReview" ? "Duyệt kết quả" : "Xử lý nhiệm vụ"
-          }
-        >
-          <Field label="Ghi chú / kết quả / lý do">
-            <textarea
-              aria-label="Ghi chú / kết quả / lý do"
-              maxLength={2000}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-            />
-          </Field>
-          {own &&
-            ["Accepted", "InProgress", "Rejected"].includes(t.status) &&
-            own.acceptedAt &&
-            !own.submittedAt && <Uploads files={files} onChange={setFiles} />}
-          <div className="live-row">
-            {own &&
-              !own.acceptedAt &&
-              ["Assigned", "Accepted", "InProgress"].includes(t.status) && (
-                <Command
-                  label="Tiếp nhận nhiệm vụ"
-                  variant="primary"
-                  run={() => act("accept")}
-                  onDone={reload}
-                />
-              )}
-            {own?.acceptedAt && ["Accepted", "Rejected"].includes(t.status) && (
-              <Command
-                label="Bắt đầu thực hiện"
-                run={() => act("start")}
-                onDone={reload}
-              />
-            )}
-            {own?.acceptedAt &&
-              !own.submittedAt &&
-              ["Accepted", "InProgress", "Rejected"].includes(t.status) && (
-                <Command
-                  label="Nộp kết quả"
-                  variant="primary"
-                  confirm="Gửi kết quả cho trưởng nhóm duyệt? Cần mô tả kết quả trong ô ghi chú."
-                  run={() => act("submit")}
-                  onDone={reload}
-                />
-              )}
-            {leader && t.status === "Draft" && (
-              <Command
-                label="Giao nhiệm vụ"
-                variant="primary"
-                confirm="Gửi nhiệm vụ nháp cho các thành viên đã chọn?"
-                run={() => act("assign")}
-                onDone={reload}
-              />
-            )}
-            {leader && t.status === "PendingReview" && (
+      <ModuleSections
+        label="Các phần nhiệm vụ"
+        parameter="taskSection"
+        initial="work"
+        sections={[
+          {
+            id: "work",
+            label: "Nội dung & thực hiện",
+            content: (
               <>
-                <Command
-                  label="Duyệt hoàn thành"
-                  variant="primary"
-                  confirm="Xác nhận tất cả kết quả đã đạt yêu cầu và hoàn thành nhiệm vụ?"
-                  run={() => act("complete")}
-                  onDone={reload}
-                />
-                <Command
-                  label="Yêu cầu sửa kết quả"
-                  confirm="Trả kết quả về cho thành viên sửa? Hãy ghi nội dung cần chỉnh trong ô ghi chú."
-                  run={() => act("reject")}
-                  onDone={reload}
-                />
+                <Card title="Thông tin nhiệm vụ">
+                  <p>
+                    Khối lượng: {t.workload} · Số lần yêu cầu sửa:{" "}
+                    {t.revisionCount}
+                  </p>
+                  <p>Kết quả cần có: {t.expectedOutput || "Chưa ghi"}</p>
+                  <p>
+                    Ưu tiên: <State value={t.priority} /> · Hạn {when(t.dueAt)}{" "}
+                    {t.overdue ? "· Quá hạn" : ""}
+                  </p>
+                  {t.decision && (
+                    <p className="live-note">
+                      Từ quyết định:{" "}
+                      <Link to={"/lam-viec/binh-chon/" + t.decision.pollId}>
+                        {t.decision.optionLabel}
+                      </Link>
+                      <br />
+                      {t.decision.note}
+                    </p>
+                  )}
+                  <Files items={t.attachments} />
+                  <ul className="live-list">
+                    {t.assignees.map((a) => (
+                      <li key={a.id}>
+                        <strong>{a.name}</strong>
+                        <p>
+                          Tiến độ cá nhân: {a.progress}/100 ·{" "}
+                          {a.acceptedAt ? "Đã nhận" : "Chưa nhận"} ·{" "}
+                          {a.submittedAt ? "Đã nộp kết quả" : "Chưa nộp"}
+                        </p>
+                        {a.resultNote && <p>{a.resultNote}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                  {leader && open && t.status !== "PendingReview" && (
+                    <Button
+                      variant="secondary"
+                      onClick={() => setEditing((x) => !x)}
+                    >
+                      {editing
+                        ? "Đóng chỉnh sửa"
+                        : "Chỉnh thông tin và người được giao"}
+                    </Button>
+                  )}
+                  {editing && (
+                    <Load state={groupState}>
+                      {(g) => (
+                        <ActionForm
+                          submit="Lưu nhiệm vụ đã sửa"
+                          onSubmit={(f) =>
+                            api("/tasks/" + t.id, "PATCH", {
+                              ...taskPayload(f),
+                              attachmentIds: files.map((f) => f.id),
+                              version: t.version,
+                            })
+                          }
+                          onDone={reload}
+                        >
+                          <TaskFields group={g} initial={t} />
+                          <Uploads files={files} onChange={setFiles} />
+                        </ActionForm>
+                      )}
+                    </Load>
+                  )}
+                </Card>
+                {open && (
+                  <Card
+                    title={
+                      t.status === "PendingReview"
+                        ? "Duyệt kết quả"
+                        : "Xử lý nhiệm vụ"
+                    }
+                  >
+                    <Field label="Ghi chú / kết quả / lý do">
+                      <textarea
+                        aria-label="Ghi chú / kết quả / lý do"
+                        maxLength={2000}
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                      />
+                    </Field>
+                    {own &&
+                      ["Accepted", "InProgress", "Rejected"].includes(
+                        t.status,
+                      ) &&
+                      own.acceptedAt &&
+                      !own.submittedAt && (
+                        <Uploads files={files} onChange={setFiles} />
+                      )}
+                    <div className="live-row">
+                      {own &&
+                        !own.acceptedAt &&
+                        ["Assigned", "Accepted", "InProgress"].includes(
+                          t.status,
+                        ) && (
+                          <Command
+                            label="Tiếp nhận nhiệm vụ"
+                            variant="primary"
+                            run={() => act("accept")}
+                            onDone={reload}
+                          />
+                        )}
+                      {own?.acceptedAt &&
+                        ["Accepted", "Rejected"].includes(t.status) && (
+                          <Command
+                            label="Bắt đầu thực hiện"
+                            run={() => act("start")}
+                            onDone={reload}
+                          />
+                        )}
+                      {own?.acceptedAt &&
+                        !own.submittedAt &&
+                        ["Accepted", "InProgress", "Rejected"].includes(
+                          t.status,
+                        ) && (
+                          <Command
+                            label="Nộp kết quả"
+                            variant="primary"
+                            confirm="Gửi kết quả cho trưởng nhóm duyệt? Cần mô tả kết quả trong ô ghi chú."
+                            run={() => act("submit")}
+                            onDone={reload}
+                          />
+                        )}
+                      {leader && t.status === "Draft" && (
+                        <Command
+                          label="Giao nhiệm vụ"
+                          variant="primary"
+                          confirm="Gửi nhiệm vụ nháp cho các thành viên đã chọn?"
+                          run={() => act("assign")}
+                          onDone={reload}
+                        />
+                      )}
+                      {leader && t.status === "PendingReview" && (
+                        <>
+                          <Command
+                            label="Duyệt hoàn thành"
+                            variant="primary"
+                            confirm="Xác nhận tất cả kết quả đã đạt yêu cầu và hoàn thành nhiệm vụ?"
+                            run={() => act("complete")}
+                            onDone={reload}
+                          />
+                          <Command
+                            label="Yêu cầu sửa kết quả"
+                            confirm="Trả kết quả về cho thành viên sửa? Hãy ghi nội dung cần chỉnh trong ô ghi chú."
+                            run={() => act("reject")}
+                            onDone={reload}
+                          />
+                        </>
+                      )}
+                      {leader && (
+                        <Command
+                          label="Hủy nhiệm vụ"
+                          variant="danger"
+                          confirm="Hủy nhiệm vụ này? Cần ghi lý do."
+                          run={() => act("cancel")}
+                          onDone={reload}
+                        />
+                      )}
+                    </div>
+                    {own?.acceptedAt &&
+                      !own.submittedAt &&
+                      ["Accepted", "InProgress", "Rejected"].includes(
+                        t.status,
+                      ) && (
+                        <ActionForm
+                          submit="Cập nhật tiến độ của tôi"
+                          onSubmit={() =>
+                            api("/tasks/" + t.id + "/progress", "PATCH", {
+                              progress,
+                              version: t.version,
+                              note,
+                            })
+                          }
+                          onDone={reload}
+                        >
+                          <Field label="Tiến độ của tôi (%)">
+                            <input
+                              aria-label="Tiến độ của tôi (%)"
+                              type="number"
+                              min={0}
+                              max={100}
+                              required
+                              value={progress}
+                              onChange={(e) =>
+                                setProgress(Number(e.target.value))
+                              }
+                            />
+                          </Field>
+                        </ActionForm>
+                      )}
+                  </Card>
+                )}
               </>
-            )}
-            {leader && (
-              <Command
-                label="Hủy nhiệm vụ"
-                variant="danger"
-                confirm="Hủy nhiệm vụ này? Cần ghi lý do."
-                run={() => act("cancel")}
-                onDone={reload}
-              />
-            )}
-          </div>
-          {own?.acceptedAt &&
-            !own.submittedAt &&
-            ["Accepted", "InProgress", "Rejected"].includes(t.status) && (
-              <ActionForm
-                submit="Cập nhật tiến độ của tôi"
-                onSubmit={() =>
-                  api("/tasks/" + t.id + "/progress", "PATCH", {
-                    progress,
-                    version: t.version,
-                    note,
-                  })
-                }
-                onDone={reload}
-              >
-                <Field label="Tiến độ của tôi (%)">
-                  <input
-                    aria-label="Tiến độ của tôi (%)"
-                    type="number"
-                    min={0}
-                    max={100}
-                    required
-                    value={progress}
-                    onChange={(e) => setProgress(Number(e.target.value))}
-                  />
-                </Field>
-              </ActionForm>
-            )}
-        </Card>
-      )}
-      <Card title="Trao đổi công việc">
-        <ul className="live-list">
-          {t.comments.map((c) => (
-            <li key={c.id}>
-              <strong>{c.author}</strong>
-              <small>{when(c.createdAt)}</small>
-              <p>{c.body}</p>
-            </li>
-          ))}
-        </ul>
-        {t.group.isMember && open && (
-          <ActionForm
-            submit="Gửi nhận xét"
-            onSubmit={(f) =>
-              api("/tasks/" + t.id + "/comments", "POST", {
-                body: text(f, "body"),
-              })
-            }
-            onDone={reload}
-          >
-            <Field label="Nhận xét nhiệm vụ">
-              <textarea
-                aria-label="Nhận xét nhiệm vụ"
-                name="body"
-                required
-                maxLength={4000}
-              />
-            </Field>
-          </ActionForm>
-        )}
-      </Card>
-      <History items={t.activity} />
+            ),
+          },
+          {
+            id: "comments",
+            label: "Trao đổi",
+            count: t.comments.length,
+            content: (
+              <Card title="Trao đổi công việc">
+                <ul className="live-list">
+                  {t.comments.map((c) => (
+                    <li key={c.id}>
+                      <strong>{c.author}</strong>
+                      <small>{when(c.createdAt)}</small>
+                      <p>{c.body}</p>
+                    </li>
+                  ))}
+                </ul>
+                {t.group.isMember && open && (
+                  <ActionForm
+                    submit="Gửi nhận xét"
+                    onSubmit={(f) =>
+                      api("/tasks/" + t.id + "/comments", "POST", {
+                        body: text(f, "body"),
+                      })
+                    }
+                    onDone={reload}
+                  >
+                    <Field label="Nhận xét nhiệm vụ">
+                      <textarea
+                        aria-label="Nhận xét nhiệm vụ"
+                        name="body"
+                        required
+                        maxLength={4000}
+                      />
+                    </Field>
+                  </ActionForm>
+                )}
+              </Card>
+            ),
+          },
+          {
+            id: "history",
+            label: "Lịch sử",
+            content: <History items={t.activity} />,
+          },
+        ]}
+      />
     </>
   );
 }

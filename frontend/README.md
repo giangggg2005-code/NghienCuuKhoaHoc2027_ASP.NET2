@@ -37,4 +37,6 @@ Bố cục workspace chia theo các khung chức năng và role. Menu desktop c�
 
 Bản 21/11/2026 có FilterPanel và ChartPanel dùng chung, các khung tổng quan theo role và ba nhóm quản lý tài khoản. [Thiết kế, ngoại lệ và kiểm chứng](../docs/32_ui_refinement_from_shopping_reference.md).
 
-Quản trị học vụ có danh sách/chi tiết/form học kỳ và học phần riêng, bộ lọc hai mức và bảng cuộn trong khung trên mobile. [Hướng dẫn](../docs/33_academic_catalog_management.md). Frontend hiện có 15 test.
+Quản trị học vụ có danh sách/chi tiết/form học kỳ và học phần riêng, bộ lọc hai mức và bảng cuộn trong khung trên mobile. [Hướng dẫn](../docs/33_academic_catalog_management.md). Frontend hiện có 18 test.
+
+Bốn vai trò dùng chung ModuleSections và bộ lọc, với nội dung theo quyền API. [Phạm vi/bản nháp/kiểm chứng](../docs/34_all_role_interface_consistency.md).

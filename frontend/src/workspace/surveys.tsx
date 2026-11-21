@@ -72,6 +72,7 @@ export function Surveys() {
     },
     {
       key: "anonymity",
+      advanced: true,
       label: "Chế độ khảo sát",
       type: "select",
       options: [
@@ -82,6 +83,7 @@ export function Surveys() {
     },
     {
       key: "groupId",
+      advanced: true,
       label: "Nhóm của khảo sát",
       type: "select",
       options: [
@@ -92,8 +94,13 @@ export function Surveys() {
         })),
       ],
     },
-    { key: "from", label: "Ngày tạo khảo sát từ", type: "date" },
-    { key: "to", label: "Ngày tạo khảo sát đến", type: "date" },
+    {
+      key: "from",
+      advanced: true,
+      label: "Ngày tạo khảo sát từ",
+      type: "date",
+    },
+    { key: "to", advanced: true, label: "Ngày tạo khảo sát đến", type: "date" },
     {
       key: "sort",
       label: "Sắp xếp khảo sát",
@@ -1024,8 +1031,18 @@ export function SurveyDetail() {
             value={statFilter}
             onApply={setStatFilter}
             fields={[
-              { key: "from", label: "Từ thời điểm", type: "datetime-local" },
-              { key: "to", label: "Đến thời điểm", type: "datetime-local" },
+              {
+                key: "from",
+                advanced: true,
+                label: "Từ thời điểm",
+                type: "datetime-local",
+              },
+              {
+                key: "to",
+                advanced: true,
+                label: "Đến thời điểm",
+                type: "datetime-local",
+              },
               {
                 key: "status",
                 label: "Trạng thái phản hồi",

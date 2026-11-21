@@ -1,3 +1,4 @@
+import { ModuleSections } from "./module-sections";
 import { FilterPanel, type FilterField } from "./filters";
 import { listingQuery, type FilterValues } from "./filter-utils";
 import { useRef } from "react";
@@ -54,6 +55,7 @@ export function ExpertDirectory() {
     },
     {
       key: "categoryId",
+      advanced: true,
       label: "Lĩnh vực chuyên gia",
       type: "select",
       options: [
@@ -64,7 +66,12 @@ export function ExpertDirectory() {
         })),
       ],
     },
-    { key: "organization", label: "Đơn vị công tác", type: "search" },
+    {
+      key: "organization",
+      advanced: true,
+      label: "Đơn vị công tác",
+      type: "search",
+    },
     {
       key: "sort",
       label: "Sắp xếp chuyên gia",
@@ -200,7 +207,10 @@ export function ExpertProfile() {
   if (state.error)
     return (
       <p role="alert" className="live-error">
-        {state.error}
+        {state.error}{" "}
+        <Button variant="secondary" onClick={state.reload}>
+          Thử lại
+        </Button>
       </p>
     );
   return (
@@ -209,7 +219,7 @@ export function ExpertProfile() {
         title="Hồ sơ chuyên gia"
         subtitle="Quản trị viên cấp vai trò chuyên gia; bạn quản lý nội dung và trạng thái tiếp nhận của mình."
       />
-      <Card>
+      <Card title="Thông tin hồ sơ chuyên gia">
         <Load state={categories}>
           {(d) => (
             <ProfileEditor
@@ -259,90 +269,101 @@ function ProfileEditor({
       }
       onDone={onDone}
     >
-      <div className="live-grid">
-        <Field label="Họ tên chuyên gia">
-          <input
-            aria-label="Họ tên chuyên gia"
-            name="name"
-            required
-            minLength={2}
-            maxLength={120}
-            defaultValue={initial?.name ?? name}
-          />
-        </Field>
-        <Field label="Chức danh">
-          <input
-            aria-label="Chức danh"
-            name="title"
-            required
-            minLength={2}
-            maxLength={150}
-            defaultValue={initial?.title}
-          />
-        </Field>
-        <Field label="Đơn vị công tác">
-          <input
-            aria-label="Đơn vị công tác"
-            name="organization"
-            required
-            minLength={2}
-            maxLength={200}
-            defaultValue={initial?.organization}
-          />
-        </Field>
-      </div>
-      <Field label="Giới thiệu chuyên gia">
-        <textarea
-          aria-label="Giới thiệu chuyên gia"
-          name="biography"
-          required
-          minLength={10}
-          maxLength={4000}
-          defaultValue={initial?.biography}
-        />
-      </Field>
-      <Field label="Kinh nghiệm chuyên môn">
-        <textarea
-          aria-label="Kinh nghiệm chuyên môn"
-          name="experience"
-          maxLength={2000}
-          defaultValue={initial?.experience}
-        />
-      </Field>
-      <Field label="Thời gian tiếp nhận">
-        <textarea
-          aria-label="Thời gian tiếp nhận"
-          name="availability"
-          maxLength={1000}
-          defaultValue={initial?.availability}
-        />
-      </Field>
-      <fieldset>
-        <legend>Lĩnh vực chuyên môn (chọn ít nhất một)</legend>
-        <div className="live-checks">
-          {categories.map((c) => (
-            <label key={c.id} className="live-check">
-              <input
-                type="checkbox"
-                name="categoryIds"
-                value={c.id}
-                defaultChecked={initial?.categories.some((x) => x.id === c.id)}
-              />
-              {c.name}
-            </label>
-          ))}
+      <section className="module-form-section">
+        <h3>Thông tin công tác</h3>
+        <div className="live-grid">
+          <Field label="Họ tên chuyên gia">
+            <input
+              aria-label="Họ tên chuyên gia"
+              name="name"
+              required
+              minLength={2}
+              maxLength={120}
+              defaultValue={initial?.name ?? name}
+            />
+          </Field>
+          <Field label="Chức danh">
+            <input
+              aria-label="Chức danh"
+              name="title"
+              required
+              minLength={2}
+              maxLength={150}
+              defaultValue={initial?.title}
+            />
+          </Field>
+          <Field label="Đơn vị công tác">
+            <input
+              aria-label="Đơn vị công tác"
+              name="organization"
+              required
+              minLength={2}
+              maxLength={200}
+              defaultValue={initial?.organization}
+            />
+          </Field>
         </div>
-      </fieldset>
-      <label className="live-check">
-        <input
-          type="checkbox"
-          name="accepting"
-          defaultChecked={initial?.accepting ?? true}
-        />
-        Đang nhận yêu cầu góp ý
-      </label>
-      <p>Ảnh đại diện cần là PNG hoặc JPEG.</p>
-      <Uploads files={files} onChange={setFiles} multiple={false} />
+      </section>
+      <section className="module-form-section">
+        <h3>Chuyên môn & giới thiệu</h3>
+        <Field label="Giới thiệu chuyên gia">
+          <textarea
+            aria-label="Giới thiệu chuyên gia"
+            name="biography"
+            required
+            minLength={10}
+            maxLength={4000}
+            defaultValue={initial?.biography}
+          />
+        </Field>
+        <Field label="Kinh nghiệm chuyên môn">
+          <textarea
+            aria-label="Kinh nghiệm chuyên môn"
+            name="experience"
+            maxLength={2000}
+            defaultValue={initial?.experience}
+          />
+        </Field>
+        <fieldset>
+          <legend>Lĩnh vực chuyên môn (chọn ít nhất một)</legend>
+          <div className="live-checks">
+            {categories.map((c) => (
+              <label key={c.id} className="live-check">
+                <input
+                  type="checkbox"
+                  name="categoryIds"
+                  value={c.id}
+                  defaultChecked={initial?.categories.some(
+                    (x) => x.id === c.id,
+                  )}
+                />
+                {c.name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </section>
+      <section className="module-form-section">
+        <h3>Tiếp nhận & hình ảnh</h3>
+        <Field label="Thời gian tiếp nhận">
+          <textarea
+            aria-label="Thời gian tiếp nhận"
+            name="availability"
+            maxLength={1000}
+            defaultValue={initial?.availability}
+          />
+        </Field>
+        <label className="live-check">
+          <input
+            type="checkbox"
+            name="accepting"
+            defaultChecked={initial?.accepting ?? true}
+          />
+          Đang nhận yêu cầu góp ý
+        </label>
+        <p>Ảnh đại diện cần là PNG hoặc JPEG.</p>
+        <Uploads files={files} onChange={setFiles} multiple={false} />
+      </section>
     </ActionForm>
   );
 }
@@ -583,6 +604,7 @@ export function Requests() {
     },
     {
       key: "categoryId",
+      advanced: true,
       label: "Lĩnh vực yêu cầu",
       type: "select",
       options: [
@@ -593,8 +615,8 @@ export function Requests() {
         })),
       ],
     },
-    { key: "from", label: "Ngày tạo yêu cầu từ", type: "date" },
-    { key: "to", label: "Ngày tạo yêu cầu đến", type: "date" },
+    { key: "from", advanced: true, label: "Ngày tạo yêu cầu từ", type: "date" },
+    { key: "to", advanced: true, label: "Ngày tạo yêu cầu đến", type: "date" },
     {
       key: "sort",
       label: "Sắp xếp yêu cầu",
@@ -728,134 +750,187 @@ function RequestBody({
           </LinkButton>
         }
       />
-      <Card title="Nội dung yêu cầu">
-        <p className="live-pre">{r.description}</p>
-        <h3>Mục tiêu</h3>
-        <p className="live-pre">{r.objective || "Chưa ghi riêng"}</p>
-        <p>Hạn mong muốn: {when(r.dueAt)}</p>
-        <Files items={r.attachments} />
-        {r.questions.length > 0 && (
-          <ol>
-            {r.questions.map((q) => (
-              <li key={q.id}>{q.prompt}</li>
-            ))}
-          </ol>
-        )}
-        {r.isStudent && ["Draft", "NeedMoreInformation"].includes(r.status) && (
-          <>
-            <Button variant="secondary" onClick={() => setEditing((x) => !x)}>
-              {editing ? "Đóng chỉnh sửa" : "Sửa / bổ sung yêu cầu"}
-            </Button>
-            {editing && (
-              <Load state={categories}>
-                {(d) => (
-                  <RequestEditor
-                    initial={r}
-                    expertId={r.expertId}
-                    categories={d.items}
-                    onDone={reload}
-                  />
-                )}
-              </Load>
-            )}
-          </>
-        )}
-      </Card>
-      {!finished && (
-        <Card title="Xử lý yêu cầu">
-          <Field label="Lý do hoặc thông tin cần bổ sung">
-            <textarea
-              aria-label="Lý do hoặc thông tin cần bổ sung"
-              maxLength={2000}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-            />
-          </Field>
-          <div className="live-row">
-            {r.isStudent &&
-              ["Draft", "NeedMoreInformation"].includes(r.status) && (
-                <Command
-                  label="Gửi cho chuyên gia"
-                  variant="primary"
-                  confirm="Gửi nội dung đã lưu cho chuyên gia? Hãy lưu phần chỉnh sửa trước."
-                  run={() => action("submit")}
-                  onDone={reload}
-                />
-              )}
-            {r.isExpert && r.status === "Pending" && (
+      <ModuleSections
+        label="Các phần yêu cầu góp ý"
+        parameter="requestSection"
+        initial="content"
+        sections={[
+          {
+            id: "content",
+            label: "Nội dung & xử lý",
+            content: (
               <>
-                <Command
-                  label="Tiếp nhận yêu cầu"
-                  variant="primary"
-                  run={() => action("accept")}
-                  onDone={reload}
-                />
-                <Command
-                  label="Từ chối tiếp nhận"
-                  confirm="Từ chối yêu cầu này? Cần ghi rõ lý do."
-                  variant="danger"
-                  run={() => action("reject")}
-                  onDone={reload}
-                />
+                <Card title="Nội dung yêu cầu">
+                  <p className="live-pre">{r.description}</p>
+                  <h3>Mục tiêu</h3>
+                  <p className="live-pre">{r.objective || "Chưa ghi riêng"}</p>
+                  <p>Hạn mong muốn: {when(r.dueAt)}</p>
+                  <Files items={r.attachments} />
+                  {r.questions.length > 0 && (
+                    <ol>
+                      {r.questions.map((q) => (
+                        <li key={q.id}>{q.prompt}</li>
+                      ))}
+                    </ol>
+                  )}
+                  {r.isStudent &&
+                    ["Draft", "NeedMoreInformation"].includes(r.status) && (
+                      <>
+                        <Button
+                          variant="secondary"
+                          onClick={() => setEditing((x) => !x)}
+                        >
+                          {editing ? "Đóng chỉnh sửa" : "Sửa / bổ sung yêu cầu"}
+                        </Button>
+                        {editing && (
+                          <Load state={categories}>
+                            {(d) => (
+                              <RequestEditor
+                                initial={r}
+                                expertId={r.expertId}
+                                categories={d.items}
+                                onDone={reload}
+                              />
+                            )}
+                          </Load>
+                        )}
+                      </>
+                    )}
+                </Card>
+                {!finished && (r.isStudent || r.isExpert) && (
+                  <Card title="Xử lý yêu cầu">
+                    <Field label="Lý do hoặc thông tin cần bổ sung">
+                      <textarea
+                        aria-label="Lý do hoặc thông tin cần bổ sung"
+                        maxLength={2000}
+                        value={note}
+                        onChange={(e) => setNote(e.target.value)}
+                      />
+                    </Field>
+                    <div className="live-row">
+                      {r.isStudent &&
+                        ["Draft", "NeedMoreInformation"].includes(r.status) && (
+                          <Command
+                            label="Gửi cho chuyên gia"
+                            variant="primary"
+                            confirm="Gửi nội dung đã lưu cho chuyên gia? Hãy lưu phần chỉnh sửa trước."
+                            run={() => action("submit")}
+                            onDone={reload}
+                          />
+                        )}
+                      {r.isExpert && r.status === "Pending" && (
+                        <>
+                          <Command
+                            label="Tiếp nhận yêu cầu"
+                            variant="primary"
+                            run={() => action("accept")}
+                            onDone={reload}
+                          />
+                          <Command
+                            label="Từ chối tiếp nhận"
+                            confirm="Từ chối yêu cầu này? Cần ghi rõ lý do."
+                            variant="danger"
+                            run={() => action("reject")}
+                            onDone={reload}
+                          />
+                        </>
+                      )}
+                      {r.isExpert && r.status === "Accepted" && (
+                        <Command
+                          label="Bắt đầu xử lý"
+                          variant="primary"
+                          run={() => action("start")}
+                          onDone={reload}
+                        />
+                      )}
+                      {r.isExpert &&
+                        ["Pending", "Accepted", "InProgress"].includes(
+                          r.status,
+                        ) && (
+                          <Command
+                            label="Yêu cầu bổ sung"
+                            confirm="Trả yêu cầu để sinh viên bổ sung? Cần mô tả thông tin còn thiếu."
+                            run={() => action("need-info")}
+                            onDone={reload}
+                          />
+                        )}
+                      {r.isStudent && (
+                        <Command
+                          label="Hủy yêu cầu"
+                          variant="danger"
+                          confirm="Hủy yêu cầu góp ý này? Yêu cầu đã gửi cần có lý do hủy."
+                          run={() => action("cancel")}
+                          onDone={reload}
+                        />
+                      )}
+                    </div>
+                  </Card>
+                )}
               </>
-            )}
-            {r.isExpert && r.status === "Accepted" && (
-              <Command
-                label="Bắt đầu xử lý"
-                variant="primary"
-                run={() => action("start")}
-                onDone={reload}
-              />
-            )}
-            {r.isExpert &&
-              ["Pending", "Accepted", "InProgress"].includes(r.status) && (
-                <Command
-                  label="Yêu cầu bổ sung"
-                  confirm="Trả yêu cầu để sinh viên bổ sung? Cần mô tả thông tin còn thiếu."
-                  run={() => action("need-info")}
-                  onDone={reload}
-                />
-              )}
-            {r.isStudent && (
-              <Command
-                label="Hủy yêu cầu"
-                variant="danger"
-                confirm="Hủy yêu cầu góp ý này? Yêu cầu đã gửi cần có lý do hủy."
-                run={() => action("cancel")}
-                onDone={reload}
-              />
-            )}
-          </div>
-        </Card>
-      )}
-      {r.mode === "Video" && (
-        <>
-          <Appointments request={r} reload={reload} />
-        </>
-      )}
-      <ExpertRating request={r} />
-      {r.response?.submittedAt ? (
-        <Card title={r.response.title || "Kết quả góp ý chuyên gia"}>
-          <p className="live-subtle">Gửi lúc {when(r.response.submittedAt)}</p>
-          {r.questions.map((q) => (
-            <section key={q.id}>
-              <h3>{q.prompt}</h3>
-              <p className="live-pre">{r.response?.answers[q.id]}</p>
-            </section>
-          ))}
-          <p className="live-pre">{r.response.body}</p>
-          <h3>Khuyến nghị</h3>
-          <p className="live-pre">{r.response.recommendations}</p>
-        </Card>
-      ) : r.isExpert &&
-        ["Accepted", "InProgress", "Scheduled"].includes(r.status) ? (
-        <ExpertResponse request={r} reload={reload} />
-      ) : (
-        <Card title="Phản hồi chuyên gia">
-          <p>Kết quả sẽ xuất hiện sau khi chuyên gia gửi chính thức.</p>
-        </Card>
-      )}
-      <History items={r.activity} />
+            ),
+          },
+          {
+            id: "response",
+            label: "Phản hồi chuyên gia",
+            content: (
+              <>
+                {r.response?.submittedAt ? (
+                  <Card title={r.response.title || "Kết quả góp ý chuyên gia"}>
+                    <p className="live-subtle">
+                      Gửi lúc {when(r.response.submittedAt)}
+                    </p>
+                    {r.questions.map((q) => (
+                      <section key={q.id}>
+                        <h3>{q.prompt}</h3>
+                        <p className="live-pre">{r.response?.answers[q.id]}</p>
+                      </section>
+                    ))}
+                    <p className="live-pre">{r.response.body}</p>
+                    <h3>Khuyến nghị</h3>
+                    <p className="live-pre">{r.response.recommendations}</p>
+                  </Card>
+                ) : r.isExpert &&
+                  ["Accepted", "InProgress", "Scheduled"].includes(r.status) ? (
+                  <ExpertResponse request={r} reload={reload} />
+                ) : (
+                  <Card title="Phản hồi chuyên gia">
+                    <p>
+                      Kết quả sẽ xuất hiện sau khi chuyên gia gửi chính thức.
+                    </p>
+                  </Card>
+                )}
+                <ExpertRating request={r} />
+              </>
+            ),
+          },
+          ...(r.mode === "Video"
+            ? [
+                {
+                  id: "appointments",
+                  label: "Lịch phỏng vấn",
+                  content: (
+                    <>
+                      {r.mode === "Video" && (
+                        <>
+                          <Appointments request={r} reload={reload} />
+                        </>
+                      )}
+                    </>
+                  ),
+                },
+              ]
+            : []),
+          {
+            id: "history",
+            label: "Lịch sử",
+            content: (
+              <>
+                <History items={r.activity} />
+              </>
+            ),
+          },
+        ]}
+      />
     </>
   );
 }

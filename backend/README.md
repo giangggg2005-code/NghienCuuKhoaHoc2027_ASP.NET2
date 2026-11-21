@@ -35,7 +35,7 @@ npm.cmd run check:backend
 npm.cmd run test:integration
 ~~~
 
-21 test nền tảng/query/dữ liệu mẫu/quyền tài khoản; 68 test hồi quy/tích hợp. Integration assert DB_NAME=ProjectDesign2027_Test, fixture không ghi vào Dev. npm start chạy server không watch; npm run dev dùng watch. Build kiểm cú pháp JavaScript.
+21 test nền tảng/query/dữ liệu mẫu/quyền tài khoản; 69 test hồi quy/tích hợp. Integration assert DB_NAME=ProjectDesign2027_Test, fixture không ghi vào Dev. npm start chạy server không watch; npm run dev dùng watch. Build kiểm cú pháp JavaScript.
 
 [Hướng dẫn đầy đủ, API/RBAC và bằng chứng](../docs/28_enhancement_implementation_and_operations.md). Production/SSO chưa triển khai.
 
@@ -48,3 +48,5 @@ Migration 012 bổ sung user_profiles. GET/PATCH /api/v1/auth/profile chỉ đ�
 Quản lý tài khoản tách ở src/platform/accounts.js; GET chi tiết và version cho PATCH, lọc/sắp xếp parameterized trước paging. Danh sách khảo sát/yêu cầu/chuyên gia và dashboard bổ sung điều kiện có kiểm tra, giữ ACL. Không thêm migration sau 012. [Hợp đồng và kiểm chứng](../docs/32_ui_refinement_from_shopping_reference.md).
 
 Danh mục học vụ tách catalog.js/catalog-service.js: API lọc/phân trang, khóa transaction, version và ràng buộc vòng đời. [Hợp đồng/ngoại lệ](../docs/33_academic_catalog_management.md). Schema giữ đến 012.
+
+Thông báo hỗ trợ lọc/sắp xếp trước paging trong phạm vi user; unread tổng giữ tương thích thanh trên. [Hợp đồng](../docs/34_all_role_interface_consistency.md).

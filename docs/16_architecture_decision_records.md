@@ -192,3 +192,7 @@ Ngày 21/11/2026; accepted theo yêu cầu chủ dự án. Dùng FilterPanel/Cha
 ## ADR-021 — Danh mục học vụ theo bố cục quản lý sản phẩm
 
 Ngày 21/11/2026; accepted theo yêu cầu chủ dự án. React tách danh sách/chi tiết/form; FilterPanel thêm điều kiện nâng cao và số lượng. Node lọc và tổng hợp trước paging, mutation có khóa transaction + version, giữ lịch sử khi xóa học phần và chặn xóa học kỳ đã dùng. GET không phân trang cho ô chọn vẫn tương thích. Không đổi schema, role hoặc điểm đã lưu. [33 — Quản lý học kỳ/học phần](33_academic_catalog_management.md).
+
+## ADR-022 — Các phần giao diện dùng chung cho bốn vai trò
+
+21/11/2026, triển khai theo yêu cầu chủ dự án. ModuleSections lưu mục trên URL, mount theo nhu cầu và giữ form sau khi mở; LocalCollection chỉ dùng với mảng đầy đủ trong scope API. Danh sách server paging tiếp tục lọc trên server, bao gồm thông báo. Không thay role, schema hoặc quyền dữ liệu. [34 — Giao diện tất cả vai trò](34_all_role_interface_consistency.md).
