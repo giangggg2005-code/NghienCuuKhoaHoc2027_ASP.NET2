@@ -28,12 +28,14 @@ function SystemSettings({ section }: { section: "categories" | "enrollment" }) {
     [page, setPage] = useState(1),
     [selectedCourse, setSelectedCourse] = useState("");
   const users = useData<Page<LiveUser & { active: boolean }>>(
-    "/admin/users" + query({ search, page }),
+    section === "enrollment" ? "/admin/users" + query({ search, page }) : null,
   );
   const categories = useData<{ items: Category[] }>(
-      "/admin/expertise-categories",
+      section === "categories" ? "/admin/expertise-categories" : null,
     ),
-    courses = useData<{ items: Course[] }>("/courses");
+    courses = useData<{ items: Course[] }>(
+      section === "enrollment" ? "/courses" : null,
+    );
   const enrolled = useData<{
     items: {
       userId: string;
@@ -43,7 +45,9 @@ function SystemSettings({ section }: { section: "categories" | "enrollment" }) {
       active: boolean;
     }[];
   }>(
-    selectedCourse ? "/admin/courses/" + selectedCourse + "/enrollments" : null,
+    section === "enrollment" && selectedCourse
+      ? "/admin/courses/" + selectedCourse + "/enrollments"
+      : null,
   );
   const [editing, setEditing] = useState<Category | null>(null),
     [creating, setCreating] = useState(false);

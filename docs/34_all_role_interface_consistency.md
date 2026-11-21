@@ -51,3 +51,7 @@ Kiểm chứng local 21/11/2026:
 - Các kiểm tra và ảnh nằm ở output/playwright; dùng tài khoản/fixture Test hiện có và thêm một thông báo QA trong Test. Không seed hoặc thay dữ liệu nghiệp vụ Dev.
 
 Không suy ra kiểm chứng production, Gmail thật hoặc mọi thiết bị từ kết quả local.
+
+## Rà soát theo nghiệp vụ — 21/11/2026
+
+Giữ ReactJS/Node.js; giảm chức năng/bộ lọc không áp dụng, đồng bộ metadata quyền và kiểm tra tài khoản đơn/đa vai trò. [35 — Rà soát mức phù hợp](35_project_fit_review.md).

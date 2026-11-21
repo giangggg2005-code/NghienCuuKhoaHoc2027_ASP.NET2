@@ -161,6 +161,9 @@ export function Workspace() {
   )
     add("Khảo sát & góp ý", [
       { label: "Chuyên gia", icon: "cap", href: "/lam-viec/chuyen-gia" },
+    ]);
+  if (user.roles.some((role) => role === "student" || role === "expert"))
+    add("Khảo sát & góp ý", [
       { label: "Yêu cầu góp ý", icon: "inbox", href: "/lam-viec/yeu-cau" },
     ]);
   if (user.roles.includes("expert"))

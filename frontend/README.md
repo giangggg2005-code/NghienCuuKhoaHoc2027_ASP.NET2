@@ -40,3 +40,5 @@ Bản 21/11/2026 có FilterPanel và ChartPanel dùng chung, các khung tổng q
 Quản trị học vụ có danh sách/chi tiết/form học kỳ và học phần riêng, bộ lọc hai mức và bảng cuộn trong khung trên mobile. [Hướng dẫn](../docs/33_academic_catalog_management.md). Frontend hiện có 18 test.
 
 Bốn vai trò dùng chung ModuleSections và bộ lọc, với nội dung theo quyền API. [Phạm vi/bản nháp/kiểm chứng](../docs/34_all_role_interface_consistency.md).
+
+Giữ ReactJS/Vite. Hộp yêu cầu theo vai trò thực, ẩn thao tác kế hoạch chỉ đọc và điều kiện lọc không áp dụng. [Rà mức phù hợp](../docs/35_project_fit_review.md).

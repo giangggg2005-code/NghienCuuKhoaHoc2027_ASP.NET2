@@ -18,13 +18,13 @@ export function groupRoutes(db) {
   const r = Router();
   r.get("/courses", async (req, res) => {
     const items = await db.rows(
-      "SELECT DISTINCT c.id,c.code,c.name,c.active,c.semester_id AS semesterId,c.starts_at AS startsAt,c.ends_at AS endsAt FROM dbo.courses c LEFT JOIN dbo.enrollments e ON e.course_id=c.id AND e.user_id=@userId AND e.active=1 WHERE c.deleted_at IS NULL AND (e.user_id IS NOT NULL OR @admin=1) ORDER BY c.code",
+      "SELECT DISTINCT c.id,c.code,c.name,c.active,c.semester_id AS semesterId,c.starts_at AS startsAt,c.ends_at AS endsAt FROM dbo.courses c LEFT JOIN dbo.enrollments e ON e.course_id=c.id AND e.user_id=@userId AND e.active=1 AND EXISTS(SELECT 1 FROM dbo.user_roles ur WHERE ur.user_id=e.user_id AND ur.role=e.role) WHERE c.deleted_at IS NULL AND (e.user_id IS NOT NULL OR @admin=1) ORDER BY c.code",
       { userId: req.user.id, admin: req.user.roles.includes("admin") },
     );
     for (const item of items)
       item.roles = (
         await db.rows(
-          "SELECT role FROM dbo.enrollments WHERE course_id=@id AND user_id=@userId AND active=1",
+          "SELECT e.role FROM dbo.enrollments e JOIN dbo.user_roles ur ON ur.user_id=e.user_id AND ur.role=e.role WHERE e.course_id=@id AND e.user_id=@userId AND e.active=1",
           { id: item.id, userId: req.user.id },
         )
       ).map((v) => v.role);

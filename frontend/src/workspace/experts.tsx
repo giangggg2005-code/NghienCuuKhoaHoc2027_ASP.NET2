@@ -1,3 +1,4 @@
+import { requestViews } from "./workspace-policy";
 import { ModuleSections } from "./module-sections";
 import { FilterPanel, type FilterField } from "./filters";
 import { listingQuery, type FilterValues } from "./filter-utils";
@@ -564,9 +565,18 @@ export function Requests() {
     ),
     [filter, setFilter] = useState<FilterValues>({}),
     [page, setPage] = useState(1);
-  const categories = useData<{ items: Category[] }>("/expertise-categories"),
+  const views = requestViews(user.roles),
+    effectiveView = views.some((v) => v.value === view)
+      ? view
+      : views[0]?.value;
+  const categories = useData<{ items: Category[] }>(
+      effectiveView ? "/expertise-categories" : null,
+    ),
     state = useData<Page<Evaluation>>(
-      "/evaluation-requests" + query({ ...listingQuery(filter), view, page }),
+      effectiveView
+        ? "/evaluation-requests" +
+            query({ ...listingQuery(filter), view: effectiveView, page })
+        : null,
     );
   const requestLabels: Record<string, string> = {
     Draft: "Bản nháp",
@@ -589,7 +599,7 @@ export function Requests() {
       options: [
         { value: "", label: "Tất cả trạng thái" },
         ...Object.entries(requestLabels)
-          .filter(([v]) => view !== "incoming" || v !== "Draft")
+          .filter(([v]) => effectiveView !== "incoming" || v !== "Draft")
           .map(([value, label]) => ({ value, label })),
       ],
     },
@@ -629,35 +639,66 @@ export function Requests() {
       ],
     },
   ];
+  if (!views.length)
+    return (
+      <>
+        <PageHeader title="Góp ý chuyên gia cho dự án" />
+        <Card
+          title={
+            user.roles.includes("lecturer")
+              ? "Xem góp ý trong hồ sơ nhóm"
+              : "Chức năng theo vai trò"
+          }
+        >
+          <p>
+            {user.roles.includes("lecturer")
+              ? "Giảng viên xem các phản hồi đã được chia sẻ tại mục Ý kiến đã thu thập của nhóm thuộc học phần phụ trách."
+              : "Sinh viên sử dụng mục này để gửi yêu cầu; chuyên gia tiếp nhận và phản hồi các yêu cầu được giao."}
+          </p>
+          <LinkButton
+            to={
+              user.roles.includes("lecturer") ? "/lam-viec/hoc-vu" : "/lam-viec"
+            }
+          >
+            {user.roles.includes("lecturer") ? "Mở học vụ" : "Về tổng quan"}
+          </LinkButton>
+        </Card>
+      </>
+    );
   return (
     <>
       <PageHeader
         title="Yêu cầu góp ý"
+        subtitle={
+          effectiveView === "incoming"
+            ? "Các yêu cầu được gửi đến bạn để tiếp nhận và phản hồi."
+            : "Những yêu cầu góp ý bạn đã tạo cho dự án."
+        }
         actions={
-          <LinkButton to="/lam-viec/chuyen-gia">Tìm chuyên gia</LinkButton>
+          user.roles.includes("student") ? (
+            <LinkButton to="/lam-viec/chuyen-gia">Tìm chuyên gia</LinkButton>
+          ) : (
+            <LinkButton to="/lam-viec/ho-so">Hồ sơ tiếp nhận góp ý</LinkButton>
+          )
         }
       />
-      {user.roles.includes("expert") && (
-        <div className="live-row">
-          <Button
-            variant={view === "incoming" ? "primary" : "secondary"}
-            onClick={() => {
-              setView("incoming");
-              setPage(1);
-            }}
-          >
-            Yêu cầu gửi đến tôi
-          </Button>
-          <Button
-            variant={view === "outgoing" ? "primary" : "secondary"}
-            onClick={() => {
-              setView("outgoing");
-              setPage(1);
-            }}
-          >
-            Yêu cầu tôi gửi
-          </Button>
-        </div>
+      {views.length > 1 && (
+        <nav className="live-row" aria-label="Hộp yêu cầu của tôi">
+          {views.map((v) => (
+            <Button
+              key={v.value}
+              aria-pressed={effectiveView === v.value}
+              variant={effectiveView === v.value ? "primary" : "secondary"}
+              onClick={() => {
+                setView(v.value);
+                setFilter({});
+                setPage(1);
+              }}
+            >
+              {v.label}
+            </Button>
+          ))}
+        </nav>
       )}
       <FilterPanel
         label="Tìm kiếm & lọc yêu cầu"
@@ -685,8 +726,10 @@ export function Requests() {
                       {modes[e.mode]} · {e.categoryName}
                     </p>
                     <small>
-                      {view === "incoming" ? e.studentName : e.expertName} · Hạn{" "}
-                      {when(e.dueAt)}
+                      {effectiveView === "incoming"
+                        ? e.studentName
+                        : e.expertName}{" "}
+                      · Hạn {when(e.dueAt)}
                     </small>
                   </li>
                 ))}

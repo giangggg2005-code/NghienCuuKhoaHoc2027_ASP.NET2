@@ -24,6 +24,8 @@ export interface AcademicCourse {
   active: boolean;
   version: number;
   isTeacher?: boolean;
+  planningOpen?: boolean;
+  planningBlockReason?: string;
 }
 export interface Topic {
   id: string;
@@ -36,6 +38,10 @@ export interface Topic {
   max_groups: number;
   version: number;
   approvedGroups: number;
+  canEdit?: boolean;
+  canDelete?: boolean;
+  editBlockReason?: string;
+  deleteBlockReason?: string;
 }
 export interface Milestone {
   id: string;

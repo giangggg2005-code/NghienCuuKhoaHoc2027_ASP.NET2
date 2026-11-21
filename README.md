@@ -1,5 +1,7 @@
 # Project Design UEF
 
+**Rà soát phù hợp 21/11/2026:** giữ ReactJS/Node.js; điều chỉnh hộp yêu cầu theo vai trò, trạng thái chỉ đọc và thao tác đề tài, bỏ bộ lọc/lượt tải dư. [Chi tiết và kiểm chứng](docs/35_project_fit_review.md).
+
 **Giao diện tất cả vai trò 21/11/2026:** đồng bộ các phần học vụ, nhiệm vụ, chuyên gia, quản trị và thông báo cho sinh viên, giảng viên, chuyên gia và admin. [Hướng dẫn và kiểm chứng](docs/34_all_role_interface_consistency.md).
 
 **Cập nhật danh mục học vụ 21/11/2026:** đã tách danh sách, chi tiết và form học kỳ/học phần, bổ sung bộ lọc cơ bản/nâng cao và kiểm tra ngoại lệ. [Hướng dẫn và kiểm chứng](docs/33_academic_catalog_management.md).

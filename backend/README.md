@@ -35,7 +35,7 @@ npm.cmd run check:backend
 npm.cmd run test:integration
 ~~~
 
-21 test nền tảng/query/dữ liệu mẫu/quyền tài khoản; 69 test hồi quy/tích hợp. Integration assert DB_NAME=ProjectDesign2027_Test, fixture không ghi vào Dev. npm start chạy server không watch; npm run dev dùng watch. Build kiểm cú pháp JavaScript.
+21 test nền tảng/query/dữ liệu mẫu/quyền tài khoản; 72 test hồi quy/tích hợp. Integration assert DB_NAME=ProjectDesign2027_Test, fixture không ghi vào Dev. npm start chạy server không watch; npm run dev dùng watch. Build kiểm cú pháp JavaScript.
 
 [Hướng dẫn đầy đủ, API/RBAC và bằng chứng](../docs/28_enhancement_implementation_and_operations.md). Production/SSO chưa triển khai.
 
@@ -50,3 +50,5 @@ Quản lý tài khoản tách ở src/platform/accounts.js; GET chi tiết và v
 Danh mục học vụ tách catalog.js/catalog-service.js: API lọc/phân trang, khóa transaction, version và ràng buộc vòng đời. [Hợp đồng/ngoại lệ](../docs/33_academic_catalog_management.md). Schema giữ đến 012.
 
 Thông báo hỗ trợ lọc/sắp xếp trước paging trong phạm vi user; unread tổng giữ tương thích thanh trên. [Hợp đồng](../docs/34_all_role_interface_consistency.md).
+
+Metadata planningOpen/canEdit/canDelete theo gate ghi hiện hành; danh sách học phần loại enrollment đã mất role. [Rà soát và kiểm chứng](../docs/35_project_fit_review.md).

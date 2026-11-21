@@ -103,7 +103,13 @@ export async function courseAccess(
       "COURSE_CLOSED",
       "Học phần đã khóa hoặc kết thúc.",
     );
-  return { ...c, isTeacher };
+  const planningOpen = Boolean(c.active && (!c.ends_at || c.ends_at > c.now));
+  const planningBlockReason = planningOpen
+    ? ""
+    : !c.active
+      ? "Học phần đang khóa; kế hoạch và đề tài chỉ được xem."
+      : "Học phần đã kết thúc; không thêm hoặc sửa kế hoạch, đề tài.";
+  return { ...c, isTeacher, planningOpen, planningBlockReason };
 }
 export async function academicGroup(
   db,

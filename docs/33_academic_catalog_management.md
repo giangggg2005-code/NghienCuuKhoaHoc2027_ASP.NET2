@@ -95,3 +95,7 @@ Artifact tại output/playwright và tài khoản Test không vào Git. Đây l�
 ## Đồng bộ các vai trò — 21/11/2026
 
 Bố cục học vụ, nhiệm vụ, chuyên gia, quản trị và thông báo đã đồng bộ cho bốn role; hợp đồng thông báo và kiểm chứng hiện hành tại [34 — Giao diện tất cả vai trò](34_all_role_interface_consistency.md).
+
+## Rà soát theo nghiệp vụ — 21/11/2026
+
+Giữ ReactJS/Node.js; giảm chức năng/bộ lọc không áp dụng, đồng bộ metadata quyền và kiểm tra tài khoản đơn/đa vai trò. [35 — Rà soát mức phù hợp](35_project_fit_review.md).

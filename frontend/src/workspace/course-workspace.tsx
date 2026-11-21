@@ -1,3 +1,4 @@
+import type { FilterField } from "./filters";
 import { Link } from "react-router-dom";
 import { Card, Chip } from "../ui";
 import { LocalCollection } from "./local-collection";
@@ -26,6 +27,7 @@ export function MyCourseCards({ items }: { items: MyCourseRow[] }) {
   const enrolled = items.filter((c) =>
     c.roles.some((r) => r === "student" || r === "lecturer"),
   );
+  const roleCount = new Set(enrolled.flatMap((c) => c.roles)).size;
   return (
     <Card
       title="Học phần của tôi"
@@ -34,31 +36,37 @@ export function MyCourseCards({ items }: { items: MyCourseRow[] }) {
       <LocalCollection
         items={enrolled}
         label="Tìm kiếm & lọc học phần của tôi"
-        fields={[
-          { key: "search", label: "Tìm mã hoặc tên học phần", type: "search" },
-          {
-            key: "role",
-            label: "Vai trò của tôi",
-            type: "select",
-            options: [
-              { value: "", label: "Tất cả vai trò ghi danh" },
-              { value: "student", label: "Sinh viên" },
-              { value: "lecturer", label: "Giảng viên" },
-            ],
-          },
-          {
-            key: "status",
-            label: "Trạng thái truy cập",
-            type: "select",
-            advanced: true,
-            options: [
-              { value: "", label: "Tất cả" },
-              { value: "active", label: "Không khóa" },
-              { value: "locked", label: "Đang khóa" },
-            ],
-          },
-          sorts,
-        ]}
+        fields={(
+          [
+            {
+              key: "search",
+              label: "Tìm mã hoặc tên học phần",
+              type: "search",
+            },
+            {
+              key: "role",
+              label: "Vai trò của tôi",
+              type: "select",
+              options: [
+                { value: "", label: "Tất cả vai trò ghi danh" },
+                { value: "student", label: "Sinh viên" },
+                { value: "lecturer", label: "Giảng viên" },
+              ],
+            },
+            {
+              key: "status",
+              label: "Trạng thái truy cập",
+              type: "select",
+              advanced: true,
+              options: [
+                { value: "", label: "Tất cả" },
+                { value: "active", label: "Không khóa" },
+                { value: "locked", label: "Đang khóa" },
+              ],
+            },
+            sorts,
+          ] satisfies FilterField[]
+        ).filter((field) => field.key !== "role" || roleCount > 1)}
         select={(rows, f) =>
           sortByName(
             rows.filter(

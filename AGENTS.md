@@ -23,7 +23,7 @@ Nguồn nghiệp vụ hiện có là phần chép trong prompt; ảnh/master g�
 
 Prompt ban đầu yêu cầu documentation trước. Với tác vụ đọc/viết tài liệu, không tự scaffold/cài package/chạy server. Khi người dùng yêu cầu triển khai mã rõ ràng ở lượt sau, xử lý theo phạm vi mới đó; trạng thái “chưa có code” không phải lệnh cấm triển khai vĩnh viễn.
 
-**Stack bắt buộc theo yêu cầu mới nhất 06/11/2026: ReactJS (frontend) + Node.js (backend).** Frontend React/Vite/TypeScript ở frontend/; backend JavaScript ES Modules/Express ở backend/; MCP phát triển ở tools/uef-pd-ui-mcp/. Backend đã có auth cục bộ/SQL Server dev-test và các module nâng cấp survey, expert, chat/poll/task; SSO và nghiệp vụ chấm điểm học phần chưa nối. Xem docs/28_enhancement_implementation_and_operations.md. Nền ASP.NET trước đó đã được thay; không scaffold .NET/Razor hoặc tự đổi stack khi làm tiếp. Dùng npm scripts ở root; xem docs/24_frontend_backend_setup.md và ADR-014.
+**Stack bắt buộc theo yêu cầu mới nhất 06/11/2026: ReactJS (frontend) + Node.js (backend).** Frontend React/Vite/TypeScript ở frontend/; backend JavaScript ES Modules/Express ở backend/; MCP phát triển ở tools/uef-pd-ui-mcp/. Backend đã có auth cục bộ/SQL Server dev-test và các module nâng cấp survey, expert, chat/poll/task; SSO chưa nối; học vụ, báo cáo/đóng góp và chấm điểm đã có theo docs/30–31, giao diện hiện hành xem docs/34–35. Nền ASP.NET trước đó đã được thay; không scaffold .NET/Razor hoặc tự đổi stack khi làm tiếp. Dùng npm scripts ở root; xem docs/24_frontend_backend_setup.md và ADR-014.
 
 
 ## Trạng thái triển khai 14/11/2026
@@ -72,3 +72,7 @@ Xem [quản lý học kỳ/học phần](docs/33_academic_catalog_management.md)
 ## Giao diện tất cả vai trò 21/11/2026
 
 Xem [34](docs/34_all_role_interface_consistency.md). Phạm vi UI là cả student (gồm leader contextual), lecturer, expert và admin. Dùng ModuleSections/LocalCollection đúng nguồn dữ liệu đầy đủ, giữ bản nháp khi chuyển mục/đóng ToolsPanel. Thông báo lọc trên server, unread tổng vẫn theo tài khoản. Không coi gallery cũ là quyền thật.
+
+## Rà mức phù hợp trước bàn giao
+
+Yêu cầu chủ dự án 21/11/2026: bắt buộc giữ ReactJS frontend/Node.js backend; ý tưởng tham khảo phải điều chỉnh cho Project Design, bỏ phần dư không áp dụng, giữ chức năng gốc. Xem [35](docs/35_project_fit_review.md). planningOpen theo server; đề tài dùng canEdit/canDelete; inbox gửi student, nhận expert, lecturer thuần xem góp ý từ hồ sơ nhóm. Khi đổi role/lọc, không giữ điều kiện đã mất ý nghĩa.

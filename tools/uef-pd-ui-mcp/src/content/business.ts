@@ -159,6 +159,8 @@ export const BUSINESS_RULES: Record<RuleArea, AreaRules> = {
       "Hồ sơ chỉ tài khoản đang đăng nhập; không lưu password hoặc account chooser.",
       "Quản lý tài khoản chia Sinh viên, Giảng viên & Chuyên gia, Nhân sự (admin hiện có); không thêm role staff. Đa vai trò có thể ở nhiều nhóm quản lý; nhóm học thuật không đếm trùng người. Lưu quyền kèm version, giữ admin hoạt động cuối cùng.",
       "Instructor = lecturer role + enrollment cùng học phần. Expert = role + assigned request.",
+      "UI dùng planningOpen theo giờ server và canEdit/canDelete của đề tài. Không hiện giao mốc/thêm sửa kế hoạch khi khóa hoặc kết thúc; không xóa đề tài đã duyệt hoặc đang bình chọn. Các quyền phản hồi/chấm điểm cuối kỳ vẫn theo gate riêng.",
+      "Inbox gửi thuộc student, inbox nhận thuộc expert; giảng viên thuần xem góp ý từ hồ sơ nhóm. Chỉ hiện bộ lọc vai trò ghi danh khi có nhiều vai trò trong dữ liệu hợp lệ.",
       "Admin không tự có quyền đọc chat, anonymous raw, góp ý riêng hay chấm điểm.",
       "Danh mục học vụ chỉ admin: học kỳ chứa học phần và các mốc hợp lệ; tỷ trọng decimal9 tổng 1. Đổi thời gian không loại mốc/nhiệm vụ hiện có; UI gửi version và yêu cầu tải lại khi 409.",
       "Không xóa học kỳ từng có học phần. Học phần chỉ xóa trước khi bắt đầu, có lý do/audit/thông báo, giữ mã và lịch sử; khóa/mở là thao tác riêng. Bộ lọc danh mục xử lý trên server trước paging.",

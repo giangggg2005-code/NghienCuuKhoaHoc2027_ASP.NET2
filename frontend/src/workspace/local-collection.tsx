@@ -25,7 +25,9 @@ export function LocalCollection<T>({
   const defaults = Object.fromEntries(
       fields.map((f) => [f.key, f.defaultValue ?? ""]),
     ),
-    value = { ...defaults, ...filter },
+    value = Object.fromEntries(
+      fields.map((f) => [f.key, filter[f.key] ?? defaults[f.key]]),
+    ),
     rows = select(items, value);
   const last = Math.max(1, Math.ceil(rows.length / pageSize)),
     shownPage = Math.min(page, last),

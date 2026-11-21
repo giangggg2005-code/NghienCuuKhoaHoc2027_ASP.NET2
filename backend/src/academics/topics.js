@@ -23,11 +23,32 @@ export function topicRoutes(db) {
   r.get("/academic/courses/:id/topics", async (req, res) => {
     const id = uuid.parse(req.params.id),
       c = await courseAccess(db, req.user, id);
+    const items = await db.rows(
+      "SELECT t.*,(SELECT COUNT(*) FROM dbo.topic_selections s WHERE s.topic_id=t.id AND s.status='Approved') AS approvedGroups,CAST(CASE WHEN EXISTS(SELECT 1 FROM dbo.poll_options o JOIN dbo.polls p ON p.id=o.poll_id WHERE o.topic_id=t.id AND p.status='Open') THEN 1 ELSE 0 END AS bit) AS voting FROM dbo.topics t WHERE t.course_id=@id AND t.deleted_at IS NULL AND (@teacher=1 OR t.available=1 OR EXISTS(SELECT 1 FROM dbo.group_members m WHERE m.group_id=t.proposed_by_group AND m.user_id=@userId AND m.active=1)) ORDER BY t.name",
+      { id, teacher: c.isTeacher, userId: req.user.id },
+    );
     res.json({
-      items: await db.rows(
-        "SELECT t.*,(SELECT COUNT(*) FROM dbo.topic_selections s WHERE s.topic_id=t.id AND s.status='Approved') AS approvedGroups FROM dbo.topics t WHERE t.course_id=@id AND t.deleted_at IS NULL AND (@teacher=1 OR t.available=1 OR EXISTS(SELECT 1 FROM dbo.group_members m WHERE m.group_id=t.proposed_by_group AND m.user_id=@userId AND m.active=1)) ORDER BY t.name",
-        { id, teacher: c.isTeacher, userId: req.user.id },
-      ),
+      planningOpen: c.planningOpen,
+      planningBlockReason: c.planningBlockReason,
+      items: items.map(({ voting, ...t }) => {
+        const editBlockReason = !c.isTeacher
+          ? "Chỉ giảng viên phụ trách được quản lý đề tài."
+          : !c.planningOpen
+            ? c.planningBlockReason
+            : t.approvedGroups > 0
+              ? "Đề tài đã được duyệt; giữ nguyên để bảo toàn hồ sơ."
+              : "";
+        const deleteBlockReason =
+          editBlockReason ||
+          (voting ? "Đề tài đang có bình chọn mở; không thể xóa." : "");
+        return {
+          ...t,
+          canEdit: !editBlockReason,
+          canDelete: !deleteBlockReason,
+          editBlockReason,
+          deleteBlockReason,
+        };
+      }),
     });
   });
   r.post("/academic/courses/:id/topics", async (req, res) => {

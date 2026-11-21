@@ -10,7 +10,7 @@ import {
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { api, type Group } from "../adapters/platform";
-import { Button, Card, PageHeader, LinkButton } from "../ui";
+import { Banner, Button, Card, PageHeader, LinkButton } from "../ui";
 import {
   ActionForm,
   ToolsPanel,
@@ -238,6 +238,11 @@ export function AcademicCoursePage() {
               when(d.course.ends_at)
             }
           />
+          {d.course.planningOpen === false && (
+            <Banner tone="info" title="Kế hoạch học phần chỉ đọc">
+              {d.course.planningBlockReason}
+            </Banner>
+          )}
           <ModuleSections
             key={d.course.id}
             label="Các phần của học phần"
@@ -306,7 +311,7 @@ export function AcademicCoursePage() {
                   </>
                 ),
               },
-              ...(d.course.isTeacher
+              ...(d.course.isTeacher && d.course.planningOpen
                 ? [
                     {
                       id: "milestones",
@@ -412,17 +417,25 @@ export function TopicCatalog({
   teacher?: boolean;
   group?: Group;
 }) {
-  const state = useData<{ items: Topic[] }>(
-      "/academic/courses/" + courseId + "/topics",
-    ),
+  const state = useData<{
+      items: Topic[];
+      planningOpen: boolean;
+      planningBlockReason: string;
+    }>("/academic/courses/" + courseId + "/topics"),
     [editing, setEditing] = useState<Topic | null>(null),
     [creating, setCreating] = useState(false);
   return (
     <>
       <Card
         title="Danh mục đề tài"
+        meta={
+          group && state.data?.planningOpen === false
+            ? state.data.planningBlockReason
+            : undefined
+        }
         action={
-          teacher || (group?.isLeader && group.status === "Active") ? (
+          state.data?.planningOpen &&
+          (teacher || (group?.isLeader && group.status === "Active")) ? (
             <Button
               onClick={() => {
                 setCreating(!creating);
@@ -438,7 +451,7 @@ export function TopicCatalog({
           ) : undefined
         }
       >
-        {(creating || editing) && (
+        {state.data?.planningOpen && (creating || editing) && (
           <ActionForm
             key={editing?.id ?? "new"}
             submit={
@@ -568,11 +581,12 @@ export function TopicCatalog({
                         <p>
                           {t.approvedGroups} / {t.max_groups} nhóm đã duyệt
                         </p>
-                        {teacher && (
+                        {teacher && d.planningOpen && (
                           <div className="live-row">
                             <Button
                               variant="secondary"
-                              disabled={t.approvedGroups > 0}
+                              disabled={!t.canEdit}
+                              title={t.editBlockReason || undefined}
                               onClick={() => {
                                 setEditing(t);
                                 setCreating(false);
@@ -580,14 +594,20 @@ export function TopicCatalog({
                             >
                               Sửa đề tài
                             </Button>
-                            <Command
-                              label="Xóa đề tài"
-                              confirm="Xóa đề tài chưa được duyệt?"
-                              run={() =>
-                                api("/academic/topics/" + t.id, "DELETE")
-                              }
-                              onDone={state.reload}
-                            />
+                            {t.canDelete ? (
+                              <Command
+                                label="Xóa đề tài"
+                                confirm="Xóa đề tài chưa được duyệt?"
+                                run={() =>
+                                  api("/academic/topics/" + t.id, "DELETE")
+                                }
+                                onDone={state.reload}
+                              />
+                            ) : (
+                              <span className="section-note">
+                                {t.deleteBlockReason}
+                              </span>
+                            )}
                           </div>
                         )}
                       </li>
