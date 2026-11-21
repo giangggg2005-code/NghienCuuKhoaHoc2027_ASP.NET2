@@ -482,3 +482,7 @@ Quyền dữ liệu: student owner của anonymous chỉ aggregate; admin không
 ## Đặc tả bổ sung theo vai trò — 17/11/2026
 
 [29 — Yêu cầu chức năng theo từng role](29_functional_requirements_by_role.md) tổ chức lại FR và ENH theo actor, gắn trạng thái C/MP/TK/CX, ma trận quyền và tiêu chí nghiệm thu. Dùng tài liệu này cùng hồ sơ 28 để phân biệt nghiệp vụ đã hiện thực với các module học thuật còn ở thiết kế. Đặc tả không tự cấp thêm role hoặc thay quyền server.
+
+## Hoàn thiện giao diện — 21/11/2026
+
+[IMPLEMENTED] Bộ lọc thu gọn, biểu đồ theo dữ liệu/phân quyền, quản lý tài khoản theo ba nhóm; Nhân sự là admin hiện có. Hợp đồng API, quyền riêng tư, ngoại lệ và bằng chứng thực thi: [32 — Hoàn thiện giao diện và tham khảo Shopping](32_ui_refinement_from_shopping_reference.md).

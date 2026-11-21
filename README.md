@@ -1,5 +1,7 @@
 # Project Design UEF
 
+**Cập nhật 21/11/2026:** đã hoàn thiện bố cục theo từng phần, bộ lọc thu gọn, biểu đồ theo vai trò và ba nhóm quản lý tài khoản. [Thiết kế và kiểm chứng](docs/32_ui_refinement_from_shopping_reference.md).
+
 **Cập nhật 19/11/2026:** đã triển khai học kỳ/học phần, ghi danh, bầu/duyệt nhóm, đề tài, milestone/task, báo cáo phiên bản, đóng góp, rubric/điểm, chuyên gia và video ghi hình theo Word. Xem [triển khai và kiểm chứng](docs/30_role_workflows_implementation.md) và [nguồn yêu cầu](docs/31_user_functional_requirements_source.md). Luồng thật ở /lam-viec; gallery cũ vẫn là demo. Gmail thật chờ SMTP credentials trong .env.
 
 **Xây dựng hệ thống hỗ trợ quản lý và đánh giá quá trình thực hiện dự án trong học phần Project Design tại UEF**
@@ -113,3 +115,7 @@ Chat sinh viên mở từ menu **Tin nhắn nhóm** hoặc trực tiếp http://
 ## Yêu cầu chức năng theo vai trò
 
 [29 — Đặc tả theo từng role](docs/29_functional_requirements_by_role.md) tổng hợp chức năng, phạm vi dữ liệu, ma trận quyền và tiêu chí nghiệm thu cho sinh viên, trưởng nhóm, giảng viên, chuyên gia, admin, người trả lời khảo sát và reviewer. Tài liệu phân biệt chức năng local đã có với phần còn ở thiết kế; được soạn ngày 17/11/2026.
+
+## Hoàn thiện giao diện 21/11/2026
+
+Xem [bố cục, bộ lọc, biểu đồ và quản lý tài khoản](docs/32_ui_refinement_from_shopping_reference.md). Nhân sự là nhóm admin, không phải role mới; vẫn giữ ReactJS/Node.js, privacy của khảo sát và scope học thuật. Dùng FilterPanel/ChartPanel thay vì tạo bộ lọc/biểu đồ riêng không nhất quán.

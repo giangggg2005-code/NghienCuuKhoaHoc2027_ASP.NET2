@@ -1,3 +1,4 @@
+import { listingInput } from "../lib/list-query.js";
 import { Router } from "express";
 import { z } from "zod";
 import { randomUUID, randomBytes } from "node:crypto";
@@ -32,9 +33,17 @@ function period(query) {
     );
     return date;
   };
+  const from = parse(query.from),
+    to = parse(query.to);
+  ensure(
+    !from || !to || from <= to,
+    422,
+    "DATE_FILTER",
+    "Khoảng thời gian không hợp lệ.",
+  );
   return {
-    from: parse(query.from),
-    to: parse(query.to),
+    from,
+    to,
     status: query.status === "Excluded" ? "Excluded" : "Received",
   };
 }
@@ -97,8 +106,8 @@ async function statistics(db, user, id, query) {
       }
       const protectedData = Boolean(
         survey.anonymous &&
-          (count.count < privacyMinimum ||
-            buckets.some((b) => b.count > 0 && b.count < privacyMinimum)),
+        (count.count < privacyMinimum ||
+          buckets.some((b) => b.count > 0 && b.count < privacyMinimum)),
       );
       details.push({
         id: q.id,
@@ -160,18 +169,44 @@ export function surveyRoutes(db, config) {
     });
   });
   r.get("/surveys", async (req, res) => {
-    const p = paging(req.query),
-      search = like(req.query.search),
-      state = ["Draft", "Open", "Paused", "Closed"].includes(req.query.status)
-        ? req.query.status
-        : null;
+    const q = listingInput({
+      status: z.enum(["Draft", "Open", "Paused", "Closed"]).optional(),
+      groupId: z.uuid().optional(),
+      anonymity: z.enum(["anonymous", "identified"]).optional(),
+      sort: z
+        .enum(["newest", "oldest", "name-asc", "name-desc"])
+        .default("newest"),
+    }).parse(req.query);
+    const p = paging(q),
+      params = {
+        userId: req.user.id,
+        search: like(q.search),
+        state: q.status || null,
+        groupId: q.groupId || null,
+        anonymous: q.anonymity ? q.anonymity === "anonymous" : null,
+        from: q.from || null,
+        to: q.to || null,
+        ...p,
+      };
+    const where =
+      " WHERE s.owner_id=@userId AND s.deleted_at IS NULL AND s.title LIKE @search AND (@state IS NULL OR s.status=@state) AND (@groupId IS NULL OR s.group_id=@groupId) AND (@anonymous IS NULL OR s.anonymous=@anonymous) AND (@from IS NULL OR s.created_at>=@from) AND (@to IS NULL OR s.created_at<@to)";
+    const order = {
+      newest: "s.created_at DESC,s.id",
+      oldest: "s.created_at ASC,s.id",
+      "name-asc": "s.title ASC,s.id",
+      "name-desc": "s.title DESC,s.id",
+    }[q.sort];
     const items = await db.rows(
-      "SELECT s.id,s.title,s.status,s.anonymous,s.public_slug AS publicSlug,s.created_at AS createdAt,s.closes_at AS closesAt,(SELECT COUNT(*) FROM dbo.survey_responses r WHERE r.survey_id=s.id AND r.status='Received') AS responseCount FROM dbo.surveys s WHERE s.owner_id=@userId AND s.deleted_at IS NULL AND s.title LIKE @search AND (@state IS NULL OR s.status=@state) ORDER BY s.created_at DESC OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
-      { userId: req.user.id, search, state, ...p },
+      "SELECT s.id,s.title,s.status,s.anonymous,s.public_slug AS publicSlug,s.created_at AS createdAt,s.closes_at AS closesAt,(SELECT COUNT(*) FROM dbo.survey_responses r WHERE r.survey_id=s.id AND r.status='Received') AS responseCount FROM dbo.surveys s" +
+        where +
+        " ORDER BY " +
+        order +
+        " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
+      params,
     );
     const count = await db.one(
-      "SELECT COUNT(*) AS total FROM dbo.surveys WHERE owner_id=@userId AND deleted_at IS NULL AND title LIKE @search AND (@state IS NULL OR status=@state)",
-      { userId: req.user.id, search, state },
+      "SELECT COUNT(*) AS total FROM dbo.surveys s" + where,
+      params,
     );
     res.json({ items, total: count.total, ...p });
   });

@@ -1,3 +1,6 @@
+import { FilterPanel, type FilterField } from "./filters";
+import { listingQuery, type FilterValues } from "./filter-utils";
+import { ChartPanel } from "./analytics";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -9,15 +12,7 @@ import {
   type Survey,
   type SurveyStats,
 } from "../adapters/platform";
-import {
-  Button,
-  Card,
-  ColumnChart,
-  HBarList,
-  KpiCard,
-  LinkButton,
-  PageHeader,
-} from "../ui";
+import { Button, Card, KpiCard, LinkButton, PageHeader } from "../ui";
 import {
   ActionForm,
   Command,
@@ -55,12 +50,63 @@ const newQuestion = (): Question => ({
   condition: null,
 });
 export function Surveys() {
-  const [search, setSearch] = useState(""),
-    [status, setStatus] = useState(""),
+  const [filter, setFilter] = useState<FilterValues>({}),
     [page, setPage] = useState(1);
+  const groups = useData<{ items: Group[] }>("/groups");
   const state = useData<Page<Survey>>(
-    "/surveys" + query({ search, status, page }),
+    "/surveys" + query({ ...listingQuery(filter), page }),
   );
+  const fields: FilterField[] = [
+    { key: "search", label: "Tìm khảo sát", type: "search" },
+    {
+      key: "status",
+      label: "Trạng thái khảo sát",
+      type: "select",
+      options: [
+        { value: "", label: "Tất cả trạng thái" },
+        { value: "Draft", label: "Bản nháp" },
+        { value: "Open", label: "Đang mở" },
+        { value: "Paused", label: "Tạm dừng" },
+        { value: "Closed", label: "Đã đóng" },
+      ],
+    },
+    {
+      key: "anonymity",
+      label: "Chế độ khảo sát",
+      type: "select",
+      options: [
+        { value: "", label: "Tất cả chế độ" },
+        { value: "anonymous", label: "Ẩn danh" },
+        { value: "identified", label: "Có định danh" },
+      ],
+    },
+    {
+      key: "groupId",
+      label: "Nhóm của khảo sát",
+      type: "select",
+      options: [
+        { value: "", label: "Tất cả nhóm / khảo sát cá nhân" },
+        ...(groups.data?.items ?? []).map((g) => ({
+          value: g.id,
+          label: g.name,
+        })),
+      ],
+    },
+    { key: "from", label: "Ngày tạo khảo sát từ", type: "date" },
+    { key: "to", label: "Ngày tạo khảo sát đến", type: "date" },
+    {
+      key: "sort",
+      label: "Sắp xếp khảo sát",
+      type: "select",
+      defaultValue: "newest",
+      options: [
+        { value: "newest", label: "Tạo mới nhất" },
+        { value: "oldest", label: "Tạo cũ nhất" },
+        { value: "name-asc", label: "Tên A → Z" },
+        { value: "name-desc", label: "Tên Z → A" },
+      ],
+    },
+  ];
   return (
     <>
       <PageHeader
@@ -72,45 +118,17 @@ export function Surveys() {
           </LinkButton>
         }
       />
-      <ToolsPanel label="Tìm kiếm & lọc khảo sát" active={!!(search || status)}>
-        <div className="live-toolbar">
-          <Field label="Tìm khảo sát">
-            <input
-              aria-label="Tìm khảo sát"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-            />
-          </Field>
-          <Field label="Trạng thái khảo sát">
-            <select
-              data-filter="true"
-              aria-label="Trạng thái khảo sát"
-              value={status}
-              onChange={(e) => {
-                setStatus(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">Tất cả</option>
-              {["Draft", "Open", "Paused", "Closed"].map((s) => (
-                <option key={s} value={s}>
-                  {
-                    {
-                      Draft: "Bản nháp",
-                      Open: "Đang mở",
-                      Paused: "Tạm dừng",
-                      Closed: "Đã đóng",
-                    }[s]
-                  }
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-      </ToolsPanel>
+      <FilterPanel
+        label="Tìm kiếm & lọc khảo sát"
+        fields={fields}
+        value={filter}
+        onApply={(next) => {
+          setFilter(next);
+          setPage(1);
+        }}
+        resultCount={state.data?.total}
+        dates
+      />
       <Load state={state}>
         {(d) => (
           <>
@@ -874,9 +892,10 @@ export function SurveyDetail() {
   const { id } = useParams(),
     state = useData<Survey>("/surveys/" + id),
     navigate = useNavigate();
-  const [from, setFrom] = useState(""),
-    [to, setTo] = useState(""),
-    [status, setStatus] = useState("Received");
+  const [statFilter, setStatFilter] = useState<FilterValues>({
+    status: "Received",
+  });
+  const { from, to, status } = statFilter;
   const filters = query({
       from: from ? dateIso(from) : null,
       to: to ? dateIso(to) : null,
@@ -1000,39 +1019,26 @@ export function SurveyDetail() {
               </div>
             )}
           </Card>
-          <ToolsPanel
-            label="Lọc phản hồi & xuất thống kê"
-            active={!!(from || to || status !== "Received")}
-          >
-            <div className="live-toolbar">
-              <Field label="Từ thời điểm">
-                <input
-                  aria-label="Từ thời điểm"
-                  type="datetime-local"
-                  value={from}
-                  onChange={(e) => setFrom(e.target.value)}
-                />
-              </Field>
-              <Field label="Đến thời điểm">
-                <input
-                  aria-label="Đến thời điểm"
-                  type="datetime-local"
-                  value={to}
-                  onChange={(e) => setTo(e.target.value)}
-                />
-              </Field>
-              <Field label="Trạng thái phản hồi">
-                <select
-                  data-filter="true"
-                  aria-label="Trạng thái phản hồi"
-                  value={status}
-                  onChange={(e) => setStatus(e.target.value)}
-                >
-                  <option value="Received">Đã nhận</option>
-                  <option value="Excluded">Đã loại</option>
-                </select>
-              </Field>
-            </div>
+          <FilterPanel
+            label="Lọc phản hồi"
+            value={statFilter}
+            onApply={setStatFilter}
+            fields={[
+              { key: "from", label: "Từ thời điểm", type: "datetime-local" },
+              { key: "to", label: "Đến thời điểm", type: "datetime-local" },
+              {
+                key: "status",
+                label: "Trạng thái phản hồi",
+                type: "select",
+                defaultValue: "Received",
+                options: [
+                  { value: "Received", label: "Đã nhận" },
+                  { value: "Excluded", label: "Đã loại" },
+                ],
+              },
+            ]}
+          />
+          <ToolsPanel label="Xuất thống kê">
             <a
               className="pd-btn pd-btn--secondary"
               href={
@@ -1070,55 +1076,92 @@ export function SurveyDetail() {
                     icon="survey"
                   />
                 </div>
-                <Card title="Phản hồi theo ngày">
-                  {d.trendProtected ? (
-                    <p>
-                      Ẩn biểu đồ để bảo vệ nhóm có dưới {d.privacyMinimum} phản
-                      hồi.
-                    </p>
-                  ) : d.trend.length ? (
-                    <ColumnChart
-                      data={d.trend.map((t) => ({
-                        label: t.date,
-                        value: t.count,
-                      }))}
-                      ariaLabel="Số phản hồi theo ngày"
-                      unit="phản hồi"
-                    />
-                  ) : (
-                    <Empty />
-                  )}
-                </Card>
-                <div className="live-grid">
-                  {d.questions.map((q) => (
-                    <Card key={q.id} title={q.prompt}>
-                      {q.protected ? (
-                        <p>
-                          Chưa hiển thị phân bố do có nhóm dưới{" "}
-                          {d.privacyMinimum} phản hồi.
-                        </p>
-                      ) : (
-                        <>
-                          <p>{q.answered} lượt trả lời</p>
-                          {q.buckets.length ? (
-                            <HBarList
-                              items={q.buckets.map((b) => ({
-                                label: b.label,
-                                value: b.count,
-                                color: "var(--pd-primary)",
-                              }))}
-                            />
+                <section
+                  className="analytics-section"
+                  aria-label="Phân tích kết quả khảo sát"
+                >
+                  <div className="section-heading">
+                    <div>
+                      <span className="section-kicker">
+                        Phản hồi & xu hướng
+                      </span>
+                      <h2>Phân tích kết quả khảo sát</h2>
+                      <p>
+                        Đổi dạng biểu đồ hoặc mở bảng số liệu bằng các nút ở góc
+                        mỗi khung.
+                      </p>
+                    </div>
+                  </div>
+                  <ChartPanel
+                    title="Phản hồi theo ngày"
+                    subtitle="Ngày UTC do máy chủ tổng hợp; chỉ hiển thị dữ liệu được phép công bố."
+                    data={d.trend.map((t) => ({
+                      label: t.date,
+                      value: t.count,
+                    }))}
+                    unit="phản hồi"
+                    kinds={["area", "line", "column"]}
+                    protectedMessage={
+                      d.trendProtected
+                        ? "Ẩn biểu đồ vì có ngày dưới " +
+                          d.privacyMinimum +
+                          " phản hồi."
+                        : undefined
+                    }
+                  />
+                  <div className="analytics-grid">
+                    {d.questions.map((q, i) =>
+                      ["short", "long"].includes(q.type) ? (
+                        <Card key={q.id} title={i + 1 + ". " + q.prompt}>
+                          {q.protected ? (
+                            <p>Chưa đủ số phản hồi để công bố thống kê.</p>
                           ) : (
-                            <p>
-                              Không công bố nội dung văn bản trong thống kê tổng
-                              hợp.
-                            </p>
+                            <>
+                              <p>{q.answered} lượt trả lời</p>
+                              <p className="section-note">
+                                Không công bố nội dung văn bản trong thống kê
+                                tổng hợp.
+                              </p>
+                            </>
                           )}
-                        </>
-                      )}
-                    </Card>
-                  ))}
-                </div>
+                        </Card>
+                      ) : (
+                        <ChartPanel
+                          key={q.id}
+                          title={i + 1 + ". " + q.prompt}
+                          subtitle={kinds[q.type as Question["type"]]}
+                          data={q.buckets.map((b) => ({
+                            label: b.label,
+                            value: b.count,
+                          }))}
+                          kinds={
+                            q.type === "single" || q.type === "yesno"
+                              ? ["donut", "pie", "bar", "column", "stacked"]
+                              : ["bar", "column"]
+                          }
+                          unit={
+                            q.type === "multiple" ? "lựa chọn" : "câu trả lời"
+                          }
+                          protectedMessage={
+                            q.protected
+                              ? "Chưa công bố phân bố vì có nhóm dưới " +
+                                d.privacyMinimum +
+                                " phản hồi."
+                              : undefined
+                          }
+                          footer={
+                            q.type === "multiple"
+                              ? q.answered +
+                                " người trả lời; mỗi người có thể chọn nhiều phương án."
+                              : q.answered === null
+                                ? undefined
+                                : q.answered + " lượt trả lời."
+                          }
+                        />
+                      ),
+                    )}
+                  </div>
+                </section>
               </>
             )}
           </Load>
@@ -1172,16 +1215,18 @@ function Responses({
   };
   return (
     <Card title="Phản hồi chi tiết">
-      <Field label="Tìm phản hồi">
-        <input
-          aria-label="Tìm phản hồi"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-        />
-      </Field>
+      <ToolsPanel label="Tìm trong phản hồi" active={!!search}>
+        <Field label="Tìm phản hồi">
+          <input
+            aria-label="Tìm phản hồi"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+        </Field>
+      </ToolsPanel>
       <a
         href={
           "/api/v1/surveys/" +

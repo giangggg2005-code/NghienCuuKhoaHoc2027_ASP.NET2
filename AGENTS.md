@@ -60,3 +60,7 @@ Các lệnh .NET/EF trong tài liệu baseline cũ không áp dụng cho stack h
 Phạm vi đồng bộ theo yêu cầu mới nhất của người dùng. Lần cập nhật này bao gồm toàn bộ nội dung workspace trong ảnh, cả .agents/ và skills/; metadata .git vẫn giữ cục bộ. Không tự loại hoặc thêm lại thư mục dựa trên quy tắc của lượt trước khi yêu cầu mới đã rõ. Trước commit/push kiểm tra diff, secrets, file ngoài tác vụ và remote; không force-push hoặc cuốn thay đổi chưa được giao. Không biến yêu cầu push thành yêu cầu mở PR.
 
 Các node_modules/, dist/, cache Vite, MCP mirror và artifact Playwright sinh khi chạy không phải source; giữ chúng trong .gitignore. Không đưa cấu hình cá nhân, trust backup hoặc credential vào commit.
+
+## Hoàn thiện giao diện 21/11/2026
+
+Xem [bố cục, bộ lọc, biểu đồ và quản lý tài khoản](docs/32_ui_refinement_from_shopping_reference.md). Nhân sự là nhóm admin, không phải role mới; vẫn giữ ReactJS/Node.js, privacy của khảo sát và scope học thuật. Dùng FilterPanel/ChartPanel thay vì tạo bộ lọc/biểu đồ riêng không nhất quán.

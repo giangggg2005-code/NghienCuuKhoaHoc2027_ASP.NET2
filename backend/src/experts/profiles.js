@@ -171,18 +171,36 @@ export function expertProfileRoutes(db) {
     res.json({ ok: true });
   });
   r.get("/experts", async (req, res) => {
-    const p = paging(req.query),
-      search = like(req.query.search),
-      categoryId = req.query.categoryId
-        ? z.uuid().parse(req.query.categoryId)
-        : null;
+    const q = z
+      .object({
+        search: z.string().trim().max(160).optional(),
+        categoryId: z.uuid().optional(),
+        organization: z.string().trim().max(160).optional(),
+        sort: z
+          .enum(["name-asc", "name-desc", "completed"])
+          .default("name-asc"),
+        page: z.coerce.number().int().min(1).default(1),
+        pageSize: z.coerce.number().int().min(1).max(100).default(20),
+      })
+      .strict()
+      .parse(req.query);
+    const p = paging(q),
+      search = like(q.search),
+      categoryId = q.categoryId || null,
+      organization = like(q.organization);
     const where =
-      "u.active=1 AND p.active=1 AND p.accepting=1 AND EXISTS(SELECT 1 FROM dbo.user_roles r WHERE r.user_id=u.id AND r.role='expert') AND (u.display_name LIKE @search OR p.biography LIKE @search OR p.organization LIKE @search) AND (@categoryId IS NULL OR EXISTS(SELECT 1 FROM dbo.expert_expertise e JOIN dbo.expertise_categories c ON c.id=e.category_id AND c.active=1 WHERE e.expert_id=u.id AND e.category_id=@categoryId))";
+      "u.active=1 AND p.active=1 AND p.accepting=1 AND p.organization LIKE @organization AND EXISTS(SELECT 1 FROM dbo.user_roles r WHERE r.user_id=u.id AND r.role='expert') AND (u.display_name LIKE @search OR p.biography LIKE @search OR p.organization LIKE @search) AND (@categoryId IS NULL OR EXISTS(SELECT 1 FROM dbo.expert_expertise e JOIN dbo.expertise_categories c ON c.id=e.category_id AND c.active=1 WHERE e.expert_id=u.id AND e.category_id=@categoryId))";
     const items = await db.rows(
       "SELECT u.id,u.display_name AS name,p.title,p.organization,p.biography,p.experience,p.availability,p.accepting,p.avatar_id AS avatarId,(SELECT COUNT(*) FROM dbo.evaluation_requests er WHERE er.expert_id=p.user_id AND er.status=\'Completed\') AS completedCount,(SELECT AVG(CAST(rt.score AS decimal(10,2))) FROM dbo.expert_ratings rt JOIN dbo.evaluation_requests er ON er.id=rt.request_id WHERE er.expert_id=p.user_id) AS usefulnessAverage FROM dbo.expert_profiles p JOIN dbo.users u ON u.id=p.user_id WHERE " +
         where +
-        " ORDER BY u.display_name OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
-      { ...p, search, categoryId },
+        " ORDER BY " +
+        {
+          "name-asc": "u.display_name ASC,u.id",
+          "name-desc": "u.display_name DESC,u.id",
+          completed: "completedCount DESC,u.display_name,u.id",
+        }[q.sort] +
+        " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
+      { ...p, search, categoryId, organization },
     );
     for (const item of items)
       item.categories = await db.rows(
@@ -192,7 +210,7 @@ export function expertProfileRoutes(db) {
     const count = await db.one(
       "SELECT COUNT(*) AS total FROM dbo.expert_profiles p JOIN dbo.users u ON u.id=p.user_id WHERE " +
         where,
-      { search, categoryId },
+      { search, categoryId, organization },
     );
     res.json({ items, total: count.total, ...p });
   });

@@ -29,8 +29,10 @@ Password/token không lưu localStorage. Auth dùng cookie HttpOnly; phiên bả
 
 [Setup, API và kết quả kiểm tra đầy đủ](../docs/28_enhancement_implementation_and_operations.md).
 
-Việc của tôi (/lam-viec/nhiem-vu): lịch tuần/ngày theo hạn chót, mặc định thu gọn giờ trống và có nút hiện đủ 24 giờ, ngày/tuần khác, thẻ trùng giờ tách làn; danh sách dưới lịch có bốn bộ lọc và sắp xếp hạn sắp tới trước, quá hạn sau. check:frontend gồm typecheck và 8 test ngày/lịch; xem [nghiệp vụ và API](../docs/30_role_workflows_implementation.md#bổ-sung-việc-của-tôi--20112026).
+Việc của tôi (/lam-viec/nhiem-vu): lịch tuần/ngày theo hạn chót, mặc định thu gọn giờ trống và có nút hiện đủ 24 giờ, ngày/tuần khác, thẻ trùng giờ tách làn; danh sách dưới lịch có bốn bộ lọc và sắp xếp hạn sắp tới trước, quá hạn sau. check:frontend gồm typecheck và 12 test (8 ngày/lịch, 4 bộ lọc/biểu đồ); xem [nghiệp vụ và API](../docs/30_role_workflows_implementation.md#bổ-sung-việc-của-tôi--20112026).
 
 Tài khoản mẫu dùng API/SQL và có nhãn Dữ liệu mẫu theo cờ isDemo của phiên. Dùng [bộ mẫu local](../docs/30_role_workflows_implementation.md#dữ-liệu-mẫu-để-xem-đầy-đủ-chức-năng--20112026) để xem đủ trạng thái theo từng role.
 
 Bố cục workspace chia theo các khung chức năng và role. Menu desktop có thể thu gọn (chỉ lưu tùy chọn giao diện); mobile mở menu dạng drawer. Tìm kiếm/lọc phụ mở bằng nút. Tin nhắn nhóm có danh sách hội thoại, luồng tin, bảng tìm kiếm/thông tin tùy mở. Hồ sơ cá nhân ở /lam-viec/tai-khoan gồm ảnh đại diện, thông tin cơ bản, học tập/công tác và liên hệ; dữ liệu lưu qua API, không phải dữ liệu tĩnh trong component.
+
+Bản 21/11/2026 có FilterPanel và ChartPanel dùng chung, các khung tổng quan theo role và ba nhóm quản lý tài khoản. [Thiết kế, ngoại lệ và kiểm chứng](../docs/32_ui_refinement_from_shopping_reference.md).

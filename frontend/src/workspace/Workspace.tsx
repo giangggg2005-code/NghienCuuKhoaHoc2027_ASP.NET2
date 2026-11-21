@@ -1,3 +1,4 @@
+import { AccountDetails } from "./account-management";
 import {
   AcademicHome,
   AcademicCoursePage,
@@ -63,6 +64,7 @@ import { GroupMessenger } from "./messenger";
 import "../styles/messenger.css";
 import "../styles/workspace.css";
 import "../styles/workspace-layout.css";
+import "../styles/workspace-insights.css";
 const roleLabel: Record<string, string> = {
   student: "Sinh viên",
   lecturer: "Giảng viên",
@@ -86,6 +88,14 @@ export function Workspace() {
   }, [replaceSession]);
   const navigate = useNavigate(),
     location = useLocation();
+  useEffect(() => {
+    const changed = () => {
+      session.reload();
+      navigate("/lam-viec");
+    };
+    window.addEventListener("account:updated", changed);
+    return () => window.removeEventListener("account:updated", changed);
+  }, [navigate]);
   if (session.loading)
     return (
       <main className="live-auth">
@@ -270,6 +280,16 @@ export function Workspace() {
             <Route path="binh-chon/:id" element={<PollDetail />} />
             <Route path="thong-bao" element={<Notifications />} />
             <Route
+              path="quan-tri/tai-khoan/:id"
+              element={
+                user.roles.includes("admin") ? (
+                  <AccountDetails />
+                ) : (
+                  <Empty>Bạn chưa có quyền quản trị.</Empty>
+                )
+              }
+            />
+            <Route
               path="quan-tri"
               element={
                 user.roles.includes("admin") ? (
@@ -443,6 +463,7 @@ function Overview() {
           )}
         </Load>
       )}
+      <AcademicDashboard />
       {student && (
         <div className="live-grid overview-panels">
           <Card
@@ -511,7 +532,6 @@ function Overview() {
           </Card>
         </div>
       )}
-      <AcademicDashboard />
     </>
   );
 }

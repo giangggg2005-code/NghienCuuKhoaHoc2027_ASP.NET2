@@ -35,7 +35,7 @@ npm.cmd run check:backend
 npm.cmd run test:integration
 ~~~
 
-19 test nền tảng/query/dữ liệu mẫu; 56 test hồi quy/tích hợp. Integration assert DB_NAME=ProjectDesign2027_Test, fixture không ghi vào Dev. npm start chạy server không watch; npm run dev dùng watch. Build kiểm cú pháp JavaScript.
+21 test nền tảng/query/dữ liệu mẫu/quyền tài khoản; 61 test hồi quy/tích hợp. Integration assert DB_NAME=ProjectDesign2027_Test, fixture không ghi vào Dev. npm start chạy server không watch; npm run dev dùng watch. Build kiểm cú pháp JavaScript.
 
 [Hướng dẫn đầy đủ, API/RBAC và bằng chứng](../docs/28_enhancement_implementation_and_operations.md). Production/SSO chưa triển khai.
 
@@ -44,3 +44,5 @@ API lịch cá nhân /api/v1/my-tasks/calendar nhận start/end ISO (UTC hoặc 
 Bộ dữ liệu xem thử: npm.cmd run demo:seed -- --database ProjectDesign2027_Dev --allow-dev --with-files --credentials-file storage/demo-accounts.json (từ Git root). CLI riêng theo yêu cầu, không tự seed ở server. Namespace/id cố định, transaction, từ chối production/DB khác, chạy lại giữ nguyên dữ liệu và mật khẩu. [Danh sách chức năng và tài khoản](../docs/30_role_workflows_implementation.md#dữ-liệu-mẫu-để-xem-đầy-đủ-chức-năng--20112026).
 
 Migration 012 bổ sung user_profiles. GET/PATCH /api/v1/auth/profile chỉ đọc/sửa hồ sơ của phiên hiện tại; PATCH hỗ trợ version để phát hiện xung đột, vẫn nhận name-only cho client cũ. Ảnh PNG/JPEG tối đa 5 MB phải thuộc người dùng và đã Clean; ảnh hiện tại chỉ chia sẻ cho thành viên nhóm có enrollment đang hiệu lực, không công khai thông tin liên hệ. Chi tiết ở [baseline hiện hành](../docs/30_role_workflows_implementation.md#sắp-xếp-giao-diện-và-hồ-sơ-cá-nhân--20112026).
+
+Quản lý tài khoản tách ở src/platform/accounts.js; GET chi tiết và version cho PATCH, lọc/sắp xếp parameterized trước paging. Danh sách khảo sát/yêu cầu/chuyên gia và dashboard bổ sung điều kiện có kiểm tra, giữ ACL. Không thêm migration sau 012. [Hợp đồng và kiểm chứng](../docs/32_ui_refinement_from_shopping_reference.md).

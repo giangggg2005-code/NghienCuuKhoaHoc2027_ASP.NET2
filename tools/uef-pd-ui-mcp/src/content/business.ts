@@ -95,7 +95,11 @@ export const BUSINESS_RULES: Record<RuleArea, AreaRules> = {
       "Việc của tôi: lịch tuần Thứ Hai–Chủ Nhật mặc định hiện tại; mặc định thu gọn giờ không có nhiệm vụ, đánh dấu khoảng ẩn và có nút hiện đủ 24 giờ. Xem ngày/tuần khác; đặt thẻ theo ngày/phút dueAt địa phương, không bỏ nhiệm vụ khi thu gọn, tách làn khi trùng giờ. API lịch trả đủ khoảng UTC [start,end), không cắt theo paging.",
       "Danh sách dưới lịch lọc all/completed/incomplete/due-today độc lập với lịch. Sort trước paging: hạn tương lai tăng dần, hạn đã qua giảm dần ở cuối. incomplete/due-today loại Completed và Cancelled; due-today chỉ hạn còn lại tới biên ngày IANA, giữ ACL assignee/membership/enrollment.",
     ],
-    sources: ["src/workspace/tasks.tsx", "src/workspace/task-calendar.tsx", "src/workspace/polls.tsx"],
+    sources: [
+      "src/workspace/tasks.tsx",
+      "src/workspace/task-calendar.tsx",
+      "src/workspace/polls.tsx",
+    ],
   },
   report_evidence: {
     summary:
@@ -153,6 +157,7 @@ export const BUSINESS_RULES: Record<RuleArea, AreaRules> = {
     rules: [
       "Local account đa vai trò; password tối thiểu 6 có Unicode chữ hoa và ký tự đặc biệt.",
       "Hồ sơ chỉ tài khoản đang đăng nhập; không lưu password hoặc account chooser.",
+      "Quản lý tài khoản chia Sinh viên, Giảng viên & Chuyên gia, Nhân sự (admin hiện có); không thêm role staff. Đa vai trò có thể ở nhiều nhóm quản lý; nhóm học thuật không đếm trùng người. Lưu quyền kèm version, giữ admin hoạt động cuối cùng.",
       "Instructor = lecturer role + enrollment cùng học phần. Expert = role + assigned request.",
       "Admin không tự có quyền đọc chat, anonymous raw, góp ý riêng hay chấm điểm.",
       "Khóa tài khoản thu hồi HTTP/session/realtime; mỗi command kiểm role + scope + state + version.",

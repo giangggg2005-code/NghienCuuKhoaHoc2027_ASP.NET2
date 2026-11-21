@@ -1,3 +1,5 @@
+import { FilterPanel, type FilterField } from "./filters";
+import type { FilterValues } from "./filter-utils";
 import { GROUP_SIZE } from "../domain/rules";
 import { useState } from "react";
 import {
@@ -26,6 +28,8 @@ import { Chat } from "./chat";
 import { GroupPolls } from "./polls";
 import { GroupTasks } from "./tasks";
 export function Groups() {
+  const [filter, setFilter] = useState<FilterValues>({}),
+    [creating, setCreating] = useState(false);
   const groups = useData<{ items: Group[] }>("/groups?pageSize=100"),
     courses = useData<{ items: Course[] }>("/courses"),
     invites = useData<{
@@ -38,6 +42,43 @@ export function Groups() {
     }>("/group-invitations"),
     navigate = useNavigate(),
     user = useLiveUser();
+
+  const fields: FilterField[] = [
+    { key: "search", label: "Tìm nhóm dự án", type: "search" },
+    {
+      key: "courseId",
+      label: "Học phần của nhóm",
+      type: "select",
+      options: [
+        { value: "", label: "Tất cả học phần" },
+        ...(courses.data?.items ?? []).map((c) => ({
+          value: c.id,
+          label: c.code + " · " + c.name,
+        })),
+      ],
+    },
+    {
+      key: "status",
+      label: "Trạng thái nhóm",
+      type: "select",
+      options: [
+        { value: "", label: "Tất cả trạng thái" },
+        { value: "Draft", label: "Chờ duyệt" },
+        { value: "Active", label: "Chính thức" },
+        { value: "Archived", label: "Lưu trữ" },
+      ],
+    },
+  ];
+  const visible =
+    groups.data?.items.filter(
+      (g) =>
+        (!filter.search ||
+          (g.name + " " + g.courseCode + " " + g.description)
+            .toLocaleLowerCase("vi")
+            .includes(filter.search.toLocaleLowerCase("vi"))) &&
+        (!filter.courseId || g.courseId === filter.courseId) &&
+        (!filter.status || g.status === filter.status),
+    ) ?? [];
   const reload = () => {
     groups.reload();
     invites.reload();
@@ -46,6 +87,13 @@ export function Groups() {
     <>
       <PageHeader
         title="Nhóm dự án"
+        actions={
+          user.roles.includes("student") ? (
+            <Button icon="plus" onClick={() => setCreating(!creating)}>
+              {creating ? "Đóng tạo nhóm" : "Tạo nhóm dự án"}
+            </Button>
+          ) : undefined
+        }
         subtitle="Chat, bình chọn và nhiệm vụ dùng chung nhóm Project Design. Nhóm chính thức có 3–5 thành viên."
       />
       <Card title="Lời mời tham gia">
@@ -86,11 +134,18 @@ export function Groups() {
           }
         </Load>
       </Card>
+      <FilterPanel
+        label="Tìm kiếm & lọc nhóm"
+        fields={fields}
+        value={filter}
+        onApply={setFilter}
+        resultCount={groups.data ? visible.length : undefined}
+      />
       <Load state={groups}>
         {(d) =>
-          d.items.length ? (
+          visible.length ? (
             <div className="live-grid">
-              {d.items.map((g) => (
+              {visible.map((g) => (
                 <Card
                   key={g.id}
                   title={<Link to={"/lam-viec/nhom/" + g.id}>{g.name}</Link>}
@@ -106,13 +161,14 @@ export function Groups() {
             </div>
           ) : (
             <Empty>
-              Bạn chưa có nhóm. Cần được quản trị viên ghi danh học phần trước
-              khi tạo hoặc tham gia nhóm.
+              {d.items.length
+                ? "Không có nhóm phù hợp với bộ lọc."
+                : "Bạn chưa có nhóm. Cần được ghi danh học phần trước khi tạo hoặc tham gia nhóm."}
             </Empty>
           )
         }
       </Load>
-      {user.roles.includes("student") && (
+      {user.roles.includes("student") && creating && (
         <Card title="Tạo nhóm dự án">
           <ActionForm
             submit="Tạo nhóm nháp"

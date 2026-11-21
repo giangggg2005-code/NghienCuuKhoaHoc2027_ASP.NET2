@@ -1,4 +1,8 @@
-import type { AnchorHTMLAttributes, ComponentPropsWithRef, ReactNode } from "react";
+import type {
+  AnchorHTMLAttributes,
+  ComponentPropsWithRef,
+  ReactNode,
+} from "react";
 import { Link } from "react-router-dom";
 import type { StatusMeta, Tone } from "../domain/status";
 import { Icon, type IconName } from "./Icon";
@@ -24,23 +28,40 @@ interface ButtonOwnProps {
   pendingPolicy?: boolean;
 }
 
-function btnClass({ variant = "primary", size = "md", block, pendingPolicy }: ButtonOwnProps, extra?: string) {
+function btnClass(
+  { variant = "primary", size = "md", block, pendingPolicy }: ButtonOwnProps,
+  extra?: string,
+) {
   return [
     "pd-btn",
     `pd-btn--${variant}`,
     size !== "md" ? `pd-btn--${size}` : "",
     block ? "pd-btn--block" : "",
     pendingPolicy ? "pd-btn--pending" : "",
-    extra ?? ""
+    extra ?? "",
   ]
     .filter(Boolean)
     .join(" ");
 }
 
 /** Nút hành động. Tên nút nói rõ việc sẽ xảy ra ("Gửi đăng ký", không phải "Submit"). */
-export function Button({ variant, size, icon, block, pendingPolicy, className, children, type = "button", ...rest }: ButtonOwnProps & ComponentPropsWithRef<"button">) {
+export function Button({
+  variant,
+  size,
+  icon,
+  block,
+  pendingPolicy,
+  className,
+  children,
+  type = "button",
+  ...rest
+}: ButtonOwnProps & ComponentPropsWithRef<"button">) {
   return (
-    <button type={type} className={btnClass({ variant, size, block, pendingPolicy }, className)} {...rest}>
+    <button
+      type={type}
+      className={btnClass({ variant, size, block, pendingPolicy }, className)}
+      {...rest}
+    >
       {icon && <Icon name={icon} size={18} strokeWidth={2.2} />}
       {children}
     </button>
@@ -48,7 +69,18 @@ export function Button({ variant, size, icon, block, pendingPolicy, className, c
 }
 
 /** Liên kết trông như nút (điều hướng). */
-export function LinkButton({ to, variant, size, icon, block, children, ...rest }: ButtonOwnProps & { to: string } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
+export function LinkButton({
+  to,
+  variant,
+  size,
+  icon,
+  block,
+  children,
+  ...rest
+}: ButtonOwnProps & { to: string } & Omit<
+    AnchorHTMLAttributes<HTMLAnchorElement>,
+    "href"
+  >) {
   return (
     <Link to={to} className={btnClass({ variant, size, block })} {...rest}>
       {icon && <Icon name={icon} size={18} strokeWidth={2.2} />}
@@ -58,7 +90,15 @@ export function LinkButton({ to, variant, size, icon, block, children, ...rest }
 }
 
 /** Nhãn trạng thái: luôn có chữ, màu chỉ là tín hiệu phụ. */
-export function Chip({ tone = "neutral", icon, children }: { tone?: Tone; icon?: IconName; children: ReactNode }) {
+export function Chip({
+  tone = "neutral",
+  icon,
+  children,
+}: {
+  tone?: Tone;
+  icon?: IconName;
+  children: ReactNode;
+}) {
   return (
     <span className={`pd-chip pd-tone-${tone}`}>
       {icon && <Icon name={icon} size={14} strokeWidth={2.4} />}
@@ -67,7 +107,13 @@ export function Chip({ tone = "neutral", icon, children }: { tone?: Tone; icon?:
   );
 }
 
-export function StatusChip({ meta, icon }: { meta: StatusMeta; icon?: IconName }) {
+export function StatusChip({
+  meta,
+  icon,
+}: {
+  meta: StatusMeta;
+  icon?: IconName;
+}) {
   return (
     <Chip tone={meta.tone} icon={icon}>
       {meta.label}
@@ -82,7 +128,8 @@ export function Card({
   meta,
   variant,
   children,
-  as: As = "section"
+  as: As = "section",
+  className = "",
 }: {
   title?: ReactNode;
   titleId?: string;
@@ -91,9 +138,13 @@ export function Card({
   variant?: "flush" | "raised" | "selected" | "dashed";
   children?: ReactNode;
   as?: "section" | "div" | "aside" | "article";
+  className?: string;
 }) {
   return (
-    <As className={`pd-card${variant ? ` pd-card--${variant}` : ""}`} aria-labelledby={title && titleId ? titleId : undefined}>
+    <As
+      className={`pd-card${variant ? ` pd-card--${variant}` : ""}${className ? " " + className : ""}`}
+      aria-labelledby={title && titleId ? titleId : undefined}
+    >
       {(title || action || meta) && (
         <div className="pd-card__head">
           {title && (
@@ -110,7 +161,17 @@ export function Card({
   );
 }
 
-export function PageHeader({ title, subtitle, actions, status }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; status?: ReactNode }) {
+export function PageHeader({
+  title,
+  subtitle,
+  actions,
+  status,
+}: {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  actions?: ReactNode;
+  status?: ReactNode;
+}) {
   return (
     <div className="pd-page-head">
       <div className="pd-page-head__text">
@@ -132,7 +193,7 @@ export function KpiCard({
   subTone,
   icon,
   tone = "info",
-  to
+  to,
 }: {
   label: string;
   value: ReactNode;
@@ -144,13 +205,23 @@ export function KpiCard({
 }) {
   const body = (
     <>
-      <span className={`pd-tile pd-tone-${tone}`} style={{ width: 44, height: 44 }} aria-hidden="true">
+      <span
+        className={`pd-tile pd-tone-${tone}`}
+        style={{ width: 44, height: 44 }}
+        aria-hidden="true"
+      >
         <Icon name={icon} size={22} />
       </span>
       <span className="pd-kpi__text">
         <span className="pd-kpi__label">{label}</span>
         <span className="pd-kpi__value">{value}</span>
-        {sub && <span className={`pd-kpi__sub${subTone ? ` pd-kpi__sub--${subTone}` : ""}`}>{sub}</span>}
+        {sub && (
+          <span
+            className={`pd-kpi__sub${subTone ? ` pd-kpi__sub--${subTone}` : ""}`}
+          >
+            {sub}
+          </span>
+        )}
       </span>
     </>
   );
@@ -168,7 +239,7 @@ export function SegmentedTabs<T extends string>({
   label,
   value,
   options,
-  onChange
+  onChange,
 }: {
   label: string;
   value: T;
@@ -178,9 +249,18 @@ export function SegmentedTabs<T extends string>({
   return (
     <div className="pd-segmented" role="tablist" aria-label={label}>
       {options.map((o) => (
-        <button key={o.value} type="button" role="tab" aria-selected={value === o.value} className="pd-segmented__btn" onClick={() => onChange(o.value)}>
+        <button
+          key={o.value}
+          type="button"
+          role="tab"
+          aria-selected={value === o.value}
+          className="pd-segmented__btn"
+          onClick={() => onChange(o.value)}
+        >
           {o.label}
-          {o.count !== undefined && <span className="pd-segmented__count">{o.count}</span>}
+          {o.count !== undefined && (
+            <span className="pd-segmented__count">{o.count}</span>
+          )}
         </button>
       ))}
     </div>
@@ -192,7 +272,7 @@ export function FilterChips<T extends string>({
   label,
   value,
   options,
-  onChange
+  onChange,
 }: {
   label: string;
   value: T;
@@ -202,9 +282,17 @@ export function FilterChips<T extends string>({
   return (
     <div className="pd-filters" role="group" aria-label={label}>
       {options.map((o) => (
-        <button key={o.value} type="button" className="pd-filter" aria-pressed={value === o.value} onClick={() => onChange(o.value)}>
+        <button
+          key={o.value}
+          type="button"
+          className="pd-filter"
+          aria-pressed={value === o.value}
+          onClick={() => onChange(o.value)}
+        >
           {o.label}
-          {o.count !== undefined && <span className="pd-filter__count">{o.count}</span>}
+          {o.count !== undefined && (
+            <span className="pd-filter__count">{o.count}</span>
+          )}
         </button>
       ))}
     </div>

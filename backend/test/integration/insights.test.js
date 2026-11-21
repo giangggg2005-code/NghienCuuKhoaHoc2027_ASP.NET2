@@ -1,0 +1,324 @@
+import assert from "node:assert/strict";
+import { before, after, test } from "node:test";
+import { randomUUID } from "node:crypto";
+import { seedDemo } from "../../demo/seed.js";
+import { readConfig } from "../../src/config.js";
+import { connectDatabase } from "../../src/db/database.js";
+import { createApp } from "../../src/app.js";
+const config = readConfig(),
+  password = "Abc!12";
+let db, server, base, manifest, student, leader, admin;
+async function login(key) {
+  const a = manifest.accounts.find((x) => x.key === key),
+    s = { cookie: "", csrf: "", user: a };
+  s.request = async (method, path, body) => {
+    const headers = { Cookie: s.cookie };
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+    if (method !== "GET") headers["X-CSRF-Token"] = s.csrf;
+    const r = await fetch(base + "/api/v1" + path, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    for (const raw of r.headers.getSetCookie()) {
+      const p = raw.split(";")[0],
+        key = p.split("=")[0];
+      s.cookie = [
+        ...s.cookie.split("; ").filter((x) => x && !x.startsWith(key + "=")),
+        p,
+      ].join("; ");
+    }
+    const data = r.status === 204 ? null : await r.json();
+    if (data?.csrfToken) s.csrf = data.csrfToken;
+    return { status: r.status, data };
+  };
+  await s.request("GET", "/auth/csrf");
+  assert.equal(
+    (await s.request("POST", "/auth/login", { email: a.email, password }))
+      .status,
+    200,
+  );
+  return s;
+}
+before(async () => {
+  db = await connectDatabase({
+    ...config.database,
+    name: "ProjectDesign2027_Test",
+  });
+  assert.equal(
+    (await db.one("SELECT DB_NAME() AS name")).name,
+    "ProjectDesign2027_Test",
+  );
+  manifest = await seedDemo(db, {
+    database: "ProjectDesign2027_Test",
+    namespace: "insights-test-" + randomUUID(),
+    password,
+  });
+  server = createApp({ ...config, database: db }).listen(0, "127.0.0.1");
+  await new Promise((r) => server.once("listening", r));
+  base = "http://127.0.0.1:" + server.address().port;
+  student = await login("student");
+  leader = await login("leader");
+  admin = await login("admin");
+});
+after(async () => {
+  if (server?.listening) await new Promise((r) => server.close(r));
+  if (db) await db.close();
+});
+
+test("account groups deduplicate multi-role users, apply filters before paging and deny non-admins", async () => {
+  const lecturer = manifest.accounts.find((a) => a.key === "lecturer"),
+    locked = manifest.accounts.find((a) => a.key === "locked");
+  const a = await admin.request(
+    "GET",
+    "/admin/users?group=academic&search=" +
+      encodeURIComponent(lecturer.email) +
+      "&pageSize=1",
+  );
+  assert.equal(a.status, 200, JSON.stringify(a.data));
+  assert.equal(a.data.total, 1);
+  assert.equal(a.data.items.length, 1);
+  assert.deepEqual(
+    new Set(a.data.items[0].roles),
+    new Set(["lecturer", "expert"]),
+  );
+  assert.equal(a.data.summary.active, 1);
+  assert.ok(a.data.groupCounts.staff >= 1);
+  assert.equal(
+    (
+      await admin.request(
+        "GET",
+        "/admin/users?group=staff&search=" +
+          encodeURIComponent(student.user.email),
+      )
+    ).data.total,
+    0,
+  );
+  const l = await admin.request(
+    "GET",
+    "/admin/users?group=student&status=locked&search=" +
+      encodeURIComponent(locked.email),
+  );
+  assert.equal(l.data.total, 1);
+  assert.equal(l.data.items[0].active, false);
+  assert.equal((await student.request("GET", "/admin/users")).status, 403);
+  assert.equal(
+    (await student.request("GET", "/admin/users/" + admin.user.id)).status,
+    403,
+  );
+  for (const q of [
+    "group=staff2",
+    "sort=DROP%20TABLE",
+    "from=wrong",
+    "from=2027-01-01T00:00:00Z&to=2026-01-01T00:00:00Z",
+  ])
+    assert.equal(
+      (await admin.request("GET", "/admin/users?" + q)).status,
+      422,
+      q,
+    );
+});
+test("permission details stay private, reject stale writes and revoke a locked session", async () => {
+  const first = await admin.request("GET", "/admin/users/" + leader.user.id);
+  assert.equal(first.status, 200);
+  for (const field of [
+    "phone",
+    "birthDate",
+    "contactAddress",
+    "password",
+    "passwordHash",
+  ])
+    assert.ok(!(field in first.data));
+  assert.equal(
+    (
+      await admin.request("PATCH", "/admin/users/" + leader.user.id, {
+        roles: ["student", "expert"],
+        active: true,
+        version: first.data.version,
+      })
+    ).status,
+    200,
+  );
+  const stale = await admin.request("PATCH", "/admin/users/" + leader.user.id, {
+    roles: ["student"],
+    active: true,
+    version: first.data.version,
+  });
+  assert.equal(stale.status, 409);
+  assert.equal(stale.data.code, "ACCOUNT_CHANGED");
+  const next = (await admin.request("GET", "/admin/users/" + leader.user.id))
+    .data;
+  assert.deepEqual(new Set(next.roles), new Set(["student", "expert"]));
+  assert.notEqual(next.version, first.data.version);
+  for (const roles of [[], ["student", "student"], ["staff"]])
+    assert.equal(
+      (
+        await admin.request("PATCH", "/admin/users/" + leader.user.id, {
+          roles,
+          active: true,
+        })
+      ).status,
+      422,
+    );
+  assert.equal(
+    (
+      await admin.request("PATCH", "/admin/users/" + leader.user.id, {
+        roles: ["student"],
+        active: false,
+        version: next.version,
+      })
+    ).status,
+    200,
+  );
+  assert.equal((await leader.request("GET", "/auth/me")).status, 401);
+  assert.equal(
+    (
+      await admin.request("PATCH", "/admin/users/" + leader.user.id, {
+        roles: ["student"],
+        active: true,
+      })
+    ).status,
+    200,
+  );
+  leader = await login("leader");
+  assert.equal((await leader.request("GET", "/auth/me")).status, 200);
+});
+test("dashboard counts obey role scope, count all requests and exclude report drafts", async () => {
+  const s = (await student.request("GET", "/academic/dashboard")).data;
+  assert.equal(s.admin, null);
+  assert.equal(s.requests, null);
+  assert.ok(s.groups.length > 0);
+  for (const g of s.groups) {
+    const n = await db.one(
+      "SELECT COUNT(*) AS count FROM dbo.report_versions WHERE group_id=@id AND submitted_at IS NOT NULL",
+      { id: g.id },
+    );
+    assert.equal(g.reports.submitted, n.count);
+  }
+  const e = await login("expert"),
+    d = (await e.request("GET", "/academic/dashboard")).data;
+  assert.equal(d.admin, null);
+  assert.equal(d.groups.length, 0);
+  assert.ok(d.requests.incoming.every((x) => x.status !== "Draft"));
+  const inbox = (
+    await e.request("GET", "/evaluation-requests?view=incoming&pageSize=100")
+  ).data;
+  assert.equal(
+    d.requests.incoming.reduce((n, x) => n + x.count, 0),
+    inbox.total,
+  );
+  const a = (await admin.request("GET", "/academic/dashboard")).data;
+  assert.ok(a.admin.accountStatus.active > 0);
+  assert.equal(a.admin.accountStatus.active, a.admin.users);
+  assert.equal(
+    (
+      await student.request(
+        "GET",
+        "/academic/dashboard?from=2027-01-01T00:00:00Z&to=2026-01-01T00:00:00Z",
+      )
+    ).status,
+    422,
+  );
+});
+test("survey filters preserve ownership and anonymous charts remain protected", async () => {
+  assert.ok(
+    (await student.request("GET", "/surveys?pageSize=100")).data.total > 0,
+  );
+  const a = (
+    await student.request("GET", "/surveys?anonymity=anonymous&pageSize=100")
+  ).data;
+  assert.ok(a.items.every((x) => x.anonymous));
+  assert.equal(
+    (await student.request("GET", "/surveys?from=2099-01-01T00:00:00Z")).data
+      .total,
+    0,
+  );
+  const sorted = await student.request(
+    "GET",
+    "/surveys?sort=name-asc&status=Draft",
+  );
+  assert.equal(sorted.status, 200);
+  assert.ok(sorted.data.items.every((x) => x.status === "Draft"));
+  for (const q of [
+    "status=invalid",
+    "from=2027-01-01T00:00:00Z&to=2026-01-01T00:00:00Z",
+  ])
+    assert.equal((await student.request("GET", "/surveys?" + q)).status, 422);
+  assert.equal(
+    (
+      await student.request(
+        "GET",
+        "/surveys/" +
+          manifest.ids.anonymousSurvey +
+          "/statistics?from=2027-01-01T00:00:00Z&to=2026-01-01T00:00:00Z",
+      )
+    ).status,
+    422,
+  );
+  const stats = (
+    await student.request(
+      "GET",
+      "/surveys/" +
+        manifest.ids.anonymousSurvey +
+        "/statistics?from=2099-01-01T00:00:00Z",
+    )
+  ).data;
+  assert.ok(
+    stats.questions.every(
+      (q) => q.protected && q.buckets.length === 0 && q.answered === null,
+    ),
+  );
+});
+test("request and directory filters respect permissions, modes, organizations and stable ordering", async () => {
+  const e = await login("expert"),
+    inbox = await e.request(
+      "GET",
+      "/evaluation-requests?view=incoming&mode=Video&pageSize=1&sort=due-soon",
+    );
+  assert.equal(inbox.status, 200);
+  assert.ok(
+    inbox.data.items.every((x) => x.mode === "Video" && x.status !== "Draft"),
+  );
+  assert.ok(inbox.data.total >= inbox.data.items.length);
+  assert.equal(
+    (await student.request("GET", "/evaluation-requests?view=incoming")).status,
+    403,
+  );
+  assert.equal(
+    (await e.request("GET", "/evaluation-requests?mode=wrong")).status,
+    422,
+  );
+  assert.equal(
+    (
+      await e.request(
+        "GET",
+        "/evaluation-requests?view=incoming&from=2099-01-01T00:00:00Z",
+      )
+    ).data.total,
+    0,
+  );
+  const directory = await student.request(
+    "GET",
+    "/experts?sort=completed&pageSize=100",
+  );
+  assert.equal(directory.status, 200, JSON.stringify(directory.data));
+  assert.ok(directory.data.items.every((x) => x.accepting));
+  for (let i = 1; i < directory.data.items.length; i++)
+    assert.ok(
+      directory.data.items[i - 1].completedCount >=
+        directory.data.items[i].completedCount,
+    );
+  assert.equal(
+    (
+      await student.request(
+        "GET",
+        "/experts?organization=NoSuchOrganization-" + randomUUID(),
+      )
+    ).data.total,
+    0,
+  );
+  assert.equal(
+    (await student.request("GET", "/experts?sort=unsupported")).status,
+    422,
+  );
+});

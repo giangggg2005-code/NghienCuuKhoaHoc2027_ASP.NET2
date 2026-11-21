@@ -1,3 +1,4 @@
+import { accountAdminRoutes } from "./accounts.js";
 import { contributionAdjustmentRoutes } from "../academics/adjustments.js";
 import { academicDashboardRoutes } from "../academics/dashboard.js";
 import { expertExtraRoutes } from "../experts/video.js";
@@ -16,10 +17,9 @@ import { fileRoutes } from "../files/routes.js";
 import { surveyRoutes, publicSurveyRoutes } from "../surveys/routes.js";
 import { groupRoutes } from "../groups/routes.js";
 import { z } from "zod";
-import { randomUUID } from "node:crypto";
 import { authRoutes } from "../auth/routes.js";
-import { authenticated, csrf, roles } from "../auth/session.js";
-import { paging, like, audit } from "../lib/repository.js";
+import { authenticated, csrf } from "../auth/session.js";
+import { paging } from "../lib/repository.js";
 import { ensure } from "../lib/errors.js";
 
 export function platformRouter(db, config) {
@@ -66,82 +66,6 @@ export function platformRouter(db, config) {
     );
     res.status(204).end();
   });
-  router.get("/admin/users", roles("admin"), async (req, res) => {
-    const p = paging(req.query),
-      search = like(req.query.search);
-    const items = await db.rows(
-      "SELECT id,display_name AS name,email,active,(SELECT role FROM dbo.user_roles r WHERE r.user_id=u.id FOR JSON PATH) AS rolesJson FROM dbo.users u WHERE display_name LIKE @search OR email LIKE @search ORDER BY created_at DESC OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
-      { search, ...p },
-    );
-    const count = await db.one(
-      "SELECT COUNT(*) AS total FROM dbo.users WHERE display_name LIKE @search OR email LIKE @search",
-      { search },
-    );
-    res.json({
-      items: items.map(({ rolesJson, ...u }) => ({
-        ...u,
-        roles: JSON.parse(rolesJson).map((r) => r.role),
-      })),
-      ...p,
-      total: count.total,
-    });
-  });
-  router.patch("/admin/users/:id", roles("admin"), async (req, res) => {
-    const id = z.uuid().parse(req.params.id);
-    const input = z
-      .object({
-        roles: z
-          .array(z.enum(["student", "lecturer", "expert", "admin"]))
-          .min(1)
-          .max(4),
-        active: z.boolean(),
-      })
-      .strict()
-      .parse(req.body);
-    await db.transaction(async (tx) => {
-      ensure(
-        await db.one(
-          "SELECT id FROM dbo.users WITH(UPDLOCK,HOLDLOCK) WHERE id=@id",
-          { id },
-          tx,
-        ),
-        404,
-        "NOT_FOUND",
-        "Không tìm thấy tài khoản.",
-      );
-      const existing = await db.rows(
-        "SELECT r.user_id FROM dbo.user_roles r WITH(UPDLOCK,HOLDLOCK) JOIN dbo.users u WITH(UPDLOCK,HOLDLOCK) ON u.id=r.user_id WHERE r.role='admin' AND u.active=1",
-        {},
-        tx,
-      );
-      if (
-        existing.some((r) => r.user_id.toLowerCase() === id.toLowerCase()) &&
-        (!input.active || !input.roles.includes("admin"))
-      )
-        ensure(
-          existing.length > 1,
-          409,
-          "LAST_ADMIN",
-          "Cần giữ ít nhất một quản trị viên.",
-        );
-      await db.exec(
-        "UPDATE dbo.users SET active=@active,updated_at=SYSUTCDATETIME() WHERE id=@id;DELETE dbo.user_roles WHERE user_id=@id",
-        { id, active: input.active },
-        tx,
-      );
-      for (const role of new Set(input.roles))
-        await db.exec(
-          "INSERT dbo.user_roles(user_id,role) VALUES(@id,@role)",
-          { id, role },
-          tx,
-        );
-      await audit(db, tx, req.user.id, "account.permissions", "user", id, {
-        roles: input.roles,
-        active: input.active,
-      });
-    });
-    req.app.locals.events?.refreshUser(id);
-    res.json({ ok: true });
-  });
+  router.use(accountAdminRoutes(db));
   return router;
 }

@@ -166,3 +166,7 @@ Chat được đưa ra menu /lam-viec/tin-nhan, vẫn gắn nhóm Project Design
 ## Đặc tả chức năng theo role — 17/11/2026
 
 Xem [29 — Yêu cầu theo từng vai trò](29_functional_requirements_by_role.md) để lấy danh mục chức năng, scope, ma trận quyền và tiêu chí nghiệm thu. Backend có 4 role student/lecturer/expert/admin; trưởng nhóm là quyền membership. Reviewer và các module chấm điểm học phần vẫn là thiết kế. Bố cục Khảo sát hai chức năng con là yêu cầu còn phải gom trên UI, dù các luồng khảo sát/chuyên gia riêng đã có.
+
+## Hoàn thiện giao diện — 21/11/2026
+
+[IMPLEMENTED] Bộ lọc thu gọn, biểu đồ theo dữ liệu/phân quyền, quản lý tài khoản theo ba nhóm; Nhân sự là admin hiện có. Hợp đồng API, quyền riêng tư, ngoại lệ và bằng chứng thực thi: [32 — Hoàn thiện giao diện và tham khảo Shopping](32_ui_refinement_from_shopping_reference.md).

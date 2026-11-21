@@ -12,6 +12,10 @@ export function academicDashboardRoutes(db) {
         to: z.iso.datetime({ offset: true }).optional(),
       })
       .strict()
+      .refine(
+        (q) => !q.from || !q.to || Date.parse(q.from) <= Date.parse(q.to),
+        "Khoảng thời gian không hợp lệ.",
+      )
       .parse(req.query);
     const params = {
       userId: req.user.id,
@@ -30,15 +34,15 @@ export function academicDashboardRoutes(db) {
     for (const g of groups) {
       const scope = { id: g.id, from: params.from, to: params.to };
       g.tasks = await db.rows(
-        "SELECT status,COUNT(*) AS count FROM dbo.tasks WHERE group_id=@id AND status<>'Draft' AND (@from IS NULL OR created_at>=@from) AND (@to IS NULL OR created_at<=@to) GROUP BY status",
+        "SELECT status,COUNT(*) AS count FROM dbo.tasks WHERE group_id=@id AND status<>'Draft' AND (@from IS NULL OR created_at>=@from) AND (@to IS NULL OR created_at<@to) GROUP BY status",
         scope,
       );
       g.reports = await db.one(
-        "SELECT COUNT(*) AS submitted,COUNT(CASE WHEN late=1 THEN 1 END) AS late FROM dbo.report_versions WHERE group_id=@id AND (@from IS NULL OR submitted_at>=@from) AND (@to IS NULL OR submitted_at<=@to)",
+        "SELECT COUNT(*) AS submitted,COUNT(CASE WHEN late=1 THEN 1 END) AS late FROM dbo.report_versions WHERE group_id=@id AND submitted_at IS NOT NULL AND (@from IS NULL OR submitted_at>=@from) AND (@to IS NULL OR submitted_at<@to)",
         scope,
       );
       g.surveys = await db.one(
-        "SELECT COUNT(*) AS count FROM dbo.surveys WHERE group_id=@id AND deleted_at IS NULL AND (@from IS NULL OR created_at>=@from) AND (@to IS NULL OR created_at<=@to)",
+        "SELECT COUNT(*) AS count FROM dbo.surveys WHERE group_id=@id AND deleted_at IS NULL AND (@from IS NULL OR created_at>=@from) AND (@to IS NULL OR created_at<@to)",
         scope,
       );
       g.grade =
@@ -52,7 +56,24 @@ export function academicDashboardRoutes(db) {
           "SELECT (SELECT COUNT(*) FROM dbo.users WHERE active=1) AS users,(SELECT COUNT(*) FROM dbo.courses WHERE deleted_at IS NULL) AS courses,(SELECT COUNT(*) FROM dbo.semesters) AS semesters,(SELECT COUNT(*) FROM dbo.enrollment_requests WHERE status='Pending') AS enrollmentRequests",
         )
       : null;
-    res.json({ groups, admin });
+    if (admin) {
+      admin.accountStatus = await db.one(
+        "SELECT COUNT(CASE WHEN active=1 THEN 1 END) AS active,COUNT(CASE WHEN active=0 THEN 1 END) AS locked FROM dbo.users",
+      );
+      admin.roleCounts = await db.rows(
+        "SELECT role,COUNT(*) AS count FROM dbo.user_roles GROUP BY role ORDER BY role",
+      );
+    }
+    const requests = req.user.roles.includes("expert")
+      ? {
+          incoming: await db.rows(
+            "SELECT status,COUNT(*) AS count FROM dbo.evaluation_requests WHERE expert_id=@userId AND status<>'Draft' GROUP BY status",
+            { userId: req.user.id },
+          ),
+          outgoing: [],
+        }
+      : null;
+    res.set("Cache-Control", "no-store").json({ groups, admin, requests });
   });
   r.get("/academic/admin/mail-status", async (req, res) => {
     const { ensure } = await import("../lib/errors.js");

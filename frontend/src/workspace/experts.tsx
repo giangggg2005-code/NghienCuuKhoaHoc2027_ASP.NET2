@@ -1,3 +1,5 @@
+import { FilterPanel, type FilterField } from "./filters";
+import { listingQuery, type FilterValues } from "./filter-utils";
 import { useRef } from "react";
 import type { Group } from "../adapters/platform";
 import { VideoInterview, ExpertRating } from "./video";
@@ -19,7 +21,6 @@ import {
   Command,
   Empty,
   Field,
-  ToolsPanel,
   Files,
   History,
   Load,
@@ -41,53 +42,57 @@ const modes = {
   Video: "Họp trực tuyến",
 };
 export function ExpertDirectory() {
-  const [search, setSearch] = useState(""),
-    [categoryId, setCategory] = useState(""),
-    [page, setPage] = useState(1),
-    categories = useData<{ items: Category[] }>("/expertise-categories"),
-    state = useData<Page<Expert>>(
-      "/experts" + query({ search, categoryId, page }),
-    );
+  const [filter, setFilter] = useState<FilterValues>({}),
+    [page, setPage] = useState(1);
+  const categories = useData<{ items: Category[] }>("/expertise-categories"),
+    state = useData<Page<Expert>>("/experts" + query({ ...filter, page }));
+  const fields: FilterField[] = [
+    {
+      key: "search",
+      label: "Tìm chuyên gia theo tên, đơn vị, giới thiệu",
+      type: "search",
+    },
+    {
+      key: "categoryId",
+      label: "Lĩnh vực chuyên gia",
+      type: "select",
+      options: [
+        { value: "", label: "Tất cả lĩnh vực" },
+        ...(categories.data?.items ?? []).map((c) => ({
+          value: c.id,
+          label: c.name,
+        })),
+      ],
+    },
+    { key: "organization", label: "Đơn vị công tác", type: "search" },
+    {
+      key: "sort",
+      label: "Sắp xếp chuyên gia",
+      type: "select",
+      defaultValue: "name-asc",
+      options: [
+        { value: "name-asc", label: "Tên A → Z" },
+        { value: "name-desc", label: "Tên Z → A" },
+        { value: "completed", label: "Nhiều yêu cầu hoàn tất trước" },
+      ],
+    },
+  ];
   return (
     <>
       <PageHeader
         title="Tìm chuyên gia"
         subtitle="Chọn người phù hợp lĩnh vực để nhận góp ý cho dự án. Góp ý chuyên gia tách riêng điểm học phần."
       />
-      <ToolsPanel
+      <FilterPanel
         label="Tìm kiếm & lọc chuyên gia"
-        active={!!(search || categoryId)}
-      >
-        <div className="live-toolbar">
-          <Field label="Tìm chuyên gia theo tên, đơn vị, giới thiệu">
-            <input
-              aria-label="Tìm chuyên gia theo tên, đơn vị, giới thiệu"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-            />
-          </Field>
-          <Field label="Lĩnh vực chuyên gia">
-            <select
-              aria-label="Lĩnh vực chuyên gia"
-              value={categoryId}
-              onChange={(e) => {
-                setCategory(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">Tất cả lĩnh vực</option>
-              {categories.data?.items.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-      </ToolsPanel>
+        fields={fields}
+        value={filter}
+        onApply={(next) => {
+          setFilter(next);
+          setPage(1);
+        }}
+        resultCount={state.data?.total}
+      />
       <Load state={state}>
         {(d) => (
           <>
@@ -536,12 +541,72 @@ export function Requests() {
         ? "incoming"
         : "outgoing",
     ),
-    [status, setStatus] = useState(""),
-    [search, setSearch] = useState(""),
-    [page, setPage] = useState(1),
+    [filter, setFilter] = useState<FilterValues>({}),
+    [page, setPage] = useState(1);
+  const categories = useData<{ items: Category[] }>("/expertise-categories"),
     state = useData<Page<Evaluation>>(
-      "/evaluation-requests" + query({ view, status, search, page }),
+      "/evaluation-requests" + query({ ...listingQuery(filter), view, page }),
     );
+  const requestLabels: Record<string, string> = {
+    Draft: "Bản nháp",
+    Submitted: "Đã gửi",
+    Pending: "Chờ tiếp nhận",
+    Accepted: "Đã tiếp nhận",
+    InProgress: "Đang thực hiện",
+    NeedMoreInformation: "Cần bổ sung",
+    Scheduled: "Đã lên lịch",
+    Completed: "Hoàn thành",
+    Rejected: "Từ chối",
+    Cancelled: "Đã hủy",
+  };
+  const fields: FilterField[] = [
+    { key: "search", label: "Tìm yêu cầu hoặc người tham gia", type: "search" },
+    {
+      key: "status",
+      label: "Trạng thái yêu cầu",
+      type: "select",
+      options: [
+        { value: "", label: "Tất cả trạng thái" },
+        ...Object.entries(requestLabels)
+          .filter(([v]) => view !== "incoming" || v !== "Draft")
+          .map(([value, label]) => ({ value, label })),
+      ],
+    },
+    {
+      key: "mode",
+      label: "Hình thức góp ý",
+      type: "select",
+      options: [
+        { value: "", label: "Tất cả hình thức" },
+        ...Object.entries(modes).map(([value, label]) => ({ value, label })),
+      ],
+    },
+    {
+      key: "categoryId",
+      label: "Lĩnh vực yêu cầu",
+      type: "select",
+      options: [
+        { value: "", label: "Tất cả lĩnh vực" },
+        ...(categories.data?.items ?? []).map((c) => ({
+          value: c.id,
+          label: c.name,
+        })),
+      ],
+    },
+    { key: "from", label: "Ngày tạo yêu cầu từ", type: "date" },
+    { key: "to", label: "Ngày tạo yêu cầu đến", type: "date" },
+    {
+      key: "sort",
+      label: "Sắp xếp yêu cầu",
+      type: "select",
+      defaultValue: "newest",
+      options: [
+        { value: "newest", label: "Cập nhật mới nhất" },
+        { value: "oldest", label: "Tạo cũ nhất" },
+        { value: "due-soon", label: "Hạn chót tăng dần" },
+      ],
+    },
+  ];
   return (
     <>
       <PageHeader
@@ -572,48 +637,17 @@ export function Requests() {
           </Button>
         </div>
       )}
-      <ToolsPanel label="Tìm kiếm & lọc yêu cầu" active={!!(search || status)}>
-        <div className="live-toolbar">
-          <Field label="Tìm yêu cầu">
-            <input
-              aria-label="Tìm yêu cầu"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-            />
-          </Field>
-          <Field label="Lọc yêu cầu theo trạng thái">
-            <select
-              data-filter="true"
-              aria-label="Lọc yêu cầu theo trạng thái"
-              value={status}
-              onChange={(e) => {
-                setStatus(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">Tất cả</option>
-              {[
-                "Draft",
-                "Pending",
-                "Accepted",
-                "InProgress",
-                "NeedMoreInformation",
-                "Scheduled",
-                "Completed",
-                "Rejected",
-                "Cancelled",
-              ].map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-      </ToolsPanel>
+      <FilterPanel
+        label="Tìm kiếm & lọc yêu cầu"
+        fields={fields}
+        value={filter}
+        onApply={(next) => {
+          setFilter(next);
+          setPage(1);
+        }}
+        resultCount={state.data?.total}
+        dates
+      />
       <Load state={state}>
         {(d) => (
           <Card>

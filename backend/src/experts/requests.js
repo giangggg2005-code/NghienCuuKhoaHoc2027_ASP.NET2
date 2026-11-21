@@ -1,3 +1,4 @@
+import { listingInput } from "../lib/list-query.js";
 import { Router } from "express";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
@@ -18,10 +19,28 @@ const uuid = z.uuid();
 export function expertRequestRoutes(db) {
   const r = Router();
   r.get("/evaluation-requests", async (req, res) => {
-    const p = paging(req.query),
-      incoming = req.query.view === "incoming",
-      search = like(req.query.search),
-      status = typeof req.query.status === "string" ? req.query.status : null;
+    const q = listingInput({
+      view: z.enum(["incoming", "outgoing"]).default("outgoing"),
+      status: z
+        .enum([
+          "Draft",
+          "Submitted",
+          "Pending",
+          "Accepted",
+          "InProgress",
+          "NeedMoreInformation",
+          "Scheduled",
+          "Completed",
+          "Rejected",
+          "Cancelled",
+        ])
+        .optional(),
+      mode: z.enum(["Questions", "Written", "Video"]).optional(),
+      categoryId: z.uuid().optional(),
+      sort: z.enum(["newest", "oldest", "due-soon"]).default("newest"),
+    }).parse(req.query);
+    const p = paging(q),
+      incoming = q.view === "incoming";
     if (incoming)
       ensure(
         req.user.roles.includes("expert"),
@@ -29,20 +48,37 @@ export function expertRequestRoutes(db) {
         "EXPERT_REQUIRED",
         "Bạn chưa có quyền chuyên gia.",
       );
+    const params = {
+      userId: req.user.id,
+      search: like(q.search),
+      status: q.status || null,
+      mode: q.mode || null,
+      categoryId: q.categoryId || null,
+      from: q.from || null,
+      to: q.to || null,
+      ...p,
+    };
     const where =
       (incoming
-        ? "e.expert_id=@userId AND e.status<>\'Draft\'"
+        ? "e.expert_id=@userId AND e.status<>'Draft'"
         : "e.student_id=@userId") +
-      " AND e.title LIKE @search AND (@status IS NULL OR e.status=@status)";
+      " AND (e.title LIKE @search OR EXISTS(SELECT 1 FROM dbo.users participant WHERE participant.id IN(e.student_id,e.expert_id) AND participant.display_name LIKE @search)) AND (@status IS NULL OR e.status=@status) AND (@mode IS NULL OR e.mode=@mode) AND (@categoryId IS NULL OR e.category_id=@categoryId) AND (@from IS NULL OR e.created_at>=@from) AND (@to IS NULL OR e.created_at<@to)";
+    const order = {
+      newest: "e.updated_at DESC,e.id",
+      oldest: "e.created_at ASC,e.id",
+      "due-soon": "e.due_at ASC,e.id",
+    }[q.sort];
     const items = await db.rows(
       "SELECT e.id,e.title,e.mode,e.status,e.due_at AS dueAt,e.created_at AS createdAt,e.version,s.display_name AS studentName,x.display_name AS expertName,c.name AS categoryName FROM dbo.evaluation_requests e JOIN dbo.users s ON s.id=e.student_id JOIN dbo.users x ON x.id=e.expert_id JOIN dbo.expertise_categories c ON c.id=e.category_id WHERE " +
         where +
-        " ORDER BY e.updated_at DESC OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
-      { userId: req.user.id, search, status, ...p },
+        " ORDER BY " +
+        order +
+        " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
+      params,
     );
     const count = await db.one(
       "SELECT COUNT(*) AS total FROM dbo.evaluation_requests e WHERE " + where,
-      { userId: req.user.id, search, status },
+      params,
     );
     res.json({ items, total: count.total, ...p });
   });

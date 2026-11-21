@@ -352,3 +352,7 @@ Public response chỉ nhận accepted/message, không trả responseId. Khảo s
 ## Hồ sơ cá nhân đang triển khai — 20/11/2026
 
 [IMPLEMENTED] GET /api/v1/auth/profile và PATCH cùng đường dẫn chỉ phục vụ tài khoản trong phiên hiện tại, có no-store; PATCH cần CSRF, hỗ trợ version và trả 409 khi xung đột. Nhận họ tên, điện thoại, ngày sinh, giới tính, mã sinh viên/nhân sự, khoa, ngành, lớp, niên khóa, đơn vị, chức danh, địa chỉ, giới thiệu và avatarId tùy chọn; không cho sửa role/email bằng API này. Tương thích body cũ chỉ có name. Upload dùng POST /api/v1/attachments hiện có; ảnh đại diện PNG/JPEG tối đa 5 MB đã Clean và thuộc chủ hồ sơ. [Schema, phạm vi ảnh và trường cụ thể](30_role_workflows_implementation.md#sắp-xếp-giao-diện-và-hồ-sơ-cá-nhân--20112026).
+
+## Hoàn thiện giao diện — 21/11/2026
+
+[IMPLEMENTED] Bộ lọc thu gọn, biểu đồ theo dữ liệu/phân quyền, quản lý tài khoản theo ba nhóm; Nhân sự là admin hiện có. Hợp đồng API, quyền riêng tư, ngoại lệ và bằng chứng thực thi: [32 — Hoàn thiện giao diện và tham khảo Shopping](32_ui_refinement_from_shopping_reference.md).

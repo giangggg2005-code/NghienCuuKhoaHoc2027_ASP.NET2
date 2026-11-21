@@ -86,6 +86,8 @@ Phụ thuộc runtime: react ≥ 18, react-dom, react-router-dom. Không cần t
 - Chọn dạng theo việc: phần của tổng → \`StackedBar\`; so sánh theo kỳ → \`ColumnChart\`; so sánh theo đối tượng (nhóm, vai trò) → \`HBarList\`; xu hướng nhiều điểm → \`LineChart\`; một tỉ lệ có nghĩa → \`ProgressRing\`; ngưỡng tối thiểu/tối đa → \`Meter\`. Một con số → \`KpiCard\`, không vẽ chart.
 - Màu theo vai trò, đã kiểm tra mù màu theo đúng thứ tự: Hoàn thành \`--pd-chart-done\`, Chờ duyệt \`--pd-chart-review\`, Đang làm \`--pd-chart-progress\`, Bị chặn \`--pd-chart-blocked\`, Chưa bắt đầu \`--pd-chart-todo\` (\`TASK_CHART_GROUPS\`). Một chuỗi số liệu dùng \`--pd-chart-series\`. Kỳ đang diễn ra dùng \`--pd-chart-current\`.
 - Một trục duy nhất; không biểu đồ hai trục; không quá 5 nhóm màu (gộp vào "Khác").
+- Workspace dùng ChartPanel: vòng khuyên/tròn/thanh tỷ trọng cho phần của tổng; thanh/cột cho so sánh, đường/miền cho chuỗi thời gian. Có nút đổi dạng và mở bảng số liệu; dữ liệu rỗng, không hợp lệ hoặc protected có trạng thái riêng. Câu hỏi nhiều lựa chọn và vai trò giao nhau chỉ dùng thanh/cột.
+- Hiệu ứng vào khung/công cụ trong 160–200 ms; không đổi số liệu để tạo hiệu ứng; tôn trọng prefers-reduced-motion.
 - Luôn có tiêu đề nói rõ đo cái gì + đơn vị ("Số task xong / tổng"). Chữ dùng màu chữ, không dùng màu chuỗi.
 - Không vẽ biểu đồ cho điểm/kết quả khi chưa có công thức được duyệt.`,
 

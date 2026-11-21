@@ -283,3 +283,7 @@ Hồ sơ tài khoản được tách thành ảnh/tóm tắt, thông tin cá nh�
 Thông tin liên hệ/ngày sinh/địa chỉ không thêm vào DTO thành viên/tin nhắn. Audit chỉ ghi tên trường thay đổi, không ghi nội dung hồ sơ. Trình duyệt nhận avatarId của người gửi/thành viên trong scope hiện tại; ảnh thiếu/bị thu hồi tải thất bại thì trở về chữ viết tắt.
 
 Kiểm chứng bản bố cục này: build/check đạt; frontend 8/8, backend 19/19, SQL integration 56/56; MCP smoke 11 tool/2 prompt/70 resource, review 64 file không lỗi/cảnh báo. Rà 70 màn hình/trạng thái của năm tài khoản đại diện không có page error/API error. Lịch Dev giữ đủ 21 thẻ, chiều cao trục từ 2.244 px xuống 897 px khi thu gọn. Test DB: lưu/tải lại hồ sơ và ảnh qua scanner thành công; hai tài khoản gửi/nhận trực tiếp, tìm từ khóa và mở ngữ cảnh; lật lịch sử 30 lên 52 tin giữ vị trí đọc (chênh dưới 1 px). Chat mobile 390×844 không tràn ngang, vùng đọc khoảng 474 px và khung soạn nằm trong màn hình. Artifact/tài khoản kiểm thử ở output/storage đã ignore; không tác động dữ liệu nghiệp vụ thật.
+
+## Hoàn thiện giao diện — 21/11/2026
+
+[IMPLEMENTED] Bộ lọc thu gọn, biểu đồ theo dữ liệu/phân quyền, quản lý tài khoản theo ba nhóm; Nhân sự là admin hiện có. Hợp đồng API, quyền riêng tư, ngoại lệ và bằng chứng thực thi: [32 — Hoàn thiện giao diện và tham khảo Shopping](32_ui_refinement_from_shopping_reference.md).

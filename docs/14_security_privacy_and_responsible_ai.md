@@ -114,3 +114,7 @@ TC-041–TC-045 kiểm tra cửa vào HTTP/file; TC-046–TC-051 kiểm tra publ
 ## Hồ sơ cá nhân và ảnh đại diện — 20/11/2026
 
 [IMPLEMENTED] Hồ sơ liên hệ chỉ đọc/sửa bởi chủ phiên; không đưa điện thoại, ngày sinh hoặc địa chỉ vào danh sách nhóm/chat. Email/role chỉ đọc ở UI và bị từ chối trong body PATCH hồ sơ. Ảnh đi qua upload/scanner/ACL private; chỉ ảnh đại diện hiện tại được chia sẻ cho thành viên cùng nhóm có membership/enrollment hiệu lực, admin không có quyền xem ảnh mặc định. Audit chỉ lưu tên trường thay đổi. Gỡ/thay ảnh thu hồi đường truy cập theo nhóm vào ảnh cũ. [Hợp đồng hiện hành](30_role_workflows_implementation.md#sắp-xếp-giao-diện-và-hồ-sơ-cá-nhân--20112026).
+
+## Hoàn thiện giao diện — 21/11/2026
+
+[IMPLEMENTED] Bộ lọc thu gọn, biểu đồ theo dữ liệu/phân quyền, quản lý tài khoản theo ba nhóm; Nhân sự là admin hiện có. Hợp đồng API, quyền riêng tư, ngoại lệ và bằng chứng thực thi: [32 — Hoàn thiện giao diện và tham khảo Shopping](32_ui_refinement_from_shopping_reference.md).

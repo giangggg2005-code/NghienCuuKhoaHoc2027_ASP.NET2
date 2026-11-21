@@ -184,3 +184,7 @@ Socket.IO, SQL LIKE search (Full-Text chưa cài), worker deadline trong process
 - **Quyết định:** React/Node/SQL; bốn role + leader contextual. Duyệt nhóm sau bầu/trước Topic. Admin rubric; group score fixed-point theo cấu hình; điểm cá nhân nhập thủ công, đóng góp tham khảo. Giữ report/contribution/grade revisions và cohort cuối kỳ; SMTP outbox, WebRTC/MediaRecorder, Drive share thủ công.
 - **Tương thích:** 001–004 không sửa; thêm 005–011, không reset Dev. Học phần legacy cần cấu hình trước chấm. Gallery giữ nhãn demo; ASP.NET/ReviewerAssignments không đại diện runtime mới.
 - **Kiểm chứng:** local SQL/HTTP/Socket/browser; Gmail/TURN/Drive cần cấu hình và chứng cứ riêng.
+
+## ADR-020 — Bộ lọc và biểu đồ dùng chung, nhóm quản lý tài khoản
+
+Ngày 21/11/2026; accepted theo yêu cầu chủ dự án. Dùng FilterPanel/ChartPanel trong React UI kit, API Node.js lọc trước phân trang; giữ schema đến 012, bốn role hiện có. Nhân sự là nhóm tài khoản admin, Giảng viên & Chuyên gia hợp chung theo người. Không nhập stack/nghiệp vụ cửa hàng từ ZIP; biểu đồ không mở rộng quyền dữ liệu. [Chi tiết](32_ui_refinement_from_shopping_reference.md).
