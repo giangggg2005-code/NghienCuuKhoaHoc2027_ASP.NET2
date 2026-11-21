@@ -1,3 +1,5 @@
+import { resolveMailConfig } from "../notifications/settings.js";
+import { mailConfig } from "../notifications/config.js";
 import { Router } from "express";
 import { z } from "zod";
 import { authenticated, csrf, rateLimit, establishSession } from "./session.js";
@@ -20,8 +22,14 @@ export function securityRoutes(db, config) {
     csrf,
     async (req, res) => {
       const p = z.object({ email }).strict().parse(req.body);
+      const effective = await resolveMailConfig(db, {
+        ...mailConfig(),
+        mode: config.mailMode ?? mailConfig().mode,
+        tokenSecret: config.sessionSecret,
+      });
       await requestRecovery(db, p.email, config.sessionSecret, {
-        capture: config.mailMode === "capture",
+        capture: effective.mode === "capture",
+        allowedSampleRecipients: effective.sampleRecipients ?? [],
       });
       res.set("Cache-Control", "no-store").status(202).json({
         message:

@@ -1,3 +1,4 @@
+import { sampleMailAllowed } from "../notifications/policy.js";
 import { notificationUrl } from "./navigation.js";
 import { isDemoEmail } from "./demo-identity.js";
 import { randomUUID } from "node:crypto";
@@ -60,7 +61,11 @@ export async function notify(db, tx, userId, kind, title, path, roleHint) {
     { id: userId },
     tx,
   );
-  if (recipient?.is_sample || isDemoEmail(recipient?.email)) return;
+  if (
+    (recipient?.is_sample || isDemoEmail(recipient?.email)) &&
+    !(await sampleMailAllowed(db, recipient.email, tx))
+  )
+    return;
   await db.exec(
     "INSERT dbo.email_outbox(id,user_id,subject,resource_path) VALUES(@id,@userId,@title,@path)",
     { id: randomUUID(), userId, title: title.slice(0, 200), path },

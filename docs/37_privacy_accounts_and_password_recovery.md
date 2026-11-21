@@ -1,5 +1,7 @@
 # 37 — Chính sách bảo mật, tài khoản chuẩn và khôi phục mật khẩu
 
+**Gmail theo dự án mẫu 21/11/2026:** Đã có form cấu hình, verify/gửi thử, HTML, lịch sử và chính sách email mẫu được phép; schema đến 014. Hiện kiểm chứng bằng SMTP cục bộ. [Hướng dẫn hiện hành](38_gmail_from_shopping_reference.md).
+
 Ngày 21/11/2026. [IMPLEMENTED] Theo hai file Word và yêu cầu mới của chủ dự án. Giữ ReactJS/Vite + Node.js/Express + SQL Server; bốn role và quyền học thuật theo [30](30_role_workflows_implementation.md), URL theo [36](36_role_based_web_routes.md).
 
 ## Nguồn và cách điều chỉnh

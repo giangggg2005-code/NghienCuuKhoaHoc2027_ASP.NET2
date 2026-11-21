@@ -1,3 +1,7 @@
+import {
+  resolveMailConfig,
+  publicMailConfig,
+} from "../notifications/settings.js";
 import { Router } from "express";
 import { z } from "zod";
 export function academicDashboardRoutes(db) {
@@ -84,10 +88,7 @@ export function academicDashboardRoutes(db) {
       "Cần quyền quản trị.",
     );
     res.json({
-      configured:
-        process.env.SMTP_MODE === "capture" ||
-        Boolean(process.env.SMTP_USER && process.env.SMTP_PASS),
-      mode: process.env.SMTP_MODE === "capture" ? "capture" : "smtp",
+      ...publicMailConfig(await resolveMailConfig(db)),
       items: await db.rows(
         "SELECT status,COUNT(*) AS count FROM dbo.email_outbox GROUP BY status",
       ),

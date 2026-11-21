@@ -1304,6 +1304,7 @@ test("SMTP outbox stores transactional notifications and dashboards contain expe
 
 test("SMTP delivery renders the recipient/link and persists success or retry without credentials in logs", async () => {
   const config = {
+      mode: "capture",
       from: "project-design@example.invalid",
       publicOrigin: "http://127.0.0.1:5173",
     },
@@ -1318,7 +1319,8 @@ test("SMTP delivery renders the recipient/link and persists success or retry wit
     "INSERT dbo.email_outbox(id,user_id,subject,resource_path,status,attempts) VALUES(@id,@userId,@subject,'/lam-viec/thong-bao','Sending',1)",
     { id, userId: students[1].user.id, subject },
   );
-  let rendered = "";
+  let rendered = "",
+    plainText = "";
   await deliverClaimedEmail(
     db,
     {
@@ -1333,12 +1335,14 @@ test("SMTP delivery renders the recipient/link and persists success or retry wit
       sendMail: async (message) => {
         const sent = await transport.sendMail(message);
         rendered = sent.message.toString();
+        plainText = message.text;
+        return { accepted: [message.to], messageId: sent.messageId };
       },
     },
   );
   assert.ok(rendered.includes(students[1].user.email));
   assert.ok(
-    rendered.includes(
+    plainText.includes(
       "http://127.0.0.1:5173/project-design/sinh-vien/thong-bao",
     ),
   );
@@ -1367,7 +1371,7 @@ test("SMTP delivery renders the recipient/link and persists success or retry wit
     "SELECT status,last_error AS lastError FROM dbo.email_outbox WHERE id=@id",
     { id },
   );
-  assert.equal(failed.status, "Pending");
+  assert.equal(failed.status, "Failed");
   assert.equal(failed.lastError, "EAUTH");
 });
 

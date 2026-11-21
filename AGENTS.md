@@ -84,3 +84,7 @@ Xem [36](docs/36_role_based_web_routes.md). URL trình duyệt dùng /project-de
 ## Chính sách và tài khoản 21/11/2026
 
 Xem [37](docs/37_privacy_accounts_and_password_recovery.md). Schema hiện hành đến 013; không sửa migration đã áp dụng. shared/privacy-policy.js là nội dung/version chung; đăng ký ghi consent rõ ràng. Mật khẩu tạm mỗi reset là CSPRNG riêng, bắt đổi, thu hồi session generation và Socket; token hash trong DB, payload thư mã hóa, không log/commit. Roster Word có 28 tài khoản MẪU, không là quyền sở hữu mailbox; dùng CLI demo:accounts rõ ràng, giữ ID/liên kết và password đã đổi. User chọn SMTP capture trước; hai đích test được cho phép là hunght23@uef.edu.vn và sanlb24@uef.edu.vn. Capture local không chứng minh Gmail/UEF đã nhận, không đưa thư/token/credentials trong storage vào Git.
+
+## Gmail theo mẫu Shopping 21/11/2026
+
+Xem [38](docs/38_gmail_from_shopping_reference.md), schema 014. MailAdministration cấu hình gửi/verify/test/history theo admin; SQL settings mã hóa, env fallback, worker đọc lúc chạy. Giữ sender khác recipient; HTML escape và plain text; SMTP accepted không là inbox. Roster mẫu chỉ gửi thật khi email trong sampleRecipients đã được cho phép, chặn lại ở enqueue/delivery. Luồng hiện vẫn kiểm bằng capture. Không đưa credential từ ZIP lên source hoặc dùng dịch vụ thật khi chưa có phạm vi ủy quyền cụ thể.

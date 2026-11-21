@@ -185,11 +185,17 @@ test("recovery email uses the account recipient, canonical URL and one-use fragm
     db,
     mail,
     {
+      mode: "capture",
       from: "project-design@example.invalid",
       publicOrigin: "http://127.0.0.1:5173",
       tokenSecret: config.sessionSecret,
     },
-    { sendMail: async (m) => messages.push(m) },
+    {
+      sendMail: async (m) => {
+        messages.push(m);
+        return { accepted: [m.to], messageId: "qa-recovery" };
+      },
+    },
   );
   assert.equal(messages.length, 1);
   assert.equal(messages[0].to, owner.user.email);
@@ -474,7 +480,12 @@ test("the exact standard roster preserves project IDs, sample labels and changed
       publicOrigin: "http://127.0.0.1:5173",
       tokenSecret: config.sessionSecret,
     },
-    { sendMail: async (m) => captured.push(m) },
+    {
+      sendMail: async (m) => {
+        captured.push(m);
+        return { accepted: [m.to], messageId: "qa-sample" };
+      },
+    },
   );
   assert.equal(captured[0].to, leader.email);
 });

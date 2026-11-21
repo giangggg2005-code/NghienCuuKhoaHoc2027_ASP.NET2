@@ -1,38 +1,43 @@
 import { parseArgs } from "node:util";
 import { z } from "zod";
-import { mailConfig, createMailTransport } from "../src/notifications/mail.js";
+import { readConfig } from "../src/config.js";
+import { connectDatabase } from "../src/db/database.js";
+import { mailConfig } from "../src/notifications/config.js";
+import {
+  resolveMailConfig,
+  sendTestMail,
+} from "../src/notifications/settings.js";
 const { values } = parseArgs({
-  options: {
-    to: { type: "string", multiple: true },
-    "allow-real": { type: "boolean", default: false },
-  },
-});
-const recipients = z.array(z.email()).min(1).max(5).parse(values.to),
-  config = mailConfig();
-if (config.mode !== "capture" && !values["allow-real"])
-  throw Error(
-    "Real delivery requires explicit --allow-real and an authorized recipient",
-  );
-const transport = createMailTransport(config);
+    options: {
+      to: { type: "string", multiple: true },
+      "allow-real": { type: "boolean", default: false },
+      capture: { type: "boolean", default: false },
+    },
+  }),
+  recipients = z.array(z.email()).min(1).max(5).parse(values.to),
+  c = readConfig(),
+  db = await connectDatabase(c.database);
 try {
+  const settings = values.capture
+    ? { ...mailConfig(), mode: "capture" }
+    : await resolveMailConfig(db);
+  if (settings.mode !== "capture" && !values["allow-real"])
+    throw Error(
+      "Real delivery requires explicit --allow-real and an authorized recipient",
+    );
   for (const to of recipients) {
-    await transport.sendMail({
-      from: config.from || "project-design@localhost.invalid",
-      to,
-      subject: "Project Design · Kiểm thử thông báo",
-      text:
-        "Đây là thư kiểm thử luồng thông báo Project Design theo yêu cầu chủ dự án. Không chứa mật khẩu hoặc dữ liệu học vụ.\n\n" +
-        new URL("/project-design/cong-khai/dang-nhap", config.publicOrigin)
-          .href,
-    });
+    const r = await sendTestMail(db, to, { config: settings });
     console.log(
       JSON.stringify({
-        mode: config.mode,
-        accepted: to,
+        mode: r.mode,
+        to: r.to,
+        sent: r.sent,
+        message: r.message,
         actualInboxVerified: false,
       }),
     );
+    if (!r.sent) process.exitCode = 1;
   }
 } finally {
-  transport.close?.();
+  await db.close();
 }

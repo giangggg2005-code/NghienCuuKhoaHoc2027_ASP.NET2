@@ -1,3 +1,4 @@
+import { mailSettingsRoutes } from "../notifications/routes.js";
 import { notificationUrl } from "../lib/navigation.js";
 import { roleContext } from "../auth/role-context.js";
 import { accountAdminRoutes } from "./accounts.js";
@@ -32,6 +33,7 @@ export function platformRouter(db, config) {
   router.get("/me", authenticated(db), (req, res) => res.json(req.user));
   router.use(authenticated(db), roleContext, csrf);
   router.use(
+    mailSettingsRoutes(db),
     academicAdminRoutes(db),
     academicRoutes(db),
     topicRoutes(db),

@@ -1,3 +1,4 @@
+import { MailAdministration } from "./mail-settings";
 import { LocalCollection } from "./local-collection";
 import { matchesText } from "./collection-utils";
 import { SemesterCatalog, CourseCatalog } from "./academic-catalog";
@@ -12,7 +13,6 @@ import { Button, Card, PageHeader } from "../ui";
 import {
   ActionForm,
   ToolsPanel,
-  Command,
   Field,
   Load,
   Empty,
@@ -466,39 +466,7 @@ function AdminAppeals() {
   );
 }
 function MailStatus() {
-  const state = useData<{
-    configured: boolean;
-    mode: "capture" | "smtp";
-    items: { status: string; count: number }[];
-  }>("/academic/admin/mail-status");
-  return (
-    <Load state={state}>
-      {(d) => (
-        <Card title="Thông báo qua email">
-          <p>
-            {d.mode === "capture"
-              ? "SMTP thử nghiệm · thư chỉ lưu cục bộ, chưa gửi đến hộp thư thật"
-              : d.configured
-                ? "SMTP đã cấu hình · trạng thái gửi không bảo đảm thư đã vào hộp thư đến"
-                : "SMTP chưa cấu hình"}
-          </p>
-          <ul>
-            {d.items.map((x) => (
-              <li key={x.status}>
-                {x.status}: {x.count}
-              </li>
-            ))}
-          </ul>
-          <Command
-            label="Làm mới trạng thái gửi"
-            run={async () => {
-              state.reload();
-            }}
-          />
-        </Card>
-      )}
-    </Load>
-  );
+  return <MailAdministration />;
 }
 
 export function AcademicAdministration() {

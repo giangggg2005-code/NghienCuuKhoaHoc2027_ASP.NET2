@@ -79,7 +79,7 @@ export async function requestRecovery(
   db,
   email,
   secret,
-  { capture = false } = {},
+  { capture = false, allowedSampleRecipients = [] } = {},
 ) {
   const token = randomBytes(32).toString("hex"),
     encrypted = sealRecovery(token, secret);
@@ -89,7 +89,11 @@ export async function requestRecovery(
       { email },
       tx,
     );
-    if (!user?.active || (user.is_sample && !capture)) return;
+    if (
+      !user?.active ||
+      (user.is_sample && !capture && !allowedSampleRecipients.includes(email))
+    )
+      return;
     const recent = await db.one(
       "SELECT id FROM dbo.password_resets WHERE user_id=@id AND created_at>DATEADD(minute,-2,SYSUTCDATETIME())",
       { id: user.id },

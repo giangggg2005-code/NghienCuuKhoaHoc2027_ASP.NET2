@@ -1,5 +1,7 @@
 # Frontend — ReactJS
 
+**Gmail 21/11/2026:** Cấu hình qua trang quản trị Gửi thư, HTML/verify/test/history, schema 014; kiểm thử local. [Hướng dẫn](../docs/38_gmail_from_shopping_reference.md).
+
 **Cập nhật 21/11/2026:** Chính sách và quên/đổi/đặt lại mật khẩu; 28 tài khoản mẫu theo Word, SMTP capture, schema 013. [Hướng dẫn hiện hành](../docs/37_privacy_accounts_and_password_recovery.md).
 
 > Cập nhật 19/11/2026: [baseline triển khai hiện hành](../docs/30_role_workflows_implementation.md). Luồng thật dùng URL theo vai trò /project-design; Word mới ưu tiên hơn gallery cũ. SMTP/TURN cấu hình theo môi trường.

@@ -20,7 +20,9 @@
     "demo:seed": "node --env-file-if-exists=.env scripts/seed-demo.js",
     "demo:accounts": "node --env-file-if-exists=.env scripts/import-standard-accounts.js",
     "mail:capture": "node --env-file-if-exists=.env scripts/capture-mail.js",
-    "mail:test": "node --env-file-if-exists=.env scripts/test-mail.js"
+    "mail:test": "node --env-file-if-exists=.env scripts/test-mail.js",
+    "mail:configure": "node --env-file-if-exists=.env scripts/configure-gmail.js",
+    "mail:verify": "node --env-file-if-exists=.env scripts/verify-mail.js"
   },
   "dependencies": {
     "cors": "2.8.6",

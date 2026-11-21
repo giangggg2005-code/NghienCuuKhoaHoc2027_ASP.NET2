@@ -31,6 +31,8 @@
     "demo:seed": "npm --prefix backend run demo:seed --",
     "demo:accounts": "npm --prefix backend run demo:accounts --",
     "mail:capture": "npm --prefix backend run mail:capture",
-    "mail:test": "npm --prefix backend run mail:test --"
+    "mail:test": "npm --prefix backend run mail:test --",
+    "mail:configure": "npm --prefix backend run mail:configure --",
+    "mail:verify": "npm --prefix backend run mail:verify"
   }
 }

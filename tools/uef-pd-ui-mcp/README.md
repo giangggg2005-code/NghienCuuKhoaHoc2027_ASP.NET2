@@ -24,3 +24,5 @@ Hướng dẫn kết nối Codex/Claude/Cursor ở [INTEGRATION.md](INTEGRATION.
 Build đồng bộ thêm shared/navigation.js và .d.ts vào kit/shared, điều chỉnh import chỉ trong bản sinh. Workspace dùng WebRouter và bảng mapping chung; gallery là nhánh công khai riêng. [Bản đồ URL và role context](../../docs/36_role_based_web_routes.md).
 
 Policy, khôi phục và mẫu tài khoản tuân theo [37](../../docs/37_privacy_accounts_and_password_recovery.md); đồng bộ shared/privacy-policy.js và kiểu cùng bảng URL trong kit. Không đóng gói credentials/storage/capture mail.
+
+Giao diện cấu hình Gmail, verify/test/history theo [38](../../docs/38_gmail_from_shopping_reference.md); mật khẩu không đi vào kit hoặc response metadata.

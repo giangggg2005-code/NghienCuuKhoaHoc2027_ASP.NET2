@@ -1,5 +1,7 @@
 # Project Design UEF
 
+**Gmail theo mẫu Shopping 21/11/2026:** Mục quản trị Gửi thư có cấu hình Gmail, kiểm tra kết nối, gửi thử và lịch sử. [Hướng dẫn](docs/38_gmail_from_shopping_reference.md).
+
 **Bảo mật và tài khoản 21/11/2026:** Đã bổ sung chính sách, tài khoản mẫu theo Word, quên/đổi/đặt lại mật khẩu và SMTP local theo lựa chọn của chủ dự án. [Hướng dẫn](docs/37_privacy_accounts_and_password_recovery.md).
 
 **Đường dẫn theo vai trò 21/11/2026:** /project-design/{vai-tro}/{man-chinh}/{man-con}. Menu, mục con, thông báo và chia sẻ đã dùng cùng cấu trúc. [Bản đồ và kiểm chứng](docs/36_role_based_web_routes.md).
@@ -12,7 +14,7 @@
 
 **Cập nhật 21/11/2026:** đã hoàn thiện bố cục theo từng phần, bộ lọc thu gọn, biểu đồ theo vai trò và ba nhóm quản lý tài khoản. [Thiết kế và kiểm chứng](docs/32_ui_refinement_from_shopping_reference.md).
 
-**Cập nhật 19/11/2026:** đã triển khai học kỳ/học phần, ghi danh, bầu/duyệt nhóm, đề tài, milestone/task, báo cáo phiên bản, đóng góp, rubric/điểm, chuyên gia và video ghi hình theo Word. Xem [triển khai và kiểm chứng](docs/30_role_workflows_implementation.md) và [nguồn yêu cầu](docs/31_user_functional_requirements_source.md). Luồng thật dùng URL theo vai trò tại /project-design; gallery cũ vẫn là demo. Gmail thật chờ SMTP credentials trong .env.
+**Cập nhật 19/11/2026:** đã triển khai học kỳ/học phần, ghi danh, bầu/duyệt nhóm, đề tài, milestone/task, báo cáo phiên bản, đóng góp, rubric/điểm, chuyên gia và video ghi hình theo Word. Xem [triển khai và kiểm chứng](docs/30_role_workflows_implementation.md) và [nguồn yêu cầu](docs/31_user_functional_requirements_source.md). Luồng thật dùng URL theo vai trò tại /project-design; gallery cũ vẫn là demo. Gmail được cấu hình trong mục quản trị Gửi thư; môi trường hiện dùng SMTP cục bộ, chưa xác minh inbox thật.
 
 **Xây dựng hệ thống hỗ trợ quản lý và đánh giá quá trình thực hiện dự án trong học phần Project Design tại UEF**
 

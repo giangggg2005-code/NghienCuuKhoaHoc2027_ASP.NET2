@@ -204,3 +204,7 @@ Ngày 21/11/2026; accepted theo yêu cầu chủ dự án. React tách danh sác
 ## ADR-024 — Chính sách chung, mật khẩu tạm và khôi phục có xác minh
 
 21/11/2026, theo yêu cầu chủ dự án và hai Word mẫu. React hiển thị policy/version chung trong shared; API ghi consent khi đăng ký. Token xác minh một lần/hết hạn; mật khẩu tạm ngẫu nhiên từng lần và phải đổi. Credential generation chống phiên cũ tiếp tục ghi; thu hồi Socket. Outbox payload khôi phục mã hóa, chỉ hash token ở bảng xác minh. Danh sách 28 tài khoản vẫn là mẫu, không tự gửi Internet tới email chỉ vì có hậu tố thật; dùng SMTP capture theo lựa chọn đã xác nhận. Thêm migration 013, giữ 001–012. [37](37_privacy_accounts_and_password_recovery.md).
+
+## ADR-025 — Cấu hình Gmail quản trị và chẩn đoán gửi thư
+
+21/11/2026, theo yêu cầu áp dụng ý tưởng gửi Gmail từ Shopping. React quản trị form/verify/test/history; Node/Nodemailer Gmail STARTTLS 587, settings SQL mã hóa và version, runtime worker giữ outbox. Không nhập nghiệp vụ cửa hàng, không đọc lại password trong UI, không nhận SMTP receipt là inbox; giữ allowlist mẫu. Thêm migration 014, giữ 001–013. [38](38_gmail_from_shopping_reference.md).
