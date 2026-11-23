@@ -1,0 +1,212 @@
+.assignment-submission {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+.submission-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  font-size: 13px;
+  align-items: center;
+  color: var(--pd-ink-3);
+}
+.submission-breadcrumb strong {
+  font-weight: 600;
+  color: var(--pd-ink);
+}
+.submission-deadlines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.submission-deadlines .pd-chip {
+  padding: 9px 13px;
+  border-radius: 24px;
+}
+.submission-assigned-by {
+  font-size: 14px;
+  color: var(--pd-ink-3);
+}
+.submission-files {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+  display: grid;
+  gap: 10px;
+}
+.submission-files li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 14px;
+}
+.submission-files li > svg {
+  flex-shrink: 0;
+  color: var(--pd-ink-3);
+}
+.submission-files a {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.submission-files small {
+  color: var(--pd-ink-3);
+  font-size: 12px;
+}
+.submission-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.submission-status-table {
+  margin: 0;
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.submission-status-table > div {
+  display: grid;
+  grid-template-columns: minmax(170px, 24%) minmax(0, 1fr);
+  border-bottom: 1px solid var(--pd-border);
+}
+.submission-status-table > div:last-child {
+  border-bottom: 0;
+}
+.submission-status-table dt,
+.submission-status-table dd {
+  padding: 17px 20px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.submission-status-table dt {
+  font-weight: 600;
+  color: var(--pd-ink-2);
+  background: var(--pd-primary-tint);
+  border-right: 1px solid var(--pd-border);
+}
+.submission-status-table dd {
+  overflow-wrap: anywhere;
+}
+.submission-status-table dd .submission-files {
+  width: 100%;
+}
+.submission-written {
+  margin-top: 22px;
+  padding-top: 12px;
+  border-top: 1px solid var(--pd-border);
+}
+.submission-written h3,
+.submission-editor h3 {
+  font-size: 16px;
+  margin: 12px 0;
+}
+.submission-written p {
+  overflow-wrap: anywhere;
+}
+.submission-feedback {
+  padding: 16px 20px;
+  background: var(--pd-primary-tint);
+  border-left: 3px solid var(--pd-primary);
+  margin: 18px 0 0;
+  border-radius: 0 10px 10px 0;
+}
+.submission-feedback p {
+  margin: 8px 0 0;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.submission-feedback strong {
+  font-size: 13px;
+  color: var(--pd-ink-3);
+}
+.submission-draft-notice,
+.submission-readonly-note {
+  font-size: 14px;
+  line-height: 1.7;
+  padding: 12px 0 0;
+  color: var(--pd-ink-3);
+}
+.submission-editor {
+  margin-top: 20px;
+  border: 1px solid var(--pd-border);
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--pd-primary-tint);
+}
+.submission-assignees {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.submission-history {
+  display: grid;
+  gap: 10px;
+}
+.submission-history details {
+  border: 1px solid var(--pd-border);
+  border-radius: 10px;
+  padding: 14px 18px;
+}
+.submission-history summary {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  list-style: revert;
+}
+.submission-history summary small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--pd-ink-3);
+}
+.submission-history details[open] summary {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--pd-border);
+}
+.submission-history details > p {
+  overflow-wrap: anywhere;
+}
+.assignment-submission .pd-card {
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .submission-status-table > div {
+    grid-template-columns: 1fr;
+  }
+  .submission-status-table dt {
+    padding: 10px 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--pd-border);
+  }
+  .submission-status-table dd {
+    padding: 13px 14px;
+  }
+  .submission-files li {
+    align-items: flex-start;
+  }
+  .submission-files small {
+    flex-basis: 100%;
+    padding-left: 30px;
+  }
+  .submission-editor {
+    padding: 15px;
+  }
+  .submission-action-bar {
+    gap: 8px;
+  }
+  .submission-deadlines .pd-chip {
+    white-space: normal;
+  }
+}
+
+.submission-action-bar:empty {
+  display: none;
+}

@@ -1,3 +1,4 @@
+import { AssignmentSubmission } from "./assignment-submission";
 import {
   WorkspaceHeaderNavigation,
   WorkspaceProfileMenu,
@@ -298,12 +299,17 @@ export function Workspace() {
     { label: "Tài khoản của tôi", icon: "users", href: "/lam-viec/tai-khoan" },
   ]);
   const navigationItems = [...nav, ...headerShortcuts(routeRole)];
+  const activePath = location.pathname.startsWith("/lam-viec/bai-nop/nhom/")
+    ? routeRole === "student"
+      ? "/lam-viec/nhiem-vu"
+      : "/lam-viec/hoc-vu"
+    : location.pathname.startsWith("/lam-viec/bai-nop/giang-vien/")
+      ? "/lam-viec/hoc-vu"
+      : location.pathname;
   const active =
     navigationItems
       .filter(
-        (n) =>
-          location.pathname === n.href ||
-          location.pathname.startsWith(n.href + "/"),
+        (n) => activePath === n.href || activePath.startsWith(n.href + "/"),
       )
       .at(-1)?.href ?? "/lam-viec";
   return (
@@ -424,6 +430,10 @@ export function Workspace() {
             <Route path="yeu-cau/:id" element={<RequestDetail />} />
             <Route path="nhiem-vu" element={<MyTasks />} />
             <Route path="nhiem-vu/:id" element={<TaskDetail />} />
+            <Route
+              path="bai-nop/:kind/:id"
+              element={<AssignmentSubmission />}
+            />
             <Route path="binh-chon/:id" element={<PollDetail />} />
             <Route path="thong-bao" element={<Notifications />} />
             <Route

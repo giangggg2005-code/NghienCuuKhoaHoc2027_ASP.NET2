@@ -390,12 +390,17 @@ function TaskBody({ task: t, reload }: { task: Task; reload: () => void }) {
         subtitle={t.description}
         status={<State value={t.status} />}
         actions={
-          <LinkButton
-            variant="secondary"
-            to={"/lam-viec/nhom/" + t.groupId + "/nhiem-vu"}
-          >
-            Về nhiệm vụ nhóm
-          </LinkButton>
+          <div className="pd-row">
+            <LinkButton to={"/lam-viec/bai-nop/nhom/" + t.id} icon="upload">
+              Bài nộp & phản hồi
+            </LinkButton>{" "}
+            <LinkButton
+              variant="secondary"
+              to={"/lam-viec/nhom/" + t.groupId + "/nhiem-vu"}
+            >
+              Về nhiệm vụ nhóm
+            </LinkButton>
+          </div>
         }
       />
       <ModuleSections
@@ -487,22 +492,14 @@ function TaskBody({ task: t, reload }: { task: Task; reload: () => void }) {
                         : "Xử lý nhiệm vụ"
                     }
                   >
-                    <Field label="Ghi chú / kết quả / lý do">
+                    <Field label="Ghi chú hoặc lý do xử lý">
                       <textarea
-                        aria-label="Ghi chú / kết quả / lý do"
+                        aria-label="Ghi chú hoặc lý do xử lý"
                         maxLength={2000}
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
                       />
                     </Field>
-                    {own &&
-                      ["Accepted", "InProgress", "Rejected"].includes(
-                        t.status,
-                      ) &&
-                      own.acceptedAt &&
-                      !own.submittedAt && (
-                        <Uploads files={files} onChange={setFiles} />
-                      )}
                     <div className="live-row">
                       {own &&
                         !own.acceptedAt &&
@@ -529,13 +526,9 @@ function TaskBody({ task: t, reload }: { task: Task; reload: () => void }) {
                         ["Accepted", "InProgress", "Rejected"].includes(
                           t.status,
                         ) && (
-                          <Command
-                            label="Nộp kết quả"
-                            variant="primary"
-                            confirm="Gửi kết quả cho trưởng nhóm duyệt? Cần mô tả kết quả trong ô ghi chú."
-                            run={() => act("submit")}
-                            onDone={reload}
-                          />
+                          <LinkButton to={"/lam-viec/bai-nop/nhom/" + t.id}>
+                            Mở trang nộp bài
+                          </LinkButton>
                         )}
                       {leader && t.status === "Draft" && (
                         <Command

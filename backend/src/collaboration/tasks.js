@@ -1,3 +1,4 @@
+import { recordTaskSubmission, verifyDraftReference } from "./submissions.js";
 import { analyzeProgress } from "./progress-assistant.js";
 import { Router } from "express";
 import { z } from "zod";
@@ -370,12 +371,12 @@ export function taskRoutes(db) {
         "Nhiệm vụ vừa thay đổi. Tải lại để kiểm tra.",
       );
       const own = await db.one(
-        "SELECT accepted_at FROM dbo.task_assignees WHERE task_id=@id AND user_id=@userId",
+        "SELECT accepted_at,submitted_at FROM dbo.task_assignees WHERE task_id=@id AND user_id=@userId",
         { id, userId: req.user.id },
         tx,
       );
       ensure(
-        own?.accepted_at,
+        own?.accepted_at && !own.submitted_at,
         403,
         "ASSIGNEE_REQUIRED",
         "Bạn cần tiếp nhận nhiệm vụ trước.",
@@ -416,6 +417,7 @@ export function taskRoutes(db) {
             "cancel",
           ]),
           version: z.number().int().positive(),
+          draftVersion: z.number().int().positive().optional(),
           note: z.string().trim().max(2000).default(""),
           attachmentIds: z.array(uuid).max(10).default([]),
         })
@@ -501,6 +503,18 @@ export function taskRoutes(db) {
           );
           next = "Cancelled";
         }
+        if (["complete", "reject"].includes(input.action))
+          await db.exec(
+            "UPDATE s SET review_status=@decision,review_note=@note,reviewed_by=@userId,reviewed_at=SYSUTCDATETIME() FROM dbo.task_submissions s WHERE s.task_id=@id AND s.review_status='Pending' AND EXISTS(SELECT 1 FROM dbo.task_assignees a WHERE a.task_id=s.task_id AND a.user_id=s.assignee_id)",
+            {
+              id,
+              userId: req.user.id,
+              note: input.note,
+              decision:
+                input.action === "complete" ? "Approved" : "RevisionRequested",
+            },
+            tx,
+          );
         if (["complete", "reject", "cancel"].includes(input.action))
           for (const member of assignees)
             await notify(
@@ -540,8 +554,23 @@ export function taskRoutes(db) {
             "TASK_STATE",
             "Cần tiếp nhận hoặc sửa lại nhiệm vụ trước.",
           );
+          ensure(
+            !own.submitted_at,
+            409,
+            "SUBMISSION_FROZEN",
+            "Kết quả đã nộp; chờ trưởng nhóm phản hồi trước khi nộp lại.",
+          );
           if (input.action === "start") next = "InProgress";
           if (input.action === "submit") {
+            await verifyDraftReference(
+              db,
+              tx,
+              "task",
+              id,
+              req.user.id,
+              input.draftVersion,
+              { content: input.note, fileIds: input.attachmentIds },
+            );
             ensure(
               input.note.length >= 3,
               422,
@@ -568,6 +597,13 @@ export function taskRoutes(db) {
                   tx,
                 );
             }
+            await recordTaskSubmission(db, tx, {
+              taskId: id,
+              userId: req.user.id,
+              content: input.note,
+              fileIds: input.attachmentIds,
+              dueAt: task.dueAt,
+            });
             const pending = (
               await db.one(
                 "SELECT COUNT(*) AS count FROM dbo.task_assignees WHERE task_id=@id AND submitted_at IS NULL",

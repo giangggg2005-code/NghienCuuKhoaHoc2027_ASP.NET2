@@ -48,6 +48,7 @@ Phụ thuộc runtime: react ≥ 18, react-dom, react-router-dom. Không cần t
 
   layout: `## Bố cục
 - Mọi trang trong \`AppShell\` (qua \`StudentShell\`/\`LecturerShell\`/\`AdminShell\`): thanh bên (học phần, menu theo vai trò, người dùng) + thanh trên (tìm kiếm hoặc breadcrumb, thông báo) + nội dung tối đa 1260px.
+- Trang nộp bài docs/43 tách /bai-nop/giang-vien/:milestoneId và /bai-nop/nhom/:taskId. Có yêu cầu/tài liệu, bảng trạng thái, bản soạn SQL riêng, nộp có xác nhận, tệp và lịch sử/phản hồi. Chỉ xóa draft; submitted giữ nguyên và revision mới sau trả sửa. Mobile nhãn–giá trị xếp dọc, không tràn tên tệp.
 - Header workspace hiện hành có Danh mục, Gần đây theo user-role, hồ sơ/bảo mật/tệp cá nhân, hub báo cáo/điểm và cảnh báo sớm. Không tạo liên kết ngoài quyền. Dropdown đóng theo focus/Escape/route, mobile không tràn. Nguồn docs/42.
 - Workspace thật: menu chia nhóm chức năng theo role, nút thu gọn/mở rộng trên desktop và drawer trên mobile. Tìm kiếm/bộ lọc/công cụ phụ mở bằng nút có aria-expanded; phần lọc chính của danh sách nhiệm vụ vẫn luôn thấy.
 - Bảo mật tài khoản: đổi mật khẩu mở theo nhu cầu, khôi phục qua email xác minh; mật khẩu tạm che mặc định, chỉ hiển thị một lần. Khi mustChangePassword, chỉ mở màn đổi mật khẩu; không dựng menu nghiệp vụ. Policy công khai có mục lục và version từ shared/privacy-policy.js. Quản trị Gửi thư dùng MailAdministration: sender riêng với recipient, mật khẩu SMTP không trả lại, verify/gửi thử/history; giữ bộ lọc/cấu hình phụ đóng mặc định. Nguồn docs/38.

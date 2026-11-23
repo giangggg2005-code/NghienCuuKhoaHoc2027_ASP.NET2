@@ -221,3 +221,8 @@ Accepted, 21/11/2026, theo ảnh chủ dự án. Checklist tách khỏi workflow
 ## ADR-028 — Đối chiếu tiến độ trước hạn và điều hướng ngang
 
 Chấp nhận ngày 23/11/2026 theo yêu cầu chủ dự án. Dùng baseline thời gian tuyến tính có giải thích thay vì tuyên bố mô hình dự báo đã huấn luyện khi chưa có lịch sử nhãn được kiểm chứng. Tách mốc kế hoạch, tiến độ tự báo và điểm học thuật; cảnh báo hỗ trợ rà soát, không điều khiển điểm hoặc command tự động. State/ACL kiểm cả API và job, receipt + outbox chung transaction. Header mở lối truy cập mới qua cùng mapping theo vai trò, tệp chỉ owner và hồ sơ nhóm dùng ACL cũ. Chi tiết tại [42](42_header_navigation_and_early_progress.md).
+
+
+## ADR-029 — Hồ sơ nộp bài riêng, bản soạn và lịch sử bất biến
+
+Chấp nhận 23/11/2026 theo ảnh tham khảo LMS. Tách trang nộp bài giảng viên (milestone/report của nhóm) và task của từng người; dùng draft owner-only có version để lưu trước khi nộp. Task submission có snapshot/file riêng; report_versions giữ quy tắc không sửa đè, sửa bằng revision mới theo phản hồi. UI chỉ loại bỏ bản soạn và chặn ghi tiến độ sau nộp, không mô phỏng chức năng rút bài đã nộp trái baseline. Schema 020, chi tiết và quyền tại [43](43_assignment_submission_workspaces.md).

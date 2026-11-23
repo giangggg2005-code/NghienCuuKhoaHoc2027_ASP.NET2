@@ -171,9 +171,22 @@ export async function attachmentAccess(db, user, id) {
         },
       ),
     );
+  if (row.targetType === "milestone") {
+    const assigned = await db.rows(
+      "SELECT DISTINCT m.group_id AS groupId FROM dbo.milestone_materials mm JOIN dbo.group_milestones m ON m.id=mm.milestone_id WHERE mm.attachment_id=@id",
+      { id },
+    );
+    for (const a of assigned) {
+      try {
+        await groupAccess(db, user, a.groupId);
+        allowed = true;
+        break;
+      } catch {}
+    }
+  }
   if (row.targetType === "task") {
     const task = await db.one(
-      "SELECT t.group_id,t.status FROM dbo.tasks t JOIN dbo.task_attachments a ON a.task_id=t.id WHERE t.id=@id AND a.attachment_id=@fileId",
+      "SELECT t.group_id,t.status FROM dbo.tasks t WHERE t.id=@id AND (EXISTS(SELECT 1 FROM dbo.task_attachments a WHERE a.task_id=t.id AND a.attachment_id=@fileId) OR EXISTS(SELECT 1 FROM dbo.task_submissions s JOIN dbo.task_submission_files sf ON sf.submission_id=s.id WHERE s.task_id=t.id AND sf.attachment_id=@fileId))",
       { id: row.targetId, fileId: id },
     );
     if (task)

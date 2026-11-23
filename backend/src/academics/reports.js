@@ -1,3 +1,4 @@
+import { verifyDraftReference } from "../collaboration/submissions.js";
 import { Router } from "express";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
@@ -20,6 +21,7 @@ export function reportRoutes(db) {
           startsAt: date,
           dueAt: date,
           kind: z.enum(["Progress", "Final"]),
+          attachmentIds: z.array(uuid).max(10).default([]),
         })
         .strict()
         .parse(req.body),
@@ -56,6 +58,21 @@ export function reportRoutes(db) {
         "GROUP_SCOPE",
         "Chỉ giao việc cho nhóm đã duyệt trong học phần.",
       );
+      ensure(
+        new Set(p.attachmentIds).size === p.attachmentIds.length,
+        422,
+        "ATTACHMENT_DUPLICATE",
+        "Danh sách tài liệu không được trùng.",
+      );
+      for (const fileId of p.attachmentIds)
+        await bindAttachment(
+          db,
+          req.user.id,
+          fileId,
+          "milestone",
+          courseId,
+          tx,
+        );
       for (const groupId of chosen) {
         const id = randomUUID();
         await db.exec(
@@ -63,6 +80,12 @@ export function reportRoutes(db) {
           { id, groupId, ...p, userId: req.user.id },
           tx,
         );
+        for (const fileId of p.attachmentIds)
+          await db.exec(
+            "INSERT dbo.milestone_materials(milestone_id,attachment_id) VALUES(@id,@fileId)",
+            { id, fileId },
+            tx,
+          );
         ids.push(id);
         for (const m of await db.rows(
           "SELECT user_id FROM dbo.group_members WHERE group_id=@groupId AND active=1",
@@ -105,6 +128,7 @@ export function reportRoutes(db) {
       p = z
         .object({
           milestoneId: uuid,
+          draftVersion: z.number().int().positive().optional(),
           content: z.string().trim().min(10).max(30000),
           attachmentIds: z.array(uuid).max(10).default([]),
           driveUrl: z.string().max(2000).default(""),
@@ -152,6 +176,12 @@ export function reportRoutes(db) {
       const c = await courseAccess(db, req.user, g.courseId, {}, tx),
         late = m.due_at < m.now;
       ensure(
+        m.now >= m.starts_at,
+        409,
+        "SUBMISSION_NOT_OPEN",
+        "Chưa tới thời gian mở nộp bài.",
+      );
+      ensure(
         !late || c.allow_late,
         409,
         "LATE_DISABLED",
@@ -175,6 +205,15 @@ export function reportRoutes(db) {
           "Chỉ tạo bản mới khi giảng viên yêu cầu sửa.",
         );
       }
+      await verifyDraftReference(
+        db,
+        tx,
+        "report",
+        p.milestoneId,
+        req.user.id,
+        p.draftVersion,
+        { content: p.content, fileIds: p.attachmentIds, driveUrl: p.driveUrl },
+      );
       await db.exec(
         "INSERT dbo.report_versions(id,group_id,milestone_id,version,content,drive_url,submitted_by,late) VALUES(@id,@groupId,@milestoneId,@version,@content,@driveUrl,@userId,@late)",
         {
@@ -195,6 +234,11 @@ export function reportRoutes(db) {
           tx,
         );
       }
+      await db.exec(
+        "DELETE dbo.submission_drafts WHERE kind='report' AND resource_id=@id AND owner_id=@userId",
+        { id: p.milestoneId, userId: req.user.id },
+        tx,
+      );
       for (const teacher of await db.rows(
         "SELECT user_id FROM dbo.enrollments WHERE course_id=@id AND role='lecturer' AND active=1",
         { id: g.courseId },

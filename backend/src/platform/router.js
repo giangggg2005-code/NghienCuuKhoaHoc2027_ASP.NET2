@@ -1,3 +1,4 @@
+import { submissionRoutes } from "../collaboration/submissions.js";
 import { progressAlertRoutes } from "../collaboration/progress-alerts.js";
 import { mailSettingsRoutes } from "../notifications/routes.js";
 import { notificationUrl } from "../lib/navigation.js";
@@ -55,6 +56,7 @@ export function platformRouter(db, config) {
   router.use(chatRoutes(db));
   router.use(pollRoutes(db));
   router.use(taskRoutes(db));
+  router.use(submissionRoutes(db));
   router.use(workCenterRoutes(db));
   router.use(progressAlertRoutes(db));
   router.get("/notifications", async (req, res) => {

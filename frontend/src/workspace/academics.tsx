@@ -9,10 +9,11 @@ import {
 } from "./course-workspace";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { api, type Group } from "../adapters/platform";
+import { api, type Group, type FileItem } from "../adapters/platform";
 import { Banner, Button, Card, PageHeader, LinkButton } from "../ui";
 import {
   ActionForm,
+  Uploads,
   ToolsPanel,
   Command,
   Empty,
@@ -207,6 +208,7 @@ export function AcademicHome() {
   );
 }
 export function AcademicCoursePage() {
+  const [materials, setMaterials] = useState<FileItem[]>([]);
   const { id } = useParams(),
     state = useData<{
       course: AcademicCourse;
@@ -324,6 +326,10 @@ export function AcademicCoursePage() {
                             <Card title="Giao công việc cho nhóm">
                               <ActionForm
                                 submit="Giao mốc công việc"
+                                onDone={() => {
+                                  setMaterials([]);
+                                  state.reload();
+                                }}
                                 onSubmit={(f) => {
                                   const groupIds = values(f, "groupIds");
                                   return api(
@@ -337,6 +343,7 @@ export function AcademicCoursePage() {
                                       startsAt: dateIso(text(f, "startsAt")),
                                       dueAt: dateIso(text(f, "dueAt")),
                                       kind: text(f, "kind"),
+                                      attachmentIds: materials.map((f) => f.id),
                                     },
                                   );
                                 }}
@@ -393,6 +400,12 @@ export function AcademicCoursePage() {
                                     </select>
                                   </Field>
                                 </div>
+                                <Field label="Tài liệu hướng dẫn kèm theo">
+                                  <Uploads
+                                    files={materials}
+                                    onChange={setMaterials}
+                                  />
+                                </Field>
                               </ActionForm>
                             </Card>
                           )}

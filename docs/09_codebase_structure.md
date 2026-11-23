@@ -1,5 +1,7 @@
 # 09. Cấu trúc codebase
 
+> Cập nhật 23/11/2026: [43 — giao diện nộp bài, bản soạn, lịch sử và quyền](43_assignment_submission_workspaces.md) là bổ sung hiện hành cho bài giảng viên và nhiệm vụ nhóm.
+
 **Đường dẫn hiện hành 21/11/2026:** Website dùng /project-design/{vai-tro}/{man-chinh}/{man-con}; bốn vai trò có không gian riêng. /lam-viec là hợp đồng nội bộ/alias cũ. [Bản đồ URL, tương thích và kiểm chứng](36_role_based_web_routes.md).
 
 > **Hiện hành 19/11/2026:** Tách frontend/, backend/, tools/. Học vụ ở backend/src/academics và frontend/src/workspace/academic*.tsx; video ở experts/video.js và workspace/video.tsx; mail/deadline ở backend/src/notifications. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.

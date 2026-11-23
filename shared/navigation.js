@@ -28,6 +28,7 @@ const MAIN = {
   "tai-khoan": "tai-khoan-ca-nhan",
   "tep-ca-nhan": "tep-ca-nhan",
   "ho-so-du-an": "ho-so-du-an",
+  "bai-nop": "bai-nop",
   "canh-bao-tien-do": "canh-bao-tien-do",
   "huong-dan": "huong-dan",
   "thong-bao": "thong-bao",
@@ -164,7 +165,9 @@ export function allowedRoles(path) {
     )
   )
     return roleNames;
-  if (/^\/lam-viec\/(?:ho-so-du-an|canh-bao-tien-do)(?:\/|$)/.test(path))
+  if (
+    /^\/lam-viec\/(?:ho-so-du-an|canh-bao-tien-do|bai-nop)(?:\/|$)/.test(path)
+  )
     return ["student", "lecturer"];
   if (/^\/lam-viec\/quan-tri(?:-hoc-vu)?(?:\/|$)/.test(path)) return ["admin"];
   if (/^\/lam-viec\/ho-so(?:\/|$)/.test(path)) return ["expert"];

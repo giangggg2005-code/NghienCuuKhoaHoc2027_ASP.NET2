@@ -1,15 +1,13 @@
 import { ModuleSections } from "./module-sections";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { api, type Group, type FileItem } from "../adapters/platform";
+import { api, type Group } from "../adapters/platform";
 import { Card, PageHeader, LinkButton } from "../ui";
 import {
   ActionForm,
   Command,
   Empty,
   Field,
-  Files,
-  Uploads,
   Load,
   text,
   useData,
@@ -162,6 +160,12 @@ function GroupPlan({ group: g }: { group: Group }) {
                     </p>
                     <p className="live-pre">{m.description}</p>
                     <p>Kết quả cần có: {m.expected_output || "Chưa ghi"}</p>
+                    <LinkButton
+                      variant="secondary"
+                      to={"/lam-viec/bai-nop/giang-vien/" + m.id}
+                    >
+                      Mở bài nộp
+                    </LinkButton>
                   </li>
                 ))}
               </ol>
@@ -303,118 +307,61 @@ function GroupReports({ group: g }: { group: Group }) {
     ),
     plan = useData<{ milestones: Milestone[] }>(
       "/academic/groups/" + g.id + "/plan",
-    ),
-    [files, setFiles] = useState<FileItem[]>([]);
+    );
   return (
-    <>
-      {g.isLeader && g.status === "Active" && (
-        <Card title="Nộp báo cáo">
-          <ActionForm
-            submit="Nộp phiên bản báo cáo"
-            confirm="Nộp báo cáo? Nội dung phiên bản đã nộp được giữ nguyên."
-            onSubmit={(f) =>
-              api("/academic/groups/" + g.id + "/reports", "POST", {
-                milestoneId: text(f, "milestoneId"),
-                content: text(f, "content"),
-                driveUrl: text(f, "driveUrl"),
-                attachmentIds: files.map((x) => x.id),
-              })
-            }
-            onDone={() => {
-              setFiles([]);
-              state.reload();
-            }}
-          >
-            <Field label="Mốc báo cáo">
-              <select aria-label="Mốc báo cáo" name="milestoneId" required>
-                <option value="">Chọn mốc báo cáo</option>
-                {plan.data?.milestones.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.title} · {when(m.due_at)}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Area
-              name="content"
-              label="Nội dung báo cáo"
-              required
-              maxLength={30000}
-            />
-            <Input
-              name="driveUrl"
-              label="Link video trên Google Drive (cấp quyền xem cho giảng viên)"
-              type="url"
-              required={false}
-            />
-            <Uploads files={files} onChange={setFiles} />
-          </ActionForm>
-        </Card>
-      )}
-      <Load state={state}>
-        {(d) => (
-          <Card title="Báo cáo và phản hồi">
-            {d.items.length ? (
-              d.items.map((r) => (
-                <article key={r.id} className="academic-record">
-                  <h3>
-                    {r.title} · phiên bản {r.version}
-                  </h3>
-                  <p>
-                    Nộp {when(r.submitted_at)}
-                    {r.late ? " · Nộp trễ" : ""}
-                  </p>
-                  <p className="live-pre">{r.content}</p>
-                  {r.drive_url && (
-                    <a href={r.drive_url} target="_blank" rel="noreferrer">
-                      Xem video trên Google Drive
-                    </a>
-                  )}
-                  <Files items={r.attachments} />
-                  {r.reviews.map((v, i) => (
-                    <blockquote key={i}>
-                      {v.decision === "Approved"
-                        ? "Đã duyệt"
-                        : "Yêu cầu chỉnh sửa"}
-                      : {v.note} · {when(v.createdAt)}
-                    </blockquote>
-                  ))}
-                  {g.isTeacher &&
-                    g.status === "Active" &&
-                    !r.reviews.length && (
-                      <ActionForm
-                        submit="Gửi phản hồi báo cáo"
-                        onSubmit={(f) =>
-                          api("/academic/reports/" + r.id + "/review", "POST", {
-                            decision: text(f, "decision"),
-                            note: text(f, "note"),
-                          })
+    <Card title="Bài được giao và hồ sơ nộp bài">
+      <p>
+        Mỗi yêu cầu của giảng viên có trang nộp bài riêng để xem thời hạn, bài
+        làm và phản hồi.
+      </p>
+      <Load state={plan}>
+        {(p) => (
+          <Load state={state}>
+            {(reports) =>
+              p.milestones.length ? (
+                <div className="workspace-helper-grid">
+                  {p.milestones.map((m) => {
+                    const latest = reports.items
+                      .filter((r) => r.milestone_id === m.id)
+                      .sort((a, b) => b.version - a.version)[0];
+                    return (
+                      <Card
+                        key={m.id}
+                        title={m.title}
+                        meta={
+                          m.kind === "Final"
+                            ? "Báo cáo cuối kỳ"
+                            : "Báo cáo tiến độ"
                         }
-                        onDone={state.reload}
                       >
-                        <Field label="Kết quả duyệt báo cáo">
-                          <select
-                            aria-label="Kết quả duyệt báo cáo"
-                            name="decision"
-                          >
-                            <option value="Approved">Duyệt báo cáo</option>
-                            <option value="RevisionRequested">
-                              Yêu cầu chỉnh sửa
-                            </option>
-                          </select>
-                        </Field>
-                        <Area name="note" label="Nhận xét báo cáo" required />
-                      </ActionForm>
-                    )}
-                </article>
-              ))
-            ) : (
-              <Empty>Chưa có báo cáo đã nộp.</Empty>
-            )}
-          </Card>
+                        <p>Hạn nộp: {when(m.due_at)}</p>
+                        <p>
+                          {latest
+                            ? "Đã nộp phiên bản " +
+                              latest.version +
+                              " · " +
+                              when(latest.submitted_at)
+                            : "Chưa có bài nộp"}
+                        </p>
+                        <LinkButton to={"/lam-viec/bai-nop/giang-vien/" + m.id}>
+                          {g.isTeacher
+                            ? "Xem bài nộp và phản hồi"
+                            : g.isLeader
+                              ? "Mở trang nộp bài"
+                              : "Xem bài nộp của nhóm"}
+                        </LinkButton>
+                      </Card>
+                    );
+                  })}
+                </div>
+              ) : (
+                <Empty>Giảng viên chưa giao yêu cầu nộp bài cho nhóm.</Empty>
+              )
+            }
+          </Load>
         )}
       </Load>
-    </>
+    </Card>
   );
 }
 function GroupOpinions({ group: g }: { group: Group }) {

@@ -104,3 +104,7 @@ Yêu cầu mới của chủ dự án ưu tiên hơn nhãn UI cũ: không hiện
 ## Menu ngang và cảnh báo sớm 23/11/2026
 
 Xem [42](docs/42_header_navigation_and_early_progress.md), schema 019. Header có danh mục/recent theo user-role, tệp owner-only, hub báo cáo/điểm và cảnh báo. AI tiến độ dùng baseline tuyến tính có giải thích, không ML được huấn luyện hoặc xác suất: elapsed >=20%, gap >=20/40 điểm phần trăm; thiếu ngày bắt đầu không suy đoán. Giữ quyền, trạng thái nộp/khóa học phần, không tự sửa điểm/task; scheduler 15 phút, receipt chống trùng/ngày UTC/mức và outbox transaction. Chủ dự án chọn Gmail thật nhưng chưa cấu hình xong SMTP, yêu cầu hoàn thiện code trước; không nhận capture là Gmail đã giao thư.
+
+## Trang nộp bài 23/11/2026
+
+Xem [43](docs/43_assignment_submission_workspaces.md), schema 020. Bài giảng viên giao và kết quả task có trang riêng /bai-nop/giang-vien/:milestoneId, /bai-nop/nhom/:taskId. Draft owner-only SQL + version; đóng vùng soạn giữ nội dung chưa lưu. Submitted bất biến, revision mới sau trả sửa, không thêm nút xóa/ghi đè bài đã nộp từ ảnh. Tệp tài liệu và kết quả phân biệt theo liên kết, giữ Clean/50 MB/ACL; một người không submit/progress lại khi đã nộp trước khi được yêu cầu sửa. Không tự chấm điểm công việc nhóm hoặc seed Dev.

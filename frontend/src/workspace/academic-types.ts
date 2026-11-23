@@ -81,6 +81,7 @@ export interface Rubric {
   active: boolean;
 }
 export interface AcademicReport {
+  milestone_id: string;
   id: string;
   title: string;
   kind: string;

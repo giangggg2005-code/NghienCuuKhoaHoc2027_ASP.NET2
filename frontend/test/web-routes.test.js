@@ -169,3 +169,5 @@ test("header-only functions have canonical URLs and retain role boundaries", () 
       );
   }
 });
+
+test("submission workspaces have separate canonical role routes",()=>{for(const role of ['student','lecturer'])for(const kind of ['nhom','giang-vien']){const path='/lam-viec/bai-nop/'+kind+'/abc',web=toWebPath(path,{role,roles:[role]});assert.equal(fromWebPath(web).pathname,path);assert.equal(fromWebPath(web).role,role);}assert.deepEqual(allowedRoles('/lam-viec/bai-nop/nhom/abc'),['student','lecturer']);});
