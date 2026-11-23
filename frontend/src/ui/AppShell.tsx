@@ -253,7 +253,7 @@ export function AppShell({
         <strong>{user.name}</strong>
         <span>{user.subtitle}</span>
         {canChooseRole && (
-          <span>{demo ? "Đổi vai trò xem demo" : "Đổi khu vực làm việc"}</span>
+          <span>{demo ? "Chọn giao diện" : "Đổi khu vực làm việc"}</span>
         )}
       </span>
       {canChooseRole && <Icon name="updown" size={16} strokeWidth={2} />}
@@ -406,7 +406,7 @@ export function AppShell({
                 aria-expanded={roleOptions.length > 1 ? rolesOpen : undefined}
                 aria-controls={roleOptions.length > 1 ? rolesId : undefined}
                 aria-label={
-                  demo ? "Đổi vai trò xem demo" : "Chọn một vai trò được cấp"
+                  demo ? "Chọn giao diện" : "Chọn một vai trò được cấp"
                 }
                 onClick={() =>
                   roleOptions.length > 1

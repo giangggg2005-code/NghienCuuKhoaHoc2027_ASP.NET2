@@ -71,7 +71,7 @@ function shellUser(v: Viewer | null, subtitle: (v: Viewer) => string, tone: Shel
     tone,
     canSwitchRole: choices.length > 1,
     roleOptions: choices,
-    rolePickerLabel: adapter.isDemo ? "Chọn vai trò xem demo" : "Vai trò được cấp"
+    rolePickerLabel: adapter.isDemo ? "Chọn giao diện" : "Vai trò được cấp"
   };
 }
 

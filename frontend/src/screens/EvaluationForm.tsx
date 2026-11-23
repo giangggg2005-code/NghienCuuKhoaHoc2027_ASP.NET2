@@ -73,14 +73,14 @@ function Sheet({ rubric, targets }: { rubric: Rubric; targets: EvaluationTarget[
             <Chip tone="info">Kết quả nhóm</Chip>
             <Chip tone={rubric.approved ? "success" : "warning"}>
               Rubric {rubric.id} {rubric.version}
-              {rubric.approved ? "" : ", bản demo chưa duyệt"}
+              {rubric.approved ? "" : ", chưa được phê duyệt"}
             </Chip>
           </div>
         }
       />
       {sent && (
         <Banner tone="success" title="Đã gửi phiếu.">
-          Phiếu giờ chỉ xem được.{sent.mock ? " Bản thử, chưa lưu lên máy chủ." : ""}
+          Phiếu giờ chỉ xem được.{sent.mock ? " Thay đổi chưa được lưu vào hồ sơ." : ""}
         </Banner>
       )}
       {failure && <div role="alert"><ErrorState kind={failure.kind} requestId={failure.requestId} onAction={failure.kind === "network" || failure.kind === "server" ? () => void submit() : undefined} /><p className="pd-muted pd-small">Các mức đã chọn và nhận xét vẫn được giữ để bạn kiểm tra lại.</p></div>}

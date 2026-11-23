@@ -38,7 +38,7 @@ export function renderMail({
       : "Để bảo vệ dữ liệu học tập, thư chỉ chứa thông báo và liên kết. Không gửi mật khẩu hoặc dữ liệu riêng bằng cách trả lời thư này.",
     capture =
       mode === "capture"
-        ? "SMTP thử nghiệm: thư chỉ được lưu cục bộ, chưa được giao đến hộp thư thật."
+        ? "Thư được lưu nội bộ và chưa chuyển tới hộp thư người nhận."
         : "";
   const text = [
       title,

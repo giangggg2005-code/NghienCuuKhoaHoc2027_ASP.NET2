@@ -85,8 +85,8 @@ function Workspace({ w }: { w: GroupWorkspace }) {
         </Banner>
       )}
       {outcome.kind === "sent" && (
-        <Banner tone="warning" title={outcome.mock ? "Đã gửi đăng ký (bản thử)" : "Đã gửi đăng ký"}>
-          {outcome.mock ? "Chưa kết nối máy chủ. Bản thật chỉ báo khi máy chủ xác nhận." : "Đang chờ giảng viên duyệt."}
+        <Banner tone="warning" title={outcome.mock ? "Đăng ký chưa được lưu" : "Đã gửi đăng ký"}>
+          {outcome.mock ? "Đăng ký chưa được lưu vào hồ sơ. Vui lòng sử dụng trang đăng ký học phần." : "Đang chờ giảng viên duyệt."}
         </Banner>
       )}
 

@@ -1,5 +1,7 @@
 # Backend — Node.js / Express / SQL Server
 
+**Giao diện vận hành 23/11/2026:** Câu chữ tự nhiên, bỏ nhãn xem thử khỏi luồng làm việc; giữ dữ liệu, quyền và trạng thái thực. [Chi tiết](../docs/41_operational_interface_copy.md).
+
 **Tổng quan công việc & AI checklist:** menu ngang theo role, nhắc việc, biểu đồ, ghim và checklist cá nhân. Schema 018. [Hướng dẫn](../docs/40_work_center_and_horizontal_menu.md).
 
 **Chat và AI bình chọn:** Hội thoại/bảng tin, form hai cột theo mẫu, bầu trưởng nhóm/chọn đề tài/giao việc/quyết định chung; AI cục bộ, không cần API key. [Hướng dẫn](../docs/39_group_chat_and_ai_polls.md). Schema hiện hành 017.

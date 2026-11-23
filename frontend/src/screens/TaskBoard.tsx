@@ -63,7 +63,7 @@ function Board({ initial, today }: { initial: Task[]; today: string }) {
     try {
       const r = await adapter.transitionTask({ taskId: sel.id, to: action.to, reason: why });
       setTasks((all) => all.map((t) => (t.id === sel.id ? { ...t, status: action.to } : t)));
-      setToast(`Đã chuyển sang “${TASK_STATUS[action.to].label}”${r.mock ? " (bản thử, chưa lưu lên máy chủ)" : ""}`);
+      setToast(`Đã chuyển sang “${TASK_STATUS[action.to].label}”${r.mock ? " (chưa lưu vào hồ sơ)" : ""}`);
       setPending(null);
       setReason("");
       setError(null);

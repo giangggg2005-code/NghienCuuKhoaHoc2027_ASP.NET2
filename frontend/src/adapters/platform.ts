@@ -1,3 +1,4 @@
+import { presentData } from "../../../shared/presentation.js";
 import { fromWebPath } from "../../../shared/navigation.js";
 /** API cho workspace thật. Cookie phiên và CSRF chỉ ở bộ nhớ trình duyệt. */
 export type PlatformRole = "student" | "lecturer" | "expert" | "admin";
@@ -366,7 +367,7 @@ export async function api<T>(
     );
   }
   if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
+  return presentData(await response.json()) as T;
 }
 export const query = (
   values: Record<string, string | number | undefined | null>,

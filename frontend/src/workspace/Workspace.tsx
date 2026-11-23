@@ -337,12 +337,6 @@ export function Workspace() {
       >
         <div className="live-stack">
           <RoleSwitcher roles={actualUser.roles} active={routeRole} />
-          {user.isDemo && (
-            <Banner tone="info" title="Dữ liệu mẫu">
-              Bạn đang dùng tài khoản xem thử để khám phá các chức năng của dự
-              án.
-            </Banner>
-          )}
           <Routes>
             <Route index element={<Overview />} />
             <Route path="hoc-vu" element={<AcademicHome />} />
@@ -527,7 +521,6 @@ function Auth({ onLogin, error }: { onLogin: () => void; error: string }) {
       )}
       {!register && <Link to="/quen-mat-khau">Quên mật khẩu?</Link>}
       <Link to="/chinh-sach-bao-mat">Chính sách bảo mật</Link>
-      <Link to="/thu-vien-giao-dien">Xem thư viện giao diện demo</Link>
     </main>
   );
 }

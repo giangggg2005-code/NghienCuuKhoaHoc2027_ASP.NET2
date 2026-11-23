@@ -1,3 +1,4 @@
+import { displayText, presentData } from "../../../shared/presentation.js";
 import { currentPlatformRole } from "../adapters/platform";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
@@ -257,7 +258,8 @@ export function Chat({
       socket.on("connect_error", (e: Error) => {
         if (active) setConnection("Chưa kết nối: " + e.message);
       });
-      socket.on("chat:message", (m: Message) => {
+      socket.on("chat:message", (message: Message) => {
+        const m = presentData(message);
         if (active) {
           setItems((current) => merge(current, [m]));
           latest.current = Math.max(latest.current, m.id);
@@ -310,6 +312,7 @@ export function Chat({
                       ...b.receipts.filter((x) => x.userId !== r.userId),
                       {
                         ...r,
+                        name: displayText(r.name),
                         messageId: Math.max(
                           r.messageId,
                           b.receipts.find((x) => x.userId === r.userId)
@@ -328,7 +331,8 @@ export function Chat({
           if (active)
             setTyping((xs) => {
               const next = { ...xs };
-              if (t.typing) next[t.userId] = { name: t.name, at: Date.now() };
+              if (t.typing)
+                next[t.userId] = { name: displayText(t.name), at: Date.now() };
               else delete next[t.userId];
               return next;
             });

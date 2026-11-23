@@ -5,7 +5,7 @@ import { Icon, type IconName } from "./Icon";
 
 /** Bắt buộc hiển thị khi màn hình dùng mock adapter / dữ liệu tổng hợp. */
 export function DemoBadge() {
-  return <span className="pd-demo-badge">Dữ liệu demo</span>;
+  return <span className="pd-demo-badge">Giao diện tham khảo</span>;
 }
 
 export type BannerTone = "info" | "success" | "warning" | "danger" | "conflict";

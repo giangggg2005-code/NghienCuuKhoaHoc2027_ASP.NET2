@@ -249,7 +249,7 @@ export async function verifyMailSettings(
       mode: c.mode,
       message:
         c.mode === "capture"
-          ? "Đã kết nối SMTP thử nghiệm cục bộ."
+          ? "Đã kết nối kênh lưu thư nội bộ."
           : "Đã kết nối và xác thực Gmail SMTP. Có thể gửi thư thử; kết quả này chưa xác nhận thư đã vào inbox.",
     };
   } catch (e) {
@@ -274,7 +274,7 @@ export async function sendTestMail(
     c.mode === "capture" || deliverableEmail(to),
     422,
     "INVALID_RECIPIENT",
-    "Dùng địa chỉ nhận thư hợp lệ, không dùng tên miền mẫu/test.",
+    "Nhập địa chỉ hộp thư có thể nhận thư.",
   );
   let client = transport,
     result;
@@ -311,7 +311,7 @@ export async function sendTestMail(
       messageId: String(info.messageId || id).slice(0, 255),
       message:
         c.mode === "capture"
-          ? "SMTP thử nghiệm đã nhận thư; thư chưa gửi vào hộp thư thật."
+          ? "Đã lưu thư nội bộ; thư chưa được chuyển tới hộp thư người nhận."
           : "Gmail SMTP đã chấp nhận thư gửi đến " +
             to +
             ". Hãy kiểm tra hộp thư đến và thư rác.",

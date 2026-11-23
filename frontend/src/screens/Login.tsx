@@ -37,7 +37,7 @@ export function Login() {
             <>
               <div className="pd-row pd-muted pd-small" style={{ flexWrap: "nowrap" }}>
                 <span style={{ flex: "1 1 auto", height: 1, background: "var(--pd-border)" }} />
-                Xem bản demo
+                Mở thư viện giao diện
                 <span style={{ flex: "1 1 auto", height: 1, background: "var(--pd-border)" }} />
               </div>
               <div className="pd-grid" style={{ ["--pd-min" as string]: "120px" }}>

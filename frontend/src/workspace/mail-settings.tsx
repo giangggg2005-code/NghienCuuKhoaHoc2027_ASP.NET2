@@ -75,7 +75,7 @@ export function MailAdministration() {
               <KpiCard
                 icon="inbox"
                 label="Kênh gửi"
-                value={d.mode === "capture" ? "Thử nghiệm" : "Gmail SMTP"}
+                value={d.mode === "capture" ? "Lưu nội bộ" : "Gmail SMTP"}
               />
               <KpiCard
                 icon="bell"
@@ -95,7 +95,7 @@ export function MailAdministration() {
               />
             </div>
             {d.mode === "capture" ? (
-              <Banner tone="info" title="SMTP thử nghiệm cục bộ">
+              <Banner tone="info" title="Lưu thư nội bộ">
                 Thư chỉ lưu trên máy, chưa gửi đến hộp thư thật.
               </Banner>
             ) : (
@@ -247,7 +247,7 @@ function MailConfiguration({
               onChange={(e) => setMode(e.target.value as MailSettings["mode"])}
             >
               <option value="smtp">Gmail SMTP · STARTTLS</option>
-              <option value="capture">SMTP thử nghiệm cục bộ</option>
+              <option value="capture">Lưu thư nội bộ</option>
             </select>
           </Field>
           <Field
@@ -264,11 +264,11 @@ function MailConfiguration({
             />
           </Field>
           <Field
-            label="Email mẫu đã được phép gửi thật"
-            hint="Mỗi dòng một địa chỉ đã được chủ tài khoản cho phép. Các email mẫu khác vẫn bị chặn gửi thật."
+            label="Địa chỉ được mở quyền nhận thư"
+            hint="Áp dụng với tài khoản đang bị giới hạn nhận thư. Mỗi dòng một địa chỉ đã được chủ tài khoản cho phép."
           >
             <textarea
-              aria-label="Email mẫu đã được phép gửi thật"
+              aria-label="Địa chỉ được mở quyền nhận thư"
               name="sampleRecipients"
               rows={3}
               defaultValue={s.sampleRecipients.join("\n")}
@@ -277,7 +277,7 @@ function MailConfiguration({
           <p className="section-note">
             {mode === "smtp"
               ? "smtp.gmail.com · cổng 587 · STARTTLS"
-              : "SMTP nhận thư thử nghiệm chỉ hoạt động trên máy cục bộ."}
+              : "Kênh này chỉ lưu thư trên máy chủ, chưa gửi tới hộp thư người nhận."}
           </p>
         </ToolsPanel>
         <Field label="Mật khẩu quản trị hiện tại">
@@ -387,7 +387,7 @@ function MailTools({
           tone={result.verified || result.sent ? "success" : "warning"}
           title={
             result.mode === "capture"
-              ? "Kết quả SMTP thử nghiệm"
+              ? "Kết quả lưu thư nội bộ"
               : "Kết quả Gmail SMTP"
           }
         >
@@ -411,7 +411,7 @@ function MailHistory() {
       options: [
         { value: "", label: "Tất cả" },
         { value: "smtp", label: "Gmail SMTP" },
-        { value: "capture", label: "SMTP thử nghiệm" },
+        { value: "capture", label: "Kênh lưu nội bộ" },
       ],
     },
     {
@@ -476,7 +476,7 @@ function MailHistory() {
                         </td>
                         <td>
                           {x.mode === "capture"
-                            ? "Thử nghiệm"
+                            ? "Lưu nội bộ"
                             : x.mode === "smtp"
                               ? "SMTP"
                               : "Chưa ghi nhận"}

@@ -146,7 +146,7 @@ function Composer({ report, version, onClose, onSent }: { report: ReportSummary;
     setFailure(null);
     try {
       const r = await adapter.submitReport({ reportId: report.id, version, content, evidenceIds: Object.keys(attach).filter((id) => attach[id]) });
-      onSent(r.mock ? `Đã gửi duyệt v${version} (bản thử, chưa lưu lên máy chủ)` : `Đã gửi duyệt v${version}`);
+      onSent(r.mock ? `Đã gửi duyệt v${version} (chưa lưu vào hồ sơ)` : `Đã gửi duyệt v${version}`);
     } catch (err) {
       if (err instanceof ApiError && err.kind === "conflict") setFailure({ tone: "conflict", title: "Báo cáo vừa thay đổi. Tải lại trang rồi soạn lại." });
       else setFailure({ tone: "danger", title: "Chưa gửi được. Nội dung vẫn còn, thử lại sau." });

@@ -102,7 +102,7 @@ export function PollComposer({
         <div className="pd-row">
           <strong>Trợ lý AI</strong>
           <span className="pd-muted pd-small">
-            Nhận diện mục đích · chạy cục bộ
+            Gợi ý loại bình chọn từ nội dung bạn nhập
           </span>
         </div>
         <Field
@@ -154,8 +154,7 @@ export function PollComposer({
             </strong>
             <p>{suggestion.blockedReason || suggestion.reason}</p>
             <small>
-              Điểm phân loại: {suggestion.confidence}/100 · Có thể nhận diện
-              sai.
+              Kiểm tra đề xuất và điều chỉnh trước khi đăng bình chọn.
             </small>
             {suggestion.kind && !suggestion.blocked && (
               <Button

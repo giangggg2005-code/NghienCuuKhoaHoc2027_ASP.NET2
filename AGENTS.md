@@ -96,3 +96,7 @@ Xem [39](docs/39_group_chat_and_ai_polls.md); schema hiện hành 017. Group cha
 ## Tổng quan công việc và menu ngang
 
 Xem [40](docs/40_work_center_and_horizontal_menu.md), schema 018. Checklist riêng theo task/assignee, không là task con tính điểm hoặc tiến độ. AI cục bộ gợi ý bộ bước theo loại nhiệm vụ, cần chỉnh/xác nhận trước lưu. Menu ngang dùng cùng nav đã được cấp; giữ sidebar và responsive. Work center lọc trên server trước giới hạn, các trạng thái biểu đồ không trộn số quá hạn giao nhau. Không tự seed Dev.
+
+## Giao diện vận hành 23/11/2026
+
+Yêu cầu mới của chủ dự án ưu tiên hơn nhãn UI cũ: không hiện banner dữ liệu mẫu/demo/xem thử trong workspace. Xem [41](docs/41_operational_interface_copy.md). Dùng shared/presentation.js cho câu chữ hiển thị, không sửa lịch sử/ID/email/quyền/version hoặc bỏ cờ kỹ thuật bảo vệ gửi thư. Gallery gọi “Giao diện tham khảo”, thao tác chưa ghi SQL vẫn phải báo chưa lưu. Capture gọi “Lưu thư nội bộ” và giữ thông tin chưa chuyển tới hộp thư. Không suy đây là yêu cầu triển khai production hay gửi thư thật.

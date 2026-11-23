@@ -28,7 +28,7 @@ export const GUIDELINES: Record<GuidelineTopic, string> = {
   setup: `## Thiết lập dự án
 **Dự án mới (React + Vite + TypeScript):**
 1. Gọi \`uefui_list_kit_files\`, rồi \`uefui_get_kit_file\` cho từng file trong \`package.json\`, \`tsconfig.json\`, \`vite.config.ts\`, \`index.html\`, \`src/**\` và ghi đúng đường dẫn.
-2. \`npm install\` → \`npm run dev\` (mặc định dùng mock adapter, có nhãn "Dữ liệu demo").
+2. \`npm install\` → \`npm run dev\` (mặc định dùng mock adapter, thuộc thư viện giao diện tham khảo).
 3. Nối backend thật: \`VITE_DATA_SOURCE=http\`, \`VITE_API_BASE=/api/v1\` và sửa endpoint trong \`src/adapters/http.ts\` theo docs/13_api_and_interface_contracts.md (endpoint nghiệp vụ hiện là PROPOSED).
 
 **Dự án React có sẵn (Next.js, CRA…):** chép \`src/styles/tokens.css\`, \`src/styles/ui.css\`, \`src/ui/*\`, \`src/domain/*\`, \`src/adapters/*\`, \`src/hooks/*\`. Import \`ui.css\` một lần ở root. Component dùng \`react-router-dom\` (\`Link\`); với Next.js thay \`Link\` bằng \`next/link\` (prop \`to\` → \`href\`) trong AppShell, Basics, Charts.
@@ -47,7 +47,7 @@ Phụ thuộc runtime: react ≥ 18, react-dom, react-router-dom. Không cần t
 - Không dùng/không vẽ logo UEF khi chưa có asset chính thức — dùng wordmark "Project Design" + ô "PD".`,
 
   layout: `## Bố cục
-- Mọi trang trong \`AppShell\` (qua \`StudentShell\`/\`LecturerShell\`/\`AdminShell\`): thanh bên (học phần, menu theo vai trò, người dùng) + thanh trên (tìm kiếm hoặc breadcrumb, "Dữ liệu demo", thông báo) + nội dung tối đa 1260px.
+- Mọi trang trong \`AppShell\` (qua \`StudentShell\`/\`LecturerShell\`/\`AdminShell\`): thanh bên (học phần, menu theo vai trò, người dùng) + thanh trên (tìm kiếm hoặc breadcrumb, thông báo) + nội dung tối đa 1260px.
 - Workspace thật: menu chia nhóm chức năng theo role, nút thu gọn/mở rộng trên desktop và drawer trên mobile. Tìm kiếm/bộ lọc/công cụ phụ mở bằng nút có aria-expanded; phần lọc chính của danh sách nhiệm vụ vẫn luôn thấy.
 - Bảo mật tài khoản: đổi mật khẩu mở theo nhu cầu, khôi phục qua email xác minh; mật khẩu tạm che mặc định, chỉ hiển thị một lần. Khi mustChangePassword, chỉ mở màn đổi mật khẩu; không dựng menu nghiệp vụ. Policy công khai có mục lục và version từ shared/privacy-policy.js. Quản trị Gửi thư dùng MailAdministration: sender riêng với recipient, mật khẩu SMTP không trả lại, verify/gửi thử/history; giữ bộ lọc/cấu hình phụ đóng mặc định. Nguồn docs/38.
 - Mọi role thật (student/lecturer/expert/admin) dùng chung bố cục; ModuleSections cho màn dài, LocalCollection chỉ với mảng đầy đủ. Giữ form khi đổi mục/đóng ToolsPanel; nội dung chưa mở tải theo nhu cầu. Không suy quyền từ mục hiển thị. Nguồn docs/34.
@@ -82,10 +82,10 @@ Phụ thuộc runtime: react ≥ 18, react-dom, react-router-dom. Không cần t
 - Kết quả nhóm KHÔNG phải trung bình kết quả cá nhân. Đóng góp cá nhân "Chưa cấu hình" cho tới khi có chính sách.
 - Không hiển thị mật khẩu đang dùng hoặc nhúng password mẫu/token/SMTP secret trong bundle. Roster Word vẫn là mẫu; email có hậu tố thật không chứng minh quyền sở hữu. Capture SMTP không là giao thư Gmail/UEF.
 - Không dùng một % chung cho các khái niệm khác nhau. Hoàn thành nhiệm vụ = số task DONE / task hiệu lực (đếm, không %), tiến độ lịch = mốc đạt / mốc đến hạn.
-- Thao tác ghi chỉ báo thành công sau khi adapter trả về. Mock trả \`mock: true\` → câu thông báo phải có "bản thử, chưa lưu lên máy chủ".
-- Dữ liệu gallery demo chỉ nằm trong \`src/adapters/mock.ts\` (PD-DEMO, TOP-DEMO, GRP-DEMO, student-demo-*), màn hình hiển thị \`DemoBadge\` khi \`adapter.isDemo\`. Không viết cứng tên, id, nhóm, nội dung mẫu hay bản nháp trong màn hình.
+- Thao tác ghi chỉ báo thành công sau khi adapter trả về. Mock trả \`mock: true\` → câu thông báo phải nói chưa lưu vào hồ sơ.
+- Dữ liệu gallery demo chỉ nằm trong \`src/adapters/mock.ts\` (PD-DEMO, TOP-DEMO, GRP-DEMO, student-demo-*), màn hình thư viện hiển thị \`DemoBadge\` với chữ "Giao diện tham khảo". Không viết cứng tên, id, nhóm, nội dung mẫu hay bản nháp trong màn hình.
 - Người đang đăng nhập lấy qua \`useViewer()\` (src/hooks/useViewer.ts → \`adapter.getViewer()\`), không hardcode id/tên người dùng.
-- Bộ mẫu SQL được chủ dự án yêu cầu ngày 20/11/2026 nằm ở backend/demo và chạy qua CLI demo:seed với database/allow-dev rõ ràng; workspace vẫn dùng api/useData và hiện Banner theo user.isDemo. Không tự seed khi khởi động server; mật khẩu sinh cục bộ và không vào Git.
+- Bộ mẫu SQL được chủ dự án yêu cầu ngày 20/11/2026 nằm ở backend/demo và chạy qua CLI demo:seed với database/allow-dev rõ ràng; workspace vẫn dùng api/useData và không hiện banner phân loại tài khoản theo yêu cầu ngày 23/11/2026 (docs/41). Không tự seed khi khởi động server; mật khẩu sinh cục bộ và không vào Git.
 - Không hiển thị/log: token, mật khẩu, storage key, bucket/URL công khai, stack trace, danh tính người trả lời khảo sát ẩn danh, điểm chưa công bố.
 - 403 không tiết lộ tài nguyên có tồn tại; 409 yêu cầu tải lại, không tự gửi lại.`,
 

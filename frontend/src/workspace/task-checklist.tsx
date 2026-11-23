@@ -50,7 +50,7 @@ export function TaskChecklist({ taskId }: { taskId: string }) {
   return (
     <Card
       title="Checklist của tôi"
-      meta="Các bước hỗ trợ thực hiện; tiến độ và kết quả nhiệm vụ cập nhật riêng."
+      meta="Theo dõi từng bước thực hiện nhiệm vụ."
     >
       <Load state={state}>
         {(d) => (
@@ -110,8 +110,7 @@ export function TaskChecklist({ taskId }: { taskId: string }) {
                     <strong>AI gợi ý hành động · {suggestion.label}</strong>
                     <p>{suggestion.notice}</p>
                     <small>
-                      Mô hình cục bộ · Điểm phân loại {suggestion.confidence}
-                      /100
+                      Bạn có thể chỉnh các bước trước khi thêm vào nhiệm vụ.
                     </small>
                   </>
                 )}

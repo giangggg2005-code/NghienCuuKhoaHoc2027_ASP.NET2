@@ -44,7 +44,7 @@ test("mail HTML escapes all user strings, provides plain text and refuses active
   assert.ok(!r.html.includes("<img"));
   assert.ok(r.html.includes("&lt;script&gt;"));
   assert.ok(r.html.includes("PD &amp; UEF"));
-  assert.ok(r.text.includes("SMTP thử nghiệm"));
+  assert.ok(r.text.includes("chưa chuyển tới hộp thư người nhận"));
   assert.ok(!r.subject.includes("\n"));
   assert.throws(() => renderMail({ subject: "x", url: "javascript:alert(1)" }));
 });

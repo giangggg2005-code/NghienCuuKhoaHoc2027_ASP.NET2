@@ -153,7 +153,7 @@ function Flow({ survey }: { survey: Survey }) {
             <Icon name="check" size={48} strokeWidth={2.4} />
           </span>
           <h1 className="pd-h1" style={{ fontSize: 24 }}>Cảm ơn bạn</h1>
-          <p>Câu trả lời đã được ghi nhận.{sent?.mock ? " Đây là bản thử nên chưa gửi lên máy chủ." : ""}</p>
+          <p>{sent?.mock ? "Câu trả lời chưa được lưu vào hồ sơ." : "Câu trả lời đã được ghi nhận."}</p>
           <Link className="pd-btn pd-btn--secondary pd-btn--lg" to={ROUTES.student}>Về trang tổng quan</Link>
         </main>
       )}

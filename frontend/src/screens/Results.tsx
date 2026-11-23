@@ -51,7 +51,7 @@ function Body({ formula, initial, individuals }: { formula: boolean; initial: Gr
       setGroups((all) => all.map((g) => (g.groupId === sel.groupId ? { ...g, status: to, log: [...g.log, { date: "vừa xong", text }] } : g)));
       setDialog(null);
       setReason("");
-      setToast(`${sel.groupId}: ${text}${r.mock ? " (bản thử, chưa lưu lên máy chủ)" : ""}`);
+      setToast(`${sel.groupId}: ${text}${r.mock ? " (chưa lưu vào hồ sơ)" : ""}`);
       setTimeout(() => setToast(null), 3500);
     } catch (error) {
       setFailure(error instanceof ApiError ? error : new ApiError("server", 500, "Chưa cập nhật được kết quả."));

@@ -33,7 +33,7 @@ export function securityRoutes(db, config) {
       });
       res.set("Cache-Control", "no-store").status(202).json({
         message:
-          "Nếu tài khoản đủ điều kiện, liên kết xác minh sẽ được gửi đến email đã đăng ký. Với tài khoản mẫu hoặc khi chưa nhận được thư, hãy liên hệ quản trị.",
+          "Nếu tài khoản đủ điều kiện, liên kết xác minh sẽ được gửi đến email đã đăng ký. Nếu chưa nhận được thư, hãy liên hệ quản trị.",
       });
     },
   );

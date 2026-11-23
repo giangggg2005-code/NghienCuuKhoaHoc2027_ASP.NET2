@@ -139,7 +139,7 @@ export function WorkCenter() {
               <div className="work-dashboard-grid">
                 <ChartPanel
                   title="Tình trạng công việc"
-                  subtitle="Theo trạng thái nhiệm vụ, không quy đổi thành điểm."
+                  subtitle="Theo dõi tình trạng xử lý nhiệm vụ của bạn."
                   unit="nhiệm vụ"
                   kinds={["donut", "bar", "column"]}
                   initial="donut"

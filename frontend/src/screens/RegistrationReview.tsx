@@ -92,7 +92,7 @@ function RegistrationCard({ r }: { r: RegistrationRequest }) {
       )}
       {s.done ? (
         <Banner tone={s.done.decision === "APPROVE" ? "success" : "danger"} title={s.done.decision === "APPROVE" ? "Đã duyệt đăng ký." : "Đã từ chối đăng ký."}>
-          {s.done.mock ? "Bản thử, chưa lưu lên máy chủ." : "Đã báo cho cả nhóm."}
+          {s.done.mock ? "Thay đổi chưa được lưu vào hồ sơ." : "Đã báo cho cả nhóm."}
         </Banner>
       ) : (
         <>
@@ -144,7 +144,7 @@ function ChangeCard({ c }: { c: TopicChangeRequest }) {
       <PolicyNote>Chưa có quy định: kế hoạch và báo cáo đã duyệt của đề tài cũ được giữ hay phải làm lại.</PolicyNote>
       {s.done ? (
         <Banner tone={s.done.decision === "APPROVE" ? "success" : "danger"} title={s.done.decision === "APPROVE" ? "Đã đồng ý đổi đề tài." : "Đã từ chối yêu cầu."}>
-          {s.done.mock ? "Bản thử, chưa lưu lên máy chủ." : ""}
+          {s.done.mock ? "Thay đổi chưa được lưu vào hồ sơ." : ""}
         </Banner>
       ) : (
         <>

@@ -175,12 +175,6 @@ export function PersonalSecurity() {
           Quên mật khẩu? Yêu cầu liên kết xác minh gửi về {user.email}. Quản trị
           cũng có thể cấp một mật khẩu tạm mới.
         </p>
-        {user.isDemo && (
-          <p className="section-note">
-            Đây là tài khoản mẫu. Thư không gửi ra ngoài; dùng mật khẩu mẫu hoặc
-            nhờ quản trị đặt lại để xem thử.
-          </p>
-        )}
         <div className="live-row">
           <LinkButton to="/quen-mat-khau" variant="secondary">
             Quên mật khẩu
@@ -328,12 +322,6 @@ export function AdminPasswordReset({
         Cấp mật khẩu tạm ngẫu nhiên cho {account.email}. Mật khẩu hiện tại không
         thể xem lại.
       </p>
-      {account.isSample && (
-        <p className="section-note">
-          Tài khoản mẫu: thông báo trong web vẫn hoạt động, email không gửi ra
-          ngoài.
-        </p>
-      )}
       <Button
         variant="secondary"
         onClick={() => setOpen(!open)}

@@ -85,7 +85,17 @@ test("demo fills tasks/calendar, chat/polls, surveys, expert inbox and academic/
   const { ids } = manifest,
     mine = await ok("student", "/my-tasks?pageSize=100");
   assert.ok(mine.total > 20);
-  assert.ok(mine.summary.completed > 0 && mine.summary.overdue > 0);
+  assert.ok(mine.summary.completed > 0);
+  // At the beginning of Monday every unfinished seeded task can still be upcoming.
+  // Compare against persisted deadlines instead of assuming an overdue item exists.
+  const overdue = await db.one(
+    "SELECT COUNT(*) AS count FROM dbo.tasks t JOIN dbo.task_assignees a ON a.task_id=t.id WHERE t.group_id=@groupId AND a.user_id=@userId AND t.status NOT IN ('Draft','Completed','Cancelled') AND t.due_at<SYSUTCDATETIME()",
+    {
+      groupId: ids.activeGroup,
+      userId: manifest.accounts.find((a) => a.key === "student").id,
+    },
+  );
+  assert.equal(mine.summary.overdue, overdue.count);
   const data = buildDemoData(new Date(manifest.createdAt), namespace);
   const first = data.records.find(
     (r) =>
