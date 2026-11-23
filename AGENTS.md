@@ -100,3 +100,7 @@ Xem [40](docs/40_work_center_and_horizontal_menu.md), schema 018. Checklist riê
 ## Giao diện vận hành 23/11/2026
 
 Yêu cầu mới của chủ dự án ưu tiên hơn nhãn UI cũ: không hiện banner dữ liệu mẫu/demo/xem thử trong workspace. Xem [41](docs/41_operational_interface_copy.md). Dùng shared/presentation.js cho câu chữ hiển thị, không sửa lịch sử/ID/email/quyền/version hoặc bỏ cờ kỹ thuật bảo vệ gửi thư. Gallery gọi “Giao diện tham khảo”, thao tác chưa ghi SQL vẫn phải báo chưa lưu. Capture gọi “Lưu thư nội bộ” và giữ thông tin chưa chuyển tới hộp thư. Không suy đây là yêu cầu triển khai production hay gửi thư thật.
+
+## Menu ngang và cảnh báo sớm 23/11/2026
+
+Xem [42](docs/42_header_navigation_and_early_progress.md), schema 019. Header có danh mục/recent theo user-role, tệp owner-only, hub báo cáo/điểm và cảnh báo. AI tiến độ dùng baseline tuyến tính có giải thích, không ML được huấn luyện hoặc xác suất: elapsed >=20%, gap >=20/40 điểm phần trăm; thiếu ngày bắt đầu không suy đoán. Giữ quyền, trạng thái nộp/khóa học phần, không tự sửa điểm/task; scheduler 15 phút, receipt chống trùng/ngày UTC/mức và outbox transaction. Chủ dự án chọn Gmail thật nhưng chưa cấu hình xong SMTP, yêu cầu hoàn thiện code trước; không nhận capture là Gmail đã giao thư.

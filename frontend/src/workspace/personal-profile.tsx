@@ -42,7 +42,9 @@ export function PersonalProfile() {
           />
         )}
       </Load>
-      <PersonalSecurity />
+      <section id="bao-mat-tai-khoan">
+        <PersonalSecurity />
+      </section>
     </>
   );
 }

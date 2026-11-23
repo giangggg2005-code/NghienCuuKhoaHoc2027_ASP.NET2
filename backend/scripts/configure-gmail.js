@@ -35,16 +35,20 @@ const env = mailConfig(),
   db = await connectDatabase(c.database);
 try {
   const current = await db.one(
-      "SELECT version FROM dbo.mail_settings WHERE id=1",
+      "SELECT version,sender_name,public_origin,sample_recipients_json FROM dbo.mail_settings WHERE id=1",
     ),
     p = settingsInput.parse({
       mode: "smtp",
       enabled: values.enabled,
       user: input.user ?? env.user,
       appPassword: input.appPassword ?? env.password,
-      senderName: input.senderName ?? "Project Design UEF",
-      publicOrigin: input.publicOrigin ?? env.publicOrigin,
-      sampleRecipients: input.sampleRecipients ?? [],
+      senderName:
+        input.senderName ?? current?.sender_name ?? "Project Design UEF",
+      publicOrigin:
+        input.publicOrigin ?? current?.public_origin ?? env.publicOrigin,
+      sampleRecipients:
+        input.sampleRecipients ??
+        (current ? JSON.parse(current.sample_recipients_json) : []),
       version: current?.version ?? 0,
       administratorPassword: "local",
     });

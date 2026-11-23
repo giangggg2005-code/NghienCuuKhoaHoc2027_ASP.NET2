@@ -29,6 +29,8 @@ const textFields = new Set([
   "courseName",
   "topicName",
   "assignee",
+  "assigneeName",
+  "author",
   "actor",
   "faculty",
   "className",

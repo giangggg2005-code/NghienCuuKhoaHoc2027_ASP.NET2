@@ -1,3 +1,5 @@
+import { listingInput } from "../lib/list-query.js";
+import { paging, like } from "../lib/repository.js";
 import { Router } from "express";
 import multer from "multer";
 import { z } from "zod";
@@ -10,6 +12,45 @@ const upload = multer({
 });
 export function fileRoutes(db, config) {
   const r = Router();
+  r.get("/my-attachments", async (req, res) => {
+    const q = listingInput({
+        status: z.enum(["Clean", "Quarantined", "Rejected"]).optional(),
+        kind: z.enum(["image", "document", "video", "other"]).optional(),
+        sort: z.enum(["newest", "oldest", "name"]).default("newest"),
+      }).parse(req.query),
+      p = paging(q);
+    const where =
+      " FROM dbo.attachments WHERE owner_id=@userId AND original_name LIKE @search AND (@status IS NULL OR status=@status) AND (@from IS NULL OR created_at>=@from) AND (@to IS NULL OR created_at<@to) AND (@kind IS NULL OR (@kind='image' AND mime LIKE 'image/%') OR (@kind='video' AND mime LIKE 'video/%') OR (@kind='document' AND (mime='application/pdf' OR mime LIKE 'text/%' OR mime LIKE 'application/vnd.%')) OR (@kind='other' AND mime NOT LIKE 'image/%' AND mime NOT LIKE 'video/%' AND mime<>'application/pdf' AND mime NOT LIKE 'text/%' AND mime NOT LIKE 'application/vnd.%'))";
+    const params = {
+      ...p,
+      userId: req.user.id,
+      search: like(q.search),
+      status: q.status ?? null,
+      kind: q.kind ?? null,
+      from: q.from ?? null,
+      to: q.to ?? null,
+    };
+    const order = {
+      newest: "created_at DESC,id DESC",
+      oldest: "created_at,id",
+      name: "original_name,id",
+    }[q.sort];
+    const result = await db.transaction(async (tx) => ({
+      items: await db.rows(
+        "SELECT id,original_name AS name,mime,byte_size AS size,status,target_type AS targetType,created_at AS createdAt" +
+          where +
+          " ORDER BY " +
+          order +
+          " OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
+        params,
+        tx,
+      ),
+      ...(await db.one("SELECT COUNT(*) AS total" + where, params, tx)),
+    }));
+    res
+      .set("Cache-Control", "private, no-store")
+      .json({ ...result, page: p.page, pageSize: p.pageSize });
+  });
   r.post("/attachments", upload.single("file"), async (req, res) =>
     res.status(201).json(await uploadFile(db, config, req.user, req.file)),
   );

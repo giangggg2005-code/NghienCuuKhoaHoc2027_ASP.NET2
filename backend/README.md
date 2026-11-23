@@ -1,5 +1,7 @@
 # Backend — Node.js / Express / SQL Server
 
+**Menu ngang và cảnh báo sớm 23/11/2026:** Lối tắt theo vai trò, hồ sơ/tệp cá nhân và đối chiếu tiến độ trước hạn; schema 019. [Chi tiết](../docs/42_header_navigation_and_early_progress.md).
+
 **Giao diện vận hành 23/11/2026:** Câu chữ tự nhiên, bỏ nhãn xem thử khỏi luồng làm việc; giữ dữ liệu, quyền và trạng thái thực. [Chi tiết](../docs/41_operational_interface_copy.md).
 
 **Tổng quan công việc & AI checklist:** menu ngang theo role, nhắc việc, biểu đồ, ghim và checklist cá nhân. Schema 018. [Hướng dẫn](../docs/40_work_center_and_horizontal_menu.md).

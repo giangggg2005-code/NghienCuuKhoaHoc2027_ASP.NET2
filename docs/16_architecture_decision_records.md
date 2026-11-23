@@ -216,3 +216,8 @@ Ngày 21/11/2026; accepted theo yêu cầu chủ dự án. React tách danh sác
 ## ADR-027 — Checklist cá nhân và tổng quan công việc
 
 Accepted, 21/11/2026, theo ảnh chủ dự án. Checklist tách khỏi workflow/điểm nhiệm vụ, riêng từng assignee và có version/idempotency. Naive Bayes cục bộ gợi ý bộ bước mẫu theo loại công việc; người dùng xác nhận trước ghi. Menu ngang dùng chung danh mục quyền; dashboard tính/lọc từ SQL, không dùng dữ liệu mẫu gắn cứng. Xem [40](40_work_center_and_horizontal_menu.md).
+
+
+## ADR-028 — Đối chiếu tiến độ trước hạn và điều hướng ngang
+
+Chấp nhận ngày 23/11/2026 theo yêu cầu chủ dự án. Dùng baseline thời gian tuyến tính có giải thích thay vì tuyên bố mô hình dự báo đã huấn luyện khi chưa có lịch sử nhãn được kiểm chứng. Tách mốc kế hoạch, tiến độ tự báo và điểm học thuật; cảnh báo hỗ trợ rà soát, không điều khiển điểm hoặc command tự động. State/ACL kiểm cả API và job, receipt + outbox chung transaction. Header mở lối truy cập mới qua cùng mapping theo vai trò, tệp chỉ owner và hồ sơ nhóm dùng ACL cũ. Chi tiết tại [42](42_header_navigation_and_early_progress.md).

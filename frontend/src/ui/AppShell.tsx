@@ -42,6 +42,9 @@ export interface Crumb {
 
 export interface AppShellProps {
   horizontalNavigation?: boolean;
+  horizontalMenu?: ReactNode;
+  profileMenu?: ReactNode;
+  searchItems?: NavItem[];
   nav: NavItem[];
   activeHref: string;
   user: ShellUser;
@@ -75,6 +78,9 @@ function normalizeSearch(text: string): string {
 export function AppShell({
   nav,
   horizontalNavigation = false,
+  horizontalMenu,
+  profileMenu,
+  searchItems,
   activeHref,
   user,
   course,
@@ -139,7 +145,7 @@ export function AppShell({
   }, [collapsed]);
   const normalizedQuery = normalizeSearch(query);
   const matches = normalizedQuery
-    ? nav.filter((item) =>
+    ? (searchItems ?? nav).filter((item) =>
         normalizeSearch(item.label).includes(normalizedQuery),
       )
     : [];
@@ -623,38 +629,44 @@ export function AppShell({
           )}
           {horizontalNavigation && (
             <>
-              <Link
-                className="pd-topbar-profile"
-                to={user.profileHref || nav[0].href}
-                aria-label={"Mở hồ sơ " + user.name}
-              >
-                <Avatar
-                  initials={user.initials}
-                  src={user.avatarUrl}
-                  size={32}
-                />
-              </Link>
-              <nav
-                className="pd-horizontal-nav"
-                aria-label="Menu ngang theo vai trò"
-              >
-                {nav
-                  .filter(
-                    (n) =>
-                      n.href !== "/lam-viec/tai-khoan" &&
-                      n.href !== "/lam-viec/thong-bao",
-                  )
-                  .map((n) => (
-                    <Link
-                      key={n.href}
-                      to={n.href}
-                      aria-current={activeHref === n.href ? "page" : undefined}
-                    >
-                      <Icon name={n.icon} size={16} />
-                      {n.label}
-                    </Link>
-                  ))}
-              </nav>
+              {profileMenu ?? (
+                <Link
+                  className="pd-topbar-profile"
+                  to={user.profileHref || nav[0].href}
+                  aria-label={"Mở hồ sơ " + user.name}
+                >
+                  <Avatar
+                    initials={user.initials}
+                    src={user.avatarUrl}
+                    size={32}
+                  />
+                </Link>
+              )}
+              {horizontalMenu ?? (
+                <nav
+                  className="pd-horizontal-nav"
+                  aria-label="Menu ngang theo vai trò"
+                >
+                  {nav
+                    .filter(
+                      (n) =>
+                        n.href !== "/lam-viec/tai-khoan" &&
+                        n.href !== "/lam-viec/thong-bao",
+                    )
+                    .map((n) => (
+                      <Link
+                        key={n.href}
+                        to={n.href}
+                        aria-current={
+                          activeHref === n.href ? "page" : undefined
+                        }
+                      >
+                        <Icon name={n.icon} size={16} />
+                        {n.label}
+                      </Link>
+                    ))}
+                </nav>
+              )}
             </>
           )}
         </header>

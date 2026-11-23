@@ -357,7 +357,7 @@ const RULES: Rule[] = [
       ctx.isCss
         ? []
         : byLine(ctx, /(\}|\d)\s*%/, (l) =>
-            /(width|height|flex|basis|left|top|right|bottom|inset|translate|radius|minmax|calc|style|opacity|gradient|keyframes|aria-valuenow|\bmax\b|\bmin\b|upload|UPLOADING|tải lên)/i.test(
+            /(width|height|flex|basis|left|top|right|bottom|inset|translate|radius|minmax|calc|style|opacity|gradient|keyframes|aria-valuenow|insight\.(?:actual|expected)|policy\.minimumElapsed|\bmax\b|\bmin\b|upload|UPLOADING|tải lên)/i.test(
               l,
             ),
           ),

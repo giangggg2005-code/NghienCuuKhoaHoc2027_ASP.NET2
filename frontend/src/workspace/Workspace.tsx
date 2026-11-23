@@ -1,4 +1,14 @@
 import {
+  WorkspaceHeaderNavigation,
+  WorkspaceProfileMenu,
+  HeaderMessages,
+  headerShortcuts,
+} from "./header-menu";
+import { PrivateFiles, ProjectRecords, HelpCenter } from "./header-panels";
+import { ProgressAlerts, ProgressAlertSummary } from "./progress-alerts";
+import "../styles/workspace-header.css";
+import "../styles/progress-alerts.css";
+import {
   useWebRole,
   setWebRoles,
   replaceWebUrl,
@@ -90,9 +100,17 @@ export function Workspace() {
   );
   const replaceSession = session.replaceData;
   useEffect(() => {
-    const updated = () => notices.reload();
+    const updated = () => {
+      if (!document.hidden) notices.reload();
+    };
     window.addEventListener("notifications:updated", updated);
-    return () => window.removeEventListener("notifications:updated", updated);
+    window.addEventListener("focus", updated);
+    const timer = setInterval(updated, 30000);
+    return () => {
+      window.removeEventListener("notifications:updated", updated);
+      window.removeEventListener("focus", updated);
+      clearInterval(timer);
+    };
   }, [notices.reload]);
   useEffect(() => {
     const update = () => {
@@ -279,8 +297,9 @@ export function Workspace() {
     { label: "Thông báo", icon: "bell", href: "/lam-viec/thong-bao" },
     { label: "Tài khoản của tôi", icon: "users", href: "/lam-viec/tai-khoan" },
   ]);
+  const navigationItems = [...nav, ...headerShortcuts(routeRole)];
   const active =
-    nav
+    navigationItems
       .filter(
         (n) =>
           location.pathname === n.href ||
@@ -301,8 +320,16 @@ export function Workspace() {
         horizontalNavigation
         searchPlaceholder="Tìm chức năng trong menu"
         crumbs={[
-          { label: nav.find((n) => n.href === active)?.section ?? "Làm việc" },
-          { label: nav.find((n) => n.href === active)?.label ?? "Tổng quan" },
+          {
+            label:
+              navigationItems.find((n) => n.href === active)?.section ??
+              "Làm việc",
+          },
+          {
+            label:
+              navigationItems.find((n) => n.href === active)?.label ??
+              "Tổng quan",
+          },
         ]}
         notifications={notices.data?.unread ?? 0}
         onNotifications={() => {
@@ -318,20 +345,33 @@ export function Workspace() {
           subtitle: user.roles.map((r) => roleLabel[r]).join(" · "),
         }}
         brandSubtitle="Quản lý dự án học tập"
-        topbarExtra={
-          <Command
-            label="Đăng xuất"
-            run={async () => {
-              await api("/auth/logout", "POST");
-              resetCsrf();
-            }}
-            onDone={() => {
-              setWebRoles([]);
-              session.replaceData(null);
-              session.reload();
-              navigate(WEB_BASE + "/cong-khai/dang-nhap");
-            }}
-            confirm="Kết thúc phiên làm việc trên trình duyệt này?"
+        searchItems={[...nav, ...headerShortcuts(routeRole)]}
+        horizontalMenu={<WorkspaceHeaderNavigation nav={nav} user={user} />}
+        topbarExtra={<HeaderMessages enabled={routeRole === "student"} />}
+        profileMenu={
+          <WorkspaceProfileMenu
+            user={user}
+            roles={actualUser.roles.map((r) => ({
+              label: roleLabel[r],
+              href: roleHome(r),
+              active: r === routeRole,
+            }))}
+            onLogout={
+              <Command
+                label="Đăng xuất"
+                run={async () => {
+                  await api("/auth/logout", "POST");
+                  resetCsrf();
+                }}
+                onDone={() => {
+                  setWebRoles([]);
+                  session.replaceData(null);
+                  session.reload();
+                  navigate(WEB_BASE + "/cong-khai/dang-nhap");
+                }}
+                confirm="Kết thúc phiên làm việc trên trình duyệt này?"
+              />
+            }
           />
         }
       >
@@ -346,6 +386,10 @@ export function Workspace() {
             />
             <Route path="hoc-vu/nhom/:id" element={<AcademicGroupPage />} />
             <Route path="tai-khoan" element={<PersonalProfile />} />
+            <Route path="tep-ca-nhan" element={<PrivateFiles />} />
+            <Route path="ho-so-du-an" element={<ProjectRecords />} />
+            <Route path="canh-bao-tien-do" element={<ProgressAlerts />} />
+            <Route path="huong-dan" element={<HelpCenter />} />
             <Route
               path="quan-tri-hoc-vu/*"
               element={
@@ -563,13 +607,19 @@ function Overview() {
       />
       {student ? (
         <>
-          <WorkCenter />
+          <>
+            <ProgressAlertSummary />
+            <WorkCenter />
+          </>
           <ToolsPanel label="Theo dõi học phần, báo cáo và khảo sát">
             <AcademicDashboard />
           </ToolsPanel>
         </>
       ) : (
-        <AcademicDashboard />
+        <>
+          {user.roles.includes("lecturer") && <ProgressAlertSummary />}
+          <AcademicDashboard />
+        </>
       )}
     </>
   );

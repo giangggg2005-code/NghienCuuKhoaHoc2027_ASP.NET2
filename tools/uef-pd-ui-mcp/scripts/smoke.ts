@@ -168,6 +168,17 @@ for (const rule of [
   assert.ok(hit.has(rule), `review_code không bắt được ${rule}`);
 }
 
+// Tiến độ tự cập nhật và mốc thời gian tham chiếu là hai đại lượng có tên, không là điểm/đóng góp.
+const scheduleProgress = (
+  await ok("uefui_review_code", {
+    code: "<p>Tiến độ: {insight.actual}% / mốc kế hoạch: {insight.expected}%</p>",
+    filename: "src/workspace/Progress.tsx",
+    response_format: "json",
+  })
+).structuredContent as { findings: { rule: string }[] };
+assert.ok(
+  !scheduleProgress.findings.some((f) => f.rule === "percent-progress"),
+);
 // Bộ lọc và điều kiện khóa field không phải hành động chuyển trạng thái.
 const safeSelect = (
   await ok("uefui_review_code", {

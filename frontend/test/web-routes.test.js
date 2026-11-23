@@ -147,3 +147,25 @@ test("unsafe return targets and unknown roles cannot become authorized routes", 
     "explicit role must remain visible for the authorization boundary to reject",
   );
 });
+
+test("header-only functions have canonical URLs and retain role boundaries", () => {
+  for (const path of ["tep-ca-nhan", "huong-dan"])
+    for (const role of ["student", "lecturer", "expert", "admin"]) {
+      const web = toWebPath("/lam-viec/" + path, { role, roles: [role] });
+      assert.equal(fromWebPath(web).pathname, "/lam-viec/" + path);
+      assert.equal(fromWebPath(web).role, role);
+      assert.ok(allowedRoles("/lam-viec/" + path).includes(role));
+    }
+  for (const path of ["ho-so-du-an", "canh-bao-tien-do"]) {
+    assert.deepEqual(allowedRoles("/lam-viec/" + path), [
+      "student",
+      "lecturer",
+    ]);
+    for (const role of ["student", "lecturer"])
+      assert.equal(
+        fromWebPath(toWebPath("/lam-viec/" + path, { role, roles: [role] }))
+          .pathname,
+        "/lam-viec/" + path,
+      );
+  }
+});

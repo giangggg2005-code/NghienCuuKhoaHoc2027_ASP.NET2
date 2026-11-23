@@ -197,6 +197,7 @@ function CalendarGrid({
         </Empty>
       )}
       <div
+        id="lich-cong-viec"
         className="task-calendar-scroll"
         ref={scroll}
         tabIndex={0}

@@ -1,3 +1,4 @@
+import { analyzeProgress } from "./progress-assistant.js";
 import { Router } from "express";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
@@ -178,6 +179,15 @@ export function taskRoutes(db) {
       "SELECT COUNT(*) AS n FROM dbo.task_activity WHERE task_id=@id AND action=\'reject\'",
       { id },
     );
+    const progressCourse = await db.one(
+      "SELECT active,deleted_at,ends_at,SYSUTCDATETIME() AS now FROM dbo.courses WHERE id=@id",
+      { id: task.group.courseId },
+    );
+    const progressEnabled =
+      task.group.status === "Active" &&
+      progressCourse?.active &&
+      !progressCourse.deleted_at &&
+      (!progressCourse.ends_at || progressCourse.ends_at > progressCourse.now);
     res.json({
       ...task,
       revisionCount: revision.n,
@@ -193,6 +203,9 @@ export function taskRoutes(db) {
       })),
       assignees: assignees.map((a) => ({
         ...a,
+        progressInsight: progressEnabled
+          ? analyzeProgress({ ...task, ...a }, progressCourse.now)
+          : null,
         late: Boolean(
           a.submittedAt && new Date(a.submittedAt) > new Date(task.dueAt),
         ),

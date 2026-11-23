@@ -1,10 +1,12 @@
+import { notifyProgressAlerts } from "../collaboration/progress-alerts.js";
 import { notifyDeadlines } from "../notifications/deadlines.js";
 import { expireDue } from "../collaboration/service.js";
 export function startScheduler(
   db,
   { intervalMs = 3000, onPollClosed = () => {} } = {},
 ) {
-  let lastAlerts = 0;
+  let lastAlerts = 0,
+    lastProgressAlerts = Date.now();
   let running = false,
     stopped = false;
   const tick = async () => {
@@ -15,6 +17,10 @@ export function startScheduler(
       if (Date.now() - lastAlerts > 60000) {
         await notifyDeadlines(db);
         lastAlerts = Date.now();
+      }
+      if (Date.now() - lastProgressAlerts > 15 * 60000) {
+        await notifyProgressAlerts(db);
+        lastProgressAlerts = Date.now();
       }
     } catch (error) {
       console.error(

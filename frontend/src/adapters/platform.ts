@@ -178,6 +178,19 @@ export interface Evaluation {
   studentName: string;
   categoryName: string;
 }
+export interface ProgressInsight {
+  model: string;
+  assessedAt: string;
+  state: string;
+  level: "warning" | "high" | null;
+  expected?: number;
+  actual?: number;
+  gap?: number;
+  remainingHours?: number;
+  reason: string;
+  recommendation?: string;
+  requiresReview: boolean;
+}
 export interface Task {
   id: string;
   workload: number;
@@ -202,6 +215,7 @@ export interface Task {
     acceptedAt: string | null;
     submittedAt: string | null;
     resultNote: string;
+    progressInsight?: ProgressInsight | null;
     late: boolean;
   }[];
   attachments: FileItem[];

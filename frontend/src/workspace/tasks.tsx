@@ -1,3 +1,4 @@
+import { ProgressInsightCard } from "./progress-alerts";
 import { TaskChecklist } from "./task-checklist";
 import { ModuleSections } from "./module-sections";
 import { TaskCalendar } from "./task-calendar";
@@ -437,6 +438,9 @@ function TaskBody({ task: t, reload }: { task: Task; reload: () => void }) {
                           {a.acceptedAt ? "Đã nhận" : "Chưa nhận"} ·{" "}
                           {a.submittedAt ? "Đã nộp kết quả" : "Chưa nộp"}
                         </p>
+                        {a.progressInsight && (
+                          <ProgressInsightCard insight={a.progressInsight} />
+                        )}
                         {a.resultNote && <p>{a.resultNote}</p>}
                       </li>
                     ))}

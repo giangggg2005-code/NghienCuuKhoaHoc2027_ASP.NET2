@@ -26,6 +26,10 @@ const MAIN = {
   "yeu-cau": "yeu-cau-gop-y",
   "ho-so": "ho-so-chuyen-gia",
   "tai-khoan": "tai-khoan-ca-nhan",
+  "tep-ca-nhan": "tep-ca-nhan",
+  "ho-so-du-an": "ho-so-du-an",
+  "canh-bao-tien-do": "canh-bao-tien-do",
+  "huong-dan": "huong-dan",
   "thong-bao": "thong-bao",
   "quan-tri": "quan-tri-he-thong",
   "quan-tri-hoc-vu": "quan-tri-hoc-vu",
@@ -155,9 +159,13 @@ export function isAppPath(value) {
 export function allowedRoles(path) {
   if (
     path === "/lam-viec" ||
-    /^\/lam-viec\/(?:thong-bao|tai-khoan)(?:\/|$)/.test(path)
+    /^\/lam-viec\/(?:thong-bao|tai-khoan|tep-ca-nhan|huong-dan)(?:\/|$)/.test(
+      path,
+    )
   )
     return roleNames;
+  if (/^\/lam-viec\/(?:ho-so-du-an|canh-bao-tien-do)(?:\/|$)/.test(path))
+    return ["student", "lecturer"];
   if (/^\/lam-viec\/quan-tri(?:-hoc-vu)?(?:\/|$)/.test(path)) return ["admin"];
   if (/^\/lam-viec\/ho-so(?:\/|$)/.test(path)) return ["expert"];
   if (/^\/lam-viec\/tin-nhan(?:\/|$)/.test(path)) return ["student"];

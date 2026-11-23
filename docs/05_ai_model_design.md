@@ -1,5 +1,7 @@
 # 05 — Engine tính điểm theo rubric và AI phân loại bình chọn
 
+> Cập nhật 23/11/2026: menu ngang mở rộng và cảnh báo sớm theo kế hoạch đã triển khai theo [42 — luồng, thuật toán, quyền và API](42_header_navigation_and_early_progress.md). Đây là bổ sung mới; giới hạn AI/notifications trong baseline cũ phía dưới không thay hiện trạng mới.
+
 **Tổng quan và checklist AI 21/11/2026:** Menu ngang theo vai trò, trung tâm công việc và checklist riêng cho người được giao; schema 018. [Luồng và hợp đồng](40_work_center_and_horizontal_menu.md).
 
 [IMPLEMENTED 21/11/2026] AI phân loại mục đích bình chọn bằng mô hình Naive Bayes cục bộ, theo yêu cầu mới; kiến trúc, 76 câu huấn luyện, ngưỡng từ chối và đánh giá 14/16 câu giữ riêng xem [39](39_group_chat_and_ai_polls.md). AI không tham gia chấm điểm. Phần engine rubric dưới đây vẫn xác định, không dùng ML/LLM. [SOURCE] Đề bài ban đầu không yêu cầu AI; chủ dự án đã bổ sung riêng trợ lý bình chọn ngày 21/11/2026. Không dùng dự đoán để suy ra điểm, mức đóng góp hoặc tính trung thực của sinh viên.
