@@ -11,11 +11,15 @@ export function HeaderPopover({
   children,
   trigger,
   className = "",
+  chevron = true,
+  onOpen,
 }: {
   label: string;
   children: ReactNode;
   trigger?: ReactNode;
   className?: string;
+  chevron?: boolean;
+  onOpen?: () => void;
 }) {
   const [open, setOpen] = useState(false),
     root = useRef<HTMLDivElement>(null),
@@ -60,10 +64,13 @@ export function HeaderPopover({
         aria-label={label}
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (!open) onOpen?.();
+          setOpen((v) => !v);
+        }}
       >
         {trigger ?? label}
-        <Icon name="chevronDown" size={14} />
+        {chevron && <Icon name="chevronDown" size={14} />}
       </button>
       {open && (
         <section id={id} aria-label={label} className="workspace-header-panel">

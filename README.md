@@ -1,5 +1,7 @@
 # Project Design UEF
 
+**Thông báo 26/11/2026:** Chuông xem nhanh, trang danh sách/nội dung, đọc tất cả theo mốc tải và bộ lọc; áp dụng cả bốn vai trò. [Chi tiết](docs/44_notification_inbox_and_preview.md).
+
 **Trang nộp bài 23/11/2026:** Tách bài giảng viên giao và kết quả công việc nhóm, bản soạn lưu SQL, tệp và lịch sử/phản hồi; schema 020. [Chi tiết](docs/43_assignment_submission_workspaces.md).
 
 **Menu ngang và cảnh báo sớm 23/11/2026:** Lối tắt theo vai trò, hồ sơ/tệp cá nhân và đối chiếu tiến độ trước hạn; schema 019. [Chi tiết](docs/42_header_navigation_and_early_progress.md).

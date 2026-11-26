@@ -506,3 +506,7 @@ Quyền dữ liệu: student owner của anonymous chỉ aggregate; admin không
 ## Hoàn thiện giao diện — 21/11/2026
 
 [IMPLEMENTED] Bộ lọc thu gọn, biểu đồ theo dữ liệu/phân quyền, quản lý tài khoản theo ba nhóm; Nhân sự là admin hiện có. Hợp đồng API, quyền riêng tư, ngoại lệ và bằng chứng thực thi: [32 — Hoàn thiện giao diện và tham khảo Shopping](32_ui_refinement_from_shopping_reference.md).
+
+## Bổ sung giao diện thông báo 23/11/2026
+
+[SOURCE] Ảnh và yêu cầu trực tiếp của chủ dự án: hộp chuông xem nhanh, đánh dấu tất cả đã đọc, danh sách và nội dung riêng. [IMPLEMENTED] Bốn vai trò dùng chung hộp thư theo người nhận; giữ quyền của hoạt động đích. Xem [44](44_notification_inbox_and_preview.md) cho URL, trạng thái, bộ lọc và giới hạn nội dung thực.

@@ -44,6 +44,7 @@ export interface AppShellProps {
   horizontalNavigation?: boolean;
   horizontalMenu?: ReactNode;
   profileMenu?: ReactNode;
+  notificationMenu?: ReactNode;
   searchItems?: NavItem[];
   nav: NavItem[];
   activeHref: string;
@@ -80,6 +81,7 @@ export function AppShell({
   horizontalNavigation = false,
   horizontalMenu,
   profileMenu,
+  notificationMenu,
   searchItems,
   activeHref,
   user,
@@ -610,23 +612,24 @@ export function AppShell({
           <span className="pd-topbar__spacer" />
           {topbarExtra}
           {demo && <DemoBadge />}
-          {notifications !== undefined && onNotifications && (
-            <button
-              type="button"
-              className="pd-icon-btn"
-              onClick={onNotifications}
-              aria-label={
-                notifications > 0
-                  ? "Thông báo, " + notifications + " chưa đọc"
-                  : "Thông báo"
-              }
-            >
-              <Icon name="bell" />
-              {notifications > 0 && (
-                <span className="pd-icon-btn__dot" aria-hidden="true" />
-              )}
-            </button>
-          )}
+          {notificationMenu ??
+            (notifications !== undefined && onNotifications && (
+              <button
+                type="button"
+                className="pd-icon-btn"
+                onClick={onNotifications}
+                aria-label={
+                  notifications > 0
+                    ? "Thông báo, " + notifications + " chưa đọc"
+                    : "Thông báo"
+                }
+              >
+                <Icon name="bell" />
+                {notifications > 0 && (
+                  <span className="pd-icon-btn__dot" aria-hidden="true" />
+                )}
+              </button>
+            ))}
           {horizontalNavigation && (
             <>
               {profileMenu ?? (

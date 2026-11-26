@@ -37,7 +37,9 @@ Bản kit có shared/navigation.js tại shared/; lấy cả shared khi dựng l
 
 Phụ thuộc runtime: react ≥ 18, react-dom, react-router-dom. Không cần thư viện UI hay chart nào khác.`,
 
-  visual: `## Phong cách
+  visual: `Thông báo workspace theo docs/44: HeaderNotifications mở hộp chuông; trang danh sách/nội dung có deep-link notice, bộ lọc ẩn/hiện và mobile một khung. Chỉ dùng nội dung đã lưu, read-all theo mốc readThrough; không thay kênh email.
+
+## Phong cách
 - Professional academic SaaS: nền sáng mát \`--pd-bg\`, xanh blueprint \`--pd-primary\` cho hành động chính, hổ phách \`--pd-accent\` chỉ cho "hôm nay"/bước hiện tại/focus.
 - Mỗi trang có tiêu đề và một hành động chính. Workspace thật dùng các khung Card có tiêu đề rõ, nền sáng, tránh lồng nhiều hộp; Hero xanh chỉ dành cho màn giới thiệu/gallery có lộ trình (\`RouteStepper\`). Mọi thứ khác tiết chế.
 - Font Be Vietnam Pro (\`--pd-font\`), cỡ: tiêu đề trang 28/800, tiêu đề khối 17/700, thân 14.5, chú thích 13. Số dùng tabular-nums.

@@ -142,3 +142,109 @@ test("notification filters apply within the current user before paging and read 
       422,
     );
 });
+
+test("notification detail is private, safe and read-only until explicitly marked", async () => {
+  const id = randomUUID();
+  await db.exec(
+    "INSERT dbo.notifications(id,user_id,kind,title,resource_path) VALUES(@id,@user,'task.assigned',N'Công việc mới','https://malicious.invalid')",
+    { id, user: student.user.id },
+  );
+  const own = await student.request("GET", "/notifications/" + id);
+  assert.equal(own.status, 200);
+  assert.equal(own.data.title, "Công việc mới");
+  assert.equal(own.data.readAt, null);
+  assert.ok(own.data.path.startsWith("/project-design/"));
+  assert.ok(!own.data.path.includes("malicious"));
+  assert.equal(
+    (await admin.request("GET", "/notifications/" + id)).status,
+    404,
+  );
+  assert.equal(
+    (await leader.request("GET", "/notifications/" + id)).status,
+    404,
+  );
+  assert.equal(
+    (await student.request("GET", "/notifications/" + randomUUID())).status,
+    404,
+  );
+  assert.equal(
+    (await student.request("GET", "/notifications/not-a-uuid")).status,
+    422,
+  );
+  assert.equal(
+    (await student.request("POST", "/notifications/" + id + "/read")).status,
+    204,
+  );
+  const readAt = (await student.request("GET", "/notifications/" + id)).data
+    .readAt;
+  assert.ok(readAt);
+  await student.request("POST", "/notifications/" + id + "/read");
+  assert.equal(
+    (await student.request("GET", "/notifications/" + id)).data.readAt,
+    readAt,
+  );
+});
+
+test("mark all reads only the owner's snapshot, preserves later arrivals and is idempotent", async () => {
+  const old = randomUUID(),
+    other = randomUUID(),
+    later = randomUUID();
+  for (const [id, user] of [
+    [old, student.user.id],
+    [other, admin.user.id],
+  ])
+    await db.exec(
+      "INSERT dbo.notifications(id,user_id,kind,title,resource_path,created_at) VALUES(@id,@user,'qa.snapshot',N'Cập nhật trước mốc đọc','/lam-viec',DATEADD(second,-5,SYSUTCDATETIME()))",
+      { id, user },
+    );
+  const preview = await student.request("GET", "/notifications?pageSize=1");
+  const through = preview.data.readThrough;
+  assert.ok(Number.isFinite(Date.parse(through)));
+  await db.exec(
+    "INSERT dbo.notifications(id,user_id,kind,title,resource_path,created_at) VALUES(@id,@user,'qa.snapshot',N'Cập nhật đến sau','/lam-viec',DATEADD(second,1,@through))",
+    { id: later, user: student.user.id, through: new Date(through) },
+  );
+  const first = await student.request("POST", "/notifications/read-all", {
+    through,
+  });
+  assert.equal(first.status, 200, JSON.stringify(first.data));
+  assert.ok(first.data.updated >= 1);
+  assert.equal(
+    (await student.request("POST", "/notifications/read-all", { through })).data
+      .updated,
+    0,
+  );
+  assert.ok(
+    (await student.request("GET", "/notifications/" + old)).data.readAt,
+  );
+  for (const id of [other, later])
+    assert.equal(
+      (
+        await db.one(
+          "SELECT read_at AS readAt FROM dbo.notifications WHERE id=@id",
+          { id },
+        )
+      ).readAt,
+      null,
+    );
+  assert.ok(
+    (await student.request("GET", "/notifications?status=read")).data.unread >=
+      1,
+  );
+  for (const body of [
+    {},
+    { through: "bad" },
+    { through: new Date(Date.now() + 3600000).toISOString() },
+    { through, userId: admin.user.id },
+  ])
+    assert.equal(
+      (await student.request("POST", "/notifications/read-all", body)).status,
+      422,
+    );
+  const denied = await fetch(base + "/api/v1/notifications/read-all", {
+    method: "POST",
+    headers: { Cookie: student.cookie, "Content-Type": "application/json" },
+    body: JSON.stringify({ through }),
+  });
+  assert.equal(denied.status, 403);
+});

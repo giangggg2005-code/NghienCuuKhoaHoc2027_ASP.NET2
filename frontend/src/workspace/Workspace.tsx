@@ -25,7 +25,11 @@ import {
   toWebPath,
   roleHome,
 } from "../../../shared/navigation.js";
-import { NotificationCenter as Notifications } from "./notifications";
+import {
+  NotificationCenter as Notifications,
+  HeaderNotifications,
+  type Inbox,
+} from "./notifications";
 import { AccountDetails } from "./account-management";
 import {
   AcademicHome,
@@ -94,9 +98,9 @@ const roleLabel: Record<string, string> = {
 };
 export function Workspace() {
   const session = useData<LiveUser>("/auth/me");
-  const notices = useData<{ unread: number }>(
+  const notices = useData<Inbox>(
     session.data && !session.data.mustChangePassword
-      ? "/notifications?pageSize=1"
+      ? "/notifications?pageSize=6"
       : null,
   );
   const replaceSession = session.replaceData;
@@ -337,11 +341,7 @@ export function Workspace() {
               "Tổng quan",
           },
         ]}
-        notifications={notices.data?.unread ?? 0}
-        onNotifications={() => {
-          notices.reload();
-          navigate("/lam-viec/thong-bao");
-        }}
+        notificationMenu={<HeaderNotifications state={notices} />}
         activeHref={active}
         user={{
           name: user.name,

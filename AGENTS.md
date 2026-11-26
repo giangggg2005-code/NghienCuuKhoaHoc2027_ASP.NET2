@@ -108,3 +108,7 @@ Xem [42](docs/42_header_navigation_and_early_progress.md), schema 019. Header c�
 ## Trang nộp bài 23/11/2026
 
 Xem [43](docs/43_assignment_submission_workspaces.md), schema 020. Bài giảng viên giao và kết quả task có trang riêng /bai-nop/giang-vien/:milestoneId, /bai-nop/nhom/:taskId. Draft owner-only SQL + version; đóng vùng soạn giữ nội dung chưa lưu. Submitted bất biến, revision mới sau trả sửa, không thêm nút xóa/ghi đè bài đã nộp từ ảnh. Tệp tài liệu và kết quả phân biệt theo liên kết, giữ Clean/50 MB/ACL; một người không submit/progress lại khi đã nộp trước khi được yêu cầu sửa. Không tự chấm điểm công việc nhóm hoặc seed Dev.
+
+## Thông báo 23/11/2026
+
+Xem [44](docs/44_notification_inbox_and_preview.md). Chuông dùng HeaderNotifications, trang hai cột có deep-link notice và bộ lọc ẩn/hiện. Inbox owner-only; read-all nhận mốc readThrough để giữ thông báo đến sau chưa đọc. Không tự dựng nội dung/hạn nộp từ tiêu đề, không đổi SMTP khi đọc thông báo. Schema giữ 020.

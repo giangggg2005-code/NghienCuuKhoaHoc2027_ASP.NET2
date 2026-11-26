@@ -22,6 +22,7 @@ export function FilterPanel({
   resultCount,
   dates = false,
   validate,
+  initialOpen = false,
 }: {
   label?: string;
   fields: FilterField[];
@@ -30,11 +31,12 @@ export function FilterPanel({
   resultCount?: number;
   dates?: boolean;
   validate?: (v: FilterValues) => string;
+  initialOpen?: boolean;
 }) {
   const defaults = Object.fromEntries(
     fields.map((f) => [f.key, f.defaultValue ?? ""]),
   );
-  const [open, setOpen] = useState(false),
+  const [open, setOpen] = useState(initialOpen),
     [advanced, setAdvanced] = useState(false),
     [draft, setDraft] = useState<FilterValues>({ ...defaults, ...value }),
     [error, setError] = useState("");
