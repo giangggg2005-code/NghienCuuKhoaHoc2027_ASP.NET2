@@ -149,3 +149,7 @@ Xem [bố cục, bộ lọc, biểu đồ và quản lý tài khoản](docs/32_u
 ## Việc của tôi theo học phần — 26/11/2026
 
 Danh sách dưới lịch mặc định học phần ghi danh mới nhất, đổi bằng dropdown; courseId áp dụng trước paging và cả thống kê. GET /my-tasks/courses trả danh mục/defaultCourseId, GET /my-tasks nhận courseId UUID tùy chọn. Lịch và consumer không truyền courseId giữ hợp đồng trước. Không seed Dev hoặc đổi schema. [Yêu cầu, API, quyền và kiểm chứng](docs/47_my_tasks_course_filter.md).
+
+## Khung chat rộng — 26/11/2026
+
+Trang tin nhắn tràn chiều rộng phần nội dung; danh sách hội thoại co giãn, panel thông tin/tìm kiếm nằm cạnh hoặc nổi theo container 1100px. Sidebar thu gọn và mobile không che ô soạn tin. Không thay API/quyền hoặc loại nhóm. [Bố cục và kiểm chứng](docs/48_wide_group_messenger_layout.md).

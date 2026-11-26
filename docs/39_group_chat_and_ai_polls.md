@@ -93,3 +93,7 @@ URL: `/project-design/sinh-vien/tin-nhan/:groupId`; không thêm website/role m�
 ### Hàng đợi thông báo trên kết nối SQL tái sử dụng
 
 Đã tái hiện lỗi SQL 650 ở Dev khi kết nối giữ SERIALIZABLE sau transaction: READPAST không hỗ trợ mức cô lập này ([Microsoft — READPAST](https://learn.microsoft.com/en-us/sql/t-sql/queries/hints-transact-sql-table?view=sql-server-ver17#readpast)). Bỏ hint READPAST khỏi câu UPDATE cấp lease; vẫn giữ cập nhật atomic, UPDLOCK/ROWLOCK, hạn lease và attempts. Worker chờ khóa thay vì bỏ qua hàng đang khóa, phù hợp quy mô hàng đợi hiện tại. Kiểm thử SQL trên bảng tạm riêng, trong transaction SERIALIZABLE, xác nhận chỉ claim một lần; không gửi email thật hoặc sửa outbox dữ liệu Dev để kiểm thử.
+
+## Khung chat rộng — 26/11/2026
+
+Trang tin nhắn tràn chiều rộng phần nội dung; danh sách hội thoại co giãn, panel thông tin/tìm kiếm nằm cạnh hoặc nổi theo container 1100px. Sidebar thu gọn và mobile không che ô soạn tin. Không thay API/quyền hoặc loại nhóm. [Bố cục và kiểm chứng](48_wide_group_messenger_layout.md).

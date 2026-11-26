@@ -190,15 +190,15 @@
 }
 .pd-shell--workspace.workspace-messaging .pd-content {
   max-width: none;
-  padding: 14px 18px 18px;
+  padding: 0;
   height: calc(100dvh - var(--pd-topbar-height, 72px));
   box-sizing: border-box;
   overflow: hidden;
 }
-.workspace-messaging .live-stack {
+.workspace-messaging .pd-content > .live-stack {
   height: 100%;
   min-height: 0;
-  gap: 12px;
+  gap: 0;
 }
 .workspace-messaging .live-stack > .pd-banner {
   padding: 8px 14px;
@@ -216,7 +216,7 @@
     gap: 16px;
   }
   .pd-shell--workspace.workspace-messaging .pd-content {
-    padding: 8px;
+    padding: 0;
   }
 }
 @media (max-width: 640px) {
@@ -309,4 +309,13 @@
 }
 .profile-summary .live-field:has(.profile-file-input) > label {
   display: none;
+}
+
+/* Keep the role controls available without a second card around the conversation. */
+.workspace-messaging .workspace-role-bar {
+  margin: 0;
+  padding: 6px 16px;
+  border-radius: 0;
+  border-inline: 0;
+  flex: 0 0 auto;
 }
