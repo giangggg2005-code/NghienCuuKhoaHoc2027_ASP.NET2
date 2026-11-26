@@ -12,7 +12,10 @@ async function login(key) {
   const a = manifest.accounts.find((x) => x.key === key),
     s = { cookie: "", csrf: "", user: a };
   s.request = async (method, path, body) => {
-    const headers = { Cookie: s.cookie };
+    const headers = {
+      Cookie: s.cookie,
+      ...(s.role ? { "X-Project-Role": s.role } : {}),
+    };
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (method !== "GET") headers["X-CSRF-Token"] = s.csrf;
     const r = await fetch(base + "/api/v1" + path, {
@@ -321,4 +324,112 @@ test("request and directory filters respect permissions, modes, organizations an
     (await student.request("GET", "/experts?sort=unsupported")).status,
     422,
   );
+});
+
+test("overview reports expose bounded daily aggregates for each selected role", async () => {
+  for (const [key, role, expected] of [
+    ["leader", "student", ["tasks", "surveys", "requests"]],
+    ["lecturer", "lecturer", ["tasks", "reports"]],
+    ["expert", "expert", ["requests", "responses"]],
+    ["admin", "admin", ["accounts", "courses"]],
+  ]) {
+    const session = await login(key);
+    session.role = role;
+    const result = await session.request("GET", "/overview/reports?days=7");
+    assert.equal(result.status, 200, JSON.stringify(result.data));
+    assert.equal(result.data.timezone, "Asia/Ho_Chi_Minh");
+    assert.deepEqual(
+      result.data.series.map((s) => s.key),
+      expected,
+    );
+    for (const s of result.data.series) {
+      assert.equal(s.points.length, 7);
+      assert.equal(
+        s.total,
+        s.points.reduce((a, p) => a + p.value, 0),
+      );
+      assert.ok(s.previous >= 0);
+      assert.ok(
+        s.points.every(
+          (p) =>
+            /^\d{4}-\d{2}-\d{2}$/.test(p.day) &&
+            Number.isInteger(p.value) &&
+            p.value >= 0,
+        ),
+      );
+      assert.equal(
+        s.points.at(-1).day,
+        new Date(Date.parse(result.data.asOf) + 7 * 3600000)
+          .toISOString()
+          .slice(0, 10),
+      );
+      assert.ok(!JSON.stringify(s).includes("respondent"));
+    }
+  }
+});
+
+test("overview compares adjacent periods and honors ownership and enrollment revocation", async () => {
+  const adminSession = await login("admin");
+  adminSession.role = "admin";
+  const d = (await adminSession.request("GET", "/overview/reports?days=30"))
+    .data;
+  const expected = await db.one(
+    "SELECT COUNT(CASE WHEN created_at>=@start THEN 1 END) AS total,COUNT(CASE WHEN created_at<@start THEN 1 END) AS previous FROM dbo.users WHERE created_at>=@previous AND created_at<@end",
+    {
+      start: new Date(d.from),
+      end: new Date(d.to),
+      previous: new Date(Date.parse(d.from) - 30 * 86400000),
+    },
+  );
+  assert.equal(d.series[0].total, expected.total);
+  assert.equal(d.series[0].previous, expected.previous);
+  const session = await login("student");
+  session.role = "student";
+  const data = (await session.request("GET", "/overview/reports?days=90")).data;
+  const own = await db.one(
+    "SELECT COUNT(*) AS total FROM dbo.surveys WHERE owner_id=@id AND deleted_at IS NULL AND created_at>=@start AND created_at<@end",
+    { id: session.user.id, start: new Date(data.from), end: new Date(data.to) },
+  );
+  assert.equal(data.series.find((s) => s.key === "surveys").total, own.total);
+  const teacher = await login("lecturer");
+  teacher.role = "lecturer";
+  const saved = await db.rows(
+    "SELECT course_id AS courseId FROM dbo.enrollments WHERE user_id=@id AND role='lecturer' AND active=1",
+    { id: teacher.user.id },
+  );
+  try {
+    await db.exec(
+      "UPDATE dbo.enrollments SET active=0 WHERE user_id=@id AND role='lecturer'",
+      { id: teacher.user.id },
+    );
+    const empty = await teacher.request("GET", "/overview/reports?days=90");
+    assert.equal(empty.status, 200);
+    assert.ok(
+      empty.data.series.every((s) => s.total === 0 && s.previous === 0),
+    );
+  } finally {
+    for (const e of saved)
+      await db.exec(
+        "UPDATE dbo.enrollments SET active=1 WHERE course_id=@course AND user_id=@id AND role='lecturer'",
+        { course: e.courseId, id: teacher.user.id },
+      );
+  }
+});
+
+test("overview rejects invalid ranges, extra scope parameters and unauthorized role context", async () => {
+  for (const query of [
+    "days=1",
+    "days=365",
+    "days=-7",
+    "days=7&userId=" + admin.user.id,
+    "days=7&courseId=" + randomUUID(),
+    "days=7&days=30",
+  ])
+    assert.equal(
+      (await student.request("GET", "/overview/reports?" + query)).status,
+      422,
+    );
+  const session = await login("student");
+  session.role = "admin";
+  assert.equal((await session.request("GET", "/overview/reports")).status, 403);
 });

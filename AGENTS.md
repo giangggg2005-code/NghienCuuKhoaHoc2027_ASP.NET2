@@ -112,3 +112,7 @@ Xem [43](docs/43_assignment_submission_workspaces.md), schema 020. Bài giảng 
 ## Thông báo 23/11/2026
 
 Xem [44](docs/44_notification_inbox_and_preview.md). Chuông dùng HeaderNotifications, trang hai cột có deep-link notice và bộ lọc ẩn/hiện. Inbox owner-only; read-all nhận mốc readThrough để giữ thông báo đến sau chưa đọc. Không tự dựng nội dung/hạn nộp từ tiêu đề, không đổi SMTP khi đọc thông báo. Schema giữ 020.
+
+## Báo cáo Tổng quan 26/11/2026
+
+OverviewReports dùng GET /api/v1/overview/reports?days=7|30|90 theo role đang chọn. Báo cáo ngày Việt Nam, kỳ trước, biểu đồ/bảng tương tác, CSV và cập nhật. Kiểm tra owner/enrollment/role, kỳ và ngày, query sai và mobile; không suy ngày hoàn thành từ updated_at, không trả anonymous responses hoặc điểm chưa công bố. Schema giữ 020. [Hợp đồng, yêu cầu và kiểm chứng](docs/45_overview_statistics_and_dynamic_charts.md).

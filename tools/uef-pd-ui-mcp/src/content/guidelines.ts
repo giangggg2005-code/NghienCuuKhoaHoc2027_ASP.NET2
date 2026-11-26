@@ -37,7 +37,9 @@ Bản kit có shared/navigation.js tại shared/; lấy cả shared khi dựng l
 
 Phụ thuộc runtime: react ≥ 18, react-dom, react-router-dom. Không cần thư viện UI hay chart nào khác.`,
 
-  visual: `Thông báo workspace theo docs/44: HeaderNotifications mở hộp chuông; trang danh sách/nội dung có deep-link notice, bộ lọc ẩn/hiện và mobile một khung. Chỉ dùng nội dung đã lưu, read-all theo mốc readThrough; không thay kênh email.
+  visual: `Tổng quan theo docs/45: báo cáo ngày theo role, kỳ/chỉ số, biểu đồ tương tác và CSV; giữ ChartPanel, không suy ngày hoàn thành từ updated_at hoặc phơi anonymous responses/điểm chưa công bố.
+
+Thông báo workspace theo docs/44: HeaderNotifications mở hộp chuông; trang danh sách/nội dung có deep-link notice, bộ lọc ẩn/hiện và mobile một khung. Chỉ dùng nội dung đã lưu, read-all theo mốc readThrough; không thay kênh email.
 
 ## Phong cách
 - Professional academic SaaS: nền sáng mát \`--pd-bg\`, xanh blueprint \`--pd-primary\` cho hành động chính, hổ phách \`--pd-accent\` chỉ cho "hôm nay"/bước hiện tại/focus.

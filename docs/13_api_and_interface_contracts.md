@@ -380,3 +380,7 @@ Public response chỉ nhận accepted/message, không trả responseId. Khảo s
 ## Hộp thông báo 23/11/2026
 
 Hợp đồng đang triển khai: GET /api/v1/notifications thêm readThrough; GET /api/v1/notifications/:id chỉ người nhận; POST /api/v1/notifications/read-all nhận through và trả updated, giới hạn người gọi và mốc tải danh sách. GET không đánh dấu đã đọc. POST /:id/read giữ idempotent và CSRF. [Đầy đủ](44_notification_inbox_and_preview.md). Không thay schema hoặc kênh email.
+
+## Báo cáo Tổng quan 26/11/2026
+
+OverviewReports dùng GET /api/v1/overview/reports?days=7|30|90 theo role đang chọn. Báo cáo ngày Việt Nam, kỳ trước, biểu đồ/bảng tương tác, CSV và cập nhật. Kiểm tra owner/enrollment/role, kỳ và ngày, query sai và mobile; không suy ngày hoàn thành từ updated_at, không trả anonymous responses hoặc điểm chưa công bố. Schema giữ 020. [Hợp đồng, yêu cầu và kiểm chứng](45_overview_statistics_and_dynamic_charts.md).

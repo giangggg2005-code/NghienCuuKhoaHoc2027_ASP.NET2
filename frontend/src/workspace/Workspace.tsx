@@ -1,3 +1,4 @@
+import { OverviewReports } from "./overview-reports";
 import { AssignmentSubmission } from "./assignment-submission";
 import {
   WorkspaceHeaderNavigation,
@@ -61,15 +62,7 @@ import {
   LinkButton,
   type NavItem,
 } from "../ui";
-import {
-  ActionForm,
-  Command,
-  Empty,
-  Field,
-  text,
-  useData,
-  ToolsPanel,
-} from "./shared";
+import { ActionForm, Command, Empty, Field, text, useData } from "./shared";
 import { Surveys, SurveyEditor, SurveyDetail } from "./surveys";
 import { Groups, GroupWorkspace } from "./groups";
 import {
@@ -615,15 +608,14 @@ function Overview() {
           </LinkButton>
         }
       />
+      <OverviewReports />
       {student ? (
         <>
           <>
             <ProgressAlertSummary />
             <WorkCenter />
           </>
-          <ToolsPanel label="Theo dõi học phần, báo cáo và khảo sát">
-            <AcademicDashboard />
-          </ToolsPanel>
+          <AcademicDashboard />
         </>
       ) : (
         <>

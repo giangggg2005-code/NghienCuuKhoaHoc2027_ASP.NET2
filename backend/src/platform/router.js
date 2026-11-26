@@ -1,3 +1,4 @@
+import { overviewReportRoutes } from "./overview-reports.js";
 import { inboxRoutes } from "../notifications/inbox.js";
 import { submissionRoutes } from "../collaboration/submissions.js";
 import { progressAlertRoutes } from "../collaboration/progress-alerts.js";
@@ -41,6 +42,7 @@ export function platformRouter(db, config) {
     gradeRoutes(db),
   );
   router.use(academicDashboardRoutes(db));
+  router.use(overviewReportRoutes(db));
   router.use(contributionAdjustmentRoutes(db));
   router.use(groupRoutes(db));
   router.use(fileRoutes(db, config));

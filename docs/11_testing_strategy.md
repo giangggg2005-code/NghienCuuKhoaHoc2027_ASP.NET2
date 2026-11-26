@@ -165,3 +165,7 @@ Severity: Critical = truy cập trái phép/lộ điểm hoặc mất dữ liệ
 ## Hộp thông báo 23/11/2026
 
 Kiểm tra detail của người nhận so với tài khoản khác/ID thiếu; giữ timestamp khi đọc lại; CSRF và payload không hợp lệ; read-all theo cutoff không đọc thông báo mới hoặc của người khác. Kiểm tra bốn role, chuông/đổi trang/Escape, nội dung đã chọn sau lọc chưa đọc, bộ lọc ẩn/hiện, URL tải lại và mobile. [Hợp đồng và kết quả](44_notification_inbox_and_preview.md).
+
+## Báo cáo Tổng quan 26/11/2026
+
+OverviewReports dùng GET /api/v1/overview/reports?days=7|30|90 theo role đang chọn. Báo cáo ngày Việt Nam, kỳ trước, biểu đồ/bảng tương tác, CSV và cập nhật. Kiểm tra owner/enrollment/role, kỳ và ngày, query sai và mobile; không suy ngày hoàn thành từ updated_at, không trả anonymous responses hoặc điểm chưa công bố. Schema giữ 020. [Hợp đồng, yêu cầu và kiểm chứng](45_overview_statistics_and_dynamic_charts.md).

@@ -510,3 +510,7 @@ Quyền dữ liệu: student owner của anonymous chỉ aggregate; admin không
 ## Bổ sung giao diện thông báo 23/11/2026
 
 [SOURCE] Ảnh và yêu cầu trực tiếp của chủ dự án: hộp chuông xem nhanh, đánh dấu tất cả đã đọc, danh sách và nội dung riêng. [IMPLEMENTED] Bốn vai trò dùng chung hộp thư theo người nhận; giữ quyền của hoạt động đích. Xem [44](44_notification_inbox_and_preview.md) cho URL, trạng thái, bộ lọc và giới hạn nội dung thực.
+
+## Báo cáo Tổng quan 26/11/2026
+
+OverviewReports dùng GET /api/v1/overview/reports?days=7|30|90 theo role đang chọn. Báo cáo ngày Việt Nam, kỳ trước, biểu đồ/bảng tương tác, CSV và cập nhật. Kiểm tra owner/enrollment/role, kỳ và ngày, query sai và mobile; không suy ngày hoàn thành từ updated_at, không trả anonymous responses hoặc điểm chưa công bố. Schema giữ 020. [Hợp đồng, yêu cầu và kiểm chứng](45_overview_statistics_and_dynamic_charts.md).
