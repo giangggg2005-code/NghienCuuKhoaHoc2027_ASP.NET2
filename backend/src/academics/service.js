@@ -72,13 +72,13 @@ export async function courseAccess(
   tx,
 ) {
   const c = await db.one(
-    "SELECT *,(SELECT s.name FROM dbo.semesters s WHERE s.id=courses.semester_id) AS semesterName,SYSUTCDATETIME() AS now FROM dbo.courses " +
+    "SELECT *,subject_id AS subjectId,(SELECT a.code FROM dbo.academic_subjects a WHERE a.id=courses.subject_id) AS subjectCode,(SELECT a.name FROM dbo.academic_subjects a WHERE a.id=courses.subject_id) AS subjectName,(SELECT s.name FROM dbo.semesters s WHERE s.id=courses.semester_id) AS semesterName,SYSUTCDATETIME() AS now FROM dbo.courses " +
       (tx ? "WITH(UPDLOCK,HOLDLOCK) " : "") +
       "WHERE id=@id AND deleted_at IS NULL",
     { id },
     tx,
   );
-  ensure(c, 404, "NOT_FOUND", "Không tìm thấy học phần.");
+  ensure(c, 404, "NOT_FOUND", "Không tìm thấy lớp học phần.");
   const e = await db.rows(
     "SELECT role FROM dbo.enrollments WHERE course_id=@id AND user_id=@userId AND active=1",
     { id, userId: user.id },
@@ -94,21 +94,21 @@ export async function courseAccess(
         e.some((x) => x.role === "student")),
     404,
     "NOT_FOUND",
-    "Không tìm thấy học phần.",
+    "Không tìm thấy lớp học phần.",
   );
   if (write)
     ensure(
       c.active && (!c.ends_at || c.ends_at > c.now),
       409,
       "COURSE_CLOSED",
-      "Học phần đã khóa hoặc kết thúc.",
+      "Lớp học phần đã khóa hoặc kết thúc.",
     );
   const planningOpen = Boolean(c.active && (!c.ends_at || c.ends_at > c.now));
   const planningBlockReason = planningOpen
     ? ""
     : !c.active
-      ? "Học phần đang khóa; kế hoạch và đề tài chỉ được xem."
-      : "Học phần đã kết thúc; không thêm hoặc sửa kế hoạch, đề tài.";
+      ? "Lớp học phần đang khóa; kế hoạch và đề tài chỉ được xem."
+      : "Lớp học phần đã kết thúc; không thêm hoặc sửa kế hoạch, đề tài.";
   return { ...c, isTeacher, planningOpen, planningBlockReason };
 }
 export async function academicGroup(
@@ -144,7 +144,7 @@ export async function academicGroup(
       teacher && course.active,
       409,
       "COURSE_CLOSED",
-      "Học phần đã được quản trị viên khóa.",
+      "Lớp học phần đã được quản trị viên khóa.",
     );
   return group;
 }

@@ -27,6 +27,7 @@ interface DashboardData {
   admin: {
     users: number;
     courses: number;
+    subjects: number;
     semesters: number;
     enrollmentRequests: number;
     accountStatus: { active: number; locked: number };
@@ -80,10 +81,10 @@ export function AcademicDashboard() {
   const fields: FilterField[] = [
     {
       key: "courseId",
-      label: "Học phần theo dõi",
+      label: "Lớp học phần theo dõi",
       type: "select",
       options: [
-        { value: "", label: "Tất cả học phần trong phạm vi" },
+        { value: "", label: "Tất cả lớp học phần trong phạm vi" },
         ...unique("courseId").map((g) => ({
           value: g.courseId,
           label: g.code + " · " + g.courseName,
@@ -174,8 +175,13 @@ export function AcademicDashboard() {
                     value={d.admin.users}
                   />
                   <KpiCard
-                    icon="cap"
+                    icon="book"
                     label="Học phần"
+                    value={d.admin.subjects}
+                  />
+                  <KpiCard
+                    icon="cap"
+                    label="Lớp học phần"
                     value={d.admin.courses}
                   />
                   <KpiCard
@@ -265,7 +271,7 @@ export function AcademicDashboard() {
                       />
                       <ChartPanel
                         title="Nhiệm vụ hoàn thành theo nhóm"
-                        subtitle="Số việc ở trạng thái hoàn thành; không phải điểm học phần"
+                        subtitle="Số việc ở trạng thái hoàn thành; không phải điểm lớp học phần"
                         data={d.groups.map((g) => ({
                           label: g.code + " · " + g.name,
                           value: g.tasks
@@ -319,7 +325,7 @@ export function AcademicDashboard() {
                           <table className="account-table">
                             <thead>
                               <tr>
-                                <th>Nhóm / học phần</th>
+                                <th>Nhóm / lớp học phần</th>
                                 <th>Đề tài</th>
                                 <th>Nhiệm vụ</th>
                                 <th>Bản báo cáo</th>

@@ -37,7 +37,7 @@ export function taskRoutes(db) {
   r.get("/my-tasks/courses", async (req, res) => {
     const items = Boolean(taskRole(req.user))
       ? await db.rows(
-          "SELECT c.id,c.code,c.name,c.active,c.starts_at AS startsAt,c.created_at AS createdAt,s.name AS semesterName FROM dbo.courses c LEFT JOIN dbo.semesters s ON s.id=c.semester_id WHERE c.deleted_at IS NULL AND EXISTS(SELECT 1 FROM dbo.enrollments e WHERE e.course_id=c.id AND e.user_id=@userId AND e.role=@role AND e.active=1) ORDER BY COALESCE(s.starts_at,c.starts_at,c.created_at) DESC,c.starts_at DESC,c.created_at DESC,c.id DESC",
+          "SELECT c.id,c.code,c.name,c.subject_id AS subjectId,(SELECT a.name FROM dbo.academic_subjects a WHERE a.id=c.subject_id) AS subjectName,c.active,c.starts_at AS startsAt,c.created_at AS createdAt,s.name AS semesterName FROM dbo.courses c LEFT JOIN dbo.semesters s ON s.id=c.semester_id WHERE c.deleted_at IS NULL AND EXISTS(SELECT 1 FROM dbo.enrollments e WHERE e.course_id=c.id AND e.user_id=@userId AND e.role=@role AND e.active=1) ORDER BY COALESCE(s.starts_at,c.starts_at,c.created_at) DESC,c.starts_at DESC,c.created_at DESC,c.id DESC",
           { userId: req.user.id, role: taskRole(req.user) },
         )
       : [];

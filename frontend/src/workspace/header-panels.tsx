@@ -170,12 +170,12 @@ export function ProjectRecords() {
     <>
       <PageHeader
         title="Báo cáo & điểm"
-        subtitle="Mở hồ sơ học tập của từng nhóm trong học phần bạn tham gia hoặc phụ trách."
+        subtitle="Mở hồ sơ học tập của từng nhóm trong lớp học phần bạn tham gia hoặc phụ trách."
       />
       <Card title="Hồ sơ theo nhóm">
         <FilterPanel
           fields={[
-            { key: "search", label: "Nhóm hoặc học phần", type: "search" },
+            { key: "search", label: "Nhóm hoặc lớp học phần", type: "search" },
           ]}
           value={filters}
           onApply={setFilters}

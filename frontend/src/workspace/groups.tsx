@@ -42,7 +42,7 @@ export function Groups() {
     [creating, setCreating] = useState(false),
     user = useLiveUser();
   const groups = useData<{ items: Group[] }>("/groups?pageSize=100"),
-    courses = useData<{ items: Course[] }>("/courses"),
+    courses = useData<{ items: Course[] }>("/classes"),
     invites = useData<{
       items: {
         id: string;
@@ -58,10 +58,10 @@ export function Groups() {
     { key: "search", label: "Tìm nhóm", type: "search" },
     {
       key: "courseId",
-      label: "Học phần",
+      label: "Lớp học phần",
       type: "select",
       options: [
-        { value: "", label: "Tất cả học phần" },
+        { value: "", label: "Tất cả lớp học phần" },
         ...(courses.data?.items ?? []).map((c) => ({
           value: c.id,
           label: c.code + " · " + c.name,
@@ -110,7 +110,7 @@ export function Groups() {
   return (
     <>
       <PageHeader
-        title="Nhóm trong học phần"
+        title="Nhóm trong lớp học phần"
         subtitle="Mỗi nhóm có thành viên, trưởng nhóm và hoạt động riêng."
         actions={
           <Button icon="plus" onClick={() => setCreating((v) => !v)}>
@@ -179,7 +179,7 @@ export function Groups() {
             </div>
           ) : (
             <Empty>
-              Chưa có nhóm phù hợp. Chọn học phần để tìm hoặc tạo nhóm.
+              Chưa có nhóm phù hợp. Chọn lớp học phần để tìm hoặc tạo nhóm.
             </Empty>
           )
         }
@@ -204,12 +204,14 @@ export function GroupWorkspace() {
     <Load state={state}>
       {(g) => (
         <>
-          <LinkButton to={"/lam-viec/hoc-vu/hoc-phan/" + g.courseId}>
-            Về học phần của nhóm
+          <LinkButton to={"/lam-viec/hoc-vu/lop-hoc-phan/" + g.courseId}>
+            Về lớp học phần của nhóm
           </LinkButton>
           <PageHeader
             title={g.name}
-            subtitle={GROUP_KINDS[g.kind] + " · " + g.description}
+            subtitle={[g.courseCode, GROUP_KINDS[g.kind], g.description]
+              .filter(Boolean)
+              .join(" · ")}
             status={<State value={g.status} />}
           />
           <nav className="live-tabs" aria-label="Khu vực nhóm">
@@ -302,7 +304,8 @@ function Members({ group: g, reload }: { group: Group; reload: () => void }) {
       >
         {managed && (
           <p className="live-note">
-            Thành viên được đồng bộ theo học phần và vai trò trưởng nhóm đề tài.
+            Thành viên được đồng bộ theo lớp học phần và vai trò trưởng nhóm đề
+            tài.
           </p>
         )}
         <ul className="live-list">
@@ -334,7 +337,7 @@ function Members({ group: g, reload }: { group: Group; reload: () => void }) {
         </ul>
       </Card>
       {g.isLeader && !managed && g.status !== "Archived" && (
-        <Card title="Mời sinh viên cùng học phần">
+        <Card title="Mời sinh viên cùng lớp học phần">
           <ActionForm
             submit="Gửi lời mời"
             onSubmit={(f) =>

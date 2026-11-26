@@ -77,7 +77,7 @@ export function PollComposer({
     if (next === "Topic" && !topicsLoaded) {
       try {
         const d = await api<{ items: { id: string; name: string }[] }>(
-          "/academic/courses/" + group.courseId + "/topics",
+          "/academic/classes/" + group.courseId + "/topics",
         );
         setTopics(d.items);
         setTopicsLoaded(true);
@@ -322,7 +322,7 @@ export function PollComposer({
                 <legend>
                   {kind === "Leader"
                     ? "Ứng viên trưởng nhóm"
-                    : "Đề tài trong học phần"}
+                    : "Đề tài trong lớp học phần"}
                 </legend>
                 {(kind === "Leader"
                   ? members.map((m) => ({ id: m.id, label: m.name }))

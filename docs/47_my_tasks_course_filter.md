@@ -1,5 +1,7 @@
 # 47 — Danh sách Việc của tôi theo học phần
 
+> **Phân cấp mới 26/11/2026:** Học phần là danh mục độc lập; mỗi lớp học phần thuộc một học phần và một học kỳ. Ghi danh/nhóm/nhiệm vụ/điểm theo lớp; các ID courses cũ được giữ làm ID lớp. [Mô hình, quyền, schema 022 và API/UI hiện hành](51_subjects_course_classes_and_semesters.md) thay cách gộp học phần và lớp ở nội dung lịch sử phía dưới.
+
 Cập nhật 26/11/2026 theo yêu cầu trực tiếp của chủ dự án: danh sách nhiệm vụ phía dưới lịch phải thuộc học phần được chọn; mặc định học phần mới nhất, có danh sách thả xuống đổi học phần.
 
 ## Hành vi

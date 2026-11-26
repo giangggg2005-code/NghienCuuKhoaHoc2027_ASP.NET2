@@ -1,5 +1,7 @@
 # Cấu trúc nhóm thống nhất trong học phần — 26/11/2026
 
+> **Phân cấp mới 26/11/2026:** Học phần là danh mục độc lập; mỗi lớp học phần thuộc một học phần và một học kỳ. Ghi danh/nhóm/nhiệm vụ/điểm theo lớp; các ID courses cũ được giữ làm ID lớp. [Mô hình, quyền, schema 022 và API/UI hiện hành](51_subjects_course_classes_and_semesters.md) thay cách gộp học phần và lớp ở nội dung lịch sử phía dưới.
+
 ## Đánh giá và phạm vi
 
 Luồng người dùng cung cấp phù hợp đề tài “Hệ thống hỗ trợ quản lý và đánh giá quá trình thực hiện dự án trong học phần Project Design tại UEF”. Đây là yêu cầu của chủ dự án, không phải tuyên bố quy định chính thức của UEF. Thay thứ tự cũ bầu rồi duyệt bằng **lập nhóm → đủ điều kiện → giảng viên duyệt thành lập → giữ/bầu trưởng nhóm → vận hành hoạt động đã bật**.

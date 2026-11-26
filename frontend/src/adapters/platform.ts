@@ -39,6 +39,9 @@ export interface Activity {
   createdAt: string;
 }
 export interface Course extends Named {
+  subjectId?: string;
+  subjectName?: string;
+  semesterName?: string;
   code: string;
 }
 export type GroupKind = "Project" | "Class" | "Council" | "Collaboration";
@@ -54,6 +57,8 @@ export type GroupActivities = Record<
   boolean
 >;
 export interface Group extends Named {
+  classId?: string;
+  semesterName?: string;
   version: number;
   kind: GroupKind;
   minMembers: number | null;
@@ -168,6 +173,10 @@ export interface Appointment {
   summary: string;
 }
 export interface Evaluation {
+  classId?: string | null;
+  classCode?: string | null;
+  subjectName?: string | null;
+  semesterName?: string | null;
   id: string;
   groupId: string | null;
   isTeacher: boolean;

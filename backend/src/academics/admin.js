@@ -31,7 +31,7 @@ export function academicAdminRoutes(db) {
         ),
         404,
         "NOT_FOUND",
-        "Không tìm thấy học phần đang mở.",
+        "Không tìm thấy lớp học phần đang mở.",
       );
       for (const email of new Set(emails.map((x) => x.trim().toLowerCase()))) {
         const u = await db.one(
@@ -108,7 +108,7 @@ export function academicAdminRoutes(db) {
           ),
           409,
           "COURSE_CLOSED",
-          "Học phần đã đóng.",
+          "Lớp học phần đã đóng.",
         );
         await db.exec(
           "IF EXISTS(SELECT 1 FROM dbo.enrollments WHERE course_id=@courseId AND user_id=@userId AND role=@role) UPDATE dbo.enrollments SET active=1 WHERE course_id=@courseId AND user_id=@userId AND role=@role ELSE INSERT dbo.enrollments(course_id,user_id,role) VALUES(@courseId,@userId,@role)",

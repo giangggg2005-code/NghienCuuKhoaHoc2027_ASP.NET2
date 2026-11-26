@@ -142,7 +142,7 @@ export async function submissionContext(db, user, kind, id, tx) {
       kind === "task" ? history.find((h) => h.userId === user.id) : history[0],
     open = course.planningOpen && group.status === "Active";
   const blockReason = !open
-    ? "Nhóm hoặc học phần đã kết thúc; bài nộp chỉ được xem."
+    ? "Nhóm hoặc lớp học phần đã kết thúc; bài nộp chỉ được xem."
     : kind === "task"
       ? !own
         ? "Bạn không phải người được giao phần việc này."
@@ -164,7 +164,7 @@ export async function submissionContext(db, user, kind, id, tx) {
         : new Date(assignment.startsAt) > course.now
           ? "Chưa tới thời gian mở nộp bài."
           : new Date(assignment.dueAt) < course.now && !course.allow_late
-            ? "Học phần không nhận bài nộp trễ."
+            ? "Lớp học phần không nhận bài nộp trễ."
             : latest && latest.reviewStatus !== "RevisionRequested"
               ? latest.reviewStatus === "Approved"
                 ? "Bài đã được giảng viên duyệt và lưu trong hồ sơ."

@@ -72,7 +72,7 @@ export function topicRoutes(db) {
           g.courseId === courseId && g.status === "Active",
           409,
           "GROUP_STATE",
-          "Nhóm phải được duyệt trong học phần này.",
+          "Nhóm phải được duyệt trong lớp học phần này.",
         );
         ensure(
           p.problem.trim() && p.solution.trim() && p.technology.trim(),

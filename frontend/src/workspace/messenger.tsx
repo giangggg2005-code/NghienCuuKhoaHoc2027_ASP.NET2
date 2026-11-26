@@ -204,7 +204,7 @@ export function GroupMessenger() {
             </Load>
           </div>
           <LinkButton to="/lam-viec/nhom" variant="ghost" icon="users">
-            Quản lý nhóm trong học phần
+            Quản lý nhóm trong lớp học phần
           </LinkButton>
         </aside>
         <section
@@ -231,7 +231,13 @@ export function GroupMessenger() {
                           {group.members.length} thành viên ·{" "}
                           {group.status === "Archived"
                             ? "Nhóm lưu trữ"
-                            : GROUP_KINDS[group.kind]}
+                            : [
+                                GROUP_KINDS[group.kind],
+                                group.courseCode,
+                                group.semesterName,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")}
                         </span>
                       </div>
                       <div className="chat-icon-actions">

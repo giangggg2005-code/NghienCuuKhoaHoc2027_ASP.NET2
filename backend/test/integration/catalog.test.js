@@ -1,9 +1,14 @@
+import {
+  academicFixture,
+  FIXTURE_SUBJECT,
+  FIXTURE_SEMESTER,
+} from "./academic-fixture.js";
 import assert from "node:assert/strict";
 import { before, after, test } from "node:test";
 import { randomUUID } from "node:crypto";
 import { seedDemo } from "../../demo/seed.js";
 import { readConfig } from "../../src/config.js";
-import { connectDatabase } from "../../src/db/database.js";
+import { connectDatabase as connectSqlDatabase } from "../../src/db/database.js";
 import { createApp } from "../../src/app.js";
 const config = readConfig(),
   password = "Abc!12";
@@ -335,7 +340,7 @@ test("locking is versioned and incomplete legacy courses can be locked but not u
   });
   const id = randomUUID();
   await db.exec(
-    "INSERT dbo.courses(id,code,name,active) VALUES(@id,@code,N'Legacy QA',1)",
+    "INSERT dbo.courses(subject_id,semester_id,id,code,name,active) VALUES('befb0728-a306-4393-bff5-6707bc582a45','ed75b0f6-c341-42ba-83b6-0a30a8a1b6e4',@id,@code,N'Legacy QA',1)",
     { id, code: "LEGACY-" + run },
   );
   c = await ok("GET", "/courses/" + id);
@@ -487,3 +492,7 @@ test("course deletion retains code and history, notifies enrollments and exclude
   for (const endpoint of ["/courses/", "/semesters/"])
     await fail("GET", endpoint + randomUUID(), undefined, 404);
 });
+
+async function connectDatabase(config) {
+  return academicFixture(await connectSqlDatabase(config));
+}

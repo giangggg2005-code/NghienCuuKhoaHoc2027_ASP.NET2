@@ -57,7 +57,7 @@ export function academicDashboardRoutes(db) {
     }
     const admin = req.user.roles.includes("admin")
       ? await db.one(
-          "SELECT (SELECT COUNT(*) FROM dbo.users WHERE active=1) AS users,(SELECT COUNT(*) FROM dbo.courses WHERE deleted_at IS NULL) AS courses,(SELECT COUNT(*) FROM dbo.semesters) AS semesters,(SELECT COUNT(*) FROM dbo.enrollment_requests WHERE status='Pending') AS enrollmentRequests",
+          "SELECT (SELECT COUNT(*) FROM dbo.users WHERE active=1) AS users,(SELECT COUNT(*) FROM dbo.courses WHERE deleted_at IS NULL) AS courses,(SELECT COUNT(*) FROM dbo.academic_subjects WHERE deleted_at IS NULL) AS subjects,(SELECT COUNT(*) FROM dbo.semesters) AS semesters,(SELECT COUNT(*) FROM dbo.enrollment_requests WHERE status='Pending') AS enrollmentRequests",
         )
       : null;
     if (admin) {

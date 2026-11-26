@@ -89,7 +89,7 @@ export async function validateTaskScope(db, groupId, input, tx) {
         new Date(input.startsAt) >= course.starts_at),
     422,
     "TASK_DATES",
-    "Công việc phải nằm trong thời gian học phần.",
+    "Công việc phải nằm trong thời gian lớp học phần.",
   );
   if (input.milestoneId) {
     const m = await db.one(

@@ -136,3 +136,7 @@ Workspace bốn role có khoảng cách/card/heading đồng nhất, welcome T�
 ## Nhóm thống nhất — 26/11/2026
 
 Yêu cầu mới thay thứ tự bầu trước duyệt: Draft gom thành viên → giảng viên duyệt → giữ hoặc bầu trưởng nhóm sau Active. Xem [46](docs/46_course_group_hierarchy.md). Cùng model Project/Class/Council/Collaboration; nhiều membership theo nhóm, unique chỉ suất sinh viên Project/học phần, 3–5 chỉ Project. Class/Council do giảng viên tạo và đồng bộ từ ghi danh/trưởng Project; chat teacher cần membership thực, Socket kiểm lại recipient. Tám activity flags kiểm UI/API/service, không tắt khi có dữ liệu. Không lấy thành viên giảng viên làm suất sinh viên hoặc bảng điểm; chấm điểm/đóng góp chỉ Project. Migration 021 bổ sung, không sửa migration cũ. Chỉ đổi nhãn Dev qua CLI exact-value theo yêu cầu; giữ email, mật khẩu, lịch sử và cờ bảo vệ SMTP.
+
+## Học phần và lớp — 26/11/2026
+
+Đọc [51](docs/51_subjects_course_classes_and_semesters.md). academic_subjects là học phần, courses giữ ID lớp hiện có; mỗi lớp bắt buộc thuộc một subject và một semester (schema 022). Không coi courses/courseId cũ là danh mục học phần: quyền, enrollment, nhóm, nhiệm vụ, bài nộp/điểm vẫn theo ID lớp. Class của cùng subject không chia sẻ quyền. API/UI mới dùng classes và subjectId riêng; không đổi parent/học kỳ của lớp đã có hồ sơ. Không sửa migration cũ, seed/reset Dev hoặc gộp hồ sơ theo tên môn.

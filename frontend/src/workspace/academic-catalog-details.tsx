@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   useLocation,
   useNavigate,
@@ -40,10 +41,10 @@ export function CatalogHistory({ items = [] }: { items?: CatalogActivity[] }) {
     "semester.create": "Thêm học kỳ",
     "semester.update": "Cập nhật học kỳ",
     "semester.delete": "Xóa học kỳ",
-    "course.create": "Thêm học phần",
-    "course.update": "Cập nhật học phần",
+    "course.create": "Thêm lớp học phần",
+    "course.update": "Cập nhật lớp học phần",
     "course.status": "Đổi trạng thái khóa/mở",
-    "course.delete": "Xóa học phần",
+    "course.delete": "Xóa lớp học phần",
     "course.enroll": "Ghi danh tài khoản",
     "course.enroll-bulk": "Ghi danh danh sách",
   };
@@ -65,7 +66,7 @@ export function CatalogHistory({ items = [] }: { items?: CatalogActivity[] }) {
 }
 function SemesterCoursePreview({ id }: { id: string }) {
   const state = useData<CatalogList<CourseRecord>>(
-    "/academic/admin/catalog/courses?semesterId=" +
+    "/academic/admin/catalog/classes?semesterId=" +
       id +
       "&visibility=all&pageSize=5",
   );
@@ -80,7 +81,7 @@ function SemesterCoursePreview({ id }: { id: string }) {
                   variant="ghost"
                   to={
                     CATALOG_BASE +
-                    "/hoc-phan/" +
+                    "/lop-hoc-phan/" +
                     c.id +
                     "?tab=courses&semesterId=" +
                     id +
@@ -101,7 +102,7 @@ function SemesterCoursePreview({ id }: { id: string }) {
             ))}
           </ul>
         ) : (
-          <Empty>Học kỳ chưa có học phần.</Empty>
+          <Empty>Học kỳ chưa có lớp học phần.</Empty>
         )
       }
     </Load>
@@ -149,17 +150,17 @@ export function SemesterDetails() {
             />
             <div className="live-grid catalog-kpis">
               <KpiCard
-                label="Học phần hiện có"
+                label="Lớp học phần hiện có"
                 value={s.courseCount}
                 icon="cap"
               />
               <KpiCard
-                label="Học phần đã xóa"
+                label="Lớp học phần đã xóa"
                 value={s.deletedCourseCount}
                 icon="log"
               />
               <KpiCard
-                label="Học phần từng gắn"
+                label="Lớp học phần từng gắn"
                 value={s.usedCourseCount}
                 icon="book"
               />
@@ -199,14 +200,14 @@ export function SemesterDetails() {
                   </div>
                 </dl>
                 <p className="section-note">
-                  Khi đổi thời gian, mọi học phần đã gắn phải còn nằm trong
+                  Khi đổi thời gian, mọi lớp học phần đã gắn phải còn nằm trong
                   khung học kỳ.
                 </p>
               </Card>
-              <Card title="Học phần liên quan">
+              <Card title="Lớp học phần liên quan">
                 <p>
-                  {s.courseCount} học phần hiện có · {s.deletedCourseCount} học
-                  phần trong lịch sử đã xóa.
+                  {s.courseCount} lớp học phần hiện có · {s.deletedCourseCount}{" "}
+                  học phần trong lịch sử đã xóa.
                 </p>
                 <LinkButton
                   variant="secondary"
@@ -217,9 +218,9 @@ export function SemesterDetails() {
                     "&visibility=all"
                   }
                 >
-                  Quản lý học phần của học kỳ
+                  Quản lý lớp học phần của học kỳ
                 </LinkButton>
-                <ToolsPanel label="Xem nhanh học phần">
+                <ToolsPanel label="Xem nhanh lớp học phần">
                   <SemesterCoursePreview id={s.id} />
                 </ToolsPanel>
               </Card>
@@ -231,7 +232,7 @@ export function SemesterDetails() {
               <Card title="Thao tác học kỳ">
                 <p className="section-note">
                   {s.deleteBlockReason ||
-                    "Học kỳ chưa gắn học phần có thể xóa sau khi xác nhận."}
+                    "Học kỳ chưa gắn lớp học phần có thể xóa sau khi xác nhận."}
                 </p>
                 <Button
                   variant="danger"
@@ -271,7 +272,7 @@ export function SemesterDetails() {
             >
               <p>
                 Xóa {s.name} · {s.schoolYear}? Thao tác chỉ áp dụng cho học kỳ
-                chưa gắn học phần.
+                chưa gắn lớp học phần.
               </p>
               {error && <p role="alert">{error}</p>}
             </ConfirmDialog>
@@ -308,20 +309,22 @@ function CourseActions({
       let notice = "";
       if (action === "delete") {
         const r = await api<{ notificationCount: number }>(
-          "/academic/admin/courses/" + c.id,
+          "/academic/admin/classes/" + c.id,
           "DELETE",
           { reason: reason.trim(), version: c.version },
         );
         notice =
-          "Đã xóa học phần và tạo thông báo cho " +
+          "Đã xóa lớp học phần và tạo thông báo cho " +
           r.notificationCount +
           " tài khoản ghi danh.";
       } else {
-        await api("/academic/admin/courses/" + c.id + "/status", "PATCH", {
+        await api("/academic/admin/classes/" + c.id + "/status", "PATCH", {
           active: !c.active,
           version: c.version,
         });
-        notice = c.active ? "Đã khóa học phần." : "Đã mở khóa học phần.";
+        notice = c.active
+          ? "Đã khóa lớp học phần."
+          : "Đã mở khóa lớp học phần.";
       }
       setAction(null);
       onDone(notice);
@@ -334,14 +337,14 @@ function CourseActions({
   return (
     <Card title="Truy cập & vòng đời">
       {c.deleted_at ? (
-        <Banner tone="info" title="Học phần đã xóa">
-          Chỉ xem lịch sử. Mã học phần và các hồ sơ liên quan được giữ lại.
+        <Banner tone="info" title="Lớp học phần đã xóa">
+          Chỉ xem lịch sử. Mã lớp học phần và các hồ sơ liên quan được giữ lại.
         </Banner>
       ) : (
         <>
           <p className="section-note">
-            Khóa chặn thao tác ghi theo phân quyền học phần. Mở khóa không thay
-            đổi thời gian hoặc mở lại nhóm đã lưu trữ.
+            Khóa chặn thao tác ghi theo phân quyền lớp học phần. Mở khóa không
+            thay đổi thời gian hoặc mở lại nhóm đã lưu trữ.
           </p>
           <div className="catalog-row-actions">
             <Button
@@ -354,7 +357,7 @@ function CourseActions({
                 setAction("status");
               }}
             >
-              {c.active ? "Khóa học phần" : "Mở khóa học phần"}
+              {c.active ? "Khóa lớp học phần" : "Mở khóa lớp học phần"}
             </Button>
             <Button
               variant="danger"
@@ -366,7 +369,7 @@ function CourseActions({
                 setAction("delete");
               }}
             >
-              Xóa học phần
+              Xóa lớp học phần
             </Button>
           </div>
           <p id={hintId} className="section-note">
@@ -382,17 +385,17 @@ function CourseActions({
         open={action !== null}
         title={
           action === "delete"
-            ? "Xóa học phần?"
+            ? "Xóa lớp học phần?"
             : c.active
-              ? "Khóa học phần?"
-              : "Mở khóa học phần?"
+              ? "Khóa lớp học phần?"
+              : "Mở khóa lớp học phần?"
         }
         confirmLabel={
           action === "delete"
-            ? "Xóa học phần"
+            ? "Xóa lớp học phần"
             : c.active
-              ? "Khóa học phần"
-              : "Mở khóa học phần"
+              ? "Khóa lớp học phần"
+              : "Mở khóa lớp học phần"
         }
         confirmVariant={action === "delete" ? "danger-solid" : "primary"}
         busy={busy}
@@ -406,10 +409,10 @@ function CourseActions({
           <>
             <p>
               Thông báo sẽ được tạo cho các tài khoản có ghi danh hiệu lực. Dữ
-              liệu và lịch sử học phần được giữ lại.
+              liệu và lịch sử lớp học phần được giữ lại.
             </p>
             <ReasonField
-              label="Lý do xóa học phần"
+              label="Lý do xóa lớp học phần"
               value={reason}
               onChange={setReason}
               maxLength={2000}
@@ -420,7 +423,7 @@ function CourseActions({
         ) : (
           <p>
             {c.active
-              ? "Xác nhận khóa truy cập ghi của học phần này?"
+              ? "Xác nhận khóa truy cập ghi của lớp học phần này?"
               : "Xác nhận mở khóa? Các hạn và nhóm lưu trữ vẫn theo thiết lập hiện có."}
           </p>
         )}
@@ -434,13 +437,13 @@ export function CourseDetails() {
   const { id } = useParams(),
     [params] = useSearchParams(),
     location = useLocation(),
-    state = useData<CourseRecord>(id ? "/academic/admin/courses/" + id : null);
+    state = useData<CourseRecord>(id ? "/academic/admin/classes/" + id : null);
   const message = (location.state as { message?: string } | null)?.message;
   return (
     <>
       <div>
         <LinkButton variant="ghost" to={catalogListLink("courses", params)}>
-          Về danh sách học phần
+          Về danh sách lớp học phần
         </LinkButton>
       </div>
       {(notice || message) && (
@@ -460,13 +463,13 @@ export function CourseDetails() {
                   <LinkButton
                     to={
                       CATALOG_BASE +
-                      "/hoc-phan/" +
+                      "/lop-hoc-phan/" +
                       c.id +
                       "/sua?" +
                       params.toString()
                     }
                   >
-                    Chỉnh sửa học phần
+                    Chỉnh sửa lớp học phần
                   </LinkButton>
                 ) : undefined
               }
@@ -505,6 +508,14 @@ export function CourseDetails() {
               >
                 <dl className="catalog-facts">
                   <div>
+                    <dt>Học phần</dt>
+                    <dd>
+                      <Link to={CATALOG_BASE + "/hoc-phan/" + c.subject_id}>
+                        {c.subjectCode} · {c.subjectName}
+                      </Link>
+                    </dd>
+                  </div>
+                  <div>
                     <dt>Giai đoạn</dt>
                     <dd>
                       <PhaseChip value={c.phase} />
@@ -523,11 +534,11 @@ export function CourseDetails() {
                     </dd>
                   </div>
                   <div>
-                    <dt>Bắt đầu học phần</dt>
+                    <dt>Bắt đầu lớp học phần</dt>
                     <dd>{when(c.starts_at)}</dd>
                   </div>
                   <div>
-                    <dt>Kết thúc học phần</dt>
+                    <dt>Kết thúc lớp học phần</dt>
                     <dd>{when(c.ends_at)}</dd>
                   </div>
                   <div>
@@ -579,8 +590,8 @@ export function CourseDetails() {
                 </p>
                 {(c.publishedGradeCount ?? 0) > 0 && (
                   <p className="section-note">
-                    Học phần đã có bản điểm công bố. Đổi thiết lập không tự tính
-                    lại các điểm đã lưu.
+                    Lớp học phần đã có bản điểm công bố. Đổi thiết lập không tự
+                    tính lại các điểm đã lưu.
                   </p>
                 )}
               </Card>
@@ -600,7 +611,7 @@ export function CourseDetails() {
                 <CourseRoster id={c.id} />
               </ToolsPanel>
             </Card>
-            <Card title="Lịch sử học phần">
+            <Card title="Lịch sử lớp học phần">
               <ToolsPanel label="Xem lịch sử cập nhật">
                 <CatalogHistory items={c.history} />
               </ToolsPanel>

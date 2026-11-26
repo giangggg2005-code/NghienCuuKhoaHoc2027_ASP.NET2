@@ -1,5 +1,7 @@
 # 33 — Quản lý học kỳ và học phần theo danh mục
 
+> **Phân cấp mới 26/11/2026:** Học phần là danh mục độc lập; mỗi lớp học phần thuộc một học phần và một học kỳ. Ghi danh/nhóm/nhiệm vụ/điểm theo lớp; các ID courses cũ được giữ làm ID lớp. [Mô hình, quyền, schema 022 và API/UI hiện hành](51_subjects_course_classes_and_semesters.md) thay cách gộp học phần và lớp ở nội dung lịch sử phía dưới.
+
 Ngày 21/11/2026. [IMPLEMENTED] Theo yêu cầu chủ dự án: áp dụng cách chia phần, danh sách, bộ lọc và rà ngoại lệ của quản lý sản phẩm vào **Project Design**. Nguồn nghiệp vụ vẫn là [Word P013–P017](31_user_functional_requirements_source.md) và [luồng hiện hành](30_role_workflows_implementation.md); tham khảo Shopping tại [32](32_ui_refinement_from_shopping_reference.md).
 
 ## Bố cục và sử dụng

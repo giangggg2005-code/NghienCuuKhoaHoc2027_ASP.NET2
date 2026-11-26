@@ -144,11 +144,11 @@ export function CreateGroup({
     navigate = useNavigate();
   const roster = useData<{ students: { id: string; name: string }[] }>(
     teacher && course && kind === "Project"
-      ? "/academic/courses/" + course
+      ? "/academic/classes/" + course
       : null,
   );
   return (
-    <Card title="Thành lập nhóm trong học phần">
+    <Card title="Thành lập nhóm trong lớp học phần">
       <ActionForm
         submit={teacher ? "Tạo và duyệt nhóm" : "Tạo nhóm"}
         onSubmit={async (f) => {
@@ -165,14 +165,14 @@ export function CreateGroup({
           navigate("/lam-viec/nhom/" + g.id);
         }}
       >
-        <Field label="Học phần">
+        <Field label="Lớp học phần">
           <select
-            aria-label="Học phần"
+            aria-label="Lớp học phần"
             required
             value={course}
             onChange={(e) => setCourse(e.target.value)}
           >
-            <option value="">Chọn học phần</option>
+            <option value="">Chọn lớp học phần</option>
             {courses.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.code} · {c.name}
@@ -239,7 +239,7 @@ export function CreateGroup({
         {["Class", "Council"].includes(kind) && (
           <p className="live-note">
             {kind === "Class"
-              ? "Thành viên tự đồng bộ theo ghi danh học phần, gồm sinh viên và giảng viên."
+              ? "Thành viên tự đồng bộ theo ghi danh lớp học phần, gồm sinh viên và giảng viên."
               : "Thành viên tự đồng bộ từ giảng viên và trưởng các nhóm đề tài đã được duyệt."}
           </p>
         )}
@@ -470,13 +470,15 @@ export function BrowseGroups({ courseId }: { courseId: string }) {
       Group,
       "id" | "name" | "kind" | "status" | "description" | "maxMembers"
     >[];
-  }>(courseId ? "/academic/courses/" + courseId + "/available-groups" : null);
+  }>(courseId ? "/academic/classes/" + courseId + "/available-groups" : null);
   if (!courseId)
     return (
-      <Empty>Chọn một học phần trong bộ lọc để tìm nhóm có thể tham gia.</Empty>
+      <Empty>
+        Chọn một lớp học phần trong bộ lọc để tìm nhóm có thể tham gia.
+      </Empty>
     );
   return (
-    <Card title="Tìm nhóm cùng học phần">
+    <Card title="Tìm nhóm cùng lớp học phần">
       <Load state={state}>
         {(d) =>
           d.items.length ? (

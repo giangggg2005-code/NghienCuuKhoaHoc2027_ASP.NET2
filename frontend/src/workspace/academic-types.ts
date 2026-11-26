@@ -6,7 +6,12 @@ export interface Semester {
   endsAt: string;
   version: number;
 }
+/** Persisted course IDs are class IDs; AcademicCourse is retained as a source compatibility alias. */
 export interface AcademicCourse {
+  subject_id: string;
+  subjectId?: string;
+  subjectCode?: string;
+  subjectName?: string;
   id: string;
   code: string;
   name: string;

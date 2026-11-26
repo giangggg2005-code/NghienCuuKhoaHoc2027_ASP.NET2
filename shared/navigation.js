@@ -37,7 +37,8 @@ const MAIN = {
 };
 const ACADEMIC = {
   semesters: "hoc-ky",
-  courses: "hoc-phan",
+  courses: "lop-hoc-phan",
+  subjects: "hoc-phan",
   enrollments: "ghi-danh",
   rubrics: "tieu-chi",
   appeals: "khieu-nai",
@@ -66,7 +67,7 @@ const SECTIONS = [
     },
   },
   {
-    re: /^\/lam-viec\/hoc-vu\/hoc-phan\/[^/]+$/,
+    re: /^\/lam-viec\/hoc-vu\/lop-hoc-phan\/[^/]+$/,
     key: "courseSection",
     initial: "overview",
     values: {
@@ -276,6 +277,8 @@ export function fromWebPath(value) {
   if (!role) return null;
   let tail = parts.slice(1),
     legacy;
+  if (tail[0] === "hoc-vu" && tail[1] === "hoc-phan" && tail.length >= 4)
+    tail[1] = "lop-hoc-phan";
   if (!tail.length || tail[0] === "tong-quan") {
     if (tail.length > 1) return null;
     legacy = "/lam-viec";
@@ -295,8 +298,16 @@ export function fromWebPath(value) {
         legacy = "/lam-viec/quan-tri-hoc-vu";
         params.set("tab", tab);
       } else {
-        if (!["hoc-ky", "hoc-phan"].includes(tail[1])) return null;
-        params.set("tab", tail[1] === "hoc-ky" ? "semesters" : "courses");
+        if (!["hoc-ky", "hoc-phan", "lop-hoc-phan"].includes(tail[1]))
+          return null;
+        params.set(
+          "tab",
+          tail[1] === "hoc-ky"
+            ? "semesters"
+            : tail[1] === "hoc-phan"
+              ? "subjects"
+              : "courses",
+        );
       }
     } else if (key === "quan-tri") {
       if (tail.length === 1) {

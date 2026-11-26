@@ -448,8 +448,9 @@ function PermissionEditor({
                 <small>
                   {
                     {
-                      student: "Học phần, nhiệm vụ và cộng tác nhóm",
-                      lecturer: "Học phần được ghi danh và đánh giá học thuật",
+                      student: "Lớp học phần, nhiệm vụ và cộng tác nhóm",
+                      lecturer:
+                        "Lớp học phần được ghi danh và đánh giá học thuật",
                       expert: "Hồ sơ chuyên môn và yêu cầu được giao",
                       admin:
                         "Quản lý hệ thống; không tự có quyền đọc nội dung riêng",

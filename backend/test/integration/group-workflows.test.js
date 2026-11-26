@@ -1,10 +1,15 @@
+import {
+  academicFixture,
+  FIXTURE_SUBJECT,
+  FIXTURE_SEMESTER,
+} from "./academic-fixture.js";
 import { attachRealtime } from "../../src/collaboration/realtime.js";
 import { io } from "socket.io-client";
 import assert from "node:assert/strict";
 import { before, after, test } from "node:test";
 import { randomUUID } from "node:crypto";
 import { createApp } from "../../src/app.js";
-import { connectDatabase } from "../../src/db/database.js";
+import { connectDatabase as connectSqlDatabase } from "../../src/db/database.js";
 import { readConfig } from "../../src/config.js";
 import { PRIVACY_VERSION } from "../../../shared/privacy-policy.js";
 import { defaults } from "../../src/groups/configuration.js";
@@ -95,7 +100,7 @@ before(async () => {
     students.push(c);
   }
   await db.exec(
-    "INSERT dbo.courses(id,code,name,starts_at,ends_at) VALUES(@id,@code,N'Project Design 2',@start,@end)",
+    "INSERT dbo.courses(subject_id,semester_id,id,code,name,starts_at,ends_at) VALUES('befb0728-a306-4393-bff5-6707bc582a45','ed75b0f6-c341-42ba-83b6-0a30a8a1b6e4',@id,@code,N'Project Design 2',@start,@end)",
     {
       id: courseId,
       code: "GROUP-" + run,
@@ -529,7 +534,7 @@ test("revoked council recipients stop receiving events on existing Socket connec
 test("teacher-created project groups count only student seats and personal tasks follow current role", async () => {
   const c = randomUUID();
   await db.exec(
-    "INSERT dbo.courses(id,code,name,starts_at,ends_at) VALUES(@id,@code,N'Project Design 1',@start,@end)",
+    "INSERT dbo.courses(subject_id,semester_id,id,code,name,starts_at,ends_at) VALUES('befb0728-a306-4393-bff5-6707bc582a45','ed75b0f6-c341-42ba-83b6-0a30a8a1b6e4',@id,@code,N'Project Design 1',@start,@end)",
     {
       id: c,
       code: "TEACHER-" + run,
@@ -604,3 +609,7 @@ test("teacher-created project groups count only student seats and personal tasks
     201,
   );
 });
+
+async function connectDatabase(config) {
+  return academicFixture(await connectSqlDatabase(config));
+}

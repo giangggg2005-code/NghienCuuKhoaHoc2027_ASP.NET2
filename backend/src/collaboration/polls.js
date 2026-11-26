@@ -339,7 +339,7 @@ export function pollRoutes(db) {
               ),
               422,
               "TOPIC_SCOPE",
-              "Đề tài không thuộc học phần.",
+              "Đề tài không thuộc lớp học phần.",
             );
         }
       }
@@ -390,7 +390,7 @@ export function pollRoutes(db) {
         !courseEnd.ends_at || closesAt <= courseEnd.ends_at,
         422,
         "POLL_COURSE_DATES",
-        "Bình chọn phải kết thúc trong thời gian học phần.",
+        "Bình chọn phải kết thúc trong thời gian lớp học phần.",
       );
       ensure(
         closesAt > opensAt && closesAt > now,

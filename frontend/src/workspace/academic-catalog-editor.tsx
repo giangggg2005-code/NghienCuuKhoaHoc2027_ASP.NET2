@@ -220,8 +220,8 @@ function SemesterForm({
                 />
               </div>
               <p className="section-note">
-                Kết thúc phải sau bắt đầu; học phần trong học kỳ phải nằm trong
-                khung thời gian này.
+                Kết thúc phải sau bắt đầu; lớp học phần trong học kỳ phải nằm
+                trong khung thời gian này.
               </p>
             </Card>
           </div>
@@ -238,14 +238,14 @@ function SemesterForm({
                 </div>
                 {s && (
                   <div>
-                    <dt>Học phần đã gắn</dt>
+                    <dt>Lớp học phần đã gắn</dt>
                     <dd>{s.usedCourseCount}</dd>
                   </div>
                 )}
               </dl>
               <p className="section-note">
                 Tên học kỳ trong cùng năm học cần phân biệt. Học kỳ đã có học
-                phần không xóa được, kể cả khi học phần đã vào lịch sử xóa.
+                phần không xóa được, kể cả khi lớp học phần đã vào lịch sử xóa.
               </p>
               {reload && (
                 <Command
@@ -270,19 +270,21 @@ function SemesterForm({
 export function CourseEditor() {
   const { id } = useParams(),
     [params] = useSearchParams(),
-    state = useData<CourseRecord>(id ? "/academic/admin/courses/" + id : null),
+    state = useData<CourseRecord>(id ? "/academic/admin/classes/" + id : null),
     semesters = useData<{ items: Semester[] }>("/academic/admin/semesters");
   return (
     <Load state={semesters}>
       {(d) =>
         !d.items.length ? (
           <>
-            <PageHeader title={id ? "Chỉnh sửa học phần" : "Thêm học phần"} />
+            <PageHeader
+              title={id ? "Chỉnh sửa lớp học phần" : "Thêm lớp học phần"}
+            />
             <Banner
               tone="info"
-              title="Cần có học kỳ trước khi cấu hình học phần"
+              title="Cần có học kỳ trước khi cấu hình lớp học phần"
             >
-              <p>Thêm một học kỳ rồi quay lại tạo học phần.</p>
+              <p>Thêm một học kỳ rồi quay lại tạo lớp học phần.</p>
               <Link to={CATALOG_BASE + "/hoc-ky/moi?tab=semesters"}>
                 Thêm học kỳ
               </Link>
@@ -302,19 +304,19 @@ export function CourseEditor() {
                 />
               ) : (
                 <>
-                  <Banner tone="info" title="Học phần đã xóa">
-                    Chỉ xem lịch sử, không chỉnh sửa học phần đã xóa.
+                  <Banner tone="info" title="Lớp học phần đã xóa">
+                    Chỉ xem lịch sử, không chỉnh sửa lớp học phần đã xóa.
                   </Banner>
                   <Link
                     to={
                       CATALOG_BASE +
-                      "/hoc-phan/" +
+                      "/lop-hoc-phan/" +
                       c.id +
                       "?" +
                       params.toString()
                     }
                   >
-                    Về chi tiết học phần
+                    Về chi tiết lớp học phần
                   </Link>
                 </>
               )
@@ -351,6 +353,8 @@ function CourseForm({
   const initial = {
     code: c?.code ?? "",
     name: c?.name ?? "",
+    subjectId:
+      c?.subject_id ?? new URLSearchParams(search).get("subjectId") ?? "",
     semesterId: c?.semester_id ?? initialSemester,
     startsAt: displayDateTime(c?.starts_at),
     endsAt: displayDateTime(c?.ends_at),
@@ -363,6 +367,9 @@ function CourseForm({
     peerGrades: c?.peer_grades ?? false,
     active: c?.active ?? true,
   };
+  const subjects = useData<{
+    items: { id: string; code: string; name: string; active: boolean }[];
+  }>("/academic/admin/subject-options");
   const [v, setV] = useState(initial),
     navigate = useNavigate(),
     selected = semesters.find((s) => s.id === v.semesterId),
@@ -379,8 +386,8 @@ function CourseForm({
     >,
     string,
   ][] = [
-    ["startsAt", "Bắt đầu học phần"],
-    ["endsAt", "Kết thúc học phần"],
+    ["startsAt", "Bắt đầu lớp học phần"],
+    ["endsAt", "Kết thúc lớp học phần"],
     ["selectionOpensAt", "Mở chọn đề tài"],
     ["selectionClosesAt", "Đóng chọn đề tài"],
     ["finalDueAt", "Hạn báo cáo cuối kỳ và bảng đóng góp"],
@@ -388,8 +395,10 @@ function CourseForm({
   const payload = () => {
     if (v.code.trim().length < 2 || v.name.trim().length < 2)
       throw Error(
-        "Mã và tên học phần cần ít nhất 2 ký tự sau khi bỏ khoảng trắng.",
+        "Mã và tên lớp học phần cần ít nhất 2 ký tự sau khi bỏ khoảng trắng.",
       );
+    if (!v.subjectId)
+      throw Error("Chọn học phần trong danh mục trước khi mở lớp.");
     if (!selected) throw Error("Chọn học kỳ còn tồn tại.");
     const startsAt = formDateTime(v.startsAt, c?.starts_at, selected.startsAt),
       endsAt = formDateTime(v.endsAt, c?.ends_at, selected.endsAt),
@@ -433,7 +442,7 @@ function CourseForm({
   return (
     <>
       <PageHeader
-        title={c ? "Chỉnh sửa học phần" : "Thêm học phần"}
+        title={c ? "Chỉnh sửa lớp học phần" : "Thêm lớp học phần"}
         subtitle={
           c
             ? c.code + " · " + c.name
@@ -441,13 +450,13 @@ function CourseForm({
         }
         actions={
           <Button variant="secondary" onClick={exit.leave}>
-            Về danh sách học phần
+            Về danh sách lớp học phần
           </Button>
         }
       />
       <ActionForm
         className="catalog-editor"
-        submit={c ? "Lưu học phần" : "Tạo học phần"}
+        submit={c ? "Lưu lớp học phần" : "Tạo lớp học phần"}
         validate={validate}
         confirm={
           c
@@ -462,28 +471,66 @@ function CourseForm({
         }
         onSubmit={async () => {
           const result = await api<{ id: string }>(
-            "/academic/admin/courses" + (c ? "/" + c.id : ""),
+            "/academic/admin/classes" + (c ? "/" + c.id : ""),
             c ? "PATCH" : "POST",
             payload(),
           );
-          navigate(CATALOG_BASE + "/hoc-phan/" + result.id + "?" + search, {
+          navigate(CATALOG_BASE + "/lop-hoc-phan/" + result.id + "?" + search, {
             state: {
-              message: c ? "Đã cập nhật học phần." : "Đã tạo học phần.",
+              message: c ? "Đã cập nhật lớp học phần." : "Đã tạo lớp học phần.",
             },
           });
         }}
       >
         <div className="catalog-editor-grid">
           <div className="catalog-editor-main">
-            <Card title="Thông tin học phần">
+            <Card title="Thông tin lớp học phần">
+              <Field
+                label="Học phần của lớp"
+                hint="Mỗi lớp thuộc đúng một học phần và một học kỳ."
+              >
+                <select
+                  aria-label="Học phần của lớp"
+                  required
+                  value={v.subjectId}
+                  onChange={(e) =>
+                    setV({
+                      ...v,
+                      subjectId: e.target.value,
+                      name:
+                        v.name ||
+                        subjects.data?.items.find(
+                          (s) => s.id === e.target.value,
+                        )?.name ||
+                        "",
+                    })
+                  }
+                >
+                  <option value="">Chọn học phần</option>
+                  {subjects.data?.items.map((s) => (
+                    <option
+                      key={s.id}
+                      value={s.id}
+                      disabled={!s.active && s.id !== c?.subject_id}
+                    >
+                      {s.code} · {s.name}
+                      {s.active ? "" : " (ngừng mở lớp mới)"}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              {subjects.error && <p role="alert">{subjects.error}</p>}
+              <Link to={CATALOG_BASE + "/hoc-phan/moi"}>
+                Thêm học phần vào danh mục
+              </Link>
               <div className="catalog-form-grid">
                 <Field
-                  label="Mã học phần"
-                  hint="Mã không trùng học phần hiện có hoặc lịch sử đã xóa."
+                  label="Mã lớp học phần"
+                  hint="Mã không trùng lớp học phần hiện có hoặc lịch sử đã xóa."
                 >
                   <input
                     name="code"
-                    aria-label="Mã học phần"
+                    aria-label="Mã lớp học phần"
                     value={v.code}
                     onChange={(e) => setV({ ...v, code: e.target.value })}
                     required
@@ -492,12 +539,12 @@ function CourseForm({
                   />
                 </Field>
                 <Field
-                  label="Tên học phần"
-                  hint="Ví dụ: Project Design 1, Project Design 2, Project Design 3."
+                  label="Tên lớp học phần"
+                  hint="Tên hiển thị của lớp, ví dụ: Project Design 2 — B01E."
                 >
                   <input
                     name="name"
-                    aria-label="Tên học phần"
+                    aria-label="Tên lớp học phần"
                     value={v.name}
                     onChange={(e) => setV({ ...v, name: e.target.value })}
                     required
@@ -505,10 +552,10 @@ function CourseForm({
                     maxLength={200}
                   />
                 </Field>
-                <Field label="Học kỳ của học phần">
+                <Field label="Học kỳ của lớp học phần">
                   <select
                     name="semesterId"
-                    aria-label="Học kỳ của học phần"
+                    aria-label="Học kỳ của lớp học phần"
                     value={v.semesterId}
                     required
                     onChange={(e) => setV({ ...v, semesterId: e.target.value })}
@@ -544,7 +591,7 @@ function CourseForm({
               <p className="section-note">
                 Mốc chọn đề tài mở trước khi đóng; hạn cuối không trước lúc đóng
                 chọn đề tài. Khi đổi thời gian, mốc và nhiệm vụ hiện có phải còn
-                trong học phần.
+                trong lớp học phần.
               </p>
             </Card>
             <Card title="Tỷ trọng đánh giá">
@@ -616,7 +663,7 @@ function CourseForm({
                     checked={v.active}
                     onChange={(e) => setV({ ...v, active: e.target.checked })}
                   />
-                  Học phần không khóa
+                  Lớp học phần không khóa
                 </label>
               </div>
               <p className="section-note">

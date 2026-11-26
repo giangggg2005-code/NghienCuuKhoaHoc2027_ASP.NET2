@@ -1,3 +1,4 @@
+import { SubjectDetails } from "./subjects";
 import { BrandMark } from "../ui/BrandMark";
 import { OverviewReports } from "./overview-reports";
 import { AssignmentSubmission } from "./assignment-submission";
@@ -255,7 +256,11 @@ export function Workspace() {
         icon: "checkSquare",
         href: "/lam-viec/nhiem-vu",
       },
-      { label: "Nhóm trong học phần", icon: "users", href: "/lam-viec/nhom" },
+      {
+        label: "Nhóm trong lớp học phần",
+        icon: "users",
+        href: "/lam-viec/nhom",
+      },
     ]);
   if (user.roles.includes("student"))
     add("Khảo sát & góp ý", [
@@ -401,8 +406,9 @@ export function Workspace() {
           <Routes>
             <Route index element={<Overview />} />
             <Route path="hoc-vu" element={<AcademicHome />} />
+            <Route path="hoc-vu/hoc-phan/:id" element={<SubjectDetails />} />
             <Route
-              path="hoc-vu/hoc-phan/:id"
+              path="hoc-vu/lop-hoc-phan/:id"
               element={<AcademicCoursePage />}
             />
             <Route path="hoc-vu/nhom/:id" element={<AcademicGroupPage />} />
@@ -603,7 +609,11 @@ function Overview() {
         icon: "message" as const,
       }
     : user.roles.includes("lecturer")
-      ? { to: "/lam-viec/hoc-vu", label: "Mở học phần", icon: "cap" as const }
+      ? {
+          to: "/lam-viec/hoc-vu",
+          label: "Mở lớp học phần",
+          icon: "cap" as const,
+        }
       : user.roles.includes("expert")
         ? {
             to: "/lam-viec/yeu-cau",

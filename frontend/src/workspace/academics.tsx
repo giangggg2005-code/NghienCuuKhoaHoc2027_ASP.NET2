@@ -1,15 +1,12 @@
+import { SubjectDirectory } from "./subjects";
 import { CourseFlow } from "./course-flow";
 import type { CourseFlowGroup } from "./course-flow-utils";
 import { LocalCollection } from "./local-collection";
 import { matchesText, sortByName } from "./collection-utils";
 import { ModuleSections } from "./module-sections";
-import {
-  MyCourseCards,
-  CourseStudents,
-  type MyCourseRow,
-} from "./course-workspace";
+import { CourseStudents, type MyCourseRow } from "./course-workspace";
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { api, type Group, type FileItem } from "../adapters/platform";
 import { Banner, Button, Card, PageHeader, LinkButton } from "../ui";
 import {
@@ -31,8 +28,9 @@ import type { AcademicCourse, Topic } from "./academic-types";
 import { useLiveUser } from "./session";
 export { AcademicDashboard } from "./academic-dashboard";
 export function AcademicHome() {
+  const [params] = useSearchParams();
   const user = useLiveUser(),
-    courses = useData<{ items: MyCourseRow[] }>("/courses"),
+    courses = useData<{ items: MyCourseRow[] }>("/classes"),
     catalog = useData<{
       items: { id: string; code: string; name: string; semesterName: string }[];
     }>("/academic/catalog"),
@@ -48,7 +46,7 @@ export function AcademicHome() {
     <>
       <PageHeader
         title="Học phần Project Design"
-        subtitle="Chọn học phần như Project Design 1, 2, 3 để xem nhóm, duyệt đề tài và theo dõi dự án của học phần đó."
+        subtitle="Chọn học phần Project Design 1, 2, 3 rồi chọn lớp được mở trong học kỳ tương ứng."
         actions={
           user.roles.includes("admin") ? (
             <LinkButton to="/lam-viec/quan-tri-hoc-vu">
@@ -67,9 +65,7 @@ export function AcademicHome() {
             label: "Học phần của tôi",
             content: (
               <>
-                <Load state={courses}>
-                  {(d) => <MyCourseCards items={d.items} />}
-                </Load>
+                <Load state={courses}>{() => <SubjectDirectory />}</Load>
               </>
             ),
           },
@@ -78,14 +74,14 @@ export function AcademicHome() {
             label: "Xin ghi danh",
             content: (
               <>
-                <Card title="Xin ghi danh học phần">
+                <Card title="Xin ghi danh lớp học phần">
                   <Load state={catalog}>
                     {() => (
                       <ActionForm
                         submit="Gửi yêu cầu ghi danh"
                         onSubmit={(f) =>
                           api(
-                            "/academic/courses/" +
+                            "/academic/classes/" +
                               text(f, "courseId") +
                               "/enrollment-requests",
                             "POST",
@@ -93,13 +89,14 @@ export function AcademicHome() {
                           )
                         }
                       >
-                        <Field label="Học phần muốn tham gia">
+                        <Field label="Lớp học phần muốn tham gia">
                           <select
-                            aria-label="Học phần muốn tham gia"
+                            aria-label="Lớp học phần muốn tham gia"
                             name="courseId"
+                            defaultValue={params.get("classId") || ""}
                             required
                           >
-                            <option value="">Chọn học phần</option>
+                            <option value="">Chọn lớp học phần</option>
                             {catalog.data?.items.map((c) => (
                               <option key={c.id} value={c.id}>
                                 {c.code} · {c.name} · {c.semesterName}
@@ -220,12 +217,18 @@ export function AcademicCoursePage() {
         email: string;
         groupName: string | null;
       }[];
-    }>("/academic/courses/" + id);
+    }>("/academic/classes/" + id);
   return (
     <Load state={state}>
       {(d) => (
         <>
-          <LinkButton to="/lam-viec/hoc-vu">Tất cả học phần</LinkButton>
+          <LinkButton to="/lam-viec/hoc-vu">Tất cả lớp học phần</LinkButton>
+          <LinkButton
+            variant="secondary"
+            to={"/lam-viec/hoc-vu/hoc-phan/" + d.course.subjectId}
+          >
+            Học phần: {d.course.subjectName}
+          </LinkButton>
           <PageHeader
             title={d.course.code + " · " + d.course.name}
             subtitle={
@@ -237,13 +240,13 @@ export function AcademicCoursePage() {
             }
           />
           {d.course.planningOpen === false && (
-            <Banner tone="info" title="Kế hoạch học phần chỉ đọc">
+            <Banner tone="info" title="Kế hoạch lớp học phần chỉ đọc">
               {d.course.planningBlockReason}
             </Banner>
           )}
           <ModuleSections
             key={d.course.id}
-            label="Các phần của học phần"
+            label="Các phần của lớp học phần"
             parameter="courseSection"
             initial="overview"
             sections={[
@@ -253,7 +256,7 @@ export function AcademicCoursePage() {
                 count: d.groups.length,
                 content: (
                   <>
-                    <Card title="Thông tin học phần">
+                    <Card title="Thông tin lớp học phần">
                       <dl className="module-facts">
                         <div>
                           <dt>Học kỳ</dt>
@@ -279,14 +282,14 @@ export function AcademicCoursePage() {
                         </div>
                       </dl>
                     </Card>
-                    <Card title="Các thành phần của học phần">
+                    <Card title="Các thành phần của lớp học phần">
                       <div className="live-grid">
                         {(["groups", "approvals", "projects"] as const).map(
                           (section) => (
                             <LinkButton
                               key={section}
                               to={
-                                "/lam-viec/hoc-vu/hoc-phan/" +
+                                "/lam-viec/hoc-vu/lop-hoc-phan/" +
                                 d.course.id +
                                 "?courseSection=" +
                                 section
@@ -358,7 +361,7 @@ export function AcademicCoursePage() {
                       id: "milestones",
                       label: "Giao mốc công việc",
                       description:
-                        "Giao mốc cho các nhóm đã duyệt trong học phần đang phụ trách.",
+                        "Giao mốc cho các nhóm đã duyệt trong lớp học phần đang phụ trách.",
                       content: (
                         <>
                           {d.course.isTeacher && (
@@ -372,7 +375,7 @@ export function AcademicCoursePage() {
                                 onSubmit={(f) => {
                                   const groupIds = values(f, "groupIds");
                                   return api(
-                                    "/academic/courses/" + id + "/milestones",
+                                    "/academic/classes/" + id + "/milestones",
                                     "POST",
                                     {
                                       ...(groupIds.length ? { groupIds } : {}),
@@ -473,7 +476,7 @@ export function TopicCatalog({
       items: Topic[];
       planningOpen: boolean;
       planningBlockReason: string;
-    }>("/academic/courses/" + courseId + "/topics"),
+    }>("/academic/classes/" + courseId + "/topics"),
     [editing, setEditing] = useState<Topic | null>(null),
     [creating, setCreating] = useState(false);
   return (
@@ -517,7 +520,7 @@ export function TopicCatalog({
               api(
                 editing
                   ? "/academic/topics/" + editing.id
-                  : "/academic/courses/" + courseId + "/topics",
+                  : "/academic/classes/" + courseId + "/topics",
                 editing ? "PATCH" : "POST",
                 {
                   name: text(f, "name"),
@@ -666,7 +669,7 @@ export function TopicCatalog({
                     ))}
                   </ul>
                 ) : (
-                  <Empty>Chưa có đề tài trong học phần.</Empty>
+                  <Empty>Chưa có đề tài trong lớp học phần.</Empty>
                 )
               }
             </LocalCollection>

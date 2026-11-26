@@ -89,7 +89,7 @@ export function ExpertDirectory() {
     <>
       <PageHeader
         title="Tìm chuyên gia"
-        subtitle="Chọn người phù hợp lĩnh vực để nhận góp ý cho dự án. Góp ý chuyên gia tách riêng điểm học phần."
+        subtitle="Chọn người phù hợp lĩnh vực để nhận góp ý cho dự án. Góp ý chuyên gia tách riêng điểm lớp học phần."
       />
       <FilterPanel
         label="Tìm kiếm & lọc chuyên gia"
@@ -652,7 +652,7 @@ export function Requests() {
         >
           <p>
             {user.roles.includes("lecturer")
-              ? "Giảng viên xem các phản hồi đã được chia sẻ tại mục Ý kiến đã thu thập của nhóm thuộc học phần phụ trách."
+              ? "Giảng viên xem các phản hồi đã được chia sẻ tại mục Ý kiến đã thu thập của nhóm thuộc lớp học phần phụ trách."
               : "Sinh viên sử dụng mục này để gửi yêu cầu; chuyên gia tiếp nhận và phản hồi các yêu cầu được giao."}
           </p>
           <LinkButton
@@ -785,7 +785,9 @@ function RequestBody({
     <>
       <PageHeader
         title={r.title}
-        subtitle={modes[r.mode]}
+        subtitle={[modes[r.mode], r.subjectName, r.classCode, r.semesterName]
+          .filter(Boolean)
+          .join(" · ")}
         status={<State value={r.status} />}
         actions={
           <LinkButton variant="secondary" to="/lam-viec/yeu-cau">

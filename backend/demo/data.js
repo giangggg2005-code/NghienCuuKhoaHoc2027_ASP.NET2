@@ -172,10 +172,23 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     starts_at: day(121),
     ends_at: day(250),
   });
+  const subjectIds = Object.fromEntries(
+    [1, 2, 3].map((n) => [
+      n,
+      add("academic_subjects", "subject-pd" + n, {
+        code: "PD" + n + namespaceSuffix,
+        name: "Project Design " + n,
+      }),
+    ]),
+  );
   const course = (key, code, name, sem, start, end) =>
     add("courses", key, {
       code: code + namespaceSuffix,
       name: "" + name,
+      subject_id:
+        subjectIds[
+          key === "course-current" ? 2 : key === "course-review" ? 1 : 3
+        ],
       semester_id: sem,
       starts_at: day(start),
       ends_at: day(end),
@@ -1524,7 +1537,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
         [
           "group.review",
           "Nhóm đã đủ điều kiện chờ duyệt",
-          "/lam-viec/hoc-vu/hoc-phan/" + reviewCourse,
+          "/lam-viec/hoc-vu/lop-hoc-phan/" + reviewCourse,
         ],
         [
           "report.submitted",

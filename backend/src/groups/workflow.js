@@ -22,7 +22,7 @@ export async function approveGroup(db, user, id, tx, { version } = {}) {
     g.isTeacher,
     403,
     "INSTRUCTOR_REQUIRED",
-    "Chỉ giảng viên phụ trách học phần được duyệt nhóm.",
+    "Chỉ giảng viên phụ trách lớp học phần được duyệt nhóm.",
   );
   if (version != null)
     ensure(
@@ -57,7 +57,7 @@ export async function addStudentMember(db, g, userId, tx) {
     ),
     422,
     "ENROLLMENT_REQUIRED",
-    "Sinh viên không còn ghi danh hiệu lực trong học phần.",
+    "Sinh viên không còn ghi danh hiệu lực trong lớp học phần.",
   );
   const p = { id: g.id, course: g.courseId, user: userId, kind: g.kind };
   if (
@@ -145,7 +145,7 @@ export function groupWorkflowRoutes(db) {
           )),
           409,
           "ALREADY_IN_GROUP",
-          "Bạn đã thuộc nhóm đề tài trong học phần này.",
+          "Bạn đã thuộc nhóm đề tài trong lớp học phần này.",
         );
       await db.exec(
         "INSERT dbo.project_groups(id,course_id,name,description,created_by,group_kind,min_members,max_members,activities_json) VALUES(@id,@courseId,@name,@description,@creator,@kind,@min,@max,@activities)",
@@ -401,7 +401,7 @@ export function groupWorkflowRoutes(db) {
         req.user.roles.includes("student") && g.status !== "Archived",
         403,
         "STUDENT_REQUIRED",
-        "Cần ghi danh sinh viên trong học phần.",
+        "Cần ghi danh sinh viên trong lớp học phần.",
       );
       await checkMemberAddition(db, g, req.user.id, tx);
       const old = await db.one(

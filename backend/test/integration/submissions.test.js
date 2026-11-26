@@ -1,10 +1,15 @@
+import {
+  academicFixture,
+  FIXTURE_SUBJECT,
+  FIXTURE_SEMESTER,
+} from "./academic-fixture.js";
 import { writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { before, after, test } from "node:test";
 import { randomUUID } from "node:crypto";
 import { createApp } from "../../src/app.js";
 import { readConfig } from "../../src/config.js";
-import { connectDatabase } from "../../src/db/database.js";
+import { connectDatabase as connectSqlDatabase } from "../../src/db/database.js";
 import { PRIVACY_VERSION } from "../../../shared/privacy-policy.js";
 const config = readConfig(),
   run = randomUUID().slice(0, 8),
@@ -124,7 +129,7 @@ before(async () => {
   teacher.role = "lecturer";
   admin.role = "admin";
   await db.exec(
-    "INSERT dbo.courses(id,code,name,starts_at,ends_at,allow_late) VALUES(@id,@code,@name,@start,@end,1)",
+    "INSERT dbo.courses(subject_id,semester_id,id,code,name,starts_at,ends_at,allow_late) VALUES('befb0728-a306-4393-bff5-6707bc582a45','ed75b0f6-c341-42ba-83b6-0a30a8a1b6e4',@id,@code,@name,@start,@end,1)",
     {
       id: courseId,
       code: "SUB-" + run,
@@ -573,3 +578,7 @@ test("opening time, late policy and course closure are reflected on screen and e
     409,
   );
 });
+
+async function connectDatabase(config) {
+  return academicFixture(await connectSqlDatabase(config));
+}

@@ -46,7 +46,7 @@ export const INTENT_CORPUS = {
     "Chọn chủ đề Project Design",
     "Chúng ta nên đăng ký đề tài nào",
     "Chọn đề tài gửi giảng viên duyệt",
-    "Bỏ phiếu giữa các đề tài của học phần",
+    "Bỏ phiếu giữa các đề tài của lớp học phần",
     "Đăng ký đề tài mới cho nhóm",
     "Bình chọn phương án đề tài",
     "Đề tài nào phù hợp với dự án",

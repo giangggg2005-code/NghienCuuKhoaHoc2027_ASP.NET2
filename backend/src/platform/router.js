@@ -1,3 +1,5 @@
+import { classAliases } from "../academics/class-aliases.js";
+import { subjectRoutes } from "../academics/subjects.js";
 import { groupActivities } from "../groups/activities.js";
 import { overviewReportRoutes } from "./overview-reports.js";
 import { inboxRoutes } from "../notifications/inbox.js";
@@ -33,7 +35,14 @@ export function platformRouter(db, config) {
   router.use("/auth", authRoutes(db, config));
   router.use("/public-surveys", publicSurveyRoutes(db, config));
   router.get("/me", authenticated(db), (req, res) => res.json(req.user));
-  router.use(authenticated(db), roleContext, csrf, groupActivities(db));
+  router.use(
+    authenticated(db),
+    roleContext,
+    csrf,
+    classAliases,
+    groupActivities(db),
+  );
+  router.use(subjectRoutes(db));
   router.use(
     mailSettingsRoutes(db),
     academicAdminRoutes(db),

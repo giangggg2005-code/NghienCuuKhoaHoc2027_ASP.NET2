@@ -28,7 +28,7 @@ export function courseFlowGroups(
 }
 export function courseProjectState(g: CourseFlowGroup, planningOpen: boolean) {
   if (g.status === "Archived") return "Hồ sơ lưu trữ";
-  if (!planningOpen) return "Chỉ đọc theo học phần";
+  if (!planningOpen) return "Chỉ đọc theo lớp học phần";
   if (!g.taskCount) return "Chuẩn bị triển khai";
   if (g.completedTasks === g.taskCount)
     return "Đã hoàn thành các nhiệm vụ hiện có";

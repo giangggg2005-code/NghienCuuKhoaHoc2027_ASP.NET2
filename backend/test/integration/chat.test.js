@@ -1,10 +1,15 @@
+import {
+  academicFixture,
+  FIXTURE_SUBJECT,
+  FIXTURE_SEMESTER,
+} from "./academic-fixture.js";
 import assert from "node:assert/strict";
 import { before, after, test } from "node:test";
 import { randomUUID } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import { createApp } from "../../src/app.js";
 import { attachRealtime } from "../../src/collaboration/realtime.js";
-import { connectDatabase } from "../../src/db/database.js";
+import { connectDatabase as connectSqlDatabase } from "../../src/db/database.js";
 import { readConfig } from "../../src/config.js";
 import { dueChatReminders } from "../../src/collaboration/chat-service.js";
 import { expireDue } from "../../src/collaboration/service.js";
@@ -106,7 +111,7 @@ before(async () => {
   });
   for (const id of [courseId, draftCourseId])
     await db.exec(
-      "INSERT dbo.courses(id,code,name,starts_at,ends_at,selection_opens_at,selection_closes_at) VALUES(@id,@code,@name,@start,@end,@start,@end)",
+      "INSERT dbo.courses(subject_id,semester_id,id,code,name,starts_at,ends_at,selection_opens_at,selection_closes_at) VALUES('befb0728-a306-4393-bff5-6707bc582a45','ed75b0f6-c341-42ba-83b6-0a30a8a1b6e4',@id,@code,@name,@start,@end,@start,@end)",
       {
         id,
         code: "CHAT-" + id.slice(0, 8),
@@ -1041,3 +1046,7 @@ test("personal checklists are read-only after own submission and course closure"
     id: courseId,
   });
 });
+
+async function connectDatabase(config) {
+  return academicFixture(await connectSqlDatabase(config));
+}

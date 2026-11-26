@@ -189,7 +189,7 @@ function SubmissionPage({
   return (
     <div className="assignment-submission">
       <nav aria-label="Đường dẫn bài nộp" className="submission-breadcrumb">
-        <Link to={"/lam-viec/hoc-vu/hoc-phan/" + d.course.id}>
+        <Link to={"/lam-viec/hoc-vu/lop-hoc-phan/" + d.course.id}>
           {d.course.code}
         </Link>
         <span>/</span>
@@ -403,7 +403,7 @@ function SubmissionPage({
           </div>
           {d.kind === "report" && (
             <div>
-              <dt>Điểm học phần</dt>
+              <dt>Điểm lớp học phần</dt>
               <dd>
                 <Link
                   to={

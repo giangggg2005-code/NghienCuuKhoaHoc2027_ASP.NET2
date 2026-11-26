@@ -30,17 +30,17 @@ export function MyCourseCards({ items }: { items: MyCourseRow[] }) {
   const roleCount = new Set(enrolled.flatMap((c) => c.roles)).size;
   return (
     <Card
-      title="Học phần của tôi"
-      meta={enrolled.length + " học phần đã ghi danh"}
+      title="Lớp học phần của tôi"
+      meta={enrolled.length + " lớp học phần đã ghi danh"}
     >
       <LocalCollection
         items={enrolled}
-        label="Tìm kiếm & lọc học phần của tôi"
+        label="Tìm kiếm & lọc lớp học phần của tôi"
         fields={(
           [
             {
               key: "search",
-              label: "Tìm mã hoặc tên học phần",
+              label: "Tìm mã hoặc tên lớp học phần",
               type: "search",
             },
             {
@@ -79,7 +79,7 @@ export function MyCourseCards({ items }: { items: MyCourseRow[] }) {
             f.sort,
           )
         }
-        empty="Chưa có học phần phù hợp. Bạn có thể đổi bộ lọc hoặc gửi yêu cầu ghi danh."
+        empty="Chưa có lớp học phần phù hợp. Bạn có thể đổi bộ lọc hoặc gửi yêu cầu ghi danh."
       >
         {(rows) => (
           <ul className="module-records module-course-grid">
@@ -87,7 +87,9 @@ export function MyCourseCards({ items }: { items: MyCourseRow[] }) {
               <li key={c.id}>
                 <small>{c.code}</small>
                 <h3>
-                  <Link to={"/lam-viec/hoc-vu/hoc-phan/" + c.id}>{c.name}</Link>
+                  <Link to={"/lam-viec/hoc-vu/lop-hoc-phan/" + c.id}>
+                    {c.name}
+                  </Link>
                 </h3>
                 <div className="module-record-meta">
                   {c.roles.map((role) => (
@@ -120,7 +122,7 @@ export function CourseGroups({ items }: { items: CourseGroupRow[] }) {
     <Card title="Nhóm dự án">
       <LocalCollection
         items={items}
-        label="Tìm kiếm & lọc nhóm học phần"
+        label="Tìm kiếm & lọc nhóm lớp học phần"
         fields={[
           { key: "search", label: "Tìm tên nhóm hoặc đề tài", type: "search" },
           {
@@ -193,7 +195,7 @@ export interface CourseStudentRow {
 }
 export function CourseStudents({ items }: { items: CourseStudentRow[] }) {
   return (
-    <Card title="Sinh viên học phần">
+    <Card title="Sinh viên lớp học phần">
       <LocalCollection
         items={items}
         label="Tìm kiếm & lọc sinh viên"
@@ -228,7 +230,7 @@ export function CourseStudents({ items }: { items: CourseStudentRow[] }) {
           <div
             className="academic-table"
             role="region"
-            aria-label="Danh sách sinh viên học phần"
+            aria-label="Danh sách sinh viên lớp học phần"
             tabIndex={0}
           >
             <table>

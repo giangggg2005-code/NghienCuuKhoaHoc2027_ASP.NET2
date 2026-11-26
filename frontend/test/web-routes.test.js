@@ -29,9 +29,9 @@ test("main and subsidiary screens encode section selectors as path segments", ()
       "/project-design/sinh-vien/hoc-vu/xin-ghi-danh",
     ],
     [
-      "/lam-viec/hoc-vu/hoc-phan/abc?courseSection=students&search=test",
+      "/lam-viec/hoc-vu/lop-hoc-phan/abc?courseSection=students&search=test",
       "lecturer",
-      "/project-design/giang-vien/hoc-vu/hoc-phan/abc/sinh-vien?search=test",
+      "/project-design/giang-vien/hoc-vu/lop-hoc-phan/abc/sinh-vien?search=test",
     ],
     [
       "/lam-viec/hoc-vu/nhom/g?groupSection=reports",
@@ -51,7 +51,7 @@ test("main and subsidiary screens encode section selectors as path segments", ()
     [
       "/lam-viec/quan-tri-hoc-vu?tab=courses&page=2",
       "admin",
-      "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-phan?page=2",
+      "/project-design/quan-tri-vien/quan-tri-hoc-vu/lop-hoc-phan?page=2",
     ],
     [
       "/lam-viec/quan-tri?adminSection=categories",
@@ -64,9 +64,9 @@ test("main and subsidiary screens encode section selectors as path segments", ()
       "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/giang-vien-va-chuyen-gia",
     ],
     [
-      "/lam-viec/quan-tri-hoc-vu/hoc-phan/abc/sua?tab=courses",
+      "/lam-viec/quan-tri-hoc-vu/lop-hoc-phan/abc/sua?tab=courses",
       "admin",
-      "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-phan/abc/sua",
+      "/project-design/quan-tri-vien/quan-tri-hoc-vu/lop-hoc-phan/abc/sua",
     ],
   ];
   for (const [path, role, expected] of cases) {
@@ -193,18 +193,41 @@ test("course workflows remain children of the selected course for both academic 
       ["projects", "du-an-thuc-hien"],
     ]) {
       const legacy =
-        "/lam-viec/hoc-vu/hoc-phan/course-1?courseSection=" + section;
+        "/lam-viec/hoc-vu/lop-hoc-phan/course-1?courseSection=" + section;
       const web = toWebPath(legacy, { role, roles: [role] });
       assert.equal(
         web,
-        "/project-design/" + slug + "/hoc-vu/hoc-phan/course-1/" + tail,
+        "/project-design/" + slug + "/hoc-vu/lop-hoc-phan/course-1/" + tail,
       );
       const parsed = fromWebPath(web);
-      assert.equal(parsed.pathname, "/lam-viec/hoc-vu/hoc-phan/course-1");
+      assert.equal(parsed.pathname, "/lam-viec/hoc-vu/lop-hoc-phan/course-1");
       assert.equal(
         new URLSearchParams(parsed.search).get("courseSection"),
         section,
       );
     }
   }
+});
+
+test("subjects and class detail URLs stay distinct while old class deep links resolve", () => {
+  const roles = ["student"];
+  assert.equal(
+    toWebPath("/lam-viec/hoc-vu/hoc-phan/subject-a", {
+      role: "student",
+      roles,
+    }),
+    "/project-design/sinh-vien/hoc-vu/hoc-phan/subject-a",
+  );
+  assert.equal(
+    toWebPath("/lam-viec/hoc-vu/lop-hoc-phan/class-a?courseSection=groups", {
+      role: "student",
+      roles,
+    }),
+    "/project-design/sinh-vien/hoc-vu/lop-hoc-phan/class-a/nhom-va-bau-truong-nhom",
+  );
+  assert.equal(
+    fromWebPath("/project-design/sinh-vien/hoc-vu/hoc-phan/class-a/tong-quan")
+      .pathname,
+    "/lam-viec/hoc-vu/lop-hoc-phan/class-a",
+  );
 });

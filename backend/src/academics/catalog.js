@@ -33,7 +33,7 @@ const semesterColumns =
   phase("s") +
   " AS phase";
 const courseColumns =
-  "c.*,s.name AS semesterName,s.school_year AS schoolYear,s.starts_at AS semesterStartsAt,s.ends_at AS semesterEndsAt,n.enrolledCount,n.studentCount,n.lecturerCount,g.groupCount," +
+  "c.*,(SELECT a.code FROM dbo.academic_subjects a WHERE a.id=c.subject_id) AS subjectCode,(SELECT a.name FROM dbo.academic_subjects a WHERE a.id=c.subject_id) AS subjectName,s.name AS semesterName,s.school_year AS schoolYear,s.starts_at AS semesterStartsAt,s.ends_at AS semesterEndsAt,n.enrolledCount,n.studentCount,n.lecturerCount,g.groupCount," +
   coursePhase +
   " AS phase";
 const base = { page: z.coerce.number().int().min(1).max(1000000).default(1) };
@@ -55,13 +55,14 @@ const semesterQuery = listingInput({
     q.maxCourses === undefined ||
     q.minCourses <= q.maxCourses,
   {
-    message: "Số học phần từ không được lớn hơn số học phần đến.",
+    message: "Số lớp học phần từ không được lớn hơn số lớp học phần đến.",
     path: ["maxCourses"],
   },
 );
 const courseQuery = listingInput({
   ...base,
   semesterId: z.uuid().optional(),
+  subjectId: z.uuid().optional(),
   schoolYear: z.string().max(30).optional(),
   phase: z.enum(["upcoming", "ongoing", "ended", "unconfigured"]).optional(),
   status: z.enum(["active", "locked"]).optional(),
@@ -135,7 +136,7 @@ function semesterMetadata(s) {
     ...s,
     canDelete: s.usedCourseCount === 0,
     deleteBlockReason: s.usedCourseCount
-      ? "Học kỳ đã gắn học phần; cần giữ cả lịch sử học phần đã xóa."
+      ? "Học kỳ đã gắn lớp học phần; cần giữ cả lịch sử lớp học phần đã xóa."
       : "",
   };
 }
@@ -171,11 +172,11 @@ function courseMetadata(c, now) {
     unlockBlockReason = e.message;
   }
   const reason = c.deleted_at
-    ? "Học phần đã xóa, chỉ xem lịch sử."
+    ? "Lớp học phần đã xóa, chỉ xem lịch sử."
     : !c.starts_at
       ? "Cần cấu hình thời điểm bắt đầu."
       : c.starts_at <= now
-        ? "Học phần đã bắt đầu; có thể khóa thay vì xóa."
+        ? "Lớp học phần đã bắt đầu; có thể khóa thay vì xóa."
         : "";
   return {
     ...c,
@@ -253,6 +254,7 @@ export function academicCatalogRoutes(db) {
         now,
         search: like(q.search),
         semesterId: q.semesterId || null,
+        subjectId: q.subjectId || null,
         year: q.schoolYear || null,
         phase: q.phase || null,
         status: q.status || null,
@@ -266,7 +268,7 @@ export function academicCatalogRoutes(db) {
         to: q.to || null,
       };
     const where =
-      " WHERE (c.code LIKE @search OR c.name LIKE @search) AND (@semesterId IS NULL OR c.semester_id=@semesterId) AND (@year IS NULL OR s.school_year=@year) AND (@phase IS NULL OR " +
+      " WHERE (@subjectId IS NULL OR c.subject_id=@subjectId) AND (c.code LIKE @search OR c.name LIKE @search) AND (@semesterId IS NULL OR c.semester_id=@semesterId) AND (@year IS NULL OR s.school_year=@year) AND (@phase IS NULL OR " +
       coursePhase +
       "=@phase) AND (@status IS NULL OR (@status='active' AND c.active=1) OR (@status='locked' AND c.active=0)) AND (@visibility='all' OR (@visibility='live' AND c.deleted_at IS NULL) OR (@visibility='deleted' AND c.deleted_at IS NOT NULL)) AND (@enrollment IS NULL OR (@enrollment='enrolled' AND n.enrolledCount>0) OR (@enrollment='empty' AND n.enrolledCount=0)) AND (@allowLate IS NULL OR c.allow_late=@allowLate) AND (@peerGrades IS NULL OR c.peer_grades=@peerGrades) AND (@min IS NULL OR n.studentCount>=@min) AND (@max IS NULL OR n.studentCount<=@max)" +
       dateRange(q.range, "c");
@@ -325,7 +327,7 @@ export function academicCatalogRoutes(db) {
   r.get("/academic/admin/courses", async (req, res) =>
     res.json({
       items: await db.rows(
-        "SELECT c.*,s.name AS semesterName FROM dbo.courses c LEFT JOIN dbo.semesters s ON s.id=c.semester_id WHERE c.deleted_at IS NULL ORDER BY c.created_at DESC,c.id",
+        "SELECT c.*,(SELECT a.code FROM dbo.academic_subjects a WHERE a.id=c.subject_id) AS subjectCode,(SELECT a.name FROM dbo.academic_subjects a WHERE a.id=c.subject_id) AS subjectName,s.name AS semesterName FROM dbo.courses c LEFT JOIN dbo.semesters s ON s.id=c.semester_id WHERE c.deleted_at IS NULL ORDER BY c.created_at DESC,c.id",
       ),
     }),
   );
@@ -350,7 +352,7 @@ export function academicCatalogRoutes(db) {
         "SELECT " + courseColumns + courseFrom + " WHERE c.id=@id",
         { id, now },
       );
-    ensure(c, 404, "NOT_FOUND", "Không tìm thấy học phần.");
+    ensure(c, 404, "NOT_FOUND", "Không tìm thấy lớp học phần.");
     const grades = await db.one(
       "SELECT COUNT(*) AS count FROM dbo.group_grades x JOIN dbo.project_groups g ON g.id=x.group_id WHERE g.course_id=@id AND x.published_at IS NOT NULL",
       { id },
@@ -380,7 +382,7 @@ export function academicCatalogRoutes(db) {
       await db.one("SELECT id FROM dbo.courses WHERE id=@id", { id }),
       404,
       "NOT_FOUND",
-      "Không tìm thấy học phần.",
+      "Không tìm thấy lớp học phần.",
     );
     const params = {
         id,
@@ -427,6 +429,15 @@ export function academicCatalogRoutes(db) {
         p.version,
       ),
     );
+  });
+  r.use((req, res, next) => {
+    if (
+      req.classApi &&
+      req.method === "POST" &&
+      req.path === "/academic/admin/courses"
+    )
+      z.object({ subjectId: z.uuid() }).parse(req.body);
+    next();
   });
   r.post("/academic/admin/courses", async (req, res) =>
     res

@@ -46,7 +46,10 @@ test("a course workflow keeps unelected groups and unapproved topics out of proj
     courseProjectState({ ...approved, taskCount: 2, completedTasks: 2 }, true),
     "Đã hoàn thành các nhiệm vụ hiện có",
   );
-  assert.equal(courseProjectState(approved, false), "Chỉ đọc theo học phần");
+  assert.equal(
+    courseProjectState(approved, false),
+    "Chỉ đọc theo lớp học phần",
+  );
   assert.equal(
     courseProjectState({ ...approved, status: "Archived" }, false),
     "Hồ sơ lưu trữ",

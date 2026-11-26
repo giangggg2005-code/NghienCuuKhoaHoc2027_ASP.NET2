@@ -1,6 +1,8 @@
 # 22 — Bối cảnh dự án và cách chọn skill
 
-**Làm rõ phân cấp 26/11/2026:** Học phần có nhóm lớp, ban cán sự, nhóm đề tài; hoạt động thuộc nhóm. Mở rộng loại nhóm chưa hoàn tất, đang chốt cách áp dụng hoạt động. [Nguồn và khoảng cách](46_course_group_hierarchy.md).
+> **Phân cấp mới 26/11/2026:** Học phần là danh mục độc lập; mỗi lớp học phần thuộc một học phần và một học kỳ. Ghi danh/nhóm/nhiệm vụ/điểm theo lớp; các ID courses cũ được giữ làm ID lớp. [Mô hình, quyền, schema 022 và API/UI hiện hành](51_subjects_course_classes_and_semesters.md) thay cách gộp học phần và lớp ở nội dung lịch sử phía dưới.
+
+**Làm rõ phân cấp 26/11/2026:** Học phần có nhóm lớp, ban cán sự, nhóm đề tài; hoạt động thuộc nhóm. Nhóm thống nhất đã triển khai theo lớp học phần; hoạt động tùy cấu hình. [Nguồn và khoảng cách](46_course_group_hierarchy.md).
 
 **Tổng quan 26/11/2026:** Báo cáo ngày, kỳ trước, biểu đồ tương tác, cập nhật và CSV theo quyền bốn vai trò. [Chi tiết](45_overview_statistics_and_dynamic_charts.md).
 

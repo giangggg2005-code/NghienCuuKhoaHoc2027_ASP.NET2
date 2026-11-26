@@ -26,10 +26,10 @@ export function CourseFlow({
   const title = {
     groups: "Nhóm & bầu trưởng nhóm",
     approvals: "Đề tài của các nhóm",
-    projects: "Dự án trong học phần",
+    projects: "Dự án trong lớp học phần",
   }[section];
   return (
-    <Card title={title} meta={rows.length + " nhóm trong học phần này"}>
+    <Card title={title} meta={rows.length + " nhóm trong lớp học phần này"}>
       <LocalCollection
         items={rows}
         label={"Tìm kiếm & lọc ? " + title}
@@ -59,10 +59,10 @@ export function CourseFlow({
         }
         empty={
           section === "projects"
-            ? "Chưa có nhóm được duyệt đề tài trong học phần này."
+            ? "Chưa có nhóm được duyệt đề tài trong lớp học phần này."
             : section === "approvals"
               ? "Nhóm cần bầu trưởng nhóm và được duyệt chính thức trước khi chọn đề tài."
-              : "Bạn chưa có nhóm trong học phần này."
+              : "Bạn chưa có nhóm trong lớp học phần này."
         }
       >
         {(rows) => (
@@ -159,7 +159,7 @@ export function CourseFlow({
       </LocalCollection>
       {!teacher && section === "groups" && planningOpen && (
         <LinkButton to={"/lam-viec/nhom?courseId=" + courseId}>
-          Tham gia hoặc tạo nhóm trong học phần
+          Tham gia hoặc tạo nhóm trong lớp học phần
         </LinkButton>
       )}
     </Card>

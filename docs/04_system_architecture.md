@@ -1,5 +1,7 @@
 # 04. Kiến trúc hệ thống
 
+> **Phân cấp mới 26/11/2026:** Học phần là danh mục độc lập; mỗi lớp học phần thuộc một học phần và một học kỳ. Ghi danh/nhóm/nhiệm vụ/điểm theo lớp; các ID courses cũ được giữ làm ID lớp. [Mô hình, quyền, schema 022 và API/UI hiện hành](51_subjects_course_classes_and_semesters.md) thay cách gộp học phần và lớp ở nội dung lịch sử phía dưới.
+
 > **Hiện hành 19/11/2026:** Runtime React/Vite → Node.js/Express → SQL Server; Socket.IO chat/signaling, WebRTC/MediaRecorder, SMTP outbox. Không dùng runtime .NET/EF/Razor. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.
 
 > **Cập nhật 14/11/2026:** Kiến trúc thực thi là modular monolith Node.js/Express + ReactJS, SQL Server, Socket.IO và worker nội bộ; sơ đồ .NET bên dưới thuộc baseline lịch sử. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).

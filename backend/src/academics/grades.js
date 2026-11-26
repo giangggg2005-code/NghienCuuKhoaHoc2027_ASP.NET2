@@ -297,7 +297,7 @@ export function gradeRoutes(db) {
         c.semester_id && c.starts_at && c.ends_at,
         409,
         "COURSE_NOT_CONFIGURED",
-        "Admin cần cấu hình học kỳ và tỷ trọng học phần trước khi chấm.",
+        "Admin cần cấu hình học kỳ và tỷ trọng lớp học phần trước khi chấm.",
       );
       const criteria = JSON.parse(rubric.criteria_json),
         process = rubricScore(criteria, p.process),
@@ -413,7 +413,7 @@ export function gradeRoutes(db) {
           tx,
           u.user_id,
           "grade.published",
-          "Điểm học phần đã công bố",
+          "Điểm lớp học phần đã công bố",
           "/lam-viec/hoc-vu/nhom/" + grade.group_id,
         );
       await audit(db, tx, req.user.id, "grade.publish", "grade", id);

@@ -42,7 +42,7 @@ export function reportRoutes(db) {
           (!c.ends_at || due <= c.ends_at),
         422,
         "DATES",
-        "Mốc công việc phải nằm trong thời gian học phần.",
+        "Mốc công việc phải nằm trong thời gian lớp học phần.",
       );
       const groups = await db.rows(
           "SELECT id FROM dbo.project_groups WHERE course_id=@courseId AND status='Active' AND JSON_VALUE(activities_json,'$.reports')='true'",
@@ -56,7 +56,7 @@ export function reportRoutes(db) {
           chosen.every((id) => groups.some((g) => g.id === id)),
         422,
         "GROUP_SCOPE",
-        "Chỉ giao việc cho nhóm đã duyệt trong học phần.",
+        "Chỉ giao việc cho nhóm đã duyệt trong lớp học phần.",
       );
       ensure(
         new Set(p.attachmentIds).size === p.attachmentIds.length,
@@ -185,7 +185,7 @@ export function reportRoutes(db) {
         !late || c.allow_late,
         409,
         "LATE_DISABLED",
-        "Học phần không nhận báo cáo trễ.",
+        "Lớp học phần không nhận báo cáo trễ.",
       );
       const old = await db.one(
         "SELECT TOP(1) id,version FROM dbo.report_versions WHERE group_id=@groupId AND milestone_id=@milestoneId ORDER BY version DESC",

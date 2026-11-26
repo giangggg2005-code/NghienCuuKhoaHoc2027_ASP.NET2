@@ -303,11 +303,11 @@ export function MyTasks() {
           {(d) =>
             d.items.length ? (
               <Field
-                label="Học phần của danh sách nhiệm vụ"
-                hint="Mặc định chọn học phần mới nhất theo học kỳ và ngày bắt đầu. Lịch phía trên vẫn hiển thị nhiệm vụ của các học phần."
+                label="Lớp học phần của danh sách nhiệm vụ"
+                hint="Mặc định chọn lớp học phần mới nhất theo học kỳ và ngày bắt đầu. Lịch phía trên vẫn hiển thị nhiệm vụ của các lớp học phần."
               >
                 <select
-                  aria-label="Học phần của danh sách nhiệm vụ"
+                  aria-label="Lớp học phần của danh sách nhiệm vụ"
                   value={course?.id ?? ""}
                   onChange={(e) => {
                     setSelectedCourseId(e.target.value);
@@ -318,14 +318,15 @@ export function MyTasks() {
                     <option value={c.id} key={c.id}>
                       {c.code} · {c.name}
                       {c.semesterName ? " · " + c.semesterName : ""}
+                      {c.semesterName ? " · " + c.semesterName : ""}
                     </option>
                   ))}
                 </select>
               </Field>
             ) : (
               <Empty>
-                Bạn chưa có học phần được ghi danh. Vào Học phần để gửi yêu cầu
-                tham gia.
+                Bạn chưa có lớp học phần được ghi danh. Vào Lớp học phần để gửi
+                yêu cầu tham gia.
               </Empty>
             )
           }
@@ -395,7 +396,7 @@ export function MyTasks() {
                     <TaskList items={d.items} />
                   ) : (
                     <Empty>
-                      Không có nhiệm vụ phù hợp trong học phần đang chọn.
+                      Không có nhiệm vụ phù hợp trong lớp học phần đang chọn.
                     </Empty>
                   )}
                   <Pager

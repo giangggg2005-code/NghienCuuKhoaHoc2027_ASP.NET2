@@ -19,8 +19,13 @@ export function groupRoutes(db) {
   r.use(groupWorkflowRoutes(db));
   r.get("/courses", async (req, res) => {
     const items = await db.rows(
-      "SELECT DISTINCT c.id,c.code,c.name,c.active,c.semester_id AS semesterId,c.starts_at AS startsAt,c.ends_at AS endsAt FROM dbo.courses c LEFT JOIN dbo.enrollments e ON e.course_id=c.id AND e.user_id=@userId AND e.active=1 AND EXISTS(SELECT 1 FROM dbo.user_roles ur WHERE ur.user_id=e.user_id AND ur.role=e.role) WHERE c.deleted_at IS NULL AND (e.user_id IS NOT NULL OR @admin=1) ORDER BY c.code",
-      { userId: req.user.id, admin: req.user.roles.includes("admin") },
+      "SELECT DISTINCT c.id,c.code,c.name,c.subject_id AS subjectId,(SELECT a.name FROM dbo.academic_subjects a WHERE a.id=c.subject_id) AS subjectName,(SELECT a.code FROM dbo.academic_subjects a WHERE a.id=c.subject_id) AS subjectCode,(SELECT se.name FROM dbo.semesters se WHERE se.id=c.semester_id) AS semesterName,c.active,c.semester_id AS semesterId,c.starts_at AS startsAt,c.ends_at AS endsAt FROM dbo.courses c LEFT JOIN dbo.enrollments e ON e.course_id=c.id AND e.user_id=@userId AND e.active=1 AND ((@student=1 AND e.role='student') OR (@lecturer=1 AND e.role='lecturer')) AND EXISTS(SELECT 1 FROM dbo.user_roles ur WHERE ur.user_id=e.user_id AND ur.role=e.role) WHERE c.deleted_at IS NULL AND (e.user_id IS NOT NULL OR @admin=1) ORDER BY c.code",
+      {
+        userId: req.user.id,
+        admin: req.user.roles.includes("admin"),
+        student: req.user.roles.includes("student"),
+        lecturer: req.user.roles.includes("lecturer"),
+      },
     );
     for (const item of items)
       item.roles = (
@@ -60,7 +65,7 @@ export function groupRoutes(db) {
         ),
         404,
         "NOT_FOUND",
-        "Không tìm thấy học phần.",
+        "Không tìm thấy lớp học phần.",
       );
       ensure(
         await db.one(
@@ -156,7 +161,7 @@ export function groupRoutes(db) {
           ),
           409,
           "COURSE_CLOSED",
-          "Học phần đã khóa hoặc kết thúc.",
+          "Lớp học phần đã khóa hoặc kết thúc.",
         );
         const target = await db.one(
           "SELECT id,course_id AS courseId,group_kind AS kind,max_members AS maxMembers FROM dbo.project_groups WHERE id=@id",
@@ -268,7 +273,7 @@ export function groupRoutes(db) {
         user,
         422,
         "INVITEE_UNAVAILABLE",
-        "Không có sinh viên hợp lệ với email này trong học phần.",
+        "Không có sinh viên hợp lệ với email này trong lớp học phần.",
       );
       await checkMemberAddition(db, group, user.id, tx);
       await db.exec(
@@ -326,7 +331,7 @@ export function groupRoutes(db) {
           (self && lifecycle.ends_at && lifecycle.ends_at <= lifecycle.now),
         409,
         "GROUP_APPROVED",
-        "Chỉ rời nhóm trước duyệt hoặc sau khi học phần kết thúc; không kick nhóm đã duyệt.",
+        "Chỉ rời nhóm trước duyệt hoặc sau khi lớp học phần kết thúc; không kick nhóm đã duyệt.",
       );
       ensure(
         group.isLeader || userId.toLowerCase() === req.user.id.toLowerCase(),

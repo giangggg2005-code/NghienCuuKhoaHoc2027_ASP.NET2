@@ -40,7 +40,7 @@ export const responseInput = z
   .strict();
 export async function requestAccess(db, user, id, tx) {
   const row = await db.one(
-    "SELECT id,group_id AS groupId,student_id AS studentId,expert_id AS expertId,category_id AS categoryId,title,description,objective,mode,status,due_at AS dueAt,version,created_at AS createdAt,updated_at AS updatedAt FROM dbo.evaluation_requests " +
+    "SELECT id,group_id AS groupId,(SELECT g.course_id FROM dbo.project_groups g WHERE g.id=evaluation_requests.group_id) AS classId,(SELECT c.code FROM dbo.project_groups g JOIN dbo.courses c ON c.id=g.course_id WHERE g.id=evaluation_requests.group_id) AS classCode,(SELECT a.name FROM dbo.project_groups g JOIN dbo.courses c ON c.id=g.course_id JOIN dbo.academic_subjects a ON a.id=c.subject_id WHERE g.id=evaluation_requests.group_id) AS subjectName,(SELECT s.name FROM dbo.project_groups g JOIN dbo.courses c ON c.id=g.course_id JOIN dbo.semesters s ON s.id=c.semester_id WHERE g.id=evaluation_requests.group_id) AS semesterName,student_id AS studentId,expert_id AS expertId,category_id AS categoryId,title,description,objective,mode,status,due_at AS dueAt,version,created_at AS createdAt,updated_at AS updatedAt FROM dbo.evaluation_requests " +
       (tx ? "WITH(UPDLOCK,HOLDLOCK) " : "") +
       "WHERE id=@id",
     { id },

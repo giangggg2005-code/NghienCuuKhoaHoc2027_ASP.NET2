@@ -331,7 +331,7 @@ test("overview reports expose bounded daily aggregates for each selected role", 
     ["leader", "student", ["tasks", "surveys", "requests"]],
     ["lecturer", "lecturer", ["tasks", "reports"]],
     ["expert", "expert", ["requests", "responses"]],
-    ["admin", "admin", ["accounts", "courses"]],
+    ["admin", "admin", ["accounts", "subjects", "courses"]],
   ]) {
     const session = await login(key);
     session.role = role;

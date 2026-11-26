@@ -226,7 +226,7 @@ export function chatBoardRoutes(db) {
               (!course.ends_at || new Date(input.remindAt) <= course.ends_at),
             422,
             "REMINDER_DATE",
-            "Nhắc hẹn phải ở tương lai và trong thời gian học phần.",
+            "Nhắc hẹn phải ở tương lai và trong thời gian lớp học phần.",
           );
         }
         const count = await db.one(

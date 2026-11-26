@@ -140,14 +140,14 @@ export function SemesterCatalog() {
       type: "select",
       options: options([
         ["", "Tất cả học kỳ"],
-        ["used", "Đã có học phần"],
-        ["empty", "Chưa có học phần"],
+        ["used", "Đã có lớp học phần"],
+        ["empty", "Chưa có lớp học phần"],
       ]),
     },
     ...ranges,
     {
       key: "minCourses",
-      label: "Số học phần từ",
+      label: "Số lớp học phần từ",
       type: "number",
       advanced: true,
       min: 0,
@@ -156,7 +156,7 @@ export function SemesterCatalog() {
     },
     {
       key: "maxCourses",
-      label: "Số học phần đến",
+      label: "Số lớp học phần đến",
       type: "number",
       advanced: true,
       min: 0,
@@ -173,7 +173,7 @@ export function SemesterCatalog() {
         ["start-asc", "Bắt đầu cũ nhất"],
         ["name-asc", "Tên A → Z"],
         ["name-desc", "Tên Z → A"],
-        ["courses-desc", "Nhiều học phần trước"],
+        ["courses-desc", "Nhiều lớp học phần trước"],
       ]),
     },
   ];
@@ -196,8 +196,8 @@ export function SemesterCatalog() {
           <span className="section-kicker">Danh mục học vụ</span>
           <h2>Quản lý học kỳ</h2>
           <p>
-            Theo dõi thời gian, số học phần và tình trạng sử dụng của từng học
-            kỳ.
+            Theo dõi thời gian, số lớp học phần và tình trạng sử dụng của từng
+            học kỳ.
           </p>
         </div>
         <LinkButton
@@ -225,7 +225,7 @@ export function SemesterCatalog() {
             icon="book"
           />
           <KpiCard
-            label="Đã có học phần"
+            label="Đã có lớp học phần"
             value={data.data.summary.used}
             icon="cap"
           />
@@ -243,7 +243,7 @@ export function SemesterCatalog() {
             Tải lại danh sách
           </Button>
         }
-        meta="Chọn tên để xem chi tiết, lịch sử và học phần liên quan."
+        meta="Chọn tên để xem chi tiết, lịch sử và lớp học phần liên quan."
       >
         {all.error && (
           <Banner tone="warning" title="Chưa tải được danh mục học kỳ/năm học">
@@ -279,7 +279,7 @@ export function SemesterCatalog() {
                         <th scope="col">Năm học</th>
                         <th scope="col">Thời gian</th>
                         <th scope="col">Giai đoạn</th>
-                        <th scope="col">Học phần</th>
+                        <th scope="col">Lớp học phần</th>
                         <th scope="col">Thao tác</th>
                       </tr>
                     </thead>
@@ -375,8 +375,23 @@ export function CourseCatalog() {
     years = [...new Set(all.data?.items.map((s) => s.schoolYear) ?? [])]
       .sort()
       .reverse();
+  const subjects = useData<{
+    items: { id: string; name: string; code: string }[];
+  }>("/academic/admin/subject-options");
   const fields: FilterField[] = [
-    { key: "search", label: "Tìm mã hoặc tên học phần", type: "search" },
+    {
+      key: "subjectId",
+      label: "Học phần",
+      type: "select",
+      options: [
+        { value: "", label: "Tất cả học phần" },
+        ...(subjects.data?.items ?? []).map((s) => ({
+          value: s.id,
+          label: s.code + " · " + s.name,
+        })),
+      ],
+    },
+    { key: "search", label: "Tìm mã hoặc tên lớp học phần", type: "search" },
     {
       key: "semesterId",
       label: "Học kỳ",
@@ -420,7 +435,7 @@ export function CourseCatalog() {
       label: "Ghi danh",
       type: "select",
       options: options([
-        ["", "Tất cả học phần"],
+        ["", "Tất cả lớp học phần"],
         ["enrolled", "Có ghi danh hiệu lực"],
         ["empty", "Chưa có ghi danh hiệu lực"],
       ]),
@@ -481,14 +496,14 @@ export function CourseCatalog() {
       advanced: true,
       defaultValue: "live",
       options: options([
-        ["live", "Học phần hiện có"],
+        ["live", "Lớp học phần hiện có"],
         ["deleted", "Lịch sử đã xóa"],
         ["all", "Hiện có và đã xóa"],
       ]),
     },
     {
       key: "sort",
-      label: "Sắp xếp học phần",
+      label: "Sắp xếp lớp học phần",
       type: "select",
       defaultValue: "newest",
       options: options([
@@ -505,7 +520,7 @@ export function CourseCatalog() {
   ];
   const state = useCatalog(fields, "courses"),
     data = useData<CatalogList<CourseRecord>>(
-      "/academic/admin/catalog/courses" +
+      "/academic/admin/catalog/classes" +
         query({
           ...listingQuery(state.filter),
           page: state.page,
@@ -513,29 +528,30 @@ export function CourseCatalog() {
         }),
     );
   const to = (id: string) =>
-    CATALOG_BASE + "/hoc-phan/" + id + "?" + state.params.toString();
+    CATALOG_BASE + "/lop-hoc-phan/" + id + "?" + state.params.toString();
   return (
-    <section className="catalog-page" aria-label="Quản lý học phần">
+    <section className="catalog-page" aria-label="Quản lý lớp học phần">
       {message && <Banner tone="success" title={message} />}
       <div className="section-heading">
         <div>
           <span className="section-kicker">Danh mục học vụ</span>
-          <h2>Quản lý học phần</h2>
+          <h2>Quản lý lớp học phần</h2>
           <p>
-            Thời gian học phần, trạng thái truy cập và số tài khoản đã ghi danh.
+            Thời gian lớp học phần, trạng thái truy cập và số tài khoản đã ghi
+            danh.
           </p>
         </div>
         <LinkButton
           icon="plus"
-          to={CATALOG_BASE + "/hoc-phan/moi?" + state.params.toString()}
+          to={CATALOG_BASE + "/lop-hoc-phan/moi?" + state.params.toString()}
         >
-          Thêm học phần
+          Thêm lớp học phần
         </LinkButton>
       </div>
       {data.data && (
         <div className="live-grid catalog-kpis">
           <KpiCard
-            label="Học phần phù hợp"
+            label="Lớp học phần phù hợp"
             value={data.data.total}
             icon="cap"
           />
@@ -557,7 +573,7 @@ export function CourseCatalog() {
         </div>
       )}
       <Card
-        title="Danh sách học phần"
+        title="Danh sách lớp học phần"
         action={
           <Button
             size="sm"
@@ -579,7 +595,7 @@ export function CourseCatalog() {
           </Banner>
         )}
         <FilterPanel
-          label="Tìm kiếm & lọc học phần"
+          label="Tìm kiếm & lọc lớp học phần"
           fields={fields}
           value={state.filter}
           onApply={state.change}
@@ -594,13 +610,13 @@ export function CourseCatalog() {
                 <div
                   className="catalog-table-scroll"
                   role="region"
-                  aria-label="Danh sách học phần"
+                  aria-label="Danh sách lớp học phần"
                   tabIndex={0}
                 >
                   <table className="catalog-table catalog-table--courses">
                     <thead>
                       <tr>
-                        <th scope="col">Học phần</th>
+                        <th scope="col">Lớp học phần</th>
                         <th scope="col">Học kỳ / năm học</th>
                         <th scope="col">Thời gian</th>
                         <th scope="col">Trạng thái</th>
@@ -666,7 +682,7 @@ export function CourseCatalog() {
                                   variant="ghost"
                                   to={
                                     CATALOG_BASE +
-                                    "/hoc-phan/" +
+                                    "/lop-hoc-phan/" +
                                     c.id +
                                     "/sua?" +
                                     state.params.toString()
@@ -685,8 +701,8 @@ export function CourseCatalog() {
               ) : (
                 <Empty>
                   {state.page > 1
-                    ? "Trang này không có học phần. Về trang đầu hoặc đổi bộ lọc."
-                    : "Không có học phần phù hợp. Đặt lại bộ lọc hoặc thêm học phần."}
+                    ? "Trang này không có lớp học phần. Về trang đầu hoặc đổi bộ lọc."
+                    : "Không có lớp học phần phù hợp. Đặt lại bộ lọc hoặc thêm lớp học phần."}
                 </Empty>
               )}
               {state.page > 1 && !d.items.length && (
@@ -727,7 +743,7 @@ export function CourseRoster({ id }: { id: string }) {
     { key: "search", label: "Tìm tên hoặc email ghi danh", type: "search" },
     {
       key: "role",
-      label: "Vai trò trong học phần",
+      label: "Vai trò trong lớp học phần",
       type: "select",
       options: options([
         ["", "Tất cả vai trò"],
@@ -771,7 +787,7 @@ export function CourseRoster({ id }: { id: string }) {
       setParams(next);
     };
   const state = useData<Page<RosterItem>>(
-    "/academic/admin/courses/" +
+    "/academic/admin/classes/" +
       id +
       "/enrollments" +
       query({ ...filter, page }),

@@ -10,7 +10,7 @@ export function academicRoutes(db) {
   r.get("/academic/catalog", async (req, res) =>
     res.json({
       items: await db.rows(
-        "SELECT c.id,c.code,c.name,s.name AS semesterName FROM dbo.courses c LEFT JOIN dbo.semesters s ON s.id=c.semester_id WHERE c.active=1 AND c.deleted_at IS NULL AND (c.ends_at IS NULL OR c.ends_at>SYSUTCDATETIME()) ORDER BY c.code",
+        "SELECT c.id,c.code,c.name,c.subject_id AS subjectId,(SELECT a.name FROM dbo.academic_subjects a WHERE a.id=c.subject_id) AS subjectName,s.name AS semesterName FROM dbo.courses c LEFT JOIN dbo.semesters s ON s.id=c.semester_id WHERE c.active=1 AND c.deleted_at IS NULL AND (c.ends_at IS NULL OR c.ends_at>SYSUTCDATETIME()) ORDER BY c.code",
       ),
     }),
   );
@@ -36,7 +36,7 @@ export function academicRoutes(db) {
         ),
         404,
         "NOT_FOUND",
-        "Không tìm thấy học phần.",
+        "Không tìm thấy lớp học phần.",
       );
       ensure(
         !(await db.one(

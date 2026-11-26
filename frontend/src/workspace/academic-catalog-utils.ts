@@ -82,7 +82,7 @@ export function courseDatesError(
     closes = Date.parse(p.selectionClosesAt),
     due = Date.parse(p.finalDueAt);
   if (start < Date.parse(s.startsAt) || end > Date.parse(s.endsAt))
-    return "Thời gian học phần phải nằm trong học kỳ đã chọn.";
+    return "Thời gian lớp học phần phải nằm trong học kỳ đã chọn.";
   if (
     !Number.isFinite(opens) ||
     !Number.isFinite(closes) ||
@@ -90,9 +90,9 @@ export function courseDatesError(
     closes <= opens ||
     closes > end
   )
-    return "Mốc chọn đề tài phải nằm trong học phần và mở trước khi đóng.";
+    return "Mốc chọn đề tài phải nằm trong lớp học phần và mở trước khi đóng.";
   if (!Number.isFinite(due) || due < closes || due > end)
-    return "Hạn cuối phải từ lúc đóng chọn đề tài đến cuối học phần.";
+    return "Hạn cuối phải từ lúc đóng chọn đề tài đến cuối lớp học phần.";
   return "";
 }
 export function catalogFilterError(

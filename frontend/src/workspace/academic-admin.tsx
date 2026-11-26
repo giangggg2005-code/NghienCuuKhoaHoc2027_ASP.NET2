@@ -1,3 +1,8 @@
+import {
+  SubjectAdministration,
+  SubjectDetails,
+  SubjectEditor,
+} from "./subjects";
 import { MailAdministration } from "./mail-settings";
 import { LocalCollection } from "./local-collection";
 import { matchesText } from "./collection-utils";
@@ -25,6 +30,7 @@ function AcademicAdminHome() {
   const [params, setParams] = useSearchParams();
   const tab = [
     "semesters",
+    "subjects",
     "courses",
     "enrollments",
     "rubrics",
@@ -43,12 +49,13 @@ function AcademicAdminHome() {
             Xuất điểm cuối kỳ (CSV)
           </a>
         }
-        subtitle="Học kỳ, học phần, ghi danh và tiêu chí của nhà trường."
+        subtitle="Học phần, học kỳ, lớp học phần, ghi danh và tiêu chí của nhà trường."
       />
       <nav className="live-row" aria-label="Phân hệ quản trị học vụ">
         {[
           ["semesters", "Học kỳ"],
-          ["courses", "Học phần"],
+          ["subjects", "Học phần"],
+          ["courses", "Lớp học phần"],
           ["enrollments", "Ghi danh"],
           ["rubrics", "Tiêu chí"],
           ["appeals", "Khiếu nại"],
@@ -66,6 +73,8 @@ function AcademicAdminHome() {
       </nav>
       {tab === "semesters" ? (
         <SemesterCatalog />
+      ) : tab === "subjects" ? (
+        <SubjectAdministration />
       ) : tab === "courses" ? (
         <CourseCatalog />
       ) : tab === "enrollments" ? (
@@ -82,7 +91,7 @@ function AcademicAdminHome() {
 }
 function Enrollment() {
   const courses = useData<{ items: AcademicCourse[] }>(
-      "/academic/admin/courses",
+      "/academic/admin/classes",
     ),
     requests = useData<{
       items: {
@@ -118,7 +127,7 @@ function Enrollment() {
                 missing: string[];
                 wrongRole: string[];
               }>(
-                "/academic/admin/courses/" + selected + "/enroll-bulk",
+                "/academic/admin/classes/" + selected + "/enroll-bulk",
                 "POST",
                 {
                   emails: emails
@@ -131,14 +140,14 @@ function Enrollment() {
               setResult(data);
             }}
           >
-            <Field label="Học phần ghi danh">
+            <Field label="Lớp học phần ghi danh">
               <select
-                aria-label="Học phần ghi danh"
+                aria-label="Lớp học phần ghi danh"
                 value={selected}
                 onChange={(e) => setSelected(e.target.value)}
                 required
               >
-                <option value="">Chọn học phần</option>
+                <option value="">Chọn lớp học phần</option>
                 {courses.data?.items.map((x) => (
                   <option key={x.id} value={x.id}>
                     {x.code} · {x.name}
@@ -205,7 +214,7 @@ function Enrollment() {
             fields={[
               {
                 key: "search",
-                label: "Tìm tài khoản hoặc học phần ghi danh",
+                label: "Tìm tài khoản hoặc lớp học phần ghi danh",
                 type: "search",
               },
               {
@@ -476,9 +485,12 @@ export function AcademicAdministration() {
       <Route path="hoc-ky/moi" element={<SemesterEditor />} />
       <Route path="hoc-ky/:id/sua" element={<SemesterEditor />} />
       <Route path="hoc-ky/:id" element={<SemesterDetails />} />
-      <Route path="hoc-phan/moi" element={<CourseEditor />} />
-      <Route path="hoc-phan/:id/sua" element={<CourseEditor />} />
-      <Route path="hoc-phan/:id" element={<CourseDetails />} />
+      <Route path="hoc-phan/moi" element={<SubjectEditor />} />
+      <Route path="hoc-phan/:id/sua" element={<SubjectEditor />} />
+      <Route path="hoc-phan/:id" element={<SubjectDetails admin />} />
+      <Route path="lop-hoc-phan/moi" element={<CourseEditor />} />
+      <Route path="lop-hoc-phan/:id/sua" element={<CourseEditor />} />
+      <Route path="lop-hoc-phan/:id" element={<CourseDetails />} />
       <Route
         path="*"
         element={<Empty>Không tìm thấy trang quản trị học vụ.</Empty>}

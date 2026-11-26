@@ -33,8 +33,8 @@ export function AcademicGroupPage() {
     <Load state={state}>
       {(g) => (
         <>
-          <LinkButton to={"/lam-viec/hoc-vu/hoc-phan/" + g.courseId}>
-            Về học phần của nhóm
+          <LinkButton to={"/lam-viec/hoc-vu/lop-hoc-phan/" + g.courseId}>
+            Về lớp học phần của nhóm
           </LinkButton>
           <PageHeader
             title={g.name}
@@ -42,7 +42,7 @@ export function AcademicGroupPage() {
               g.status === "Draft"
                 ? "Nhóm đang chờ duyệt"
                 : g.status === "Archived"
-                  ? "Học phần đã kết thúc — xem lại hồ sơ"
+                  ? "Lớp học phần đã kết thúc — xem lại hồ sơ"
                   : "Hồ sơ học vụ của nhóm"
             }
             actions={
@@ -112,7 +112,7 @@ export function AcademicGroupPage() {
               },
               {
                 id: "grades",
-                label: "Điểm học phần",
+                label: "Điểm lớp học phần",
                 content: (
                   <>
                     <Grades group={g} />
@@ -475,7 +475,7 @@ function Contributions({ group: g }: { group: Group }) {
             value={phase}
             onChange={(e) => setPhase(e.target.value)}
           >
-            <option value="">Toàn học phần</option>
+            <option value="">Toàn lớp học phần</option>
             {plan.data?.milestones.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.title}
@@ -751,7 +751,7 @@ function Grades({ group: g }: { group: Group }) {
                     <legend>{m.name}</legend>
                     <Input
                       name={"score" + m.id}
-                      label={"Điểm học phần: " + m.name}
+                      label={"Điểm lớp học phần: " + m.name}
                       type="number"
                       step="0.000000001"
                       min={0}
@@ -770,7 +770,7 @@ function Grades({ group: g }: { group: Group }) {
       )}
       <Load state={state}>
         {(d) => (
-          <Card title="Kết quả học phần">
+          <Card title="Kết quả lớp học phần">
             {d.items.length ? (
               d.items.map((v) => (
                 <article key={v.id} className="academic-record">

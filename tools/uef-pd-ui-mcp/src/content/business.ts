@@ -28,14 +28,15 @@ interface AreaRules {
 export const BUSINESS_RULES: Record<RuleArea, AreaRules> = {
   concepts: {
     summary:
-      "Luồng hiện hành: Học kỳ → Học phần → Lập nhóm → Giảng viên duyệt nhóm → Giữ/bầu trưởng nhóm → Chọn/duyệt đề tài → Công việc → Báo cáo → Điểm.",
+      "Luồng hiện hành: Học phần → Lớp học phần (một học kỳ) → Lập nhóm → Giảng viên duyệt nhóm → Giữ/bầu trưởng nhóm → Chọn/duyệt đề tài → Công việc → Báo cáo → Điểm.",
     rules: [
       "Workspace thật dùng /project-design/{vai-tro}/{man-chinh}/{man-con}, React + Node.js + SQL Server; mapping ở shared/navigation.js (docs/36). /lam-viec là hợp đồng nội bộ/alias; gallery cũ nằm trong cong-khai/thu-vien.",
-      "Course, Topic, Group, Milestone, Task, Report và Expert Feedback là các tài nguyên riêng.",
+      "Học phần (academic_subjects) tách khỏi lớp học phần (courses giữ ID cũ); mỗi lớp thuộc đúng một học phần và một học kỳ. Enrollment, nhóm, hoạt động và điểm theo lớp; classes là API mới, courses là alias cũ (docs/51).",
       "Nguồn nghiệp vụ mới: docs/30 và docs/31 (19/11/2026), ưu tiên hơn blueprint demo.",
     ],
     sources: [
       "src/workspace/academics.tsx",
+      "src/workspace/subjects.tsx",
       "src/workspace/academic-group.tsx",
     ],
   },
@@ -44,7 +45,7 @@ export const BUSINESS_RULES: Record<RuleArea, AreaRules> = {
       "Nhóm thống nhất theo học phần: Project/Class/Council/Collaboration; duyệt thành lập trước, giữ hoặc bầu trưởng nhóm sau Active (docs/46).",
     rules: [
       "GROUP_SIZE min=3, max=5; dùng checkGroupSize khi phù hợp.",
-      "Nhiều membership theo nhóm; một suất sinh viên Project hiệu lực/học phần. Class/Council đồng bộ theo ghi danh/trưởng Project; lời mời 3 ngày và sức chứa atomic.",
+      "Nhiều membership theo nhóm; một suất sinh viên Project hiệu lực/lớp học phần. Class/Council đồng bộ theo ghi danh/trưởng Project; lời mời 3 ngày và sức chứa atomic.",
       "Draft được chat nếu bật; mọi poll, kể cả Leader, chỉ sau Active và đúng cờ hoạt động; General không tạo nhiệm vụ. AI cục bộ chỉ đề xuất loại, server kiểm quyền/state và người tạo duyệt trước đăng (docs/39).",
       "Mỗi người một phiếu bầu trưởng nhóm, được tự bầu; hòa bầu lại; sole winner nhận quyền tự động.",
       "Chỉ sửa tên/mô tả hoặc kick khi Draft. Rời nhóm trước duyệt hoặc sau kết thúc; không kick Active.",

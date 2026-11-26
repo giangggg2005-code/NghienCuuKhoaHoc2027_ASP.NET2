@@ -1,3 +1,4 @@
+import { legacySubject } from "./subject-model.js";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { ensure } from "../lib/errors.js";
@@ -17,6 +18,7 @@ export const courseInput = z
     code: z.string().trim().min(2).max(60),
     name: z.string().trim().min(2).max(200),
     semesterId: z.uuid(),
+    subjectId: z.uuid().optional(),
     startsAt: date,
     endsAt: date,
     processWeight: z.coerce.string(),
@@ -102,7 +104,7 @@ export async function saveSemester(db, user, input, id = null) {
         )),
         409,
         "COURSE_DATES",
-        "Thời gian mới không được loại học phần đã gắn với học kỳ, kể cả lịch sử học phần đã xóa.",
+        "Thời gian mới không được loại lớp học phần đã gắn với học kỳ, kể cả lịch sử lớp học phần đã xóa.",
       );
     const key = id || randomUUID();
     if (id)
@@ -144,7 +146,7 @@ export async function deleteSemester(db, user, id, version) {
       )),
       409,
       "SEMESTER_USED",
-      "Không xóa học kỳ đã có học phần, kể cả học phần đã xóa để giữ lịch sử.",
+      "Không xóa học kỳ đã có lớp học phần, kể cả lớp học phần đã xóa để giữ lịch sử.",
     );
     await db.exec("DELETE dbo.semesters WHERE id=@id", { id }, tx);
     await audit(db, tx, user.id, "semester.delete", "semester", id);
@@ -168,7 +170,7 @@ export function validateCourseDates(p, s) {
       due <= end,
     422,
     "COURSE_DATES",
-    "Học phần phải nằm trong học kỳ; chọn đề tài mở trước khi đóng; hạn cuối từ lúc đóng chọn đề tài đến cuối học phần.",
+    "Lớp học phần phải nằm trong học kỳ; chọn đề tài mở trước khi đóng; hạn cuối từ lúc đóng chọn đề tài đến cuối lớp học phần.",
   );
   ensure(
     decimal(p.processWeight) + decimal(p.finalWeight) === 1000000000n,
@@ -194,14 +196,44 @@ export async function saveCourse(db, user, input, id = null) {
           tx,
         )
       : null;
+    p.subjectId =
+      p.subjectId ?? old?.subject_id ?? (await legacySubject(db, p.name, tx));
+    const subject = await db.one(
+      "SELECT * FROM dbo.academic_subjects WITH(UPDLOCK,HOLDLOCK) WHERE id=@id AND deleted_at IS NULL",
+      { id: p.subjectId },
+      tx,
+    );
+    ensure(subject, 422, "SUBJECT_REQUIRED", "Chọn học phần còn tồn tại.");
+    ensure(
+      (old && old.subject_id === p.subjectId) || subject.active,
+      409,
+      "SUBJECT_CLOSED",
+      "Học phần đã ngừng mở lớp mới.",
+    );
+    if (
+      old &&
+      (old.subject_id !== p.subjectId || old.semester_id !== p.semesterId)
+    ) {
+      const used = await db.one(
+        "SELECT TOP(1) id FROM dbo.courses c WHERE c.id=@id AND (c.starts_at<=SYSUTCDATETIME() OR EXISTS(SELECT 1 FROM dbo.enrollments e WHERE e.course_id=c.id) OR EXISTS(SELECT 1 FROM dbo.project_groups g WHERE g.course_id=c.id))",
+        { id },
+        tx,
+      );
+      ensure(
+        !used,
+        409,
+        "CLASS_IDENTITY_LOCKED",
+        "Lớp đã bắt đầu hoặc có hồ sơ; không chuyển sang lớp học phần/học kỳ khác.",
+      );
+    }
     if (id) {
       ensure(
         p.version !== undefined,
         422,
         "VERSION_REQUIRED",
-        "Cần phiên bản học phần.",
+        "Cần phiên bản lớp học phần.",
       );
-      currentVersion(old, p.version, "Học phần");
+      currentVersion(old, p.version, "Lớp học phần");
     }
     ensure(
       !(await db.one(
@@ -211,7 +243,7 @@ export async function saveCourse(db, user, input, id = null) {
       )),
       409,
       "COURSE_CODE_EXISTS",
-      "Mã học phần đã được dùng, kể cả trong lịch sử học phần đã xóa.",
+      "Mã lớp học phần đã được dùng, kể cả trong lịch sử lớp học phần đã xóa.",
     );
     if (
       old &&
@@ -226,7 +258,7 @@ export async function saveCourse(db, user, input, id = null) {
         )),
         409,
         "MILESTONE_DATES",
-        "Thời gian mới loại mốc công việc hiện có. Điều chỉnh các mốc trước khi đổi thời gian học phần.",
+        "Thời gian mới loại mốc công việc hiện có. Điều chỉnh các mốc trước khi đổi thời gian lớp học phần.",
       );
       ensure(
         !(await db.one(
@@ -236,20 +268,20 @@ export async function saveCourse(db, user, input, id = null) {
         )),
         409,
         "TASK_DATES",
-        "Thời gian mới loại nhiệm vụ hiện có. Rà soát kế hoạch trước khi đổi thời gian học phần.",
+        "Thời gian mới loại nhiệm vụ hiện có. Rà soát kế hoạch trước khi đổi thời gian lớp học phần.",
       );
     }
     const key = id || randomUUID(),
       params = { id: key, ...p };
     if (id)
       await db.exec(
-        "UPDATE dbo.courses SET code=@code,name=@name,semester_id=@semesterId,starts_at=@startsAt,ends_at=@endsAt,process_weight=@processWeight,final_weight=@finalWeight,selection_opens_at=@selectionOpensAt,selection_closes_at=@selectionClosesAt,final_due_at=@finalDueAt,allow_late=@allowLate,peer_grades=@peerGrades,active=@active,version=version+1 WHERE id=@id",
+        "UPDATE dbo.courses SET code=@code,name=@name,subject_id=@subjectId,semester_id=@semesterId,starts_at=@startsAt,ends_at=@endsAt,process_weight=@processWeight,final_weight=@finalWeight,selection_opens_at=@selectionOpensAt,selection_closes_at=@selectionClosesAt,final_due_at=@finalDueAt,allow_late=@allowLate,peer_grades=@peerGrades,active=@active,version=version+1 WHERE id=@id",
         params,
         tx,
       );
     else
       await db.exec(
-        "INSERT dbo.courses(id,code,name,semester_id,starts_at,ends_at,process_weight,final_weight,selection_opens_at,selection_closes_at,final_due_at,allow_late,peer_grades,active) VALUES(@id,@code,@name,@semesterId,@startsAt,@endsAt,@processWeight,@finalWeight,@selectionOpensAt,@selectionClosesAt,@finalDueAt,@allowLate,@peerGrades,@active)",
+        "INSERT dbo.courses(id,code,name,subject_id,semester_id,starts_at,ends_at,process_weight,final_weight,selection_opens_at,selection_closes_at,final_due_at,allow_late,peer_grades,active) VALUES(@id,@code,@name,@subjectId,@semesterId,@startsAt,@endsAt,@processWeight,@finalWeight,@selectionOpensAt,@selectionClosesAt,@finalDueAt,@allowLate,@peerGrades,@active)",
         params,
         tx,
       );
@@ -275,7 +307,7 @@ export async function setCourseStatus(db, user, id, input) {
       { id },
       tx,
     );
-    currentVersion(c, p.version, "Học phần");
+    currentVersion(c, p.version, "Lớp học phần");
     if (p.active) {
       const s = c.semester_id
         ? await db.one(
@@ -335,12 +367,12 @@ export async function deleteCourse(db, user, id, input) {
       { id },
       tx,
     );
-    currentVersion(c, p.version, "Học phần");
+    currentVersion(c, p.version, "Lớp học phần");
     ensure(
       c.starts_at && c.now < c.starts_at,
       409,
       "COURSE_STARTED",
-      "Chỉ xóa học phần trước thời điểm bắt đầu. Học phần đã bắt đầu có thể khóa.",
+      "Chỉ xóa lớp học phần trước thời điểm bắt đầu. Lớp học phần đã bắt đầu có thể khóa.",
     );
     await db.exec(
       "UPDATE dbo.courses SET deleted_at=SYSUTCDATETIME(),active=0,version=version+1 WHERE id=@id",
@@ -361,7 +393,7 @@ export async function deleteCourse(db, user, id, input) {
         tx,
         u.user_id,
         "course.deleted",
-        "Học phần " + c.name + " đã được xóa: " + p.reason,
+        "Lớp học phần " + c.name + " đã được xóa: " + p.reason,
         "/lam-viec/hoc-vu",
       );
     return { ok: true, notificationCount: people.length };

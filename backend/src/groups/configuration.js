@@ -159,7 +159,7 @@ export async function checkMemberAddition(db, group, userId, tx) {
     !["Class", "Council"].includes(group.kind),
     409,
     "MANAGED_MEMBERSHIP",
-    "Thành viên nhóm lớp/ban cán sự được đồng bộ theo học phần và trưởng nhóm đề tài.",
+    "Thành viên nhóm lớp/ban cán sự được đồng bộ theo lớp học phần và trưởng nhóm đề tài.",
   );
   const existing = await db.one(
     "SELECT user_id FROM dbo.group_members WHERE group_id=@id AND user_id=@user AND active=1",
@@ -188,6 +188,6 @@ export async function checkMemberAddition(db, group, userId, tx) {
       )),
       409,
       "ALREADY_IN_GROUP",
-      "Sinh viên đã thuộc một nhóm đề tài trong học phần này.",
+      "Sinh viên đã thuộc một nhóm đề tài trong lớp học phần này.",
     );
 }

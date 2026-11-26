@@ -34,7 +34,7 @@ function SystemSettings({ section }: { section: "categories" | "enrollment" }) {
       section === "categories" ? "/admin/expertise-categories" : null,
     ),
     courses = useData<{ items: Course[] }>(
-      section === "enrollment" ? "/courses" : null,
+      section === "enrollment" ? "/classes" : null,
     );
   const enrolled = useData<{
     items: {
@@ -220,7 +220,7 @@ function SystemSettings({ section }: { section: "categories" | "enrollment" }) {
           </Card>
         )}
         {section === "enrollment" && (
-          <Card title="Học phần và ghi danh">
+          <Card title="Lớp học phần và ghi danh">
             <ToolsPanel label="Tìm tài khoản để ghi danh" active={!!search}>
               <Field label="Tìm tên hoặc email">
                 <input
@@ -235,18 +235,18 @@ function SystemSettings({ section }: { section: "categories" | "enrollment" }) {
             </ToolsPanel>
             <p>
               <Link to="/lam-viec/quan-tri-hoc-vu">
-                Quản lý học kỳ, học phần, tỷ trọng điểm và hạn nộp
+                Quản lý học kỳ, lớp học phần, tỷ trọng điểm và hạn nộp
               </Link>
             </p>
             <Load state={courses}>
               {(d) => (
-                <Field label="Chọn học phần">
+                <Field label="Chọn lớp học phần">
                   <select
-                    aria-label="Chọn học phần"
+                    aria-label="Chọn lớp học phần"
                     value={selectedCourse}
                     onChange={(e) => setSelectedCourse(e.target.value)}
                   >
-                    <option value="">Chọn học phần</option>
+                    <option value="">Chọn lớp học phần</option>
                     {d.items.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.code} · {c.name}
@@ -283,8 +283,8 @@ function SystemSettings({ section }: { section: "categories" | "enrollment" }) {
                       ))}
                     </select>
                   </Field>
-                  <Field label="Vai trò trong học phần">
-                    <select aria-label="Vai trò trong học phần" name="role">
+                  <Field label="Vai trò trong lớp học phần">
+                    <select aria-label="Vai trò trong lớp học phần" name="role">
                       <option value="student">Sinh viên</option>
                       <option value="lecturer">Giảng viên</option>
                     </select>

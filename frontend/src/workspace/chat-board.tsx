@@ -662,13 +662,13 @@ export function ChatBoard({
                 </label>
                 <p className="pd-muted pd-small">
                   Chỉ trưởng nhóm tạo bình chọn. Thành viên và lời mời tuân theo
-                  quy định học phần.
+                  quy định lớp học phần.
                 </p>
               </ActionForm>
             </section>
           ) : (
             <p className="pd-muted pd-small">
-              Quyền nhóm do trưởng nhóm quản lý trong thời gian học phần.
+              Quyền nhóm do trưởng nhóm quản lý trong thời gian lớp học phần.
             </p>
           )}
         </>
