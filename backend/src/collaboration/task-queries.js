@@ -22,6 +22,7 @@ const timeZone = z
     }
   }, "Múi giờ không hợp lệ.");
 export const myTaskQuery = z.object({
+  courseId: z.uuid().optional(),
   status: status.optional(),
   filter: z
     .enum(["all", "completed", "incomplete", "due-today"])
@@ -57,8 +58,12 @@ export function endOfLocalDay(now, timeZone) {
   return new Date(high);
 }
 
-export const myTaskScope =
-  "EXISTS(SELECT 1 FROM dbo.project_groups sg JOIN dbo.enrollments se ON se.course_id=sg.course_id WHERE sg.id=t.group_id AND se.user_id=@userId AND se.role='student' AND se.active=1) AND a.user_id=@userId AND m.active=1 AND t.status<>'Draft'";
+const myTaskOwnerScope =
+  "EXISTS(SELECT 1 FROM dbo.project_groups sg JOIN dbo.enrollments se ON se.course_id=sg.course_id WHERE sg.id=t.group_id AND se.user_id=@userId AND se.role='student' AND se.active=1) AND a.user_id=@userId AND t.status<>'Draft'";
+export const myTaskScope = myTaskOwnerScope + " AND m.active=1";
+export const myTaskCourseScope =
+  myTaskOwnerScope +
+  " AND (m.active=1 OR (g.status='Archived' AND m.course_end_member=1)) AND EXISTS(SELECT 1 FROM dbo.courses sc WHERE sc.id=g.course_id AND sc.deleted_at IS NULL)";
 export const myTaskFrom =
   " FROM dbo.tasks t JOIN dbo.task_assignees a ON a.task_id=t.id JOIN dbo.project_groups g ON g.id=t.group_id JOIN dbo.group_members m ON m.group_id=g.id AND m.user_id=@userId";
 export const myTaskSelect =

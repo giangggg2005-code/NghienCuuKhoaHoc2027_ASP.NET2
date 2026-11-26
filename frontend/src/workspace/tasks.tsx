@@ -252,12 +252,27 @@ function TaskList({ items }: { items: (Task | MyTask)[] }) {
   );
 }
 export function MyTasks() {
+  const courses = useData<{
+    items: {
+      id: string;
+      code: string;
+      name: string;
+      semesterName: string | null;
+    }[];
+    defaultCourseId: string | null;
+  }>("/my-tasks/courses");
+  const [selectedCourseId, setSelectedCourseId] = useState("");
+  const course =
+    courses.data?.items.find((c) => c.id === selectedCourseId) ??
+    courses.data?.items[0];
   const [filter, setFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [now, setNow] = useState(() => new Date());
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const state = useData<Page<MyTask> & { summary: Record<string, number> }>(
-    "/my-tasks" + query({ filter, page, timeZone }),
+    course
+      ? "/my-tasks" + query({ filter, page, timeZone, courseId: course.id })
+      : null,
   );
   const reload = state.reload;
   useEffect(() => {
@@ -284,70 +299,116 @@ export function MyTasks() {
         titleId="my-task-list-title"
         meta="Việc sắp tới: gần nhất trước. Sau đó là việc đã qua hạn, gần đây trước."
       >
-        <div className="my-tasks-list-controls">
-          <FilterChips
-            label="Lọc danh sách nhiệm vụ"
-            value={filter}
-            onChange={(value) => {
-              setFilter(value);
-              setPage(1);
-            }}
-            options={[
-              { value: "all", label: "Tất cả nhiệm vụ" },
-              { value: "completed", label: "Nhiệm vụ hoàn thành" },
-              { value: "incomplete", label: "Nhiệm vụ chưa hoàn thành" },
-              { value: "due-today", label: "Sắp đến hạn hôm nay" },
-            ]}
-          />
-          <Button
-            variant="secondary"
-            icon="refresh"
-            onClick={() => {
-              setNow(new Date());
-              reload();
-            }}
-          >
-            Làm mới danh sách
-          </Button>
-        </div>
-        <Load state={state}>
-          {(d) => (
-            <>
-              <div className="live-grid">
-                <KpiCard
-                  label="Đang thực hiện"
-                  value={d.summary.inProgress}
-                  icon="kanban"
-                />
-                <KpiCard
-                  label="Chờ duyệt"
-                  value={d.summary.pendingReview}
-                  icon="inbox"
-                />
-                <KpiCard
-                  label="Quá hạn"
-                  value={d.summary.overdue}
-                  icon="clock"
-                />
-                <KpiCard
-                  label="Đã hoàn thành"
-                  value={d.summary.completed}
-                  icon="checkSquare"
-                />
-              </div>
-              <p className="my-tasks-list-count" role="status">
-                {d.total} nhiệm vụ phù hợp
-              </p>
-              <TaskList items={d.items} />
-              <Pager
-                page={page}
-                total={d.total}
-                onChange={setPage}
-                pageSize={d.pageSize}
-              />
-            </>
-          )}
+        <Load state={courses}>
+          {(d) =>
+            d.items.length ? (
+              <Field
+                label="Học phần của danh sách nhiệm vụ"
+                hint="Mặc định chọn học phần mới nhất theo học kỳ và ngày bắt đầu. Lịch phía trên vẫn hiển thị nhiệm vụ của các học phần."
+              >
+                <select
+                  aria-label="Học phần của danh sách nhiệm vụ"
+                  value={course?.id ?? ""}
+                  onChange={(e) => {
+                    setSelectedCourseId(e.target.value);
+                    setPage(1);
+                  }}
+                >
+                  {d.items.map((c) => (
+                    <option value={c.id} key={c.id}>
+                      {c.code} · {c.name}
+                      {c.semesterName ? " · " + c.semesterName : ""}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            ) : (
+              <Empty>
+                Bạn chưa có học phần được ghi danh. Vào Học phần để gửi yêu cầu
+                tham gia.
+              </Empty>
+            )
+          }
         </Load>
+        {course && (
+          <>
+            <p className="section-note">
+              Nhiệm vụ thuộc <strong>{course.name}</strong> · {course.code}
+            </p>
+            <div className="my-tasks-list-controls">
+              <FilterChips
+                label="Lọc danh sách nhiệm vụ"
+                value={filter}
+                onChange={(value) => {
+                  setFilter(value);
+                  setPage(1);
+                }}
+                options={[
+                  { value: "all", label: "Tất cả nhiệm vụ" },
+                  { value: "completed", label: "Nhiệm vụ hoàn thành" },
+                  { value: "incomplete", label: "Nhiệm vụ chưa hoàn thành" },
+                  { value: "due-today", label: "Sắp đến hạn hôm nay" },
+                ]}
+              />
+              <Button
+                variant="secondary"
+                icon="refresh"
+                onClick={() => {
+                  setNow(new Date());
+                  setPage(1);
+                  courses.reload();
+                  reload();
+                }}
+              >
+                Làm mới danh sách
+              </Button>
+            </div>
+            <Load state={state}>
+              {(d) => (
+                <>
+                  <div className="live-grid">
+                    <KpiCard
+                      label="Đang thực hiện"
+                      value={d.summary.inProgress}
+                      icon="kanban"
+                    />
+                    <KpiCard
+                      label="Chờ duyệt"
+                      value={d.summary.pendingReview}
+                      icon="inbox"
+                    />
+                    <KpiCard
+                      label="Quá hạn"
+                      value={d.summary.overdue}
+                      icon="clock"
+                    />
+                    <KpiCard
+                      label="Đã hoàn thành"
+                      value={d.summary.completed}
+                      icon="checkSquare"
+                    />
+                  </div>
+                  <p className="my-tasks-list-count" role="status">
+                    {d.total} nhiệm vụ phù hợp
+                  </p>
+                  {d.items.length ? (
+                    <TaskList items={d.items} />
+                  ) : (
+                    <Empty>
+                      Không có nhiệm vụ phù hợp trong học phần đang chọn.
+                    </Empty>
+                  )}
+                  <Pager
+                    page={page}
+                    total={d.total}
+                    onChange={setPage}
+                    pageSize={d.pageSize}
+                  />
+                </>
+              )}
+            </Load>
+          </>
+        )}
       </Card>
     </>
   );

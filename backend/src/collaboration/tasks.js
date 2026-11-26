@@ -19,12 +19,24 @@ import {
   calendarQuery,
   endOfLocalDay,
   myTaskScope,
+  myTaskCourseScope,
   myTaskFrom,
   myTaskSelect,
 } from "./task-queries.js";
 const uuid = z.uuid();
 export function taskRoutes(db) {
   const r = Router();
+  r.get("/my-tasks/courses", async (req, res) => {
+    const items = req.user.roles.includes("student")
+      ? await db.rows(
+          "SELECT c.id,c.code,c.name,c.active,c.starts_at AS startsAt,c.created_at AS createdAt,s.name AS semesterName FROM dbo.courses c LEFT JOIN dbo.semesters s ON s.id=c.semester_id WHERE c.deleted_at IS NULL AND EXISTS(SELECT 1 FROM dbo.enrollments e WHERE e.course_id=c.id AND e.user_id=@userId AND e.role='student' AND e.active=1) ORDER BY COALESCE(s.starts_at,c.starts_at,c.created_at) DESC,c.starts_at DESC,c.created_at DESC,c.id DESC",
+          { userId: req.user.id },
+        )
+      : [];
+    res
+      .set("Cache-Control", "private, no-store")
+      .json({ items, defaultCourseId: items[0]?.id ?? null });
+  });
   r.get("/my-tasks/calendar", async (req, res) => {
     const range = calendarQuery.parse(req.query);
     const now = new Date();
@@ -65,16 +77,19 @@ export function taskRoutes(db) {
           overdue: 0,
         },
       });
+    const scope = input.courseId ? myTaskCourseScope : myTaskScope;
     const params = {
       userId: req.user.id,
       filter: input.status ?? null,
       view: input.filter,
+      courseId: input.courseId ?? null,
       now,
       dayEnd,
       ...p,
     };
     const where =
-      myTaskScope +
+      scope +
+      " AND (@courseId IS NULL OR g.course_id=@courseId)" +
       " AND (@filter IS NULL OR t.status=@filter)" +
       " AND (@view='all' OR (@view='completed' AND t.status='Completed')" +
       " OR (@view='incomplete' AND t.status NOT IN ('Completed','Cancelled'))" +
@@ -98,10 +113,11 @@ export function taskRoutes(db) {
       "SELECT COUNT(*) AS total,SUM(CASE WHEN t.status='Assigned' THEN 1 ELSE 0 END) AS assigned,SUM(CASE WHEN t.status IN ('Accepted','InProgress','Rejected') THEN 1 ELSE 0 END) AS inProgress,SUM(CASE WHEN t.status='PendingReview' THEN 1 ELSE 0 END) AS pendingReview,SUM(CASE WHEN t.status='Completed' THEN 1 ELSE 0 END) AS completed,SUM(CASE WHEN t.due_at<@now AND t.status NOT IN ('Completed','Cancelled') THEN 1 ELSE 0 END) AS overdue" +
         myTaskFrom +
         " WHERE " +
-        myTaskScope,
+        scope +
+        " AND (@courseId IS NULL OR g.course_id=@courseId)",
       params,
     );
-    res.json({
+    res.set("Cache-Control", "private, no-store").json({
       items,
       ...p,
       total: count.total,
