@@ -1,5 +1,7 @@
 # 00 — Tổng quan dự án
 
+> **Cập nhật 26/11/2026:** Nhóm thống nhất trong học phần, nhiều tư cách thành viên; giảng viên duyệt thành lập trước, bầu trưởng nhóm tùy chọn sau. Cấu hình sĩ số/hoạt động theo loại nhóm, riêng Project giữ 3–5 suất sinh viên và một suất hiệu lực mỗi học phần. [Yêu cầu, trạng thái, quyền, schema 021 và API hiện hành](46_course_group_hierarchy.md) thay các quy tắc bầu trước duyệt/một nhóm cho mọi loại ở baseline cũ phía dưới.
+
 **Giao diện 26/11/2026:** Tham khảo bố cục Smart Home, thống nhất khoảng cách, khung nội dung, icon và biểu trưng Project Design cho bốn vai trò. [Chi tiết](50_smart_home_visual_reference.md).
 
 **Tổng quan 26/11/2026:** Báo cáo ngày, kỳ trước, biểu đồ tương tác, cập nhật và CSV theo quyền bốn vai trò. [Chi tiết](45_overview_statistics_and_dynamic_charts.md).

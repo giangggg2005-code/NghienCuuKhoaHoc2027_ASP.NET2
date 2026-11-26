@@ -63,7 +63,7 @@ export async function chatAccess(
     db,
     user,
     id,
-    { memberOnly: true, write, leader },
+    { memberOnly: true, write, leader, activity: "chat" },
     tx,
   );
   const saved = await db.one(

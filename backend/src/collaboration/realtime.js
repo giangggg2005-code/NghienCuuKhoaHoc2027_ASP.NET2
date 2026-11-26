@@ -52,6 +52,31 @@ export function attachRealtime(server, app, db, config) {
     }
   });
   const room = (id) => "group:" + String(id).toLowerCase();
+  const publishGroup = async (id, event, data, exclude) => {
+    for (const peer of await io.in(room(id)).fetchSockets()) {
+      if (peer.id === exclude) continue;
+      try {
+        await new Promise((resolve, reject) =>
+          peer.request.session.reload((e) => (e ? reject(e) : resolve())),
+        );
+        const original = await getUser(db, peer.request.session.userId);
+        if (
+          !original ||
+          original.mustChangePassword ||
+          original.credentialVersion !==
+            Number(peer.request.session.credentialVersion ?? 0)
+        )
+          throw Error("Session expired");
+        await groupAccess(db, scopedUser(original, peer.data.role), id, {
+          memberOnly: true,
+          activity: "chat",
+        });
+        peer.emit(event, data);
+      } catch {
+        peer.leave(room(id));
+      }
+    }
+  };
   io.on("connection", (socket) => {
     socket.join("user:" + socket.data.user.id);
     socket.join("session:" + hashKey(socket.request.sessionID));
@@ -73,7 +98,7 @@ export function attachRealtime(server, app, db, config) {
             user.credentialVersion
         )
           throw new Error("Unauthenticated");
-        await groupAccess(db, user, id, { memberOnly: true });
+        await groupAccess(db, user, id, { memberOnly: true, activity: "chat" });
         await socket.join(room(id));
         respond({ ok: true });
       } catch {
@@ -104,10 +129,17 @@ export function attachRealtime(server, app, db, config) {
         )
           throw Error("Unauthenticated");
         const user = scopedUser(original, socket.data.role);
-        await groupAccess(db, user, groupId, { memberOnly: true, write: true });
-        socket
-          .to(room(groupId))
-          .emit("chat:typing", { userId: user.id, name: user.name, typing });
+        await groupAccess(db, user, groupId, {
+          memberOnly: true,
+          write: true,
+          activity: "chat",
+        });
+        await publishGroup(
+          groupId,
+          "chat:typing",
+          { userId: user.id, name: user.name, typing },
+          socket.id,
+        );
       } catch {
         /* A stale/revoked connection cannot publish presence. */
       }
@@ -211,7 +243,9 @@ export function attachRealtime(server, app, db, config) {
   });
   const events = {
     videoEnd: (id) => io.to("video:" + id).emit("video:ended"),
-    group: (id, event, data) => io.to(room(id)).emit(event, data),
+    group: (id, event, data) => {
+      void publishGroup(id, event, data).catch(() => {});
+    },
     leaveGroup: (userId, groupId) =>
       io.in("user:" + String(userId).toLowerCase()).socketsLeave(room(groupId)),
     refreshUser: (userId) =>

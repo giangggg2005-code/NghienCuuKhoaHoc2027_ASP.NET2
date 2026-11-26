@@ -491,7 +491,10 @@ function CourseForm({
                     maxLength={60}
                   />
                 </Field>
-                <Field label="Tên học phần">
+                <Field
+                  label="Tên học phần"
+                  hint="Ví dụ: Project Design 1, Project Design 2, Project Design 3."
+                >
                   <input
                     name="name"
                     aria-label="Tên học phần"

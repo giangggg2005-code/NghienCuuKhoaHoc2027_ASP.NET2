@@ -521,7 +521,8 @@ export function ChatBoard({
         <>
           {writable &&
             group.isLeader &&
-            !(group.status === "Draft" && group.electedAt) && (
+            group.status === "Active" &&
+            group.activities.polls && (
               <Button icon="plus" onClick={onCreatePoll}>
                 Tạo bình chọn với AI
               </Button>

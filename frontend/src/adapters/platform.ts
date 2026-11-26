@@ -41,7 +41,27 @@ export interface Activity {
 export interface Course extends Named {
   code: string;
 }
+export type GroupKind = "Project" | "Class" | "Council" | "Collaboration";
+export type GroupActivities = Record<
+  | "chat"
+  | "polls"
+  | "leaderElection"
+  | "topics"
+  | "tasks"
+  | "reports"
+  | "surveys"
+  | "expert",
+  boolean
+>;
 export interface Group extends Named {
+  version: number;
+  kind: GroupKind;
+  minMembers: number | null;
+  maxMembers: number | null;
+  activities: GroupActivities;
+  approvalState: "Forming" | "Submitted" | "Approved" | "ChangesRequested";
+  reviewNote: string;
+  leaderState: "Temporary" | "Official" | "Electing";
   courseId: string;
   courseCode?: string;
   description: string;
@@ -55,6 +75,7 @@ export interface Group extends Named {
   members: Member[];
 }
 export interface Member extends Named {
+  isTeacher?: boolean;
   avatarId?: string | null;
   active: boolean;
   email: string;

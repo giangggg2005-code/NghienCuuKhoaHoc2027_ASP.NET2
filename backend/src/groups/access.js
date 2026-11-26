@@ -1,15 +1,23 @@
+import {
+  parseActivities,
+  requireActivity,
+  syncManagedGroup,
+} from "./configuration.js";
 import { ensure } from "../lib/errors.js";
 export async function groupAccess(db, user, id, options = {}, tx) {
   const group = await db.one(
-    "SELECT id,course_id AS courseId,name,description,status,version,created_by AS createdBy,elected_at AS electedAt,approved_at AS approvedAt FROM dbo.project_groups " +
+    "SELECT id,course_id AS courseId,name,description,status,version,created_by AS createdBy,elected_at AS electedAt,approved_at AS approvedAt,group_kind AS kind,min_members AS minMembers,max_members AS maxMembers,activities_json AS activitiesJson,approval_state AS approvalState,review_note AS reviewNote,leader_state AS leaderState FROM dbo.project_groups " +
       (tx ? "WITH(UPDLOCK,HOLDLOCK) " : "") +
       "WHERE id=@id",
     { id },
     tx,
   );
   ensure(group, 404, "NOT_FOUND", "Không tìm thấy nhóm.");
+  group.activities = parseActivities(group.activitiesJson);
+  delete group.activitiesJson;
+  await syncManagedGroup(db, group, tx);
   const member = await db.one(
-    "SELECT is_leader AS isLeader,active,course_end_member AS courseEndMember FROM dbo.group_members WHERE group_id=@id AND user_id=@userId",
+    "SELECT is_leader AS isLeader,project_seat AS projectSeat,active,course_end_member AS courseEndMember FROM dbo.group_members WHERE group_id=@id AND user_id=@userId",
     { id, userId: user.id },
     tx,
   );
@@ -23,13 +31,21 @@ export async function groupAccess(db, user, id, options = {}, tx) {
     { courseId: group.courseId, userId: user.id },
     tx,
   );
-  const isMember = Boolean(
+  const validMembership = Boolean(
     member &&
-    (member.active ||
-      (group.status === "Archived" && member.courseEndMember)) &&
-    studentEnrollment &&
-    user.roles.includes("student"),
+      (member.active ||
+        (group.status === "Archived" && member.courseEndMember)),
   );
+  const isMember =
+    validMembership &&
+    Boolean(
+      (studentEnrollment &&
+        user.roles.includes("student") &&
+        (group.kind !== "Project" || member?.projectSeat)) ||
+        (teacher &&
+          user.roles.includes("lecturer") &&
+          (group.kind !== "Project" || !member?.projectSeat)),
+    );
   ensure(
     isMember ||
       (!options.memberOnly && teacher && user.roles.includes("lecturer")),
@@ -37,6 +53,8 @@ export async function groupAccess(db, user, id, options = {}, tx) {
     "NOT_FOUND",
     "Không tìm thấy nhóm.",
   );
+  if (options.activity)
+    requireActivity(group, options.activity, { write: options.write });
   if (options.leader)
     ensure(
       isMember && member.active && member.isLeader,
@@ -77,6 +95,10 @@ export async function groupAccess(db, user, id, options = {}, tx) {
     ...group,
     isLeader: Boolean(isMember && member?.isLeader && member?.active),
     isMember,
-    isTeacher: Boolean(teacher && user.roles.includes("lecturer")),
+    isTeacher: Boolean(
+      teacher &&
+        user.roles.includes("lecturer") &&
+        (group.kind !== "Project" || !member?.projectSeat),
+    ),
   };
 }

@@ -28,7 +28,7 @@ interface AreaRules {
 export const BUSINESS_RULES: Record<RuleArea, AreaRules> = {
   concepts: {
     summary:
-      "Luồng hiện hành: Học kỳ → Học phần → Lập nhóm/bầu trưởng nhóm → Giảng viên duyệt nhóm → Chọn/duyệt đề tài → Công việc → Báo cáo → Điểm.",
+      "Luồng hiện hành: Học kỳ → Học phần → Lập nhóm → Giảng viên duyệt nhóm → Giữ/bầu trưởng nhóm → Chọn/duyệt đề tài → Công việc → Báo cáo → Điểm.",
     rules: [
       "Workspace thật dùng /project-design/{vai-tro}/{man-chinh}/{man-con}, React + Node.js + SQL Server; mapping ở shared/navigation.js (docs/36). /lam-viec là hợp đồng nội bộ/alias; gallery cũ nằm trong cong-khai/thu-vien.",
       "Course, Topic, Group, Milestone, Task, Report và Expert Feedback là các tài nguyên riêng.",
@@ -41,11 +41,11 @@ export const BUSINESS_RULES: Record<RuleArea, AreaRules> = {
   },
   group: {
     summary:
-      "Draft 1–5; Active 3–5 do giảng viên cùng học phần duyệt sau bầu trưởng nhóm.",
+      "Nhóm thống nhất theo học phần: Project/Class/Council/Collaboration; duyệt thành lập trước, giữ hoặc bầu trưởng nhóm sau Active (docs/46).",
     rules: [
       "GROUP_SIZE min=3, max=5; dùng checkGroupSize khi phù hợp.",
-      "Một membership hiệu lực mỗi học phần; lời mời có hạn 3 ngày và kiểm tra sức chứa atomic.",
-      "Draft được chat và bầu trưởng nhóm. Work/Topic/General polls chỉ sau Active; General không tạo nhiệm vụ. AI cục bộ chỉ đề xuất loại, server kiểm quyền/state và người tạo duyệt trước đăng (docs/39).",
+      "Nhiều membership theo nhóm; một suất sinh viên Project hiệu lực/học phần. Class/Council đồng bộ theo ghi danh/trưởng Project; lời mời 3 ngày và sức chứa atomic.",
+      "Draft được chat nếu bật; mọi poll, kể cả Leader, chỉ sau Active và đúng cờ hoạt động; General không tạo nhiệm vụ. AI cục bộ chỉ đề xuất loại, server kiểm quyền/state và người tạo duyệt trước đăng (docs/39).",
       "Mỗi người một phiếu bầu trưởng nhóm, được tự bầu; hòa bầu lại; sole winner nhận quyền tự động.",
       "Chỉ sửa tên/mô tả hoặc kick khi Draft. Rời nhóm trước duyệt hoặc sau kết thúc; không kick Active.",
       "Khóa nhóm khi học phần kết thúc. Lưu cohort cuối kỳ để rời nhóm vẫn xem hồ sơ và điểm cũ.",
@@ -56,8 +56,8 @@ export const BUSINESS_RULES: Record<RuleArea, AreaRules> = {
     summary:
       "Duyệt nhóm trước khi chọn đề tài; không dùng luồng demo đòi đề tài trước duyệt.",
     rules: [
-      "Người tạo nhóm có quyền tạm thời; trưởng nhóm chính thức được bầu.",
-      "Instructor đúng enrollment duyệt Draft đủ 3–5 và đã bầu trưởng nhóm thành Active.",
+      "Người tạo là trưởng nhóm tạm thời; sau duyệt giữ trưởng hiện tại hoặc mở bầu nếu bật, hòa phiếu giữ trưởng cũ.",
+      "Instructor đúng enrollment duyệt Draft đủ min/max cấu hình thành Active; Project 3–5 suất sinh viên, không yêu cầu bầu trước.",
       "Sau Active mới mở Work/Topic polls, nhận và phân chia công việc.",
     ],
     sources: ["src/workspace/groups.tsx", "src/workspace/academic-group.tsx"],

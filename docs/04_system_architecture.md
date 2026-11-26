@@ -289,3 +289,7 @@ sequenceDiagram
 ## 10. Quyết định cần chốt trước code
 
 Quyền tạo/mở survey, chính sách nhóm–đề tài, chính sách nộp trễ, thời hạn lưu dữ liệu, công thức tổng kết và hạ tầng vận hành theo [câu hỏi mở](20_open_questions.md). Khi thay đổi quyết định, sửa đồng thời requirements, schema, contracts, test và ADR; không chỉ đổi một màn hình.
+
+## Mô hình nhóm hiện hành 26/11/2026
+
+Cùng project_groups/group_members cho Project/Class/Council/Collaboration; group_join_requests bổ sung xin tham gia. Nhóm là con của học phần, hoạt động theo cờ cấu hình và quyền từng nhóm. Duyệt thành lập trước khi bầu; đồng bộ thành viên quản lý và thu hồi quyền Socket. Schema 021 và ADR-030; [hợp đồng chi tiết](46_course_group_hierarchy.md) thay unique mọi membership và thứ tự bầu trước duyệt của bản cũ.

@@ -182,15 +182,15 @@ test("local AI suggests without mutation and respects draft/active group state",
     text: "Bầu trưởng nhóm",
   });
   assert.equal(e.kind, "Leader");
-  assert.equal(e.blocked, true);
+  assert.equal(e.blocked, false);
   assert.equal(e.provider, "local");
   assert.equal(
     (
-      await ok(leader, "POST", "/groups/" + draftId + "/poll-assistant", {
+      await leader.request("POST", "/groups/" + draftId + "/poll-assistant", {
         text: "Bầu trưởng nhóm",
       })
-    ).blocked,
-    false,
+    ).status,
+    409,
   );
   assert.equal(
     (
@@ -586,6 +586,10 @@ test("work poll creates exactly one winning task on duplicate closure and appear
   );
 });
 test("deadline closes a tied election without changing leader or creating tasks", async () => {
+  await db.exec(
+    "UPDATE dbo.project_groups SET status='Active',approval_state='Approved',leader_state='Official' WHERE id=@id",
+    { id: draftId },
+  );
   const r = await ok(
       leader,
       "POST",

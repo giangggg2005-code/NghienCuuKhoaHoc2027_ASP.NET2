@@ -226,3 +226,7 @@ Chấp nhận ngày 23/11/2026 theo yêu cầu chủ dự án. Dùng baseline th
 ## ADR-029 — Hồ sơ nộp bài riêng, bản soạn và lịch sử bất biến
 
 Chấp nhận 23/11/2026 theo ảnh tham khảo LMS. Tách trang nộp bài giảng viên (milestone/report của nhóm) và task của từng người; dùng draft owner-only có version để lưu trước khi nộp. Task submission có snapshot/file riêng; report_versions giữ quy tắc không sửa đè, sửa bằng revision mới theo phản hồi. UI chỉ loại bỏ bản soạn và chặn ghi tiến độ sau nộp, không mô phỏng chức năng rút bài đã nộp trái baseline. Schema 020, chi tiết và quyền tại [43](43_assignment_submission_workspaces.md).
+
+## ADR-030 — Nhóm thống nhất và duyệt thành lập trước bầu cử
+
+Accepted 26/11/2026 theo yêu cầu chủ dự án. Mở rộng project_groups/group_members bằng loại, cấu hình hoạt động/sĩ số, project_seat, approval_state và leader_state; giữ một model thay vì thêm hệ thống chat rời học phần. Dùng unique suất sinh viên Project, không unique mọi membership; Class/Council suy thành viên từ ghi danh và trưởng Project. Duyệt đủ điều kiện trước, trưởng hiện tại được giữ nếu không mở bầu; kết quả duy nhất hợp lệ mới chuyển quyền. Transaction và version giữ đồng thời; Socket kiểm lại người nhận để không rò rỉ sau đổi trưởng. Tách thành viên giảng viên khỏi suất/điểm sinh viên, không mở chat riêng qua quyền giảng viên học phần. Tám cờ hoạt động kiểm UI/API/service, chat Draft là ngoại lệ gom nhóm. Schema 021, migration cũ bất biến. [Hợp đồng và kiểm chứng](46_course_group_hierarchy.md).

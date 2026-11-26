@@ -71,6 +71,9 @@ const SECTIONS = [
     initial: "overview",
     values: {
       overview: "tong-quan",
+      groups: "nhom-va-bau-truong-nhom",
+      approvals: "duyet-de-tai",
+      projects: "du-an-thuc-hien",
       students: "sinh-vien",
       topics: "de-tai",
       milestones: "giao-moc",
@@ -171,8 +174,9 @@ export function allowedRoles(path) {
     return ["student", "lecturer"];
   if (/^\/lam-viec\/quan-tri(?:-hoc-vu)?(?:\/|$)/.test(path)) return ["admin"];
   if (/^\/lam-viec\/ho-so(?:\/|$)/.test(path)) return ["expert"];
-  if (/^\/lam-viec\/tin-nhan(?:\/|$)/.test(path)) return ["student"];
-  if (path === "/lam-viec/nhiem-vu") return ["student"];
+  if (/^\/lam-viec\/tin-nhan(?:\/|$)/.test(path))
+    return ["student", "lecturer"];
+  if (path === "/lam-viec/nhiem-vu") return ["student", "lecturer"];
   if (/^\/lam-viec\/khao-sat(?:\/|$)/.test(path))
     return path === "/lam-viec/khao-sat" || /\/(?:moi|sua)$/.test(path)
       ? ["student"]

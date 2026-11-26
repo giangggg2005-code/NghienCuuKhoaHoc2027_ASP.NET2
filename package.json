@@ -11,7 +11,7 @@
     "setup:frontend": "npm --prefix frontend ci",
     "setup:mcp": "npm --prefix tools/uef-pd-ui-mcp ci && npm run build:mcp",
     "setup:backend": "npm --prefix backend ci",
-    "dev": "npm run dev:frontend",
+    "dev": "node scripts/dev.mjs",
     "dev:frontend": "npm --prefix frontend run dev",
     "dev:backend": "npm --prefix backend run dev",
     "build": "npm run build:frontend && npm run build:backend && npm run build:mcp",
@@ -33,6 +33,7 @@
     "mail:capture": "npm --prefix backend run mail:capture",
     "mail:test": "npm --prefix backend run mail:test --",
     "mail:configure": "npm --prefix backend run mail:configure --",
-    "mail:verify": "npm --prefix backend run mail:verify"
+    "mail:verify": "npm --prefix backend run mail:verify",
+    "demo:refresh-labels": "npm --prefix backend run demo:refresh-labels --"
   }
 }

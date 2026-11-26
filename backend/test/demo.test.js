@@ -138,3 +138,40 @@ test("public survey demo links satisfy the live 32-character slug contract", () 
   for (const r of data().records.filter((r) => r.table === "surveys"))
     assert.match(r.record.public_slug, /^[A-Za-z0-9_-]{32}$/);
 });
+
+test("business labels use realistic names without changing reserved identity or group provenance", () => {
+  const d = data();
+  assert.equal(d.users.find((u) => u.key === "leader").name, "Nguyễn Minh Anh");
+  assert.ok(d.users.every((u) => u.email.endsWith(".invalid")));
+  for (const entry of d.records) {
+    const r = entry.record;
+    if (entry.table === "courses") assert.match(r.code, /^PD[123]-/);
+    if (entry.table === "project_groups") {
+      assert.equal(
+        r.leader_state,
+        r.status === "Draft" ? "Temporary" : "Official",
+      );
+      assert.equal(
+        r.approval_state,
+        r.status === "Draft" ? "Forming" : "Approved",
+      );
+    }
+    for (const key of ["name", "title", "description"])
+      if (typeof r[key] === "string")
+        assert.doesNotMatch(r[key], /Mẫu ·|dữ liệu mẫu|bộ dữ liệu xem thử/i);
+  }
+});
+
+test("seeded leadership elections follow formation approval and drafts only gather members", () => {
+  const d = data(),
+    groups = d.records
+      .filter((x) => x.table === "project_groups")
+      .map((x) => x.record);
+  for (const p of d.records
+    .filter((x) => x.table === "polls" && x.record.kind === "Leader")
+    .map((x) => x.record)) {
+    const g = groups.find((g) => g.id === p.group_id);
+    assert.notEqual(g.status, "Draft");
+    assert.ok(g.approved_at <= p.opens_at);
+  }
+});

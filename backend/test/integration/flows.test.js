@@ -868,6 +868,16 @@ test("project groups enforce enrollment, one membership per course, leader right
       JSON.stringify(accepted.data),
     );
     if (i === 1) {
+      assert.equal(
+        (
+          await expert.request(
+            "POST",
+            "/api/v1/groups/" + groupId + "/activate",
+            {},
+          )
+        ).status,
+        200,
+      );
       const electorate = [student, ...members.slice(0, 2)];
       const ballot = await student.request(
         "POST",
@@ -1693,7 +1703,7 @@ test("chat inbox lists only enrolled member conversations and supports search an
   assert.ok(!other.data.items.some((x) => x.id === groupId));
   assert.equal(
     (await expert.request("GET", "/api/v1/chat-groups")).status,
-    403,
+    200,
   );
   const removed = await members[4].request("GET", "/api/v1/chat-groups");
   assert.ok(!removed.data.items.some((x) => x.id === otherGroupId));

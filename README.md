@@ -1,5 +1,7 @@
 # Project Design UEF
 
+> **Cập nhật 26/11/2026:** Nhóm thống nhất trong học phần, nhiều tư cách thành viên; giảng viên duyệt thành lập trước, bầu trưởng nhóm tùy chọn sau. Cấu hình sĩ số/hoạt động theo loại nhóm, riêng Project giữ 3–5 suất sinh viên và một suất hiệu lực mỗi học phần. [Yêu cầu, trạng thái, quyền, schema 021 và API hiện hành](docs/46_course_group_hierarchy.md) thay các quy tắc bầu trước duyệt/một nhóm cho mọi loại ở baseline cũ phía dưới.
+
 **Tổng quan 26/11/2026:** Báo cáo ngày, kỳ trước, biểu đồ tương tác, cập nhật và CSV theo quyền bốn vai trò. [Chi tiết](docs/45_overview_statistics_and_dynamic_charts.md).
 
 **Thông báo 26/11/2026:** Chuông xem nhanh, trang danh sách/nội dung, đọc tất cả theo mốc tải và bộ lọc; áp dụng cả bốn vai trò. [Chi tiết](docs/44_notification_inbox_and_preview.md).
@@ -58,11 +60,10 @@ npm.cmd run db:setup
 # Nhập tên/email/mật khẩu thật để tạo admin đầu tiên
 npm.cmd run admin:create
 
-# Terminal 1
-npm.cmd run dev:backend
+# Chạy đồng thời frontend React và backend Node.js
+npm.cmd run dev
 
-# Terminal 2
-npm.cmd run dev:frontend
+# Khi cần chạy riêng: dev:backend hoặc dev:frontend
 ```
 
 Frontend: http://127.0.0.1:5173/project-design; thư viện màn mẫu ở /project-design/cong-khai/thu-vien. Backend: http://127.0.0.1:5080/health. Khi hai phần cùng chạy, http://127.0.0.1:5173/api/v1/system/status kiểm tra proxy frontend → backend.

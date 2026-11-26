@@ -45,7 +45,7 @@ export function reportRoutes(db) {
         "Mốc công việc phải nằm trong thời gian học phần.",
       );
       const groups = await db.rows(
-          "SELECT id FROM dbo.project_groups WHERE course_id=@courseId AND status='Active'",
+          "SELECT id FROM dbo.project_groups WHERE course_id=@courseId AND status='Active' AND JSON_VALUE(activities_json,'$.reports')='true'",
           { courseId },
           tx,
         ),

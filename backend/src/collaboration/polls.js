@@ -1,3 +1,4 @@
+import { requireActivity } from "../groups/configuration.js";
 import { Router } from "express";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
@@ -103,7 +104,7 @@ async function pollView(db, user, id) {
     expired: poll.closes_at <= poll.now,
     canVote:
       writable &&
-      (poll.kind === "Leader" || group.status === "Active") &&
+      group.status === "Active" &&
       poll.status === "Open" &&
       poll.opens_at <= poll.now &&
       poll.closes_at > poll.now,
@@ -139,7 +140,7 @@ export function pollRoutes(db) {
         hideResultsUntilVote: z.boolean().default(false),
         anonymousVoters: z.boolean().default(true),
         kind: z.enum(["Work", "Leader", "Topic", "General"]).default("Work"),
-        candidateIds: z.array(uuid).max(5).default([]),
+        candidateIds: z.array(uuid).max(20).default([]),
         optionPlans: z
           .array(
             z
@@ -201,6 +202,17 @@ export function pollRoutes(db) {
         { memberOnly: true, write: true },
         tx,
       );
+      requireActivity(group, "polls", { write: true });
+      requireActivity(
+        group,
+        {
+          Leader: "leaderElection",
+          Topic: "topics",
+          Work: "tasks",
+          General: "polls",
+        }[input.kind],
+        { write: true },
+      );
       if (input.clientId) {
         const old = await db.one(
           "SELECT id,command_hash AS digest FROM dbo.polls WHERE group_id=@groupId AND created_by=@userId AND client_id=@clientId",
@@ -220,10 +232,10 @@ export function pollRoutes(db) {
       }
       if (input.kind === "Leader") {
         ensure(
-          group.status === "Draft" && group.isLeader && !group.electedAt,
+          group.status === "Active" && group.isLeader,
           409,
           "ELECTION_STATE",
-          "Người tạo nhóm mở bầu trưởng nhóm khi còn chờ duyệt và chưa bầu xong.",
+          "Trưởng nhóm mở bầu cử sau khi giảng viên duyệt thành lập nhóm.",
         );
         ensure(
           !input.multiple &&
@@ -400,6 +412,12 @@ export function pollRoutes(db) {
         },
         tx,
       );
+      if (input.kind === "Leader")
+        await db.exec(
+          "UPDATE dbo.project_groups SET leader_state='Electing',version=version+1 WHERE id=@id",
+          { id: groupId },
+          tx,
+        );
       created = true;
       for (const [position, label] of input.options.entries())
         await db.exec(

@@ -433,3 +433,53 @@ test("overview rejects invalid ranges, extra scope parameters and unauthorized r
   session.role = "admin";
   assert.equal((await session.request("GET", "/overview/reports")).status, 403);
 });
+
+test("course workflow groups and task summaries remain inside the authorized course", async () => {
+  const teacher = await login("lecturer");
+  teacher.role = "lecturer";
+  const studentSession = await login("student");
+  studentSession.role = "student";
+  const course = (
+    await db.rows(
+      "SELECT course_id AS id FROM dbo.enrollments WHERE user_id=@id AND role='lecturer' AND active=1",
+      { id: teacher.user.id },
+    )
+  )[0];
+  const result = await teacher.request("GET", "/academic/courses/" + course.id);
+  assert.equal(result.status, 200, JSON.stringify(result.data));
+  for (const g of result.data.groups) {
+    const actual = await db.one(
+      "SELECT course_id AS courseId,elected_at AS electedAt FROM dbo.project_groups WHERE id=@id",
+      { id: g.id },
+    );
+    assert.equal(actual.courseId, course.id);
+    const counts = await db.one(
+      "SELECT COUNT(CASE WHEN status NOT IN ('Draft','Cancelled') THEN 1 END) AS total,COUNT(CASE WHEN status='Completed' THEN 1 END) AS completed FROM dbo.tasks WHERE group_id=@id",
+      { id: g.id },
+    );
+    assert.equal(g.taskCount, counts.total);
+    assert.equal(g.completedTasks, counts.completed);
+    assert.equal(Boolean(g.electedAt), Boolean(actual.electedAt));
+  }
+  const own = await studentSession.request(
+    "GET",
+    "/academic/courses/" + course.id,
+  );
+  assert.equal(own.status, 200);
+  for (const g of own.data.groups)
+    assert.ok(
+      await db.one(
+        "SELECT 1 AS found FROM dbo.group_members WHERE group_id=@group AND user_id=@user",
+        { group: g.id, user: studentSession.user.id },
+      ),
+    );
+  assert.equal(
+    (await admin.request("GET", "/academic/courses/" + course.id)).status,
+    404,
+  );
+  assert.equal(
+    (await studentSession.request("GET", "/academic/courses/" + randomUUID()))
+      .status,
+    404,
+  );
+});

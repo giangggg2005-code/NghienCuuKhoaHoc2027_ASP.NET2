@@ -155,7 +155,7 @@ export async function contributionSnapshot(
   tx,
 ) {
   const members = await db.rows(
-    "SELECT m.user_id AS id,u.display_name AS name FROM dbo.group_members m JOIN dbo.users u ON u.id=m.user_id WHERE m.group_id=@groupId AND (m.active=1 OR m.course_end_member=1) ORDER BY m.user_id",
+    "SELECT m.user_id AS id,u.display_name AS name FROM dbo.group_members m JOIN dbo.users u ON u.id=m.user_id WHERE m.group_id=@groupId AND m.project_seat=1 AND (m.active=1 OR m.course_end_member=1) ORDER BY m.user_id",
     { groupId },
     tx,
   );
@@ -224,7 +224,7 @@ export async function saveContribution(
 }
 export async function academicDue(db) {
   const groups = await db.rows(
-    "SELECT g.id FROM dbo.project_groups g JOIN dbo.courses c ON c.id=g.course_id WHERE g.approved_at IS NOT NULL AND c.final_due_at<=SYSUTCDATETIME() AND NOT EXISTS(SELECT 1 FROM dbo.contribution_versions v WHERE v.group_id=g.id AND v.milestone_id IS NULL AND v.submitted_at IS NOT NULL)",
+    "SELECT g.id FROM dbo.project_groups g JOIN dbo.courses c ON c.id=g.course_id WHERE g.group_kind='Project' AND g.approved_at IS NOT NULL AND c.final_due_at<=SYSUTCDATETIME() AND NOT EXISTS(SELECT 1 FROM dbo.contribution_versions v WHERE v.group_id=g.id AND v.milestone_id IS NULL AND v.submitted_at IS NOT NULL)",
   );
   for (const g of groups)
     await db.transaction(async (tx) => {
@@ -273,6 +273,12 @@ export async function academicDue(db) {
   );
 }
 export async function resolveTypedPoll(db, poll, snapshot, tx) {
+  if (poll.kind === "Leader")
+    await db.exec(
+      "UPDATE dbo.project_groups SET leader_state='Official',version=version+1 WHERE id=@id",
+      { id: poll.group_id },
+      tx,
+    );
   if (snapshot.winners.length !== 1 || poll.kind === "Work") return;
   const winner = await db.one(
     "SELECT candidate_id,topic_id FROM dbo.poll_options WHERE id=@id AND poll_id=@pollId",
@@ -281,12 +287,12 @@ export async function resolveTypedPoll(db, poll, snapshot, tx) {
   );
   if (poll.kind === "Leader") {
     const group = await db.one(
-      "SELECT id FROM dbo.project_groups WHERE id=@id AND status='Draft'",
+      "SELECT id FROM dbo.project_groups WHERE id=@id AND status='Active'",
       { id: poll.group_id },
       tx,
     );
     const member = await db.one(
-      "SELECT user_id FROM dbo.group_members WHERE group_id=@id AND user_id=@userId AND active=1",
+      "SELECT m.user_id FROM dbo.group_members m JOIN dbo.users u ON u.id=m.user_id AND u.active=1 WHERE m.group_id=@id AND m.user_id=@userId AND m.active=1 AND EXISTS(SELECT 1 FROM dbo.enrollments e JOIN dbo.user_roles r ON r.user_id=e.user_id AND r.role=e.role WHERE e.course_id=m.course_id AND e.user_id=m.user_id AND e.active=1 AND e.role IN ('student','lecturer'))",
       { id: poll.group_id, userId: winner.candidate_id },
       tx,
     );

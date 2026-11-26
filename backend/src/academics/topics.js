@@ -1,3 +1,4 @@
+import { requireActivity } from "../groups/configuration.js";
 import { Router } from "express";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
@@ -66,6 +67,7 @@ export function topicRoutes(db) {
           { leader: true, write: true },
           tx,
         );
+        requireActivity(g, "topics", { write: true });
         ensure(
           g.courseId === courseId && g.status === "Active",
           409,

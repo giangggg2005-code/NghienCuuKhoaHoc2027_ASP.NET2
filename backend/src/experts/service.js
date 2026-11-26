@@ -136,7 +136,7 @@ export async function saveRequest(db, user, id, input) {
         db,
         user,
         input.groupId,
-        { write: true },
+        { write: true, activity: "expert" },
         tx,
       );
       ensure(

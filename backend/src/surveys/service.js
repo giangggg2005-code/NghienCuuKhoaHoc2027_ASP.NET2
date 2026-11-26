@@ -101,7 +101,7 @@ export async function saveSurvey(db, user, id, input) {
         db,
         user,
         input.groupId,
-        { memberOnly: true, write: true },
+        { memberOnly: true, write: true, activity: "surveys" },
         tx,
       );
     if (id) {

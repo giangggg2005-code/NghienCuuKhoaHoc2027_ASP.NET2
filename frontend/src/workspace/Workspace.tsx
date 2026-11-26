@@ -248,14 +248,14 @@ export function Workspace() {
     add("Học tập & dự án", [
       { label: "Học vụ", icon: "cap", href: "/lam-viec/hoc-vu" },
     ]);
-  if (user.roles.includes("student"))
+  if (user.roles.some((r) => r === "student" || r === "lecturer"))
     add("Học tập & dự án", [
       {
         label: "Việc của tôi",
         icon: "checkSquare",
         href: "/lam-viec/nhiem-vu",
       },
-      { label: "Nhóm dự án", icon: "users", href: "/lam-viec/nhom" },
+      { label: "Nhóm trong học phần", icon: "users", href: "/lam-viec/nhom" },
     ]);
   if (user.roles.includes("student"))
     add("Khảo sát & góp ý", [
@@ -365,7 +365,11 @@ export function Workspace() {
         }}
         brandSubtitle="Quản lý dự án học tập"
         searchItems={navigationItems}
-        topbarExtra={<HeaderMessages enabled={routeRole === "student"} />}
+        topbarExtra={
+          <HeaderMessages
+            enabled={routeRole === "student" || routeRole === "lecturer"}
+          />
+        }
         profileMenu={
           <WorkspaceProfileMenu
             user={user}

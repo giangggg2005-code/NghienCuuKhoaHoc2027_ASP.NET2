@@ -24,13 +24,21 @@ import {
   myTaskSelect,
 } from "./task-queries.js";
 const uuid = z.uuid();
+const taskRole = (user) =>
+  user.roles.includes("student")
+    ? "student"
+    : user.roles.includes("lecturer")
+      ? "lecturer"
+      : null;
+const ownScope = (scope, user) =>
+  scope.replace("se.role='student'", "se.role='" + taskRole(user) + "'");
 export function taskRoutes(db) {
   const r = Router();
   r.get("/my-tasks/courses", async (req, res) => {
-    const items = req.user.roles.includes("student")
+    const items = Boolean(taskRole(req.user))
       ? await db.rows(
-          "SELECT c.id,c.code,c.name,c.active,c.starts_at AS startsAt,c.created_at AS createdAt,s.name AS semesterName FROM dbo.courses c LEFT JOIN dbo.semesters s ON s.id=c.semester_id WHERE c.deleted_at IS NULL AND EXISTS(SELECT 1 FROM dbo.enrollments e WHERE e.course_id=c.id AND e.user_id=@userId AND e.role='student' AND e.active=1) ORDER BY COALESCE(s.starts_at,c.starts_at,c.created_at) DESC,c.starts_at DESC,c.created_at DESC,c.id DESC",
-          { userId: req.user.id },
+          "SELECT c.id,c.code,c.name,c.active,c.starts_at AS startsAt,c.created_at AS createdAt,s.name AS semesterName FROM dbo.courses c LEFT JOIN dbo.semesters s ON s.id=c.semester_id WHERE c.deleted_at IS NULL AND EXISTS(SELECT 1 FROM dbo.enrollments e WHERE e.course_id=c.id AND e.user_id=@userId AND e.role=@role AND e.active=1) ORDER BY COALESCE(s.starts_at,c.starts_at,c.created_at) DESC,c.starts_at DESC,c.created_at DESC,c.id DESC",
+          { userId: req.user.id, role: taskRole(req.user) },
         )
       : [];
     res
@@ -40,12 +48,12 @@ export function taskRoutes(db) {
   r.get("/my-tasks/calendar", async (req, res) => {
     const range = calendarQuery.parse(req.query);
     const now = new Date();
-    const items = req.user.roles.includes("student")
+    const items = Boolean(taskRole(req.user))
       ? await db.rows(
           myTaskSelect +
             myTaskFrom +
             " WHERE " +
-            myTaskScope +
+            ownScope(myTaskScope, req.user) +
             " AND t.due_at>=@start AND t.due_at<@end ORDER BY t.due_at,t.id",
           {
             userId: req.user.id,
@@ -62,7 +70,7 @@ export function taskRoutes(db) {
     const input = myTaskQuery.parse(req.query);
     const now = new Date();
     const dayEnd = endOfLocalDay(now, input.timeZone);
-    if (!req.user.roles.includes("student"))
+    if (!Boolean(taskRole(req.user)))
       return res.json({
         items: [],
         ...p,
@@ -77,7 +85,10 @@ export function taskRoutes(db) {
           overdue: 0,
         },
       });
-    const scope = input.courseId ? myTaskCourseScope : myTaskScope;
+    const scope = ownScope(
+      input.courseId ? myTaskCourseScope : myTaskScope,
+      req.user,
+    );
     const params = {
       userId: req.user.id,
       filter: input.status ?? null,

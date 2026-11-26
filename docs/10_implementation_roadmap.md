@@ -1,5 +1,7 @@
 # 10 — Lộ trình triển khai sau khi hồ sơ được duyệt
 
+> **Cập nhật 26/11/2026:** Nhóm thống nhất trong học phần, nhiều tư cách thành viên; giảng viên duyệt thành lập trước, bầu trưởng nhóm tùy chọn sau. Cấu hình sĩ số/hoạt động theo loại nhóm, riêng Project giữ 3–5 suất sinh viên và một suất hiệu lực mỗi học phần. [Yêu cầu, trạng thái, quyền, schema 021 và API hiện hành](46_course_group_hierarchy.md) thay các quy tắc bầu trước duyệt/một nhóm cho mọi loại ở baseline cũ phía dưới.
+
 > **Hiện hành 19/11/2026:** Đã triển khai các luồng Word theo vai trò. Còn điều kiện môi trường: SMTP Gmail, HTTPS/TURN, quyền Drive; không coi deployment/SSO/production là đã hoàn tất. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.
 
 > **Cập nhật 14/11/2026:** Phần nâng cấp survey/expert/chat/poll/task đã qua kiểm tra local; đây không phải hoàn tất tất cả milestone chấm điểm học phần trong roadmap gốc. [Bản triển khai, API và kiểm chứng](28_enhancement_implementation_and_operations.md).

@@ -87,3 +87,9 @@ Kết quả .NET build/SDK của lần tách trước là lịch sử, không ph
 | node --version | v24.13.0 |
 
 Kiểm tra này không chứng minh auth, DB, nghiệp vụ hoặc môi trường production đã hoàn thiện.
+
+## Chạy frontend và backend cùng nhau — 26/11/2026
+
+Sau khi đã cài dependencies và cấu hình/migrate SQL Server, tại Git root chạy `npm run dev`. scripts/dev.mjs mở Vite 5173 và Node API 5080; Vite chuyển /api và /socket.io sang API. Ctrl+C dừng cả hai cây tiến trình do lệnh tạo. Có thể chạy riêng `npm run dev:backend` / `npm run dev:frontend` để chẩn đoán. Cổng đang bận thì giải quyết tiến trình đang chạy trước, không mở thêm bản trùng.
+
+Web: http://127.0.0.1:5173/project-design/cong-khai/dang-nhap. Kiểm tra liên kết: http://127.0.0.1:5173/api/v1/system/status; tính năng dữ liệu cần DB_ENABLED và database đã migrate trong backend/.env, không dùng Go Live cho ứng dụng React có API. Cấu hình bí mật ở máy, không đưa .env vào Git. Luồng nhóm mới dùng schema 021 và API ở [46](46_course_group_hierarchy.md).

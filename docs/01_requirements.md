@@ -1,5 +1,7 @@
 # 01 — Yêu cầu nghiệp vụ và đặc tả hệ thống
 
+> **Cập nhật 26/11/2026:** Nhóm thống nhất trong học phần, nhiều tư cách thành viên; giảng viên duyệt thành lập trước, bầu trưởng nhóm tùy chọn sau. Cấu hình sĩ số/hoạt động theo loại nhóm, riêng Project giữ 3–5 suất sinh viên và một suất hiệu lực mỗi học phần. [Yêu cầu, trạng thái, quyền, schema 021 và API hiện hành](46_course_group_hierarchy.md) thay các quy tắc bầu trước duyệt/một nhóm cho mọi loại ở baseline cũ phía dưới.
+
 > Cập nhật 23/11/2026: [43 — giao diện nộp bài, bản soạn, lịch sử và quyền](43_assignment_submission_workspaces.md) là bổ sung hiện hành cho bài giảng viên và nhiệm vụ nhóm.
 
 > Cập nhật 23/11/2026: menu ngang mở rộng và cảnh báo sớm theo kế hoạch đã triển khai theo [42 — luồng, thuật toán, quyền và API](42_header_navigation_and_early_progress.md). Đây là bổ sung mới; giới hạn AI/notifications trong baseline cũ phía dưới không thay hiện trạng mới.

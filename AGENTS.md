@@ -132,3 +132,7 @@ Workspace chỉ một header trên cùng: tìm kiếm, tin nhắn, chuông và m
 ## Bố cục theo mẫu Smart Home — 26/11/2026
 
 Workspace bốn role có khoảng cách/card/heading đồng nhất, welcome Tổng quan, điểm nhấn tím nhẹ, icon và BrandMark SVG riêng. Giữ Be Vietnam Pro, màu trạng thái, một header, chat rộng và nghiệp vụ/API hiện hành. [Đối chiếu nguồn, triển khai và kiểm chứng](docs/50_smart_home_visual_reference.md).
+
+## Nhóm thống nhất — 26/11/2026
+
+Yêu cầu mới thay thứ tự bầu trước duyệt: Draft gom thành viên → giảng viên duyệt → giữ hoặc bầu trưởng nhóm sau Active. Xem [46](docs/46_course_group_hierarchy.md). Cùng model Project/Class/Council/Collaboration; nhiều membership theo nhóm, unique chỉ suất sinh viên Project/học phần, 3–5 chỉ Project. Class/Council do giảng viên tạo và đồng bộ từ ghi danh/trưởng Project; chat teacher cần membership thực, Socket kiểm lại recipient. Tám activity flags kiểm UI/API/service, không tắt khi có dữ liệu. Không lấy thành viên giảng viên làm suất sinh viên hoặc bảng điểm; chấm điểm/đóng góp chỉ Project. Migration 021 bổ sung, không sửa migration cũ. Chỉ đổi nhãn Dev qua CLI exact-value theo yêu cầu; giữ email, mật khẩu, lịch sử và cờ bảo vệ SMTP.

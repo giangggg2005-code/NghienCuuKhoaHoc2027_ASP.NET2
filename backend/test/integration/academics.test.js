@@ -403,10 +403,10 @@ test("Draft groups allow chat but forbid Work polls/tasks; invitations last thre
     404,
   );
 });
-test("leader elections transfer rights, enforce one vote, and precede group approval", async () => {
+test("group approval precedes elections and leaders retain authority until a valid result", async () => {
   assert.equal(
     (await teacher.request("POST", "/groups/" + g1 + "/activate", {})).status,
-    409,
+    200,
   );
   await elect(students[0], g1, students.slice(0, 3));
   await ok(teacher, "POST", "/groups/" + g1 + "/activate", {});
@@ -448,6 +448,7 @@ test("leader elections transfer rights, enforce one vote, and precede group appr
   ).id;
   await invite(students[3], students[4], g2);
   await invite(students[3], students[5], g2);
+  await ok(teacher, "POST", "/groups/" + g2 + "/activate", {});
   await elect(students[3], g2, students.slice(3, 6));
   await ok(teacher, "POST", "/groups/" + g2 + "/activate", {});
 });

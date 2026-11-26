@@ -1,3 +1,4 @@
+import { syncCourseGroups } from "../groups/configuration.js";
 import { Router } from "express";
 import { z } from "zod";
 import { groupAccess } from "../groups/access.js";
@@ -19,21 +20,27 @@ const uuid = z.uuid(),
 const select = messageSelect;
 export function chatRoutes(db) {
   const r = Router();
-  r.get("/chat-unread-count", roles("student"), async (req, res) => {
-    const result = await db.one(
-      "SELECT COUNT(*) AS unread FROM dbo.chat_messages cm JOIN dbo.project_groups g ON g.id=cm.group_id JOIN dbo.group_members m ON m.group_id=g.id AND m.user_id=@userId JOIN dbo.enrollments e ON e.course_id=g.course_id AND e.user_id=@userId AND e.role='student' AND e.active=1 WHERE (m.active=1 OR (g.status='Archived' AND m.course_end_member=1)) AND cm.sender_id<>@userId AND cm.id>COALESCE((SELECT cr.last_message_id FROM dbo.chat_message_reads cr WHERE cr.group_id=g.id AND cr.user_id=@userId),0)",
-      { userId: req.user.id },
-    );
-    res.set("Cache-Control", "private, no-store").json(result);
-  });
-  r.get("/chat-groups", roles("student"), async (req, res) => {
+  r.get(
+    "/chat-unread-count",
+    roles("student", "lecturer"),
+    async (req, res) => {
+      await syncCourseGroups(db, undefined, req.user.id);
+      const result = await db.one(
+        "SELECT COUNT(*) AS unread FROM dbo.chat_messages cm JOIN dbo.project_groups g ON g.id=cm.group_id JOIN dbo.group_members m ON m.group_id=g.id AND m.user_id=@userId JOIN dbo.enrollments e ON e.course_id=g.course_id AND e.user_id=@userId AND e.role=@role AND e.active=1 WHERE JSON_VALUE(g.activities_json,'$.chat')='true' AND (g.group_kind<>'Project' OR (@role='lecturer' AND m.project_seat=0) OR (@role='student' AND m.project_seat=1)) AND (m.active=1 OR (g.status='Archived' AND m.course_end_member=1)) AND cm.sender_id<>@userId AND cm.id>COALESCE((SELECT cr.last_message_id FROM dbo.chat_message_reads cr WHERE cr.group_id=g.id AND cr.user_id=@userId),0)",
+        { userId: req.user.id, role: req.user.roles[0] },
+      );
+      res.set("Cache-Control", "private, no-store").json(result);
+    },
+  );
+  r.get("/chat-groups", roles("student", "lecturer"), async (req, res) => {
+    await syncCourseGroups(db, undefined, req.user.id);
     const p = paging(req.query),
       search = like(req.query.search),
-      params = { userId: req.user.id, search, ...p };
+      params = { userId: req.user.id, role: req.user.roles[0], search, ...p };
     const scope =
-      " FROM dbo.project_groups g JOIN dbo.courses c ON c.id=g.course_id JOIN dbo.group_members m ON m.group_id=g.id AND m.user_id=@userId JOIN dbo.enrollments e ON e.course_id=g.course_id AND e.user_id=@userId AND e.role='student' AND e.active=1 ";
+      " FROM dbo.project_groups g JOIN dbo.courses c ON c.id=g.course_id JOIN dbo.group_members m ON m.group_id=g.id AND m.user_id=@userId JOIN dbo.enrollments e ON e.course_id=g.course_id AND e.user_id=@userId AND e.role=@role AND e.active=1 ";
     const where =
-      " WHERE (m.active=1 OR (g.status='Archived' AND m.course_end_member=1)) AND (g.name LIKE @search OR c.code LIKE @search) ";
+      " WHERE JSON_VALUE(g.activities_json,'$.chat')='true' AND (g.group_kind<>'Project' OR (@role='lecturer' AND m.project_seat=0) OR (@role='student' AND m.project_seat=1)) AND (m.active=1 OR (g.status='Archived' AND m.course_end_member=1)) AND (g.name LIKE @search OR c.code LIKE @search) ";
     const latest =
       " LEFT JOIN dbo.chat_preferences pref ON pref.group_id=g.id AND pref.user_id=@userId OUTER APPLY(SELECT TOP(1) CASE WHEN cm.recalled_at IS NULL THEN cm.body ELSE N'Tin nhắn đã thu hồi' END AS body,cm.created_at AS createdAt,u.display_name AS senderName,f.original_name AS fileName FROM dbo.chat_messages cm JOIN dbo.users u ON u.id=cm.sender_id LEFT JOIN dbo.attachments f ON f.id=cm.attachment_id WHERE cm.group_id=g.id ORDER BY cm.id DESC) latest ";
     const items = await db.rows(
@@ -85,7 +92,7 @@ export function chatRoutes(db) {
             body: z.string().trim().max(4000).default(""),
             attachmentId: uuid.nullable().default(null),
             replyToId: positiveMessageId.nullable().default(null),
-            mentionIds: z.array(uuid).max(5).default([]),
+            mentionIds: z.array(uuid).max(200).default([]),
           })
           .strict()
           .parse(req.body);

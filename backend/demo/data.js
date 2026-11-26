@@ -52,86 +52,86 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     {
       key: "leader",
       email: "truongnhom@" + domain,
-      name: "Mẫu · Minh Anh (trưởng nhóm)",
+      name: "Nguyễn Minh Anh",
       roles: ["student"],
     },
     {
       key: "student",
       email: "sinhvien@" + domain,
-      name: "Mẫu · Hoàng Nam (sinh viên)",
+      name: "Trần Hoàng Nam",
       roles: ["student"],
     },
     {
       key: "member2",
       email: "thanhvien2@" + domain,
-      name: "Mẫu · Thu Hà",
+      name: "Lê Thu Hà",
       roles: ["student"],
     },
     {
       key: "member3",
       email: "thanhvien3@" + domain,
-      name: "Mẫu · Gia Huy",
+      name: "Phạm Gia Huy",
       roles: ["student"],
     },
     {
       key: "member4",
       email: "thanhvien4@" + domain,
-      name: "Mẫu · Khánh Linh",
+      name: "Nguyễn Khánh Linh",
       roles: ["student"],
     },
     {
       key: "member5",
       email: "thanhvien5@" + domain,
-      name: "Mẫu · Đức Anh",
+      name: "Võ Đức Anh",
       roles: ["student"],
     },
     {
       key: "member6",
       email: "thanhvien6@" + domain,
-      name: "Mẫu · Ngọc Mai",
+      name: "Trần Ngọc Mai",
       roles: ["student"],
     },
     {
       key: "member7",
       email: "thanhvien7@" + domain,
-      name: "Mẫu · Tuấn Kiệt",
+      name: "Lê Tuấn Kiệt",
       roles: ["student"],
     },
     {
       key: "applicant",
       email: "choghidanh@" + domain,
-      name: "Mẫu · Sinh viên chờ ghi danh",
+      name: "Phan Bảo Ngọc",
       roles: ["student"],
     },
     {
       key: "locked",
       email: "tamkhoa@" + domain,
-      name: "Mẫu · Tài khoản tạm khóa",
+      name: "Đặng Quốc Bảo",
       roles: ["student"],
       active: false,
     },
     {
       key: "lecturer",
       email: "giangvien@" + domain,
-      name: "Mẫu · Giảng viên Lan Phương",
+      name: "Nguyễn Lan Phương",
       roles: ["lecturer", "expert"],
     },
     {
       key: "expert-business",
       email: "chuyengia2@" + domain,
-      name: "Mẫu · Chuyên gia kinh doanh",
+      name: "Lê Thanh Tùng",
       roles: ["expert"],
     },
     {
       key: "expert",
       email: "chuyengia@" + domain,
-      name: "Mẫu · Chuyên gia Quang Minh",
+      name: "Trần Quang Minh",
       roles: ["expert"],
     },
     {
       key: "admin",
       email: "quantri@" + domain,
-      name: "Mẫu · Quản trị viên",
+      name: "Phạm Thảo Vy",
       roles: ["admin"],
     },
   ].map((u) => ({ ...u, id: id("user-" + u.key), active: u.active !== false }));
@@ -155,19 +155,19 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     add("user_profiles", null, demoProfile(user, index)),
   );
   const semester = add("semesters", "semester-current", {
-    name: "Mẫu · Học kỳ dự án hiện tại",
+    name: "Học kỳ 1",
     school_year: parts.year + "–" + (parts.year + 1),
     starts_at: day(-45),
     ends_at: day(120),
   });
   const pastSemester = add("semesters", "semester-past", {
-    name: "Mẫu · Học kỳ đã hoàn thành",
+    name: "Học kỳ 3",
     school_year: parts.year - 1 + "–" + parts.year,
     starts_at: day(-180),
     ends_at: day(-15),
   });
   const futureSemester = add("semesters", "semester-future", {
-    name: "Mẫu · Học kỳ sắp tới",
+    name: "Học kỳ 2",
     school_year: parts.year + "–" + (parts.year + 1),
     starts_at: day(121),
     ends_at: day(250),
@@ -175,7 +175,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
   const course = (key, code, name, sem, start, end) =>
     add("courses", key, {
       code: code + namespaceSuffix,
-      name: "Mẫu · " + name,
+      name: "" + name,
       semester_id: sem,
       starts_at: day(start),
       ends_at: day(end),
@@ -190,32 +190,32 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     });
   const currentCourse = course(
     "course-current",
-    "PD-MAU-HIENTAI",
-    "Project Design — dự án đang thực hiện",
+    "PD2-261-B01",
+    "Project Design 2",
     semester,
     -28,
     80,
   );
   const reviewCourse = course(
     "course-review",
-    "PD-MAU-DUYET",
-    "Project Design — bầu nhóm và duyệt đề tài",
+    "PD1-261-B02",
+    "Project Design 1",
     semester,
     -14,
     75,
   );
   const pastCourse = course(
     "course-past",
-    "PD-MAU-LICHSU",
-    "Project Design — hồ sơ và điểm đã công bố",
+    "PD3-253-A01",
+    "Project Design 3",
     pastSemester,
     -150,
     -30,
   );
   const futureCourse = course(
     "course-future",
-    "PD-MAU-SAPTOI",
-    "Project Design — học phần sắp mở",
+    "PD3-262-B01",
+    "Project Design 3",
     futureSemester,
     130,
     230,
@@ -250,7 +250,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
       user_id: u.applicant,
       role: "student",
       status,
-      note: "Dữ liệu mẫu: đơn xin ghi danh để xem quy trình xét duyệt.",
+      note: "Em xin đăng ký tham gia học phần để thực hiện dự án cùng lớp.",
       created_at: day(-2),
     });
   add("enrollments", null, {
@@ -262,21 +262,23 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
   const group = (key, courseId, name, members, leader, status, approved) => {
     const groupId = add("project_groups", key, {
       course_id: courseId,
-      name: "Mẫu · " + name,
+      name: "" + name,
       description:
-        "Nhóm minh họa cho bộ dữ liệu xem thử. Mọi tên, công việc và kết quả đều là dữ liệu mẫu.",
+        "Không gian cộng tác, phân công nhiệm vụ và theo dõi tiến độ dự án.",
       status,
+      approval_state: status === "Draft" ? "Forming" : "Approved",
+      leader_state: status === "Draft" ? "Temporary" : "Official",
       created_by: leader,
       created_at: courseId === pastCourse ? day(-140) : day(-21),
       elected_at: approved
         ? courseId === pastCourse
-          ? day(-135)
-          : day(-11)
+          ? day(-134)
+          : day(-10)
         : null,
       approved_at: approved
         ? courseId === pastCourse
-          ? day(-134)
-          : day(-10)
+          ? day(-135)
+          : day(-11)
         : null,
     });
     for (const userId of members)
@@ -303,7 +305,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
   const draftGroup = group(
     "group-draft",
     currentCourse,
-    "Đang bầu trưởng nhóm",
+    "Nhóm Kết nối cộng đồng",
     draftMembers,
     u.member4,
     "Draft",
@@ -312,7 +314,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
   const readyGroup = group(
     "group-ready",
     reviewCourse,
-    "Đủ thành viên, chờ giảng viên duyệt",
+    "Nhóm Không gian xanh",
     [u.leader, u.student, u.member2],
     u.leader,
     "Draft",
@@ -321,7 +323,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
   const reviewGroup = group(
     "group-topic-review",
     reviewCourse,
-    "Chờ duyệt đề tài",
+    "Nhóm Sống khỏe",
     [u.member4, u.member5, u.member6, u.member7],
     u.member4,
     "Active",
@@ -330,7 +332,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
   const pastGroup = group(
     "group-past",
     pastCourse,
-    "Hồ sơ dự án đã hoàn thành",
+    "Nhóm Cộng đồng số",
     currentMembers,
     u.leader,
     "Archived",
@@ -374,13 +376,13 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
       "topic-past",
       pastCourse,
       "Nền tảng chia sẻ tài liệu học tập",
-      "Dự án mẫu đã kết thúc để xem báo cáo, đóng góp và điểm.",
+      "Dự án đã kết thúc. Báo cáo, đóng góp và điểm được lưu trong hồ sơ học phần.",
     ],
   ]) {
     topics.push(
       add("topics", key, {
         course_id: courseId,
-        name: "Mẫu · " + name,
+        name: "" + name,
         goal,
         skills: "Phỏng vấn, khảo sát, làm việc nhóm, lập trình web",
         problem: "Sinh viên cần một quy trình rõ ràng và dễ theo dõi.",
@@ -408,9 +410,9 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     const pollId = add("polls", key, {
       group_id: groupId,
       created_by: creator,
-      title: "Mẫu · " + title,
+      title: "" + title,
       description:
-        "Bình chọn minh họa; có thể thao tác theo đúng quyền của tài khoản.",
+        "Các thành viên tham gia bình chọn để thống nhất quyết định của nhóm.",
       kind,
       status: closed ? "Closed" : "Open",
       opens_at: opened,
@@ -420,7 +422,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
       multiple: false,
       closed_at: closed ? closedAt : null,
       closed_by: closed ? creator : null,
-      close_reason: closed ? "Kết quả mẫu đã chốt." : null,
+      close_reason: closed ? "Đã chốt kết quả bình chọn." : null,
       snapshot_json: null,
       created_at: opened,
     });
@@ -499,32 +501,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     (x) => x.table === "project_groups" && x.record.id === activeGroup,
   ).record;
   activeRow.elected_at = day(-18);
-  activeRow.approved_at = day(-17);
-  poll(
-    "poll-leader-draft",
-    draftGroup,
-    u.member4,
-    "Bầu trưởng nhóm mới",
-    "Leader",
-    draftMembers.map((x) => users.find((y) => y.id === x).name),
-    [[u.member4, 0]],
-    false,
-    { candidates: draftMembers },
-  );
-  poll(
-    "poll-leader-ready",
-    readyGroup,
-    u.leader,
-    "Đã bầu, chờ duyệt nhóm",
-    "Leader",
-    ["Minh Anh", "Hoàng Nam", "Thu Hà"],
-    [u.leader, u.student, u.member2].map((x) => [x, 0]),
-    true,
-    { candidates: [u.leader, u.student, u.member2] },
-  );
-  records.find(
-    (x) => x.table === "project_groups" && x.record.id === readyGroup,
-  ).record.elected_at = day(-1);
+  activeRow.approved_at = day(-20);
   const selected = poll(
     "poll-topic-active",
     activeGroup,
@@ -545,7 +522,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     topic_id: id("topic-learning"),
     poll_id: selected.id,
     status: "Approved",
-    reason: "Đề tài phù hợp phạm vi học phần. Đây là phản hồi mẫu.",
+    reason: "Đề tài phù hợp phạm vi học phần.",
     updated_at: day(-15),
   });
   const waiting = poll(
@@ -570,13 +547,13 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     group_id: pastGroup,
     topic_id: id("topic-past"),
     status: "Approved",
-    reason: "Đề tài mẫu đã nghiệm thu.",
+    reason: "Đề tài đã nghiệm thu.",
     updated_at: day(-100),
   });
   const planned = [
     {
       commandId: id("planned-task-command"),
-      title: "Mẫu · Tổng hợp khảo sát theo phương án được chọn",
+      title: "Tổng hợp khảo sát theo phương án được chọn",
       description: "Nhiệm vụ tự tạo khi bình chọn chốt một phương án thắng.",
       workload: "2",
       expectedOutput: "Bảng thống kê nhu cầu học tập",
@@ -636,13 +613,13 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     poll_id: closedWork.id,
     option_id: closedWork.options[0],
     confirmed_by: u.leader,
-    note: "Dữ liệu mẫu: giao việc theo phương án được nhóm chọn.",
+    note: "giao việc theo phương án được nhóm chọn.",
     created_at: day(-1),
   });
   const milestone = (key, groupId, title, start, due, kind) =>
     add("group_milestones", key, {
       group_id: groupId,
-      title: "Mẫu · " + title,
+      title: "" + title,
       description: "Thực hiện theo kế hoạch và báo cáo tiến độ cho giảng viên.",
       expected_output: "Báo cáo, kết quả khảo sát và minh chứng",
       starts_at: day(start),
@@ -685,9 +662,9 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     const historical = extra.historical;
     const taskId = add("tasks", key, {
       group_id: historical ? pastGroup : activeGroup,
-      title: "Mẫu · " + title,
+      title: "" + title,
       description:
-        "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+        "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ.",
       priority: ["High", "Normal", "Low"][
         records.filter((x) => x.table === "tasks").length % 3
       ],
@@ -726,7 +703,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
               : day(-4),
         submitted_at: submitted ? (historical ? day(-40) : day(-1)) : null,
         result_note: submitted
-          ? "Kết quả mẫu: đã tổng hợp và gửi trưởng nhóm xem xét."
+          ? "Kết quả: đã tổng hợp và gửi trưởng nhóm xem xét."
           : "",
       });
     }
@@ -734,7 +711,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
       task_id: taskId,
       actor_id: u.leader,
       action: "created",
-      note: "Tạo nhiệm vụ trong bộ dữ liệu mẫu.",
+      note: "Đã tạo nhiệm vụ.",
       created_at: historical ? day(-100) : day(-8),
     });
     if (status === "Completed")
@@ -742,7 +719,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
         task_id: taskId,
         actor_id: u.leader,
         action: "completed",
-        note: "Trưởng nhóm đã duyệt kết quả mẫu.",
+        note: "Trưởng nhóm đã duyệt kết quả nhiệm vụ.",
         created_at: historical ? day(-39) : day(-1),
       });
     if (status === "Rejected")
@@ -756,7 +733,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     add("task_comments", null, {
       task_id: taskId,
       user_id: assignees[0] ?? u.leader,
-      body: "Nội dung trao đổi mẫu: đã cập nhật tài liệu, nhờ nhóm góp ý thêm.",
+      body: "Đã cập nhật tài liệu, nhờ nhóm góp ý thêm.",
       created_at: historical ? day(-50) : day(-1),
     });
     return taskId;
@@ -857,14 +834,14 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     task_id: decisionTask,
     actor_id: u.leader,
     before_json: j({
-      title: "Mẫu · Xây dựng biểu mẫu theo bình chọn",
+      title: "Xây dựng biểu mẫu theo bình chọn",
       workload: "1",
     }),
     after_json: j({
-      title: "Mẫu · Xây dựng biểu mẫu theo bình chọn",
+      title: "Xây dựng biểu mẫu theo bình chọn",
       workload: "2",
     }),
-    reason: "Dữ liệu mẫu: tăng khối lượng sau khi thống nhất phạm vi khảo sát.",
+    reason: "tăng khối lượng sau khi thống nhất phạm vi khảo sát.",
     created_at: day(-1),
   });
 
@@ -878,7 +855,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     "Mình đã gửi yêu cầu góp ý tới chuyên gia thiết kế trải nghiệm.",
     "Phần giao diện React đã chạy, hôm nay mình sẽ kiểm thử trên điện thoại.",
     "Nhớ nộp kết quả công việc để trưởng nhóm duyệt nhé.",
-    "Dữ liệu mẫu này giúp xem lịch sử chat và tìm kiếm theo từ khóa.",
+    "Nhóm sử dụng cuộc trò chuyện để trao đổi công việc và cập nhật tiến độ.",
   ];
   for (let i = 0; i < 50; i++)
     add("chat_messages", null, {
@@ -893,7 +870,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
       group_id: readyGroup,
       sender_id: [u.leader, u.student, u.member2][i % 3],
       client_id: id("chat-ready-" + i),
-      body: "Mẫu · Nhóm đã bầu trưởng nhóm và đang chờ giảng viên duyệt để bắt đầu dự án.",
+      body: "Nhóm đã bầu trưởng nhóm và đang chờ giảng viên duyệt để bắt đầu dự án.",
       created_at: day(-1, 8 + i),
     });
   const surveyIds = [];
@@ -901,10 +878,10 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     const sid = add("surveys", key, {
       owner_id: owner,
       group_id: activeGroup,
-      title: "Mẫu · " + title,
+      title: "" + title,
       description:
-        "Bộ câu hỏi và câu trả lời được tạo để minh họa chức năng, không phải kết quả nghiên cứu thực tế.",
-      audience: "Sinh viên tham gia dự án minh họa",
+        "Khảo sát thu thập ý kiến phục vụ phân tích và cải tiến giải pháp của nhóm.",
+      audience: "Sinh viên tham gia dự án",
       status,
       access_mode: anonymous ? "Public" : "Authenticated",
       anonymous,
@@ -1008,7 +985,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
           "Nhắc hạn công việc",
           "Góp ý chuyên gia",
         ][i % 4],
-        "Câu trả lời mẫu: nhóm cần giao việc rõ ràng, thống nhất thời gian và phản hồi sớm.",
+        "Câu trả lời: nhóm cần giao việc rõ ràng, thống nhất thời gian và phản hồi sớm.",
         day(2 + (i % 3))
           .toISOString()
           .slice(0, 10),
@@ -1075,27 +1052,27 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
   const categories = [
     [
       "technology",
-      "Mẫu · Công nghệ thông tin",
+      "Công nghệ thông tin",
       "Kiến trúc web, dữ liệu và phát triển phần mềm.",
     ],
     [
       "design",
-      "Mẫu · Thiết kế trải nghiệm",
+      "Thiết kế trải nghiệm",
       "Khả năng sử dụng và đánh giá giao diện.",
     ],
     [
       "research",
-      "Mẫu · Phương pháp nghiên cứu",
+      "Phương pháp nghiên cứu",
       "Khảo sát, phỏng vấn và thiết kế nghiên cứu.",
     ],
     [
       "business",
-      "Mẫu · Kinh doanh và truyền thông",
+      "Kinh doanh và truyền thông",
       "Đánh giá thị trường, tính khả thi và truyền thông.",
     ],
     [
       "sustainability",
-      "Mẫu · Môi trường và phát triển bền vững",
+      "Môi trường và phát triển bền vững",
       "Đề xuất giải pháp cộng đồng, đánh giá tác động.",
     ],
   ];
@@ -1124,10 +1101,9 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
   ]) {
     add("expert_profiles", null, {
       user_id: userId,
-      title: "Mẫu · " + title,
-      organization: "Mẫu · Phòng thực nghiệm Project Design",
-      biography:
-        "Hồ sơ chuyên gia minh họa phục vụ xem thử chức năng, không đại diện cho giảng viên hay tổ chức thực tế.",
+      title: "" + title,
+      organization: "Phòng thực nghiệm Project Design",
+      biography: "",
       experience:
         "Hỗ trợ xây dựng câu hỏi, nhận xét tính khả thi và đánh giá nguyên mẫu.",
       availability: "Thứ Hai–Thứ Sáu, 09:00–11:00 và 14:00–16:00",
@@ -1154,12 +1130,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
       "Written",
       "Completed",
     ],
-    [
-      "video-complete",
-      "Lịch sử phỏng vấn chuyên gia minh họa",
-      "Video",
-      "Completed",
-    ],
+    ["video-complete", "Lịch sử phỏng vấn chuyên gia", "Video", "Completed"],
     [
       "questions-submitted",
       "Nhờ rà soát câu hỏi trước phát hành",
@@ -1188,7 +1159,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     ["video-proposed", "Lịch hẹn đang chờ xác nhận", "Video", "Accepted"],
     [
       "written-rejected",
-      "Yêu cầu nằm ngoài chuyên môn minh họa",
+      "Yêu cầu nằm ngoài lĩnh vực chuyên môn",
       "Written",
       "Rejected",
     ],
@@ -1245,9 +1216,9 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
       expert_id: expert,
       category_id: id("category-" + category),
       group_id: activeGroup,
-      title: "Mẫu · " + title,
+      title: "" + title,
       description:
-        "Nội dung minh họa: nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
+        "Nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
       objective:
         "Kiểm tra tính rõ ràng, khả thi và phương pháp đánh giá của đề xuất.",
       mode,
@@ -1275,8 +1246,8 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     if (status === "Completed" || status === "InProgress") {
       add("evaluation_responses", null, {
         request_id: requestId,
-        title: "Mẫu · Nhận xét và khuyến nghị chuyên môn",
-        body: "Nội dung phản hồi minh họa.\n\nĐề xuất có mục tiêu rõ ràng. Nhóm cần tách nhu cầu của người dùng khỏi giả định về giải pháp, thử bộ câu hỏi với một nhóm nhỏ trước khi phát hành rộng.\n\nVới nguyên mẫu, hãy theo dõi khả năng hoàn thành nhiệm vụ và ghi nhận khó khăn người dùng gặp phải.",
+        title: "Nhận xét và khuyến nghị chuyên môn",
+        body: "Đề xuất có mục tiêu rõ ràng. Nhóm cần tách nhu cầu của người dùng khỏi giả định về giải pháp, thử bộ câu hỏi với một nhóm nhỏ trước khi phát hành rộng.\n\nVới nguyên mẫu, hãy theo dõi khả năng hoàn thành nhiệm vụ và ghi nhận khó khăn người dùng gặp phải.",
         recommendations:
           "Làm rõ mẫu khảo sát, kiểm tra ngôn ngữ câu hỏi và bổ sung tiêu chí đánh giá khả năng sử dụng.",
         answers_json: j(
@@ -1303,7 +1274,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
       request_id: requestId,
       actor_id: owner,
       action: "Created",
-      note: "Tạo nội dung minh họa cho việc xem thử.",
+      note: "Đã tạo yêu cầu góp ý.",
       created_at: day(-5),
     });
     if (status !== "Draft")
@@ -1311,7 +1282,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
         request_id: requestId,
         actor_id: owner,
         action: "Submitted",
-        note: "Yêu cầu mẫu đã được gửi.",
+        note: "Yêu cầu đã được gửi.",
         created_at: day(-4),
       });
     if (status === "NeedMoreInformation")
@@ -1335,7 +1306,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
         request_id: requestId,
         actor_id: expert,
         action: "Completed",
-        note: "Hoàn tất phản hồi minh họa.",
+        note: "Đã hoàn tất phản hồi.",
         created_at: day(-1),
       });
     if (mode === "Video") {
@@ -1359,7 +1330,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
             : "Confirmed",
         summary: complete
           ? "Nội dung phỏng vấn giả lập để xem lịch sử; không có bản ghi video thực tế."
-          : "Lịch hẹn mẫu; có thể đề xuất lịch khác qua giao diện.",
+          : "Có thể đề xuất thay đổi lịch hẹn.",
         created_at: day(-3),
       });
       if (complete)
@@ -1369,11 +1340,10 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
           started_at: start,
           ends_at: end,
           ended_at: end,
-          questions: "Mẫu · Nhóm cần làm gì để kiểm chứng tính dễ sử dụng?",
+          questions: "Nhóm cần làm gì để kiểm chứng tính dễ sử dụng?",
           answers:
-            "Mẫu · Quan sát người dùng thực hiện nhiệm vụ và tổng hợp khó khăn.",
-          summary:
-            "Nội dung minh họa, không phải bằng chứng cuộc gọi hoặc đồng ý ghi hình thực tế.",
+            "Quan sát người dùng thực hiện nhiệm vụ và tổng hợp khó khăn.",
+          summary: "Chưa có bản ghi cuộc gọi hoặc xác nhận ghi hình.",
         });
     }
     requests.push(requestId);
@@ -1384,7 +1354,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
       milestone_id: milestone,
       version,
       content:
-        "DỮ LIỆU MẪU — " +
+        "" +
         content +
         "\n\n1. Công việc đã thực hiện\nKhảo sát nhu cầu, thảo luận nhóm và lấy góp ý chuyên gia.\n\n2. Kết quả\nĐã tổng hợp các vấn đề thường gặp và xây dựng luồng giao diện ban đầu.\n\n3. Kế hoạch tiếp theo\nHoàn thiện nguyên mẫu, kiểm thử và cập nhật báo cáo.",
       drive_url: "",
@@ -1404,7 +1374,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     report_id: firstReport,
     actor_id: u.lecturer,
     decision: "RevisionRequested",
-    note: "Phản hồi mẫu: bổ sung mô tả phương pháp khảo sát và liên kết giữa nhu cầu với yêu cầu chức năng.",
+    note: "Phản hồi: bổ sung mô tả phương pháp khảo sát và liên kết giữa nhu cầu với yêu cầu chức năng.",
     created_at: day(-3),
   });
   const currentReport = report(
@@ -1435,7 +1405,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     report_id: approvedReport,
     actor_id: u.lecturer,
     decision: "Approved",
-    note: "Phản hồi mẫu: nội dung đạt yêu cầu; tiếp tục kiểm chứng nguyên mẫu.",
+    note: "Phản hồi: nội dung đạt yêu cầu; tiếp tục kiểm chứng nguyên mẫu.",
     created_at: day(-2),
   });
   const archivedReport = report(
@@ -1450,7 +1420,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     report_id: archivedReport,
     actor_id: u.lecturer,
     decision: "Approved",
-    note: "Báo cáo mẫu được duyệt và lưu trong hồ sơ học phần.",
+    note: "Báo cáo được duyệt và lưu trong hồ sơ học phần.",
     created_at: day(-37),
   });
   const criteria = [
@@ -1474,26 +1444,24 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     },
   ];
   const rubric = add("school_rubrics", "rubric", {
-    name: "Mẫu · Bộ tiêu chí minh họa (không phải quy định UEF)",
+    name: "Bộ tiêu chí đánh giá dự án",
     criteria_json: j(criteria),
     created_by: u.admin,
     active: true,
   });
   add("appeals", "appeal-pending", {
     user_id: u.student,
-    subject: "Mẫu · Xin kiểm tra trạng thái ghi danh",
-    content:
-      "Nội dung mẫu: đề nghị kiểm tra thông tin ghi danh ở học phần mới.",
+    subject: "Xin kiểm tra trạng thái ghi danh",
+    content: "Nội dung: đề nghị kiểm tra thông tin ghi danh ở học phần mới.",
     status: "Pending",
     created_at: day(-1),
   });
   add("appeals", "appeal-resolved", {
     user_id: u.leader,
-    subject: "Mẫu · Đã hỗ trợ cập nhật thông tin",
-    content: "Nội dung minh họa cho lịch sử yêu cầu hỗ trợ.",
+    subject: "Đã hỗ trợ cập nhật thông tin",
+    content: "Yêu cầu hỗ trợ đã được ghi nhận.",
     status: "Resolved",
-    resolution:
-      "Phản hồi mẫu: thông tin đã được rà soát và hướng dẫn cập nhật.",
+    resolution: "Phản hồi: thông tin đã được rà soát và hướng dẫn cập nhật.",
     resolved_by: u.admin,
     created_at: day(-3),
   });
@@ -1502,12 +1470,12 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
       ? [
           [
             "expert.request",
-            "Mẫu · Có yêu cầu góp ý chuyên môn cần xem",
+            "Có yêu cầu góp ý chuyên môn cần xem",
             "/lam-viec/yeu-cau",
           ],
           [
             "expert.appointment",
-            "Mẫu · Xem lịch và nội dung góp ý được giao",
+            "Xem lịch và nội dung góp ý được giao",
             user.key === "expert"
               ? "/lam-viec/yeu-cau/" + id("request-video-proposed")
               : "/lam-viec/yeu-cau",
@@ -1519,33 +1487,33 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
           ? [
               [
                 "enrollment.request",
-                "Mẫu · Có đơn ghi danh đang chờ xử lý",
+                "Có đơn ghi danh đang chờ xử lý",
                 "/lam-viec/quan-tri-hoc-vu",
               ],
               [
                 "appeal.created",
-                "Mẫu · Có yêu cầu hỗ trợ mới",
+                "Có yêu cầu hỗ trợ mới",
                 "/lam-viec/quan-tri-hoc-vu",
               ],
             ]
           : [
               [
                 "task.assigned",
-                "Mẫu · Xem những nhiệm vụ sắp đến hạn",
+                "Xem những nhiệm vụ sắp đến hạn",
                 "/lam-viec/nhiem-vu",
               ],
               [
                 "poll.open",
-                "Mẫu · Xem nhóm và các bình chọn",
+                "Xem nhóm và các bình chọn",
                 currentMembers.includes(user.id)
                   ? "/lam-viec/nhom/" + activeGroup + "/binh-chon"
                   : draftMembers.includes(user.id)
-                    ? "/lam-viec/nhom/" + draftGroup + "/binh-chon"
+                    ? "/lam-viec/nhom/" + draftGroup
                     : "/lam-viec/nhom",
               ],
               [
                 "grade.published",
-                "Mẫu · Theo dõi thông tin học phần",
+                "Theo dõi thông tin học phần",
                 currentMembers.includes(user.id)
                   ? "/lam-viec/hoc-vu/nhom/" + pastGroup
                   : "/lam-viec/hoc-vu",
@@ -1555,12 +1523,12 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
       items.push(
         [
           "group.review",
-          "Mẫu · Nhóm đã đủ điều kiện chờ duyệt",
+          "Nhóm đã đủ điều kiện chờ duyệt",
           "/lam-viec/hoc-vu/hoc-phan/" + reviewCourse,
         ],
         [
           "report.submitted",
-          "Mẫu · Có báo cáo mới cần phản hồi",
+          "Có báo cáo mới cần phản hồi",
           "/lam-viec/hoc-vu/nhom/" + activeGroup,
         ],
       );
@@ -1615,7 +1583,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
         milestoneId: null,
         version: 1,
         status: "Proposed",
-        note: "Mẫu · Bảng sơ bộ trước buổi thảo luận.",
+        note: "Bảng sơ bộ trước buổi thảo luận.",
         confirm: [],
       },
       {
@@ -1624,7 +1592,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
         milestoneId: null,
         version: 2,
         status: "Proposed",
-        note: "Mẫu · Phiên bản mới nhất chờ các thành viên xác nhận.",
+        note: "Phiên bản mới nhất chờ các thành viên xác nhận.",
         confirm: [u.member2, u.member3],
       },
       {
@@ -1633,7 +1601,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
         milestoneId: progressMilestone,
         version: 3,
         status: "Submitted",
-        note: "Mẫu · Đóng góp giai đoạn đã thống nhất và gửi giảng viên.",
+        note: "Đóng góp giai đoạn đã thống nhất và gửi giảng viên.",
         confirm: currentMembers,
       },
       {
@@ -1642,7 +1610,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
         milestoneId: null,
         version: 1,
         status: "Submitted",
-        note: "Mẫu · Đóng góp lưu trong hồ sơ cuối kỳ.",
+        note: "Đóng góp lưu trong hồ sơ cuối kỳ.",
         confirm: currentMembers,
       },
     ],
@@ -1669,28 +1637,28 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     files: [
       {
         key: "report",
-        name: "Bao-cao-du-an-MAU.pdf",
+        name: "Bao-cao-tien-do-du-an.pdf",
         ownerId: u.leader,
         targetType: "report",
         targetId: currentReport,
       },
       {
         key: "task",
-        name: "Ket-qua-nhiem-vu-MAU.pdf",
+        name: "Ket-qua-khao-sat-nguoi-dung.pdf",
         ownerId: u.student,
         targetType: "task",
         targetId: decisionTask,
       },
       {
         key: "expert",
-        name: "Gop-y-chuyen-gia-MAU.pdf",
+        name: "Nhan-xet-chuyen-gia.pdf",
         ownerId: u.expert,
         targetType: "evaluation",
         targetId: id("request-written-complete"),
       },
       {
         key: "chat",
-        name: "Tai-lieu-thao-luan-MAU.pdf",
+        name: "Ke-hoach-thao-luan-nhom.pdf",
         ownerId: u.student,
         targetType: "chat",
         targetId: activeGroup,

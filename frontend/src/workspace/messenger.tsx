@@ -1,3 +1,4 @@
+import { GROUP_KINDS } from "./group-configuration";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, NavLink, useParams } from "react-router-dom";
 import {
@@ -203,7 +204,7 @@ export function GroupMessenger() {
             </Load>
           </div>
           <LinkButton to="/lam-viec/nhom" variant="ghost" icon="users">
-            Quản lý nhóm dự án
+            Quản lý nhóm trong học phần
           </LinkButton>
         </aside>
         <section
@@ -213,7 +214,7 @@ export function GroupMessenger() {
           {id ? (
             <Load state={selected}>
               {(group) =>
-                group.isMember ? (
+                group.isMember && group.activities.chat ? (
                   <>
                     <header className="live-messenger__head">
                       <Link
@@ -230,7 +231,7 @@ export function GroupMessenger() {
                           {group.members.length} thành viên ·{" "}
                           {group.status === "Archived"
                             ? "Nhóm lưu trữ"
-                            : group.courseCode || "Nhóm Project Design"}
+                            : GROUP_KINDS[group.kind]}
                         </span>
                       </div>
                       <div className="chat-icon-actions">

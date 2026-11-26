@@ -1,9 +1,10 @@
+import { CourseFlow } from "./course-flow";
+import type { CourseFlowGroup } from "./course-flow-utils";
 import { LocalCollection } from "./local-collection";
 import { matchesText, sortByName } from "./collection-utils";
 import { ModuleSections } from "./module-sections";
 import {
   MyCourseCards,
-  CourseGroups,
   CourseStudents,
   type MyCourseRow,
 } from "./course-workspace";
@@ -46,8 +47,8 @@ export function AcademicHome() {
   return (
     <>
       <PageHeader
-        title="Học vụ Project Design"
-        subtitle="Học phần, đề tài, kế hoạch, báo cáo và kết quả học tập."
+        title="Học phần Project Design"
+        subtitle="Chọn học phần như Project Design 1, 2, 3 để xem nhóm, duyệt đề tài và theo dõi dự án của học phần đó."
         actions={
           user.roles.includes("admin") ? (
             <LinkButton to="/lam-viec/quan-tri-hoc-vu">
@@ -212,13 +213,7 @@ export function AcademicCoursePage() {
   const { id } = useParams(),
     state = useData<{
       course: AcademicCourse;
-      groups: {
-        id: string;
-        name: string;
-        status: string;
-        topicName: string | null;
-        topicStatus: string | null;
-      }[];
+      groups: CourseFlowGroup[];
       students: {
         id: string;
         name: string;
@@ -230,6 +225,7 @@ export function AcademicCoursePage() {
     <Load state={state}>
       {(d) => (
         <>
+          <LinkButton to="/lam-viec/hoc-vu">Tất cả học phần</LinkButton>
           <PageHeader
             title={d.course.code + " · " + d.course.name}
             subtitle={
@@ -283,10 +279,53 @@ export function AcademicCoursePage() {
                         </div>
                       </dl>
                     </Card>
-                    <CourseGroups items={d.groups} />
+                    <Card title="Các thành phần của học phần">
+                      <div className="live-grid">
+                        {(["groups", "approvals", "projects"] as const).map(
+                          (section) => (
+                            <LinkButton
+                              key={section}
+                              to={
+                                "/lam-viec/hoc-vu/hoc-phan/" +
+                                d.course.id +
+                                "?courseSection=" +
+                                section
+                              }
+                            >
+                              {
+                                {
+                                  groups: "Nhóm & bầu trưởng nhóm",
+                                  approvals: "Duyệt đề tài",
+                                  projects: "Dự án thực hiện",
+                                }[section]
+                              }
+                            </LinkButton>
+                          ),
+                        )}
+                      </div>
+                    </Card>
                   </>
                 ),
               },
+              ...(["groups", "approvals", "projects"] as const).map(
+                (section) => ({
+                  id: section,
+                  label: {
+                    groups: "Nhóm & bầu trưởng nhóm",
+                    approvals: "Duyệt đề tài",
+                    projects: "Dự án thực hiện",
+                  }[section],
+                  content: (
+                    <CourseFlow
+                      courseId={id!}
+                      groups={d.groups}
+                      section={section}
+                      teacher={Boolean(d.course.isTeacher)}
+                      planningOpen={Boolean(d.course.planningOpen)}
+                    />
+                  ),
+                }),
+              ),
               ...(d.course.isTeacher
                 ? [
                     {
@@ -303,7 +342,7 @@ export function AcademicCoursePage() {
                 : []),
               {
                 id: "topics",
-                label: "Đề tài",
+                label: "Danh mục đề tài",
                 content: (
                   <>
                     <TopicCatalog

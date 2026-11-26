@@ -170,4 +170,41 @@ test("header-only functions have canonical URLs and retain role boundaries", () 
   }
 });
 
-test("submission workspaces have separate canonical role routes",()=>{for(const role of ['student','lecturer'])for(const kind of ['nhom','giang-vien']){const path='/lam-viec/bai-nop/'+kind+'/abc',web=toWebPath(path,{role,roles:[role]});assert.equal(fromWebPath(web).pathname,path);assert.equal(fromWebPath(web).role,role);}assert.deepEqual(allowedRoles('/lam-viec/bai-nop/nhom/abc'),['student','lecturer']);});
+test("submission workspaces have separate canonical role routes", () => {
+  for (const role of ["student", "lecturer"])
+    for (const kind of ["nhom", "giang-vien"]) {
+      const path = "/lam-viec/bai-nop/" + kind + "/abc",
+        web = toWebPath(path, { role, roles: [role] });
+      assert.equal(fromWebPath(web).pathname, path);
+      assert.equal(fromWebPath(web).role, role);
+    }
+  assert.deepEqual(allowedRoles("/lam-viec/bai-nop/nhom/abc"), [
+    "student",
+    "lecturer",
+  ]);
+});
+
+test("course workflows remain children of the selected course for both academic roles", () => {
+  for (const role of ["student", "lecturer"]) {
+    const slug = role === "student" ? "sinh-vien" : "giang-vien";
+    for (const [section, tail] of [
+      ["groups", "nhom-va-bau-truong-nhom"],
+      ["approvals", "duyet-de-tai"],
+      ["projects", "du-an-thuc-hien"],
+    ]) {
+      const legacy =
+        "/lam-viec/hoc-vu/hoc-phan/course-1?courseSection=" + section;
+      const web = toWebPath(legacy, { role, roles: [role] });
+      assert.equal(
+        web,
+        "/project-design/" + slug + "/hoc-vu/hoc-phan/course-1/" + tail,
+      );
+      const parsed = fromWebPath(web);
+      assert.equal(parsed.pathname, "/lam-viec/hoc-vu/hoc-phan/course-1");
+      assert.equal(
+        new URLSearchParams(parsed.search).get("courseSection"),
+        section,
+      );
+    }
+  }
+});

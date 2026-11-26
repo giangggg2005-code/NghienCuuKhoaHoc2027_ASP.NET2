@@ -1,3 +1,4 @@
+import { GroupApproval, GroupConfiguration } from "./group-configuration";
 import { ModuleSections } from "./module-sections";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -32,6 +33,9 @@ export function AcademicGroupPage() {
     <Load state={state}>
       {(g) => (
         <>
+          <LinkButton to={"/lam-viec/hoc-vu/hoc-phan/" + g.courseId}>
+            Về học phần của nhóm
+          </LinkButton>
           <PageHeader
             title={g.name}
             subtitle={
@@ -49,26 +53,12 @@ export function AcademicGroupPage() {
               ) : undefined
             }
           />
-          {g.isTeacher && g.status === "Draft" && (
-            <Card title="Duyệt nhóm">
-              <p>
-                {g.members
-                  .map((m) => m.name + (m.isLeader ? " (trưởng nhóm)" : ""))
-                  .join(", ")}
-              </p>
-              <p>
-                {g.electedAt
-                  ? "Nhóm đã bầu trưởng nhóm"
-                  : "Nhóm cần bầu trưởng nhóm trước khi duyệt"}
-              </p>
-              <Command
-                label="Duyệt nhóm chính thức"
-                confirm="Duyệt nhóm này để bắt đầu công việc?"
-                run={() => api("/groups/" + g.id + "/activate", "POST")}
-                onDone={state.reload}
-              />
-            </Card>
-          )}
+          <GroupApproval group={g} reload={state.reload} />
+          <GroupConfiguration
+            key={g.id + ":" + g.version}
+            group={g}
+            reload={state.reload}
+          />
           <ModuleSections
             key={g.id}
             label="Hồ sơ học vụ nhóm"
@@ -129,7 +119,17 @@ export function AcademicGroupPage() {
                   </>
                 ),
               },
-            ]}
+            ].filter(
+              (section) =>
+                ({
+                  plan: g.activities.tasks,
+                  topic: g.activities.topics,
+                  reports: g.activities.reports,
+                  opinions: g.activities.surveys || g.activities.expert,
+                  contributions: g.kind === "Project" && g.activities.reports,
+                  grades: g.kind === "Project" && g.activities.reports,
+                })[section.id as "plan"],
+            )}
           />
         </>
       )}

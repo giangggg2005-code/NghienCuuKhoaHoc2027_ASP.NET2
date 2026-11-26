@@ -22,7 +22,7 @@ export const taskInput = z
     priority: z.enum(["Low", "Normal", "High", "Urgent"]).default("Normal"),
     startsAt: z.iso.datetime({ offset: true }).nullable().default(null),
     dueAt: z.iso.datetime({ offset: true }),
-    assigneeIds: z.array(z.uuid()).max(5).default([]),
+    assigneeIds: z.array(z.uuid()).max(200).default([]),
     attachmentIds: z.array(z.uuid()).max(10).default([]),
     asDraft: z.boolean().default(false),
     decisionId: z.uuid().nullable().default(null),
@@ -119,7 +119,7 @@ export async function insertTask(
     db,
     user,
     groupId,
-    { leader: true, write: true, active: true },
+    { leader: true, write: true, active: true, activity: "tasks" },
     tx,
   );
   await validateTaskScope(db, groupId, input, tx);

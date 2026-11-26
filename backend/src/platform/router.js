@@ -1,3 +1,4 @@
+import { groupActivities } from "../groups/activities.js";
 import { overviewReportRoutes } from "./overview-reports.js";
 import { inboxRoutes } from "../notifications/inbox.js";
 import { submissionRoutes } from "../collaboration/submissions.js";
@@ -32,7 +33,7 @@ export function platformRouter(db, config) {
   router.use("/auth", authRoutes(db, config));
   router.use("/public-surveys", publicSurveyRoutes(db, config));
   router.get("/me", authenticated(db), (req, res) => res.json(req.user));
-  router.use(authenticated(db), roleContext, csrf);
+  router.use(authenticated(db), roleContext, csrf, groupActivities(db));
   router.use(
     mailSettingsRoutes(db),
     academicAdminRoutes(db),

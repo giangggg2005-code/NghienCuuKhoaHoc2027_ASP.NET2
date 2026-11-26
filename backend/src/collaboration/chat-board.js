@@ -1,3 +1,4 @@
+import { groupAccess } from "../groups/access.js";
 import { Router } from "express";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
@@ -336,17 +337,22 @@ export function chatBoardRoutes(db) {
           .object({ text: z.string().trim().min(3).max(2000) })
           .strict()
           .parse(req.body);
-      const group = await chatAccess(db, req.user, id, {
+      const group = await groupAccess(db, req.user, id, {
         write: true,
         leader: true,
+        memberOnly: true,
+        activity: "polls",
       });
       const result = classifyPollIntent(text);
       const allowed =
-        group.status === "Draft" && !group.electedAt
-          ? ["Leader"]
-          : group.status === "Active"
-            ? ["Work", "Topic", "General"]
-            : [];
+        group.status === "Active"
+          ? [
+              "General",
+              ...(group.activities.tasks ? ["Work"] : []),
+              ...(group.activities.topics ? ["Topic"] : []),
+              ...(group.activities.leaderElection ? ["Leader"] : []),
+            ]
+          : [];
       res.json({
         ...result,
         allowedKinds: allowed,

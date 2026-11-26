@@ -22,7 +22,8 @@
     "mail:capture": "node --env-file-if-exists=.env scripts/capture-mail.js",
     "mail:test": "node --env-file-if-exists=.env scripts/test-mail.js",
     "mail:configure": "node --env-file-if-exists=.env scripts/configure-gmail.js",
-    "mail:verify": "node --env-file-if-exists=.env scripts/verify-mail.js"
+    "mail:verify": "node --env-file-if-exists=.env scripts/verify-mail.js",
+    "demo:refresh-labels": "node --env-file-if-exists=.env scripts/refresh-business-labels.js"
   },
   "dependencies": {
     "cors": "2.8.6",

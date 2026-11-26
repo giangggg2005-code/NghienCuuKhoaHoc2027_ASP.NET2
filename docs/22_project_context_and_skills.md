@@ -1,5 +1,7 @@
 # 22 — Bối cảnh dự án và cách chọn skill
 
+**Làm rõ phân cấp 26/11/2026:** Học phần có nhóm lớp, ban cán sự, nhóm đề tài; hoạt động thuộc nhóm. Mở rộng loại nhóm chưa hoàn tất, đang chốt cách áp dụng hoạt động. [Nguồn và khoảng cách](46_course_group_hierarchy.md).
+
 **Tổng quan 26/11/2026:** Báo cáo ngày, kỳ trước, biểu đồ tương tác, cập nhật và CSV theo quyền bốn vai trò. [Chi tiết](45_overview_statistics_and_dynamic_charts.md).
 
 **Thông báo 26/11/2026:** Chuông xem nhanh, trang danh sách/nội dung, đọc tất cả theo mốc tải và bộ lọc; áp dụng cả bốn vai trò. [Chi tiết](44_notification_inbox_and_preview.md).

@@ -228,7 +228,7 @@ test("private-file listing and message counters remain owned, filtered and safe"
   );
   assert.equal(
     (await teacher.request("GET", "/chat-unread-count")).status,
-    403,
+    200,
   );
   assert.equal((await member.request("GET", "/chat-unread-count")).status, 200);
   assert.equal(

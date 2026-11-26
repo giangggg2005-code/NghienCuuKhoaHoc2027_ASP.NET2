@@ -110,7 +110,9 @@ export function Chat({
     Promise.all([
       api<ChatSettings>("/groups/" + group.id + "/chat-settings"),
       api<ChatBoardData>("/groups/" + group.id + "/chat-board"),
-      api<{ items: Poll[] }>("/groups/" + group.id + "/polls"),
+      group.activities.polls
+        ? api<{ items: Poll[] }>("/groups/" + group.id + "/polls")
+        : Promise.resolve({ items: [] as Poll[] }),
     ])
       .then(([s, b, p]) => {
         if (active) {
@@ -125,7 +127,7 @@ export function Chat({
     return () => {
       active = false;
     };
-  }, [group.id, boardRevision]);
+  }, [group.id, group.activities.polls, boardRevision]);
   useEffect(() => {
     const t = setInterval(
       () =>
@@ -493,7 +495,8 @@ export function Chat({
           </Button>
           {writable &&
             settings?.isLeader &&
-            !(group.status === "Draft" && group.electedAt) && (
+            group.status === "Active" &&
+            group.activities.polls && (
               <Button
                 variant="ghost"
                 size="sm"

@@ -25,7 +25,8 @@ export function GroupPolls({ group }: { group: Group }) {
       action={
         group.isLeader &&
         group.status !== "Archived" &&
-        !(group.status === "Draft" && group.electedAt) ? (
+        group.status === "Active" &&
+        group.activities.polls ? (
           <Button onClick={() => setCreating((v) => !v)}>
             {creating ? "Đóng tạo mới" : "Tạo bình chọn với AI"}
           </Button>

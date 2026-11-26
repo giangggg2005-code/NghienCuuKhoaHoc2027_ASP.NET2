@@ -1,0 +1,2606 @@
+[
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "d5792e08-6101-59da-95a1-005ba4ee183a",
+    "column": "institution_code",
+    "previous": "MAU-SV001",
+    "value": "235051001"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "d5792e08-6101-59da-95a1-005ba4ee183a",
+    "column": "faculty",
+    "previous": "Mẫu · Công nghệ thông tin",
+    "value": "Công nghệ thông tin"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "d5792e08-6101-59da-95a1-005ba4ee183a",
+    "column": "class_name",
+    "previous": "Mẫu · 24DTH01",
+    "value": "24DTH01"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "d5792e08-6101-59da-95a1-005ba4ee183a",
+    "column": "organization",
+    "previous": "Mẫu · Project Design",
+    "value": "Project Design"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "d5792e08-6101-59da-95a1-005ba4ee183a",
+    "column": "contact_address",
+    "previous": "Mẫu · TP. Hồ Chí Minh",
+    "value": "TP. Hồ Chí Minh"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "d5792e08-6101-59da-95a1-005ba4ee183a",
+    "column": "biography",
+    "previous": "Hồ sơ minh họa phục vụ xem thử giao diện. Các thông tin liên hệ, mã và ngày sinh đều là dữ liệu mẫu.",
+    "value": ""
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "028346db-4182-5852-8093-80aba38a49f9",
+    "column": "institution_code",
+    "previous": "MAU-SV002",
+    "value": "235051002"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "028346db-4182-5852-8093-80aba38a49f9",
+    "column": "faculty",
+    "previous": "Mẫu · Công nghệ thông tin",
+    "value": "Công nghệ thông tin"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "028346db-4182-5852-8093-80aba38a49f9",
+    "column": "class_name",
+    "previous": "Mẫu · 24DTH01",
+    "value": "24DTH01"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "028346db-4182-5852-8093-80aba38a49f9",
+    "column": "organization",
+    "previous": "Mẫu · Project Design",
+    "value": "Project Design"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "028346db-4182-5852-8093-80aba38a49f9",
+    "column": "contact_address",
+    "previous": "Mẫu · TP. Hồ Chí Minh",
+    "value": "TP. Hồ Chí Minh"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "028346db-4182-5852-8093-80aba38a49f9",
+    "column": "biography",
+    "previous": "Hồ sơ minh họa phục vụ xem thử giao diện. Các thông tin liên hệ, mã và ngày sinh đều là dữ liệu mẫu.",
+    "value": ""
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "6c4e61d1-c135-5682-a0ab-34f875f3f06f",
+    "column": "institution_code",
+    "previous": "MAU-SV003",
+    "value": "235051003"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "6c4e61d1-c135-5682-a0ab-34f875f3f06f",
+    "column": "faculty",
+    "previous": "Mẫu · Công nghệ thông tin",
+    "value": "Công nghệ thông tin"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "6c4e61d1-c135-5682-a0ab-34f875f3f06f",
+    "column": "class_name",
+    "previous": "Mẫu · 24DTH01",
+    "value": "24DTH01"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "6c4e61d1-c135-5682-a0ab-34f875f3f06f",
+    "column": "organization",
+    "previous": "Mẫu · Project Design",
+    "value": "Project Design"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "6c4e61d1-c135-5682-a0ab-34f875f3f06f",
+    "column": "contact_address",
+    "previous": "Mẫu · TP. Hồ Chí Minh",
+    "value": "TP. Hồ Chí Minh"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "6c4e61d1-c135-5682-a0ab-34f875f3f06f",
+    "column": "biography",
+    "previous": "Hồ sơ minh họa phục vụ xem thử giao diện. Các thông tin liên hệ, mã và ngày sinh đều là dữ liệu mẫu.",
+    "value": ""
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "4fceb43e-d8df-5fd6-8e9c-4f19c91ce0b9",
+    "column": "institution_code",
+    "previous": "MAU-SV004",
+    "value": "235051004"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "4fceb43e-d8df-5fd6-8e9c-4f19c91ce0b9",
+    "column": "faculty",
+    "previous": "Mẫu · Công nghệ thông tin",
+    "value": "Công nghệ thông tin"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "4fceb43e-d8df-5fd6-8e9c-4f19c91ce0b9",
+    "column": "class_name",
+    "previous": "Mẫu · 24DTH01",
+    "value": "24DTH01"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "4fceb43e-d8df-5fd6-8e9c-4f19c91ce0b9",
+    "column": "organization",
+    "previous": "Mẫu · Project Design",
+    "value": "Project Design"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "4fceb43e-d8df-5fd6-8e9c-4f19c91ce0b9",
+    "column": "contact_address",
+    "previous": "Mẫu · TP. Hồ Chí Minh",
+    "value": "TP. Hồ Chí Minh"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "4fceb43e-d8df-5fd6-8e9c-4f19c91ce0b9",
+    "column": "biography",
+    "previous": "Hồ sơ minh họa phục vụ xem thử giao diện. Các thông tin liên hệ, mã và ngày sinh đều là dữ liệu mẫu.",
+    "value": ""
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "c077163d-8d13-5eaf-ade3-d8536ffefacb",
+    "column": "institution_code",
+    "previous": "MAU-SV005",
+    "value": "235051005"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "c077163d-8d13-5eaf-ade3-d8536ffefacb",
+    "column": "faculty",
+    "previous": "Mẫu · Công nghệ thông tin",
+    "value": "Công nghệ thông tin"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "c077163d-8d13-5eaf-ade3-d8536ffefacb",
+    "column": "class_name",
+    "previous": "Mẫu · 24DTH01",
+    "value": "24DTH01"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "c077163d-8d13-5eaf-ade3-d8536ffefacb",
+    "column": "organization",
+    "previous": "Mẫu · Project Design",
+    "value": "Project Design"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "c077163d-8d13-5eaf-ade3-d8536ffefacb",
+    "column": "contact_address",
+    "previous": "Mẫu · TP. Hồ Chí Minh",
+    "value": "TP. Hồ Chí Minh"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "c077163d-8d13-5eaf-ade3-d8536ffefacb",
+    "column": "biography",
+    "previous": "Hồ sơ minh họa phục vụ xem thử giao diện. Các thông tin liên hệ, mã và ngày sinh đều là dữ liệu mẫu.",
+    "value": ""
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "f7d24ff1-0d34-55b0-bf16-5a17693048cc",
+    "column": "institution_code",
+    "previous": "MAU-SV006",
+    "value": "235051006"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "f7d24ff1-0d34-55b0-bf16-5a17693048cc",
+    "column": "faculty",
+    "previous": "Mẫu · Công nghệ thông tin",
+    "value": "Công nghệ thông tin"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "f7d24ff1-0d34-55b0-bf16-5a17693048cc",
+    "column": "class_name",
+    "previous": "Mẫu · 24DTH01",
+    "value": "24DTH01"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "f7d24ff1-0d34-55b0-bf16-5a17693048cc",
+    "column": "organization",
+    "previous": "Mẫu · Project Design",
+    "value": "Project Design"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "f7d24ff1-0d34-55b0-bf16-5a17693048cc",
+    "column": "contact_address",
+    "previous": "Mẫu · TP. Hồ Chí Minh",
+    "value": "TP. Hồ Chí Minh"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "f7d24ff1-0d34-55b0-bf16-5a17693048cc",
+    "column": "biography",
+    "previous": "Hồ sơ minh họa phục vụ xem thử giao diện. Các thông tin liên hệ, mã và ngày sinh đều là dữ liệu mẫu.",
+    "value": ""
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "e46823ee-22cc-55d0-8d58-f8f922477809",
+    "column": "institution_code",
+    "previous": "MAU-SV007",
+    "value": "235051007"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "e46823ee-22cc-55d0-8d58-f8f922477809",
+    "column": "faculty",
+    "previous": "Mẫu · Công nghệ thông tin",
+    "value": "Công nghệ thông tin"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "e46823ee-22cc-55d0-8d58-f8f922477809",
+    "column": "class_name",
+    "previous": "Mẫu · 24DTH01",
+    "value": "24DTH01"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "e46823ee-22cc-55d0-8d58-f8f922477809",
+    "column": "organization",
+    "previous": "Mẫu · Project Design",
+    "value": "Project Design"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "e46823ee-22cc-55d0-8d58-f8f922477809",
+    "column": "contact_address",
+    "previous": "Mẫu · TP. Hồ Chí Minh",
+    "value": "TP. Hồ Chí Minh"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "e46823ee-22cc-55d0-8d58-f8f922477809",
+    "column": "biography",
+    "previous": "Hồ sơ minh họa phục vụ xem thử giao diện. Các thông tin liên hệ, mã và ngày sinh đều là dữ liệu mẫu.",
+    "value": ""
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "06d183b1-fa78-5b69-ae45-f65ccf120058",
+    "column": "institution_code",
+    "previous": "MAU-SV008",
+    "value": "235051008"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "06d183b1-fa78-5b69-ae45-f65ccf120058",
+    "column": "faculty",
+    "previous": "Mẫu · Công nghệ thông tin",
+    "value": "Công nghệ thông tin"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "06d183b1-fa78-5b69-ae45-f65ccf120058",
+    "column": "class_name",
+    "previous": "Mẫu · 24DTH01",
+    "value": "24DTH01"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "06d183b1-fa78-5b69-ae45-f65ccf120058",
+    "column": "organization",
+    "previous": "Mẫu · Project Design",
+    "value": "Project Design"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "06d183b1-fa78-5b69-ae45-f65ccf120058",
+    "column": "contact_address",
+    "previous": "Mẫu · TP. Hồ Chí Minh",
+    "value": "TP. Hồ Chí Minh"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "06d183b1-fa78-5b69-ae45-f65ccf120058",
+    "column": "biography",
+    "previous": "Hồ sơ minh họa phục vụ xem thử giao diện. Các thông tin liên hệ, mã và ngày sinh đều là dữ liệu mẫu.",
+    "value": ""
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "e9837181-dcc3-547b-9c49-c6b3a682c53d",
+    "column": "institution_code",
+    "previous": "MAU-SV009",
+    "value": "235051009"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "e9837181-dcc3-547b-9c49-c6b3a682c53d",
+    "column": "faculty",
+    "previous": "Mẫu · Công nghệ thông tin",
+    "value": "Công nghệ thông tin"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "e9837181-dcc3-547b-9c49-c6b3a682c53d",
+    "column": "class_name",
+    "previous": "Mẫu · 24DTH01",
+    "value": "24DTH01"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "e9837181-dcc3-547b-9c49-c6b3a682c53d",
+    "column": "organization",
+    "previous": "Mẫu · Project Design",
+    "value": "Project Design"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "e9837181-dcc3-547b-9c49-c6b3a682c53d",
+    "column": "contact_address",
+    "previous": "Mẫu · TP. Hồ Chí Minh",
+    "value": "TP. Hồ Chí Minh"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "e9837181-dcc3-547b-9c49-c6b3a682c53d",
+    "column": "biography",
+    "previous": "Hồ sơ minh họa phục vụ xem thử giao diện. Các thông tin liên hệ, mã và ngày sinh đều là dữ liệu mẫu.",
+    "value": ""
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "2c08d47a-fb04-5424-ba07-e54f34103bb2",
+    "column": "institution_code",
+    "previous": "MAU-SV010",
+    "value": "235051010"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "2c08d47a-fb04-5424-ba07-e54f34103bb2",
+    "column": "faculty",
+    "previous": "Mẫu · Công nghệ thông tin",
+    "value": "Công nghệ thông tin"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "2c08d47a-fb04-5424-ba07-e54f34103bb2",
+    "column": "class_name",
+    "previous": "Mẫu · 24DTH01",
+    "value": "24DTH01"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "2c08d47a-fb04-5424-ba07-e54f34103bb2",
+    "column": "organization",
+    "previous": "Mẫu · Project Design",
+    "value": "Project Design"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "2c08d47a-fb04-5424-ba07-e54f34103bb2",
+    "column": "contact_address",
+    "previous": "Mẫu · TP. Hồ Chí Minh",
+    "value": "TP. Hồ Chí Minh"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "2c08d47a-fb04-5424-ba07-e54f34103bb2",
+    "column": "biography",
+    "previous": "Hồ sơ minh họa phục vụ xem thử giao diện. Các thông tin liên hệ, mã và ngày sinh đều là dữ liệu mẫu.",
+    "value": ""
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "3459d7bd-6d46-58e7-a8c7-04bc580bd017",
+    "column": "institution_code",
+    "previous": "MAU-NS011",
+    "value": "UEF-NS011"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "3459d7bd-6d46-58e7-a8c7-04bc580bd017",
+    "column": "faculty",
+    "previous": "Mẫu · Công nghệ thông tin",
+    "value": "Công nghệ thông tin"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "3459d7bd-6d46-58e7-a8c7-04bc580bd017",
+    "column": "organization",
+    "previous": "Mẫu · Project Design",
+    "value": "Project Design"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "3459d7bd-6d46-58e7-a8c7-04bc580bd017",
+    "column": "contact_address",
+    "previous": "Mẫu · TP. Hồ Chí Minh",
+    "value": "TP. Hồ Chí Minh"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "3459d7bd-6d46-58e7-a8c7-04bc580bd017",
+    "column": "biography",
+    "previous": "Hồ sơ minh họa phục vụ xem thử giao diện. Các thông tin liên hệ, mã và ngày sinh đều là dữ liệu mẫu.",
+    "value": ""
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "141a5acc-6406-5dad-9d5b-cf93551e71af",
+    "column": "institution_code",
+    "previous": "MAU-NS012",
+    "value": "UEF-NS012"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "141a5acc-6406-5dad-9d5b-cf93551e71af",
+    "column": "organization",
+    "previous": "Mẫu · Project Design",
+    "value": "Project Design"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "141a5acc-6406-5dad-9d5b-cf93551e71af",
+    "column": "contact_address",
+    "previous": "Mẫu · TP. Hồ Chí Minh",
+    "value": "TP. Hồ Chí Minh"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "141a5acc-6406-5dad-9d5b-cf93551e71af",
+    "column": "biography",
+    "previous": "Hồ sơ minh họa phục vụ xem thử giao diện. Các thông tin liên hệ, mã và ngày sinh đều là dữ liệu mẫu.",
+    "value": ""
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "8f247d45-8ebe-5a5f-95d4-00e534b5d510",
+    "column": "institution_code",
+    "previous": "MAU-NS013",
+    "value": "UEF-NS013"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "8f247d45-8ebe-5a5f-95d4-00e534b5d510",
+    "column": "organization",
+    "previous": "Mẫu · Project Design",
+    "value": "Project Design"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "8f247d45-8ebe-5a5f-95d4-00e534b5d510",
+    "column": "contact_address",
+    "previous": "Mẫu · TP. Hồ Chí Minh",
+    "value": "TP. Hồ Chí Minh"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "8f247d45-8ebe-5a5f-95d4-00e534b5d510",
+    "column": "biography",
+    "previous": "Hồ sơ minh họa phục vụ xem thử giao diện. Các thông tin liên hệ, mã và ngày sinh đều là dữ liệu mẫu.",
+    "value": ""
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "0f32ca0a-cc58-5f43-b4b4-44b9492e6d2a",
+    "column": "institution_code",
+    "previous": "MAU-NS014",
+    "value": "UEF-NS014"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "0f32ca0a-cc58-5f43-b4b4-44b9492e6d2a",
+    "column": "organization",
+    "previous": "Mẫu · Project Design",
+    "value": "Project Design"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "0f32ca0a-cc58-5f43-b4b4-44b9492e6d2a",
+    "column": "contact_address",
+    "previous": "Mẫu · TP. Hồ Chí Minh",
+    "value": "TP. Hồ Chí Minh"
+  },
+  {
+    "table": "user_profiles",
+    "key": "user_id",
+    "id": "0f32ca0a-cc58-5f43-b4b4-44b9492e6d2a",
+    "column": "biography",
+    "previous": "Hồ sơ minh họa phục vụ xem thử giao diện. Các thông tin liên hệ, mã và ngày sinh đều là dữ liệu mẫu.",
+    "value": ""
+  },
+  {
+    "table": "semesters",
+    "key": "id",
+    "id": "6a475763-9d03-5a0d-8a5c-772a6bdf3d69",
+    "column": "name",
+    "previous": "Mẫu · Học kỳ dự án hiện tại",
+    "value": "Học kỳ 1"
+  },
+  {
+    "table": "semesters",
+    "key": "id",
+    "id": "f6455a6c-7756-5b80-9463-61462846a4f5",
+    "column": "name",
+    "previous": "Mẫu · Học kỳ đã hoàn thành",
+    "value": "Học kỳ 3"
+  },
+  {
+    "table": "semesters",
+    "key": "id",
+    "id": "1296d9fa-2ca3-5a30-b030-6cb0b30b4293",
+    "column": "name",
+    "previous": "Mẫu · Học kỳ sắp tới",
+    "value": "Học kỳ 2"
+  },
+  {
+    "table": "courses",
+    "key": "id",
+    "id": "434844a9-b4a0-5357-80cb-f8db4a75c201",
+    "column": "code",
+    "previous": "PD-MAU-HIENTAI",
+    "value": "PD2-261-B01"
+  },
+  {
+    "table": "courses",
+    "key": "id",
+    "id": "434844a9-b4a0-5357-80cb-f8db4a75c201",
+    "column": "name",
+    "previous": "Mẫu · Project Design — dự án đang thực hiện",
+    "value": "Project Design 2"
+  },
+  {
+    "table": "courses",
+    "key": "id",
+    "id": "6dcfece0-ab3c-5573-b681-626051730bb8",
+    "column": "code",
+    "previous": "PD-MAU-DUYET",
+    "value": "PD1-261-B02"
+  },
+  {
+    "table": "courses",
+    "key": "id",
+    "id": "6dcfece0-ab3c-5573-b681-626051730bb8",
+    "column": "name",
+    "previous": "Mẫu · Project Design — bầu nhóm và duyệt đề tài",
+    "value": "Project Design 1"
+  },
+  {
+    "table": "courses",
+    "key": "id",
+    "id": "6bda9f93-3137-5155-9f75-791780301920",
+    "column": "code",
+    "previous": "PD-MAU-LICHSU",
+    "value": "PD3-253-A01"
+  },
+  {
+    "table": "courses",
+    "key": "id",
+    "id": "6bda9f93-3137-5155-9f75-791780301920",
+    "column": "name",
+    "previous": "Mẫu · Project Design — hồ sơ và điểm đã công bố",
+    "value": "Project Design 3"
+  },
+  {
+    "table": "courses",
+    "key": "id",
+    "id": "c32206b2-9a15-5a0c-8210-bd30c3225a19",
+    "column": "code",
+    "previous": "PD-MAU-SAPTOI",
+    "value": "PD3-262-B01"
+  },
+  {
+    "table": "courses",
+    "key": "id",
+    "id": "c32206b2-9a15-5a0c-8210-bd30c3225a19",
+    "column": "name",
+    "previous": "Mẫu · Project Design — học phần sắp mở",
+    "value": "Project Design 3"
+  },
+  {
+    "table": "enrollment_requests",
+    "key": "id",
+    "id": "b849f392-9b3f-579f-9905-eba0598ae73b",
+    "column": "note",
+    "previous": "Dữ liệu mẫu: đơn xin ghi danh để xem quy trình xét duyệt.",
+    "value": "Em xin đăng ký tham gia học phần để thực hiện dự án cùng lớp."
+  },
+  {
+    "table": "enrollment_requests",
+    "key": "id",
+    "id": "b3b79144-7bba-5b08-96a0-f3d698ea67c0",
+    "column": "note",
+    "previous": "Dữ liệu mẫu: đơn xin ghi danh để xem quy trình xét duyệt.",
+    "value": "Em xin đăng ký tham gia học phần để thực hiện dự án cùng lớp."
+  },
+  {
+    "table": "enrollment_requests",
+    "key": "id",
+    "id": "b74946c6-5070-5af6-a744-1da944be4c76",
+    "column": "note",
+    "previous": "Dữ liệu mẫu: đơn xin ghi danh để xem quy trình xét duyệt.",
+    "value": "Em xin đăng ký tham gia học phần để thực hiện dự án cùng lớp."
+  },
+  {
+    "table": "project_groups",
+    "key": "id",
+    "id": "95ec55b1-66ee-5253-a8c0-d6f1f65c4055",
+    "column": "name",
+    "previous": "Mẫu · Giải pháp hỗ trợ học tập",
+    "value": "Giải pháp hỗ trợ học tập"
+  },
+  {
+    "table": "project_groups",
+    "key": "id",
+    "id": "95ec55b1-66ee-5253-a8c0-d6f1f65c4055",
+    "column": "description",
+    "previous": "Nhóm minh họa cho bộ dữ liệu xem thử. Mọi tên, công việc và kết quả đều là dữ liệu mẫu.",
+    "value": "Không gian cộng tác, phân công nhiệm vụ và theo dõi tiến độ dự án."
+  },
+  {
+    "table": "project_groups",
+    "key": "id",
+    "id": "4bf45575-0932-5c73-b9f0-60cbb3844f2d",
+    "column": "name",
+    "previous": "Mẫu · Đang bầu trưởng nhóm",
+    "value": "Nhóm Kết nối cộng đồng"
+  },
+  {
+    "table": "project_groups",
+    "key": "id",
+    "id": "4bf45575-0932-5c73-b9f0-60cbb3844f2d",
+    "column": "description",
+    "previous": "Nhóm minh họa cho bộ dữ liệu xem thử. Mọi tên, công việc và kết quả đều là dữ liệu mẫu.",
+    "value": "Không gian cộng tác, phân công nhiệm vụ và theo dõi tiến độ dự án."
+  },
+  {
+    "table": "project_groups",
+    "key": "id",
+    "id": "2228509b-2616-5a25-ba79-44beb5ea0def",
+    "column": "name",
+    "previous": "Mẫu · Đủ thành viên, chờ giảng viên duyệt",
+    "value": "Nhóm Không gian xanh"
+  },
+  {
+    "table": "project_groups",
+    "key": "id",
+    "id": "2228509b-2616-5a25-ba79-44beb5ea0def",
+    "column": "description",
+    "previous": "Nhóm minh họa cho bộ dữ liệu xem thử. Mọi tên, công việc và kết quả đều là dữ liệu mẫu.",
+    "value": "Không gian cộng tác, phân công nhiệm vụ và theo dõi tiến độ dự án."
+  },
+  {
+    "table": "project_groups",
+    "key": "id",
+    "id": "e3073f25-6796-5412-b2d5-2740a753dbe4",
+    "column": "name",
+    "previous": "Mẫu · Chờ duyệt đề tài",
+    "value": "Nhóm Sống khỏe"
+  },
+  {
+    "table": "project_groups",
+    "key": "id",
+    "id": "e3073f25-6796-5412-b2d5-2740a753dbe4",
+    "column": "description",
+    "previous": "Nhóm minh họa cho bộ dữ liệu xem thử. Mọi tên, công việc và kết quả đều là dữ liệu mẫu.",
+    "value": "Không gian cộng tác, phân công nhiệm vụ và theo dõi tiến độ dự án."
+  },
+  {
+    "table": "project_groups",
+    "key": "id",
+    "id": "35d1102f-85f5-58ac-bd2a-1ca72a890624",
+    "column": "name",
+    "previous": "Mẫu · Hồ sơ dự án đã hoàn thành",
+    "value": "Nhóm Cộng đồng số"
+  },
+  {
+    "table": "project_groups",
+    "key": "id",
+    "id": "35d1102f-85f5-58ac-bd2a-1ca72a890624",
+    "column": "description",
+    "previous": "Nhóm minh họa cho bộ dữ liệu xem thử. Mọi tên, công việc và kết quả đều là dữ liệu mẫu.",
+    "value": "Không gian cộng tác, phân công nhiệm vụ và theo dõi tiến độ dự án."
+  },
+  {
+    "table": "topics",
+    "key": "id",
+    "id": "95c3053c-6d22-5c64-80e0-9986045eeffd",
+    "column": "name",
+    "previous": "Mẫu · Ứng dụng nhắc việc và cộng tác cho sinh viên",
+    "value": "Ứng dụng nhắc việc và cộng tác cho sinh viên"
+  },
+  {
+    "table": "topics",
+    "key": "id",
+    "id": "c6e10457-35ac-5045-a87d-73e18263c9b8",
+    "column": "name",
+    "previous": "Mẫu · Trạm phân loại rác thông minh trong khuôn viên",
+    "value": "Trạm phân loại rác thông minh trong khuôn viên"
+  },
+  {
+    "table": "topics",
+    "key": "id",
+    "id": "16a40e91-e3df-5029-a260-8a3b621e8b91",
+    "column": "name",
+    "previous": "Mẫu · Bản đồ tiện ích học tập",
+    "value": "Bản đồ tiện ích học tập"
+  },
+  {
+    "table": "topics",
+    "key": "id",
+    "id": "391bcf6f-a575-5acd-83d0-d50f11b724dd",
+    "column": "name",
+    "previous": "Mẫu · Cổng góp ý dịch vụ sinh viên",
+    "value": "Cổng góp ý dịch vụ sinh viên"
+  },
+  {
+    "table": "topics",
+    "key": "id",
+    "id": "489eab52-1e18-57de-b088-8617c17761bb",
+    "column": "name",
+    "previous": "Mẫu · Nền tảng chia sẻ tài liệu học tập",
+    "value": "Nền tảng chia sẻ tài liệu học tập"
+  },
+  {
+    "table": "topics",
+    "key": "id",
+    "id": "489eab52-1e18-57de-b088-8617c17761bb",
+    "column": "goal",
+    "previous": "Dự án mẫu đã kết thúc để xem báo cáo, đóng góp và điểm.",
+    "value": "Dự án đã kết thúc. Báo cáo, đóng góp và điểm được lưu trong hồ sơ học phần."
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "6b48ea4e-307f-52ea-9d72-004c39f3ddee",
+    "column": "title",
+    "previous": "Mẫu · Kết quả bầu trưởng nhóm",
+    "value": "Kết quả bầu trưởng nhóm"
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "6b48ea4e-307f-52ea-9d72-004c39f3ddee",
+    "column": "description",
+    "previous": "Bình chọn minh họa; có thể thao tác theo đúng quyền của tài khoản.",
+    "value": "Các thành viên tham gia bình chọn để thống nhất quyết định của nhóm."
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "6b48ea4e-307f-52ea-9d72-004c39f3ddee",
+    "column": "close_reason",
+    "previous": "Kết quả mẫu đã chốt.",
+    "value": "Đã chốt kết quả bình chọn."
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "83675987-9746-536e-ab12-6e17454b1e1e",
+    "column": "title",
+    "previous": "Mẫu · Bầu trưởng nhóm mới",
+    "value": "Bầu trưởng nhóm mới"
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "83675987-9746-536e-ab12-6e17454b1e1e",
+    "column": "description",
+    "previous": "Bình chọn minh họa; có thể thao tác theo đúng quyền của tài khoản.",
+    "value": "Các thành viên tham gia bình chọn để thống nhất quyết định của nhóm."
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "07663381-5a37-5f8e-aa05-c9a433c1dfdb",
+    "column": "title",
+    "previous": "Mẫu · Đã bầu, chờ duyệt nhóm",
+    "value": "Đã bầu, chờ duyệt nhóm"
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "07663381-5a37-5f8e-aa05-c9a433c1dfdb",
+    "column": "description",
+    "previous": "Bình chọn minh họa; có thể thao tác theo đúng quyền của tài khoản.",
+    "value": "Các thành viên tham gia bình chọn để thống nhất quyết định của nhóm."
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "07663381-5a37-5f8e-aa05-c9a433c1dfdb",
+    "column": "close_reason",
+    "previous": "Kết quả mẫu đã chốt.",
+    "value": "Đã chốt kết quả bình chọn."
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "fdf7341c-ebf9-5307-8479-44936d2c07d1",
+    "column": "title",
+    "previous": "Mẫu · Thống nhất đề tài dự án",
+    "value": "Thống nhất đề tài dự án"
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "fdf7341c-ebf9-5307-8479-44936d2c07d1",
+    "column": "description",
+    "previous": "Bình chọn minh họa; có thể thao tác theo đúng quyền của tài khoản.",
+    "value": "Các thành viên tham gia bình chọn để thống nhất quyết định của nhóm."
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "fdf7341c-ebf9-5307-8479-44936d2c07d1",
+    "column": "close_reason",
+    "previous": "Kết quả mẫu đã chốt.",
+    "value": "Đã chốt kết quả bình chọn."
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "8b3fe173-cbb7-5f97-ac5d-d9d0578bdbf1",
+    "column": "title",
+    "previous": "Mẫu · Đề xuất đề tài để giảng viên duyệt",
+    "value": "Đề xuất đề tài để giảng viên duyệt"
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "8b3fe173-cbb7-5f97-ac5d-d9d0578bdbf1",
+    "column": "description",
+    "previous": "Bình chọn minh họa; có thể thao tác theo đúng quyền của tài khoản.",
+    "value": "Các thành viên tham gia bình chọn để thống nhất quyết định của nhóm."
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "8b3fe173-cbb7-5f97-ac5d-d9d0578bdbf1",
+    "column": "close_reason",
+    "previous": "Kết quả mẫu đã chốt.",
+    "value": "Đã chốt kết quả bình chọn."
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "6251e252-adf7-5845-8da8-7bc208c407ed",
+    "column": "title",
+    "previous": "Mẫu · Chọn cách thu thập ý kiến",
+    "value": "Chọn cách thu thập ý kiến"
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "6251e252-adf7-5845-8da8-7bc208c407ed",
+    "column": "description",
+    "previous": "Bình chọn minh họa; có thể thao tác theo đúng quyền của tài khoản.",
+    "value": "Các thành viên tham gia bình chọn để thống nhất quyết định của nhóm."
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "3db0b7ff-87e7-5055-b60a-e16b46578a7a",
+    "column": "title",
+    "previous": "Mẫu · Chốt phân công xây dựng biểu mẫu",
+    "value": "Chốt phân công xây dựng biểu mẫu"
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "3db0b7ff-87e7-5055-b60a-e16b46578a7a",
+    "column": "description",
+    "previous": "Bình chọn minh họa; có thể thao tác theo đúng quyền của tài khoản.",
+    "value": "Các thành viên tham gia bình chọn để thống nhất quyết định của nhóm."
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "3db0b7ff-87e7-5055-b60a-e16b46578a7a",
+    "column": "close_reason",
+    "previous": "Kết quả mẫu đã chốt.",
+    "value": "Đã chốt kết quả bình chọn."
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "d46ae434-99d0-5be3-b35c-090f1dc57693",
+    "column": "title",
+    "previous": "Mẫu · Ví dụ bình chọn hòa cần bàn luận lại",
+    "value": "Ví dụ bình chọn hòa cần bàn luận lại"
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "d46ae434-99d0-5be3-b35c-090f1dc57693",
+    "column": "description",
+    "previous": "Bình chọn minh họa; có thể thao tác theo đúng quyền của tài khoản.",
+    "value": "Các thành viên tham gia bình chọn để thống nhất quyết định của nhóm."
+  },
+  {
+    "table": "polls",
+    "key": "id",
+    "id": "d46ae434-99d0-5be3-b35c-090f1dc57693",
+    "column": "close_reason",
+    "previous": "Kết quả mẫu đã chốt.",
+    "value": "Đã chốt kết quả bình chọn."
+  },
+  {
+    "table": "group_decisions",
+    "key": "id",
+    "id": "c8ad9f62-8650-5994-8a30-f02266a977d3",
+    "column": "note",
+    "previous": "Dữ liệu mẫu: giao việc theo phương án được nhóm chọn.",
+    "value": "giao việc theo phương án được nhóm chọn."
+  },
+  {
+    "table": "group_milestones",
+    "key": "id",
+    "id": "70cef9b9-1d44-5c7c-b848-bae221b92afe",
+    "column": "title",
+    "previous": "Mẫu · Báo cáo tiến độ và nghiên cứu nhu cầu",
+    "value": "Báo cáo tiến độ và nghiên cứu nhu cầu"
+  },
+  {
+    "table": "group_milestones",
+    "key": "id",
+    "id": "1fa0d782-81a0-5fbf-b583-d5db53deb9e5",
+    "column": "title",
+    "previous": "Mẫu · Hoàn thiện sản phẩm và báo cáo cuối kỳ",
+    "value": "Hoàn thiện sản phẩm và báo cáo cuối kỳ"
+  },
+  {
+    "table": "group_milestones",
+    "key": "id",
+    "id": "9d44f566-1e47-5974-8c11-4e49a9731054",
+    "column": "title",
+    "previous": "Mẫu · Báo cáo tổng kết học phần",
+    "value": "Báo cáo tổng kết học phần"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "193ba74b-1594-5891-b8df-bc33a315c2b9",
+    "column": "title",
+    "previous": "Mẫu · Tổng hợp nhu cầu học tập",
+    "value": "Tổng hợp nhu cầu học tập"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "193ba74b-1594-5891-b8df-bc33a315c2b9",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "396b4b28-60d3-5bc2-ae8d-34e683f4a020",
+    "column": "title",
+    "previous": "Mẫu · Rà soát tổng hợp nhu cầu học tập",
+    "value": "Rà soát tổng hợp nhu cầu học tập"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "396b4b28-60d3-5bc2-ae8d-34e683f4a020",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "d6b1a55f-115e-5594-b9dd-5568ba0a8c8b",
+    "column": "title",
+    "previous": "Mẫu · Thiết kế bảng hỏi",
+    "value": "Thiết kế bảng hỏi"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "d6b1a55f-115e-5594-b9dd-5568ba0a8c8b",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "a5e17f5a-fbd2-54d8-97cd-ef69fdb979d4",
+    "column": "title",
+    "previous": "Mẫu · Rà soát thiết kế bảng hỏi",
+    "value": "Rà soát thiết kế bảng hỏi"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "a5e17f5a-fbd2-54d8-97cd-ef69fdb979d4",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "0a1a0d82-a581-5157-99b1-5d25881a2ae8",
+    "column": "title",
+    "previous": "Mẫu · Phỏng vấn sinh viên",
+    "value": "Phỏng vấn sinh viên"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "0a1a0d82-a581-5157-99b1-5d25881a2ae8",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "78ef747e-9345-5683-9cce-4aea31b13e79",
+    "column": "title",
+    "previous": "Mẫu · Rà soát phỏng vấn sinh viên",
+    "value": "Rà soát phỏng vấn sinh viên"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "78ef747e-9345-5683-9cce-4aea31b13e79",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "aa4e18de-2d14-5a95-a8db-fda24a9dec5a",
+    "column": "title",
+    "previous": "Mẫu · Phân tích kết quả khảo sát",
+    "value": "Phân tích kết quả khảo sát"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "aa4e18de-2d14-5a95-a8db-fda24a9dec5a",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "9c5d6774-524e-53f3-bc6c-16d7fb3346a9",
+    "column": "title",
+    "previous": "Mẫu · Rà soát phân tích kết quả khảo sát",
+    "value": "Rà soát phân tích kết quả khảo sát"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "9c5d6774-524e-53f3-bc6c-16d7fb3346a9",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "598f32e3-ceaa-5f0b-bbce-45f755aff43b",
+    "column": "title",
+    "previous": "Mẫu · Vẽ luồng giao diện",
+    "value": "Vẽ luồng giao diện"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "598f32e3-ceaa-5f0b-bbce-45f755aff43b",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "deac6fcf-87b2-5165-ae58-a695a13a74b0",
+    "column": "title",
+    "previous": "Mẫu · Rà soát vẽ luồng giao diện",
+    "value": "Rà soát vẽ luồng giao diện"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "deac6fcf-87b2-5165-ae58-a695a13a74b0",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "75e1965a-2fb2-5c4a-8f2b-e93750b8dbf3",
+    "column": "title",
+    "previous": "Mẫu · Kiểm thử nguyên mẫu",
+    "value": "Kiểm thử nguyên mẫu"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "75e1965a-2fb2-5c4a-8f2b-e93750b8dbf3",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "8c3bcb59-6672-561a-a2de-9223d0cbb689",
+    "column": "title",
+    "previous": "Mẫu · Rà soát kiểm thử nguyên mẫu",
+    "value": "Rà soát kiểm thử nguyên mẫu"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "8c3bcb59-6672-561a-a2de-9223d0cbb689",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "264242ff-da82-5461-835f-c8e079c58968",
+    "column": "title",
+    "previous": "Mẫu · Chuẩn bị báo cáo",
+    "value": "Chuẩn bị báo cáo"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "264242ff-da82-5461-835f-c8e079c58968",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "befc9dbb-907f-5f12-ac35-7e0bda6b5444",
+    "column": "title",
+    "previous": "Mẫu · Rà soát chuẩn bị báo cáo",
+    "value": "Rà soát chuẩn bị báo cáo"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "befc9dbb-907f-5f12-ac35-7e0bda6b5444",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "a16a0520-5bf8-5412-96c1-947b6b148230",
+    "column": "title",
+    "previous": "Mẫu · Góp ý bộ câu hỏi",
+    "value": "Góp ý bộ câu hỏi"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "a16a0520-5bf8-5412-96c1-947b6b148230",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "a44a1072-423a-54ef-bad9-5af9d2f1141f",
+    "column": "title",
+    "previous": "Mẫu · Đối chiếu dữ liệu cùng chuyên gia",
+    "value": "Đối chiếu dữ liệu cùng chuyên gia"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "a44a1072-423a-54ef-bad9-5af9d2f1141f",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "a3576d31-e72c-52f1-a043-83f27b43002f",
+    "column": "title",
+    "previous": "Mẫu · Chỉnh sửa biểu mẫu theo góp ý",
+    "value": "Chỉnh sửa biểu mẫu theo góp ý"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "a3576d31-e72c-52f1-a043-83f27b43002f",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "ff104389-c26a-5b63-8388-56128e3bff7e",
+    "column": "title",
+    "previous": "Mẫu · Nộp bản tổng hợp trong hôm nay",
+    "value": "Nộp bản tổng hợp trong hôm nay"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "ff104389-c26a-5b63-8388-56128e3bff7e",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "92a98d9c-f36c-5bc5-a573-eff4bb3a1514",
+    "column": "title",
+    "previous": "Mẫu · Kiểm tra nhiệm vụ đúng đầu ngày",
+    "value": "Kiểm tra nhiệm vụ đúng đầu ngày"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "92a98d9c-f36c-5bc5-a573-eff4bb3a1514",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "9a8f737e-866d-5b17-8bff-54999f226a9b",
+    "column": "title",
+    "previous": "Mẫu · Nộp minh chứng cuối tuần lúc 23:59",
+    "value": "Nộp minh chứng cuối tuần lúc 23:59"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "9a8f737e-866d-5b17-8bff-54999f226a9b",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "e6571b18-431b-5bfd-b5b2-d1e35997e6a3",
+    "column": "title",
+    "previous": "Mẫu · Kế hoạch chưa phát hành",
+    "value": "Kế hoạch chưa phát hành"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "e6571b18-431b-5bfd-b5b2-d1e35997e6a3",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "4c7b46e0-1514-53e4-8d34-af02821ceb78",
+    "column": "title",
+    "previous": "Mẫu · Phương án đã hủy",
+    "value": "Phương án đã hủy"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "4c7b46e0-1514-53e4-8d34-af02821ceb78",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "b5bd1bd1-ccff-53f3-958f-5a989a1c5e2d",
+    "column": "title",
+    "previous": "Mẫu · Xây dựng biểu mẫu theo bình chọn",
+    "value": "Xây dựng biểu mẫu theo bình chọn"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "b5bd1bd1-ccff-53f3-958f-5a989a1c5e2d",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "8fdf6fdc-8742-53a5-a13f-1b5882a615b9",
+    "column": "title",
+    "previous": "Mẫu · Kế hoạch tiếp theo số 1",
+    "value": "Kế hoạch tiếp theo số 1"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "8fdf6fdc-8742-53a5-a13f-1b5882a615b9",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "f3131515-e9ba-5196-9081-fe45256364fa",
+    "column": "title",
+    "previous": "Mẫu · Kế hoạch tiếp theo số 2",
+    "value": "Kế hoạch tiếp theo số 2"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "f3131515-e9ba-5196-9081-fe45256364fa",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "e04e21e9-5b58-556e-bff6-0b8c81156871",
+    "column": "title",
+    "previous": "Mẫu · Kế hoạch tiếp theo số 3",
+    "value": "Kế hoạch tiếp theo số 3"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "e04e21e9-5b58-556e-bff6-0b8c81156871",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "0a0e686e-a7cb-5549-8da2-c5cb0409113c",
+    "column": "title",
+    "previous": "Mẫu · Kế hoạch tiếp theo số 4",
+    "value": "Kế hoạch tiếp theo số 4"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "0a0e686e-a7cb-5549-8da2-c5cb0409113c",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "448f42fd-4a80-5a1c-a75e-255f2fe31d5e",
+    "column": "title",
+    "previous": "Mẫu · Kế hoạch tiếp theo số 5",
+    "value": "Kế hoạch tiếp theo số 5"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "448f42fd-4a80-5a1c-a75e-255f2fe31d5e",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "37acc243-4d1c-5dc5-966d-a59dd4f68c04",
+    "column": "title",
+    "previous": "Mẫu · Kế hoạch tiếp theo số 6",
+    "value": "Kế hoạch tiếp theo số 6"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "37acc243-4d1c-5dc5-966d-a59dd4f68c04",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "eac6fc1f-5d55-5185-8f7e-f57bd327b2cd",
+    "column": "title",
+    "previous": "Mẫu · Kế hoạch tiếp theo số 7",
+    "value": "Kế hoạch tiếp theo số 7"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "eac6fc1f-5d55-5185-8f7e-f57bd327b2cd",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "4d51817b-ac86-5ffc-a8b4-e6e2b5a3add4",
+    "column": "title",
+    "previous": "Mẫu · Kế hoạch tiếp theo số 8",
+    "value": "Kế hoạch tiếp theo số 8"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "4d51817b-ac86-5ffc-a8b4-e6e2b5a3add4",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "a1d69f7f-5900-5170-91c3-130d99eb2d7d",
+    "column": "title",
+    "previous": "Mẫu · Kế hoạch tiếp theo số 9",
+    "value": "Kế hoạch tiếp theo số 9"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "a1d69f7f-5900-5170-91c3-130d99eb2d7d",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "ab776c04-3c8f-50b5-8319-4681891b5dec",
+    "column": "title",
+    "previous": "Mẫu · Kết quả học phần trước 1",
+    "value": "Kết quả học phần trước 1"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "ab776c04-3c8f-50b5-8319-4681891b5dec",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "4323ed5b-29f2-5fba-95aa-59ce2a92fe66",
+    "column": "title",
+    "previous": "Mẫu · Kết quả học phần trước 2",
+    "value": "Kết quả học phần trước 2"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "4323ed5b-29f2-5fba-95aa-59ce2a92fe66",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "331c1696-1a61-5f63-bb64-902811b39e76",
+    "column": "title",
+    "previous": "Mẫu · Kết quả học phần trước 3",
+    "value": "Kết quả học phần trước 3"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "331c1696-1a61-5f63-bb64-902811b39e76",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "3caf0ed1-d6d6-5902-a177-8ff41b1555a3",
+    "column": "title",
+    "previous": "Mẫu · Kết quả học phần trước 4",
+    "value": "Kết quả học phần trước 4"
+  },
+  {
+    "table": "tasks",
+    "key": "id",
+    "id": "3caf0ed1-d6d6-5902-a177-8ff41b1555a3",
+    "column": "description",
+    "previous": "Nhiệm vụ thuộc bộ dữ liệu minh họa. Có thể mở chi tiết để xem tiến độ, thảo luận và lịch sử.",
+    "value": "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ."
+  },
+  {
+    "table": "surveys",
+    "key": "id",
+    "id": "52f26469-38f0-5647-8c32-41f47d9b79c8",
+    "column": "title",
+    "previous": "Mẫu · Nhu cầu công cụ hỗ trợ làm việc nhóm",
+    "value": "Nhu cầu công cụ hỗ trợ làm việc nhóm"
+  },
+  {
+    "table": "surveys",
+    "key": "id",
+    "id": "52f26469-38f0-5647-8c32-41f47d9b79c8",
+    "column": "description",
+    "previous": "Bộ câu hỏi và câu trả lời được tạo để minh họa chức năng, không phải kết quả nghiên cứu thực tế.",
+    "value": "Khảo sát thu thập ý kiến phục vụ phân tích và cải tiến giải pháp của nhóm."
+  },
+  {
+    "table": "surveys",
+    "key": "id",
+    "id": "d19990af-a797-5fdd-a89e-3530acc336df",
+    "column": "title",
+    "previous": "Mẫu · Đánh giá trải nghiệm nguyên mẫu có định danh",
+    "value": "Đánh giá trải nghiệm nguyên mẫu có định danh"
+  },
+  {
+    "table": "surveys",
+    "key": "id",
+    "id": "d19990af-a797-5fdd-a89e-3530acc336df",
+    "column": "description",
+    "previous": "Bộ câu hỏi và câu trả lời được tạo để minh họa chức năng, không phải kết quả nghiên cứu thực tế.",
+    "value": "Khảo sát thu thập ý kiến phục vụ phân tích và cải tiến giải pháp của nhóm."
+  },
+  {
+    "table": "surveys",
+    "key": "id",
+    "id": "397d026d-6313-5af3-bcf8-e34b842c6c15",
+    "column": "title",
+    "previous": "Mẫu · Khảo sát đang tạm dừng để rà soát",
+    "value": "Khảo sát đang tạm dừng để rà soát"
+  },
+  {
+    "table": "surveys",
+    "key": "id",
+    "id": "397d026d-6313-5af3-bcf8-e34b842c6c15",
+    "column": "description",
+    "previous": "Bộ câu hỏi và câu trả lời được tạo để minh họa chức năng, không phải kết quả nghiên cứu thực tế.",
+    "value": "Khảo sát thu thập ý kiến phục vụ phân tích và cải tiến giải pháp của nhóm."
+  },
+  {
+    "table": "surveys",
+    "key": "id",
+    "id": "1f40ae53-1b0a-51be-abc1-7a9326eb40f4",
+    "column": "title",
+    "previous": "Mẫu · Bản nháp khảo sát vòng tiếp theo",
+    "value": "Bản nháp khảo sát vòng tiếp theo"
+  },
+  {
+    "table": "surveys",
+    "key": "id",
+    "id": "1f40ae53-1b0a-51be-abc1-7a9326eb40f4",
+    "column": "description",
+    "previous": "Bộ câu hỏi và câu trả lời được tạo để minh họa chức năng, không phải kết quả nghiên cứu thực tế.",
+    "value": "Khảo sát thu thập ý kiến phục vụ phân tích và cải tiến giải pháp của nhóm."
+  },
+  {
+    "table": "surveys",
+    "key": "id",
+    "id": "ce7584fd-1112-56ea-8aa4-e7f288958da2",
+    "column": "title",
+    "previous": "Mẫu · Khảo sát phối hợp và phân công trong nhóm",
+    "value": "Khảo sát phối hợp và phân công trong nhóm"
+  },
+  {
+    "table": "surveys",
+    "key": "id",
+    "id": "ce7584fd-1112-56ea-8aa4-e7f288958da2",
+    "column": "description",
+    "previous": "Bộ câu hỏi và câu trả lời được tạo để minh họa chức năng, không phải kết quả nghiên cứu thực tế.",
+    "value": "Khảo sát thu thập ý kiến phục vụ phân tích và cải tiến giải pháp của nhóm."
+  },
+  {
+    "table": "surveys",
+    "key": "id",
+    "id": "4ac6166d-e241-57ff-ae82-92e133feb469",
+    "column": "title",
+    "previous": "Mẫu · Bản nháp lấy ý kiến về báo cáo",
+    "value": "Bản nháp lấy ý kiến về báo cáo"
+  },
+  {
+    "table": "surveys",
+    "key": "id",
+    "id": "4ac6166d-e241-57ff-ae82-92e133feb469",
+    "column": "description",
+    "previous": "Bộ câu hỏi và câu trả lời được tạo để minh họa chức năng, không phải kết quả nghiên cứu thực tế.",
+    "value": "Khảo sát thu thập ý kiến phục vụ phân tích và cải tiến giải pháp của nhóm."
+  },
+  {
+    "table": "expertise_categories",
+    "key": "id",
+    "id": "540f9d40-0f88-552f-a7bb-dd609c67eda2",
+    "column": "name",
+    "previous": "Mẫu · Công nghệ thông tin",
+    "value": "Công nghệ thông tin"
+  },
+  {
+    "table": "expertise_categories",
+    "key": "id",
+    "id": "57efdcfc-bf74-5ce0-9ee9-31552440b4f2",
+    "column": "name",
+    "previous": "Mẫu · Thiết kế trải nghiệm",
+    "value": "Thiết kế trải nghiệm"
+  },
+  {
+    "table": "expertise_categories",
+    "key": "id",
+    "id": "ffab81c9-301a-5e90-a60e-c8311200c9ac",
+    "column": "name",
+    "previous": "Mẫu · Phương pháp nghiên cứu",
+    "value": "Phương pháp nghiên cứu"
+  },
+  {
+    "table": "expertise_categories",
+    "key": "id",
+    "id": "61fb4da1-0081-594b-add9-bbc3768e1b9d",
+    "column": "name",
+    "previous": "Mẫu · Kinh doanh và truyền thông",
+    "value": "Kinh doanh và truyền thông"
+  },
+  {
+    "table": "expertise_categories",
+    "key": "id",
+    "id": "eef92d5a-deb9-51d5-aa8e-77c6a24b7d37",
+    "column": "name",
+    "previous": "Mẫu · Môi trường và phát triển bền vững",
+    "value": "Môi trường và phát triển bền vững"
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "145e7345-1fe4-5166-9085-94b0b45ed70c",
+    "column": "title",
+    "previous": "Mẫu · Góp ý bộ câu hỏi khảo sát",
+    "value": "Góp ý bộ câu hỏi khảo sát"
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "145e7345-1fe4-5166-9085-94b0b45ed70c",
+    "column": "description",
+    "previous": "Nội dung minh họa: nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
+    "value": "Nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn."
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "9f15e72d-3271-5916-ab0e-c425a7606fc0",
+    "column": "title",
+    "previous": "Mẫu · Đánh giá tính khả thi của giải pháp",
+    "value": "Đánh giá tính khả thi của giải pháp"
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "9f15e72d-3271-5916-ab0e-c425a7606fc0",
+    "column": "description",
+    "previous": "Nội dung minh họa: nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
+    "value": "Nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn."
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "3ded84c7-10a5-59ec-aa50-8c0a61db9e62",
+    "column": "title",
+    "previous": "Mẫu · Lịch sử phỏng vấn chuyên gia minh họa",
+    "value": "Lịch sử phỏng vấn chuyên gia"
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "3ded84c7-10a5-59ec-aa50-8c0a61db9e62",
+    "column": "description",
+    "previous": "Nội dung minh họa: nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
+    "value": "Nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn."
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "71fc6236-b1da-52c1-b41b-b96eb1ef1122",
+    "column": "title",
+    "previous": "Mẫu · Nhờ rà soát câu hỏi trước phát hành",
+    "value": "Nhờ rà soát câu hỏi trước phát hành"
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "71fc6236-b1da-52c1-b41b-b96eb1ef1122",
+    "column": "description",
+    "previous": "Nội dung minh họa: nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
+    "value": "Nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn."
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "c019174d-cc94-5734-8b14-c68e54556c42",
+    "column": "title",
+    "previous": "Mẫu · Nhận xét bản mô tả sản phẩm",
+    "value": "Nhận xét bản mô tả sản phẩm"
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "c019174d-cc94-5734-8b14-c68e54556c42",
+    "column": "description",
+    "previous": "Nội dung minh họa: nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
+    "value": "Nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn."
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "0f5535f8-6b04-54f8-aad3-19c9bd5ed376",
+    "column": "title",
+    "previous": "Mẫu · Trao đổi về cách chọn mẫu khảo sát",
+    "value": "Trao đổi về cách chọn mẫu khảo sát"
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "0f5535f8-6b04-54f8-aad3-19c9bd5ed376",
+    "column": "description",
+    "previous": "Nội dung minh họa: nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
+    "value": "Nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn."
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "3d939386-d7e0-53ff-979b-abfd58f7f2ee",
+    "column": "title",
+    "previous": "Mẫu · Bổ sung thông tin về đối tượng khảo sát",
+    "value": "Bổ sung thông tin về đối tượng khảo sát"
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "3d939386-d7e0-53ff-979b-abfd58f7f2ee",
+    "column": "description",
+    "previous": "Nội dung minh họa: nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
+    "value": "Nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn."
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "2da8ed4d-299e-51fe-ab38-dcf8c45ab8e9",
+    "column": "title",
+    "previous": "Mẫu · Phỏng vấn về trải nghiệm người dùng",
+    "value": "Phỏng vấn về trải nghiệm người dùng"
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "2da8ed4d-299e-51fe-ab38-dcf8c45ab8e9",
+    "column": "description",
+    "previous": "Nội dung minh họa: nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
+    "value": "Nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn."
+  },
+  {
+    "table": "expert_appointments",
+    "key": "id",
+    "id": "6dedf523-0849-57ce-b71f-37ba54fc07bc",
+    "column": "summary",
+    "previous": "Lịch hẹn mẫu; có thể đề xuất lịch khác qua giao diện.",
+    "value": "Có thể đề xuất thay đổi lịch hẹn."
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "db96e0f7-5775-5388-b7b2-d8a6e79244a6",
+    "column": "title",
+    "previous": "Mẫu · Lịch hẹn đang chờ xác nhận",
+    "value": "Lịch hẹn đang chờ xác nhận"
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "db96e0f7-5775-5388-b7b2-d8a6e79244a6",
+    "column": "description",
+    "previous": "Nội dung minh họa: nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
+    "value": "Nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn."
+  },
+  {
+    "table": "expert_appointments",
+    "key": "id",
+    "id": "85dd5dd9-f5c7-5be8-9e07-d0e578412fd3",
+    "column": "summary",
+    "previous": "Lịch hẹn mẫu; có thể đề xuất lịch khác qua giao diện.",
+    "value": "Có thể đề xuất thay đổi lịch hẹn."
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "af0985b4-558b-5b45-b7bd-f04ddd80d3c2",
+    "column": "title",
+    "previous": "Mẫu · Yêu cầu nằm ngoài chuyên môn minh họa",
+    "value": "Yêu cầu nằm ngoài lĩnh vực chuyên môn"
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "af0985b4-558b-5b45-b7bd-f04ddd80d3c2",
+    "column": "description",
+    "previous": "Nội dung minh họa: nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
+    "value": "Nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn."
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "2b7acd23-dc74-5234-8093-c964090be1e2",
+    "column": "title",
+    "previous": "Mẫu · Yêu cầu đã hủy theo kế hoạch nhóm",
+    "value": "Yêu cầu đã hủy theo kế hoạch nhóm"
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "2b7acd23-dc74-5234-8093-c964090be1e2",
+    "column": "description",
+    "previous": "Nội dung minh họa: nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
+    "value": "Nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn."
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "43919248-1d0b-58a8-955d-c66235c4d92d",
+    "column": "title",
+    "previous": "Mẫu · Bản nháp xin góp ý báo cáo",
+    "value": "Bản nháp xin góp ý báo cáo"
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "43919248-1d0b-58a8-955d-c66235c4d92d",
+    "column": "description",
+    "previous": "Nội dung minh họa: nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
+    "value": "Nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn."
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "727c9ae5-59f3-5b45-9e9c-be46fa1160ce",
+    "column": "title",
+    "previous": "Mẫu · Góp ý kế hoạch phân công của trưởng nhóm",
+    "value": "Góp ý kế hoạch phân công của trưởng nhóm"
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "727c9ae5-59f3-5b45-9e9c-be46fa1160ce",
+    "column": "description",
+    "previous": "Nội dung minh họa: nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
+    "value": "Nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn."
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "2edc75a0-e5a7-5fc3-ac01-33bde8fb81d4",
+    "column": "title",
+    "previous": "Mẫu · Xin chuyên gia đánh giá kế hoạch tiếp theo",
+    "value": "Xin chuyên gia đánh giá kế hoạch tiếp theo"
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "2edc75a0-e5a7-5fc3-ac01-33bde8fb81d4",
+    "column": "description",
+    "previous": "Nội dung minh họa: nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
+    "value": "Nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn."
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "f3738028-1b3d-593e-ae4f-968336bbe6af",
+    "column": "title",
+    "previous": "Mẫu · Góp ý phương pháp nghiên cứu từ giảng viên",
+    "value": "Góp ý phương pháp nghiên cứu từ giảng viên"
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "f3738028-1b3d-593e-ae4f-968336bbe6af",
+    "column": "description",
+    "previous": "Nội dung minh họa: nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
+    "value": "Nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn."
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "5dcc7751-6d44-5980-a57d-2a51a183d448",
+    "column": "title",
+    "previous": "Mẫu · Nhận xét tính khả thi triển khai",
+    "value": "Nhận xét tính khả thi triển khai"
+  },
+  {
+    "table": "evaluation_requests",
+    "key": "id",
+    "id": "5dcc7751-6d44-5980-a57d-2a51a183d448",
+    "column": "description",
+    "previous": "Nội dung minh họa: nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
+    "value": "Nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn."
+  },
+  {
+    "table": "report_versions",
+    "key": "id",
+    "id": "067944ef-f04e-598a-98b6-46928903f7da",
+    "column": "content",
+    "previous": "DỮ LIỆU MẪU — Báo cáo tiến độ lần đầu\n\n1. Công việc đã thực hiện\nKhảo sát nhu cầu, thảo luận nhóm và lấy góp ý chuyên gia.\n\n2. Kết quả\nĐã tổng hợp các vấn đề thường gặp và xây dựng luồng giao diện ban đầu.\n\n3. Kế hoạch tiếp theo\nHoàn thiện nguyên mẫu, kiểm thử và cập nhật báo cáo.",
+    "value": "Báo cáo tiến độ lần đầu\n\n1. Công việc đã thực hiện\nKhảo sát nhu cầu, thảo luận nhóm và lấy góp ý chuyên gia.\n\n2. Kết quả\nĐã tổng hợp các vấn đề thường gặp và xây dựng luồng giao diện ban đầu.\n\n3. Kế hoạch tiếp theo\nHoàn thiện nguyên mẫu, kiểm thử và cập nhật báo cáo."
+  },
+  {
+    "table": "report_reviews",
+    "key": "id",
+    "id": "73886b79-8967-5f10-b4b7-809adca2d0f0",
+    "column": "note",
+    "previous": "Phản hồi mẫu: bổ sung mô tả phương pháp khảo sát và liên kết giữa nhu cầu với yêu cầu chức năng.",
+    "value": "Phản hồi: bổ sung mô tả phương pháp khảo sát và liên kết giữa nhu cầu với yêu cầu chức năng."
+  },
+  {
+    "table": "report_versions",
+    "key": "id",
+    "id": "15296e70-a8a4-5473-83e2-df25cf7b254c",
+    "column": "content",
+    "previous": "DỮ LIỆU MẪU — Báo cáo đã bổ sung phương pháp, chờ giảng viên phản hồi\n\n1. Công việc đã thực hiện\nKhảo sát nhu cầu, thảo luận nhóm và lấy góp ý chuyên gia.\n\n2. Kết quả\nĐã tổng hợp các vấn đề thường gặp và xây dựng luồng giao diện ban đầu.\n\n3. Kế hoạch tiếp theo\nHoàn thiện nguyên mẫu, kiểm thử và cập nhật báo cáo.",
+    "value": "Báo cáo đã bổ sung phương pháp, chờ giảng viên phản hồi\n\n1. Công việc đã thực hiện\nKhảo sát nhu cầu, thảo luận nhóm và lấy góp ý chuyên gia.\n\n2. Kết quả\nĐã tổng hợp các vấn đề thường gặp và xây dựng luồng giao diện ban đầu.\n\n3. Kế hoạch tiếp theo\nHoàn thiện nguyên mẫu, kiểm thử và cập nhật báo cáo."
+  },
+  {
+    "table": "group_milestones",
+    "key": "id",
+    "id": "1f9d6ad4-edb0-5858-a3e9-2b9024b4ee7f",
+    "column": "title",
+    "previous": "Mẫu · Kết quả khảo sát vòng đầu",
+    "value": "Kết quả khảo sát vòng đầu"
+  },
+  {
+    "table": "report_versions",
+    "key": "id",
+    "id": "50da92ec-4f1d-52ee-8c95-1a1fada2f125",
+    "column": "content",
+    "previous": "DỮ LIỆU MẪU — Báo cáo khảo sát đã được duyệt\n\n1. Công việc đã thực hiện\nKhảo sát nhu cầu, thảo luận nhóm và lấy góp ý chuyên gia.\n\n2. Kết quả\nĐã tổng hợp các vấn đề thường gặp và xây dựng luồng giao diện ban đầu.\n\n3. Kế hoạch tiếp theo\nHoàn thiện nguyên mẫu, kiểm thử và cập nhật báo cáo.",
+    "value": "Báo cáo khảo sát đã được duyệt\n\n1. Công việc đã thực hiện\nKhảo sát nhu cầu, thảo luận nhóm và lấy góp ý chuyên gia.\n\n2. Kết quả\nĐã tổng hợp các vấn đề thường gặp và xây dựng luồng giao diện ban đầu.\n\n3. Kế hoạch tiếp theo\nHoàn thiện nguyên mẫu, kiểm thử và cập nhật báo cáo."
+  },
+  {
+    "table": "report_reviews",
+    "key": "id",
+    "id": "7f206ba6-d6eb-54aa-974a-fa67e3ce31dc",
+    "column": "note",
+    "previous": "Phản hồi mẫu: nội dung đạt yêu cầu; tiếp tục kiểm chứng nguyên mẫu.",
+    "value": "Phản hồi: nội dung đạt yêu cầu; tiếp tục kiểm chứng nguyên mẫu."
+  },
+  {
+    "table": "report_versions",
+    "key": "id",
+    "id": "d10d2097-a7cf-518a-8eaf-144535274f49",
+    "column": "content",
+    "previous": "DỮ LIỆU MẪU — Báo cáo tổng kết học phần đã hoàn thành\n\n1. Công việc đã thực hiện\nKhảo sát nhu cầu, thảo luận nhóm và lấy góp ý chuyên gia.\n\n2. Kết quả\nĐã tổng hợp các vấn đề thường gặp và xây dựng luồng giao diện ban đầu.\n\n3. Kế hoạch tiếp theo\nHoàn thiện nguyên mẫu, kiểm thử và cập nhật báo cáo.",
+    "value": "Báo cáo tổng kết học phần đã hoàn thành\n\n1. Công việc đã thực hiện\nKhảo sát nhu cầu, thảo luận nhóm và lấy góp ý chuyên gia.\n\n2. Kết quả\nĐã tổng hợp các vấn đề thường gặp và xây dựng luồng giao diện ban đầu.\n\n3. Kế hoạch tiếp theo\nHoàn thiện nguyên mẫu, kiểm thử và cập nhật báo cáo."
+  },
+  {
+    "table": "report_reviews",
+    "key": "id",
+    "id": "8eb84c51-95e3-5652-b7cb-22c9bf386a8e",
+    "column": "note",
+    "previous": "Báo cáo mẫu được duyệt và lưu trong hồ sơ học phần.",
+    "value": "Báo cáo được duyệt và lưu trong hồ sơ học phần."
+  },
+  {
+    "table": "school_rubrics",
+    "key": "id",
+    "id": "f5d8432a-682d-5302-9db3-f54b3b77f637",
+    "column": "name",
+    "previous": "Mẫu · Bộ tiêu chí minh họa (không phải quy định UEF)",
+    "value": "Bộ tiêu chí đánh giá dự án"
+  },
+  {
+    "table": "appeals",
+    "key": "id",
+    "id": "e607f789-6239-5b9c-94c7-bbe2665824e1",
+    "column": "content",
+    "previous": "Nội dung mẫu: đề nghị kiểm tra thông tin ghi danh ở học phần mới.",
+    "value": "Nội dung: đề nghị kiểm tra thông tin ghi danh ở học phần mới."
+  },
+  {
+    "table": "appeals",
+    "key": "id",
+    "id": "cc973a99-31c2-576b-8423-759086cc8ea9",
+    "column": "content",
+    "previous": "Nội dung minh họa cho lịch sử yêu cầu hỗ trợ.",
+    "value": "Yêu cầu hỗ trợ đã được ghi nhận."
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "c112b8b5-f8f5-5a8e-931f-32deeb9b1d58",
+    "column": "title",
+    "previous": "Mẫu · Xem những nhiệm vụ sắp đến hạn",
+    "value": "Xem những nhiệm vụ sắp đến hạn"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "211fcd0b-014b-56df-8fcc-3614d97ce362",
+    "column": "title",
+    "previous": "Mẫu · Xem nhóm và các bình chọn",
+    "value": "Xem nhóm và các bình chọn"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "354a6d2d-9b17-5ac6-aec2-d8a7e1bc4459",
+    "column": "title",
+    "previous": "Mẫu · Theo dõi thông tin học phần",
+    "value": "Theo dõi thông tin học phần"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "c865aa4d-daf6-5938-ab50-c7542940b853",
+    "column": "title",
+    "previous": "Mẫu · Xem những nhiệm vụ sắp đến hạn",
+    "value": "Xem những nhiệm vụ sắp đến hạn"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "4554c49d-aef6-506e-8abb-0249672f1472",
+    "column": "title",
+    "previous": "Mẫu · Xem nhóm và các bình chọn",
+    "value": "Xem nhóm và các bình chọn"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "f80f23c4-20b7-5dbf-b014-7ead0774cb63",
+    "column": "title",
+    "previous": "Mẫu · Theo dõi thông tin học phần",
+    "value": "Theo dõi thông tin học phần"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "8e043f15-5e7b-5ab5-943f-916c7763c7b8",
+    "column": "title",
+    "previous": "Mẫu · Xem những nhiệm vụ sắp đến hạn",
+    "value": "Xem những nhiệm vụ sắp đến hạn"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "4a71f91b-aaff-5578-8ebe-02921b0d82ef",
+    "column": "title",
+    "previous": "Mẫu · Xem nhóm và các bình chọn",
+    "value": "Xem nhóm và các bình chọn"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "8ca99155-f0e6-5ff0-9799-fbd8e72b8076",
+    "column": "title",
+    "previous": "Mẫu · Theo dõi thông tin học phần",
+    "value": "Theo dõi thông tin học phần"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "dee39fef-82f8-5b01-bf0a-11fd979723ab",
+    "column": "title",
+    "previous": "Mẫu · Xem những nhiệm vụ sắp đến hạn",
+    "value": "Xem những nhiệm vụ sắp đến hạn"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "d8fa5cd5-a97e-51b7-b258-29b7a3569b36",
+    "column": "title",
+    "previous": "Mẫu · Xem nhóm và các bình chọn",
+    "value": "Xem nhóm và các bình chọn"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "fcc23f48-6ef0-558f-b6d8-925f389f33b9",
+    "column": "title",
+    "previous": "Mẫu · Theo dõi thông tin học phần",
+    "value": "Theo dõi thông tin học phần"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "8866ba1a-0a2b-5d19-89e1-0ddf5966ce41",
+    "column": "title",
+    "previous": "Mẫu · Xem những nhiệm vụ sắp đến hạn",
+    "value": "Xem những nhiệm vụ sắp đến hạn"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "6865eacb-3a7a-5f6c-b88f-1d25fe913f47",
+    "column": "title",
+    "previous": "Mẫu · Xem nhóm và các bình chọn",
+    "value": "Xem nhóm và các bình chọn"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "c8118b13-89f9-5fad-820c-f94676170529",
+    "column": "title",
+    "previous": "Mẫu · Theo dõi thông tin học phần",
+    "value": "Theo dõi thông tin học phần"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "cab0837a-7940-579a-aad5-6a19f0e915d1",
+    "column": "title",
+    "previous": "Mẫu · Xem những nhiệm vụ sắp đến hạn",
+    "value": "Xem những nhiệm vụ sắp đến hạn"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "dfc4201d-d213-508c-bad9-336b4e9d58d9",
+    "column": "title",
+    "previous": "Mẫu · Xem nhóm và các bình chọn",
+    "value": "Xem nhóm và các bình chọn"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "80105d3a-db8c-5804-8a54-a3abac84284e",
+    "column": "title",
+    "previous": "Mẫu · Theo dõi thông tin học phần",
+    "value": "Theo dõi thông tin học phần"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "b8db0fa8-9847-50c7-9ff2-a655863e8708",
+    "column": "title",
+    "previous": "Mẫu · Xem những nhiệm vụ sắp đến hạn",
+    "value": "Xem những nhiệm vụ sắp đến hạn"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "7c7a5a59-9e5c-5e89-8d15-46dde4244881",
+    "column": "title",
+    "previous": "Mẫu · Xem nhóm và các bình chọn",
+    "value": "Xem nhóm và các bình chọn"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "86657d90-c333-5caa-ad71-475819de15f4",
+    "column": "title",
+    "previous": "Mẫu · Theo dõi thông tin học phần",
+    "value": "Theo dõi thông tin học phần"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "24399ce7-305b-5c0e-be67-207988536b0a",
+    "column": "title",
+    "previous": "Mẫu · Xem những nhiệm vụ sắp đến hạn",
+    "value": "Xem những nhiệm vụ sắp đến hạn"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "3d26296f-c9a4-57ae-9a74-c76cca6696cf",
+    "column": "title",
+    "previous": "Mẫu · Xem nhóm và các bình chọn",
+    "value": "Xem nhóm và các bình chọn"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "7327870f-4cb3-5916-b813-39536f576cff",
+    "column": "title",
+    "previous": "Mẫu · Theo dõi thông tin học phần",
+    "value": "Theo dõi thông tin học phần"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "6651cb9f-4d31-5cab-bfd6-55e3fc0a125e",
+    "column": "title",
+    "previous": "Mẫu · Xem những nhiệm vụ sắp đến hạn",
+    "value": "Xem những nhiệm vụ sắp đến hạn"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "af20b7e5-78bd-596e-bcdd-e1426585b573",
+    "column": "title",
+    "previous": "Mẫu · Xem nhóm và các bình chọn",
+    "value": "Xem nhóm và các bình chọn"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "66f877c8-b6b7-5958-8843-725664ac0d92",
+    "column": "title",
+    "previous": "Mẫu · Theo dõi thông tin học phần",
+    "value": "Theo dõi thông tin học phần"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "b3374379-3c7e-5ff8-a3b2-47fb5f828e29",
+    "column": "title",
+    "previous": "Mẫu · Có yêu cầu góp ý chuyên môn cần xem",
+    "value": "Có yêu cầu góp ý chuyên môn cần xem"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "1f9ff1db-d355-5187-b8dd-f9da31c9d687",
+    "column": "title",
+    "previous": "Mẫu · Xem lịch và nội dung góp ý được giao",
+    "value": "Xem lịch và nội dung góp ý được giao"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "0b0af709-b777-55a6-ad7b-99fced526220",
+    "column": "title",
+    "previous": "Mẫu · Nhóm đã đủ điều kiện chờ duyệt",
+    "value": "Nhóm đã đủ điều kiện chờ duyệt"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "de0ced0d-0776-5591-b0c8-15cd40661a1f",
+    "column": "title",
+    "previous": "Mẫu · Có báo cáo mới cần phản hồi",
+    "value": "Có báo cáo mới cần phản hồi"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "da7a232b-7c51-5bca-953a-388c31a50857",
+    "column": "title",
+    "previous": "Mẫu · Có yêu cầu góp ý chuyên môn cần xem",
+    "value": "Có yêu cầu góp ý chuyên môn cần xem"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "42e95d5e-5030-5677-92b5-b62187c6c289",
+    "column": "title",
+    "previous": "Mẫu · Xem lịch và nội dung góp ý được giao",
+    "value": "Xem lịch và nội dung góp ý được giao"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "85464d52-5977-5d0f-9695-c4332651a11c",
+    "column": "title",
+    "previous": "Mẫu · Có yêu cầu góp ý chuyên môn cần xem",
+    "value": "Có yêu cầu góp ý chuyên môn cần xem"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "d68743aa-1c86-5ded-ba66-5763e862eebd",
+    "column": "title",
+    "previous": "Mẫu · Xem lịch và nội dung góp ý được giao",
+    "value": "Xem lịch và nội dung góp ý được giao"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "5b1c43a2-2b6e-5fac-a0ba-350ee39be053",
+    "column": "title",
+    "previous": "Mẫu · Có đơn ghi danh đang chờ xử lý",
+    "value": "Có đơn ghi danh đang chờ xử lý"
+  },
+  {
+    "table": "notifications",
+    "key": "id",
+    "id": "8bf30ffc-c0c9-53ac-acf4-8eb6941f04ba",
+    "column": "title",
+    "previous": "Mẫu · Có yêu cầu hỗ trợ mới",
+    "value": "Có yêu cầu hỗ trợ mới"
+  },
+  {
+    "table": "users",
+    "key": "id",
+    "id": "d5792e08-6101-59da-95a1-005ba4ee183a",
+    "column": "display_name",
+    "previous": "Mẫu · Minh Anh (trưởng nhóm)",
+    "value": "Nguyễn Minh Anh"
+  },
+  {
+    "table": "users",
+    "key": "id",
+    "id": "028346db-4182-5852-8093-80aba38a49f9",
+    "column": "display_name",
+    "previous": "Mẫu · Hoàng Nam (sinh viên)",
+    "value": "Trần Hoàng Nam"
+  },
+  {
+    "table": "users",
+    "key": "id",
+    "id": "6c4e61d1-c135-5682-a0ab-34f875f3f06f",
+    "column": "display_name",
+    "previous": "Mẫu · Thu Hà",
+    "value": "Lê Thu Hà"
+  },
+  {
+    "table": "users",
+    "key": "id",
+    "id": "4fceb43e-d8df-5fd6-8e9c-4f19c91ce0b9",
+    "column": "display_name",
+    "previous": "Mẫu · Gia Huy",
+    "value": "Phạm Gia Huy"
+  },
+  {
+    "table": "users",
+    "key": "id",
+    "id": "c077163d-8d13-5eaf-ade3-d8536ffefacb",
+    "column": "display_name",
+    "previous": "Mẫu · Khánh Linh",
+    "value": "Nguyễn Khánh Linh"
+  },
+  {
+    "table": "users",
+    "key": "id",
+    "id": "f7d24ff1-0d34-55b0-bf16-5a17693048cc",
+    "column": "display_name",
+    "previous": "Mẫu · Đức Anh",
+    "value": "Võ Đức Anh"
+  },
+  {
+    "table": "users",
+    "key": "id",
+    "id": "e46823ee-22cc-55d0-8d58-f8f922477809",
+    "column": "display_name",
+    "previous": "Mẫu · Ngọc Mai",
+    "value": "Trần Ngọc Mai"
+  },
+  {
+    "table": "users",
+    "key": "id",
+    "id": "06d183b1-fa78-5b69-ae45-f65ccf120058",
+    "column": "display_name",
+    "previous": "Mẫu · Tuấn Kiệt",
+    "value": "Lê Tuấn Kiệt"
+  },
+  {
+    "table": "users",
+    "key": "id",
+    "id": "e9837181-dcc3-547b-9c49-c6b3a682c53d",
+    "column": "display_name",
+    "previous": "Mẫu · Sinh viên chờ ghi danh",
+    "value": "Phan Bảo Ngọc"
+  },
+  {
+    "table": "users",
+    "key": "id",
+    "id": "2c08d47a-fb04-5424-ba07-e54f34103bb2",
+    "column": "display_name",
+    "previous": "Mẫu · Tài khoản tạm khóa",
+    "value": "Đặng Quốc Bảo"
+  },
+  {
+    "table": "users",
+    "key": "id",
+    "id": "3459d7bd-6d46-58e7-a8c7-04bc580bd017",
+    "column": "display_name",
+    "previous": "Mẫu · Giảng viên Lan Phương",
+    "value": "Nguyễn Lan Phương"
+  },
+  {
+    "table": "users",
+    "key": "id",
+    "id": "141a5acc-6406-5dad-9d5b-cf93551e71af",
+    "column": "display_name",
+    "previous": "Mẫu · Chuyên gia kinh doanh",
+    "value": "Lê Thanh Tùng"
+  },
+  {
+    "table": "users",
+    "key": "id",
+    "id": "8f247d45-8ebe-5a5f-95d4-00e534b5d510",
+    "column": "display_name",
+    "previous": "Mẫu · Chuyên gia Quang Minh",
+    "value": "Trần Quang Minh"
+  },
+  {
+    "table": "users",
+    "key": "id",
+    "id": "0f32ca0a-cc58-5f43-b4b4-44b9492e6d2a",
+    "column": "display_name",
+    "previous": "Mẫu · Quản trị viên",
+    "value": "Phạm Thảo Vy"
+  },
+  {
+    "table": "attachments",
+    "key": "owner_id",
+    "id": "d5792e08-6101-59da-95a1-005ba4ee183a",
+    "column": "original_name",
+    "previous": "Bao-cao-du-an-MAU.pdf",
+    "value": "Bao-cao-tien-do-du-an.pdf",
+    "targetId": "15296e70-a8a4-5473-83e2-df25cf7b254c"
+  },
+  {
+    "table": "attachments",
+    "key": "owner_id",
+    "id": "028346db-4182-5852-8093-80aba38a49f9",
+    "column": "original_name",
+    "previous": "Ket-qua-nhiem-vu-MAU.pdf",
+    "value": "Ket-qua-khao-sat-nguoi-dung.pdf",
+    "targetId": "b5bd1bd1-ccff-53f3-958f-5a989a1c5e2d"
+  },
+  {
+    "table": "attachments",
+    "key": "owner_id",
+    "id": "8f247d45-8ebe-5a5f-95d4-00e534b5d510",
+    "column": "original_name",
+    "previous": "Gop-y-chuyen-gia-MAU.pdf",
+    "value": "Nhan-xet-chuyen-gia.pdf",
+    "targetId": "9f15e72d-3271-5916-ab0e-c425a7606fc0"
+  },
+  {
+    "table": "attachments",
+    "key": "owner_id",
+    "id": "028346db-4182-5852-8093-80aba38a49f9",
+    "column": "original_name",
+    "previous": "Tai-lieu-thao-luan-MAU.pdf",
+    "value": "Ke-hoach-thao-luan-nhom.pdf",
+    "targetId": "95ec55b1-66ee-5253-a8c0-d6f1f65c4055"
+  },
+  {
+    "table": "project_groups",
+    "key": "id",
+    "id": "c3f95434-9493-49d0-8288-f09174a188cb",
+    "column": "name",
+    "previous": "Nhóm chat xem thử",
+    "value": "Nhóm Nghiên cứu ứng dụng"
+  },
+  {
+    "table": "courses",
+    "key": "id",
+    "id": "f967d5ed-0de3-454d-a32a-7246907177b9",
+    "column": "code",
+    "previous": "XEMTHU-PD-2027",
+    "value": "PD1-261-B03"
+  },
+  {
+    "table": "courses",
+    "key": "id",
+    "id": "f967d5ed-0de3-454d-a32a-7246907177b9",
+    "column": "name",
+    "previous": "Học phần xem thử Project Design",
+    "value": "Project Design 1"
+  }
+]

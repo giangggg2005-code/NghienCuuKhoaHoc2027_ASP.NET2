@@ -31,9 +31,7 @@ export function PollComposer({
   onCancel?: () => void;
   initialText?: string;
 }) {
-  const [kind, setKind] = useState<Poll["kind"]>(
-      group.status === "Draft" ? "Leader" : "General",
-    ),
+  const [kind, setKind] = useState<Poll["kind"]>("General"),
     [title, setTitle] = useState(""),
     [prompt, setPrompt] = useState(initialText),
     [suggestion, setSuggestion] = useState<Suggestion | null>(null),
@@ -66,7 +64,14 @@ export function PollComposer({
   }
   const members = group.members.filter((m) => m.active),
     available: Poll["kind"][] =
-      group.status === "Draft" ? ["Leader"] : ["General", "Work", "Topic"];
+      group.status === "Active" && group.activities.polls
+        ? ([
+            "General",
+            ...(group.activities.tasks ? ["Work"] : []),
+            ...(group.activities.topics ? ["Topic"] : []),
+            ...(group.activities.leaderElection ? ["Leader"] : []),
+          ] as Poll["kind"][])
+        : [];
   async function changeKind(next: Poll["kind"]) {
     setKind(next);
     if (next === "Topic" && !topicsLoaded) {
