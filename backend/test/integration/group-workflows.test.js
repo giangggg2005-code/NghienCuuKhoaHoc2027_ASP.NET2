@@ -610,6 +610,362 @@ test("teacher-created project groups count only student seats and personal tasks
   );
 });
 
+test("draft temporary leader can hand over before leaving without bypassing official elections", async () => {
+  const g = await ok(
+    students[0],
+    "POST",
+    "/groups",
+    {
+      courseId,
+      name: "Nhóm Khảo sát trải nghiệm",
+      kind: "Collaboration",
+      activities: defaults("Project"),
+    },
+    201,
+  );
+  await invite(students[0], students[1], g.id);
+  await ok(students[0], "POST", "/groups/" + g.id + "/submit-approval", {
+    version: (await group(students[0], g.id)).version,
+  });
+  const version = (await group(students[0], g.id)).version,
+    path = "/groups/" + g.id + "/transfer-leader";
+  for (const [actor, memberId, v, status] of [
+    [students[1], students[1].user.id, version, 403],
+    [students[0], students[4].user.id, version, 422],
+    [students[0], students[0].user.id, version, 422],
+    [students[0], students[1].user.id, version - 1, 409],
+  ])
+    assert.equal(
+      (await actor.request("POST", path, { memberId, version: v })).status,
+      status,
+    );
+  await ok(students[0], "POST", path, {
+    memberId: students[1].user.id,
+    version,
+  });
+  const after = await group(students[1], g.id);
+  assert.equal(after.isLeader, true);
+  assert.equal(after.leaderState, "Temporary");
+  assert.equal(after.approvalState, "Forming");
+  assert.equal(after.version, version + 1);
+  assert.equal(after.createdBy, students[0].user.id);
+  assert.equal(after.members.filter((m) => m.isLeader).length, 1);
+  await ok(
+    students[0],
+    "DELETE",
+    "/groups/" + g.id + "/members/" + students[0].user.id,
+    undefined,
+    204,
+  );
+  assert.equal(
+    (await students[0].request("GET", "/groups/" + g.id)).status,
+    404,
+  );
+  const current = await group(students[1], g.id);
+  await ok(teacher, "POST", "/groups/" + g.id + "/review", {
+    decision: "approve",
+    version: current.version,
+  });
+  assert.equal(
+    (
+      await students[1].request("POST", path, {
+        memberId: students[1].user.id,
+        version: current.version + 1,
+      })
+    ).status,
+    409,
+  );
+  assert.equal(
+    (
+      await students[1].request("PATCH", "/groups/" + g.id, {
+        name: current.name,
+        description: "",
+        leaderId: students[1].user.id,
+      })
+    ).status,
+    409,
+  );
+  assert.equal(
+    (
+      await db.one(
+        "SELECT COUNT(*) n FROM dbo.audit_logs WHERE resource_id=@id AND action='group.transfer-leader'",
+        { id: g.id },
+      )
+    ).n,
+    1,
+  );
+});
+
+test("pending invitations return actionable conflicts and expire before a new invitation", async () => {
+  const g = await ok(
+    students[0],
+    "POST",
+    "/groups",
+    { courseId, name: "Nhóm Truyền thông học tập", kind: "Collaboration" },
+    201,
+  );
+  const path = "/groups/" + g.id + "/invitations",
+    body = { email: students[4].user.email };
+  const first = await ok(students[0], "POST", path, body, 201),
+    duplicate = await students[0].request("POST", path, body);
+  assert.equal(duplicate.status, 409);
+  assert.equal(duplicate.data.code, "INVITATION_PENDING");
+  await db.exec(
+    "UPDATE dbo.group_invitations SET expires_at=DATEADD(second,-1,SYSUTCDATETIME()) WHERE id=@id",
+    { id: first.id },
+  );
+  const second = await ok(students[0], "POST", path, body, 201);
+  assert.notEqual(second.id, first.id);
+  assert.equal(
+    (
+      await students[4].request(
+        "POST",
+        "/group-invitations/" + first.id + "/accept",
+        {},
+      )
+    ).status,
+    409,
+  );
+  await ok(
+    students[4],
+    "POST",
+    "/group-invitations/" + second.id + "/decline",
+    {},
+  );
+  const results = await Promise.all([
+    students[0].request("POST", path, body),
+    students[0].request("POST", path, body),
+  ]);
+  assert.deepEqual(results.map((r) => r.status).sort(), [201, 409]);
+  assert.equal(
+    results.find((r) => r.status === 409).data.code,
+    "INVITATION_PENDING",
+  );
+  assert.equal(
+    (
+      await db.one(
+        "SELECT COUNT(*) n FROM dbo.group_invitations WHERE group_id=@id AND user_id=@user AND status='Pending'",
+        { id: g.id, user: students[4].user.id },
+      )
+    ).n,
+    1,
+  );
+});
+
+test("membership acceptance settles both the pending request and competing invitation", async () => {
+  for (const viaInvite of [true, false]) {
+    const g = await ok(
+      students[0],
+      "POST",
+      "/groups",
+      {
+        courseId,
+        name: "Nhóm Nghiên cứu hành vi " + viaInvite,
+        kind: "Collaboration",
+      },
+      201,
+    );
+    const join = await ok(
+      students[3],
+      "POST",
+      "/groups/" + g.id + "/join-requests",
+      { note: "Mong muốn tham gia nghiên cứu" },
+      201,
+    );
+    const invitation = await ok(
+      students[0],
+      "POST",
+      "/groups/" + g.id + "/invitations",
+      { email: students[3].user.email },
+      201,
+    );
+    if (viaInvite)
+      await ok(
+        students[3],
+        "POST",
+        "/group-invitations/" + invitation.id + "/accept",
+        {},
+      );
+    else
+      await ok(
+        students[0],
+        "POST",
+        "/groups/" + g.id + "/join-requests/" + join.id + "/review",
+        { accept: true },
+      );
+    const request = await db.one(
+      "SELECT status,reviewed_by FROM dbo.group_join_requests WHERE id=@id",
+      { id: join.id },
+    );
+    assert.equal(request.status, "Accepted");
+    assert.equal(request.reviewed_by, students[0].user.id);
+    assert.equal(
+      (
+        await db.one("SELECT status FROM dbo.group_invitations WHERE id=@id", {
+          id: invitation.id,
+        })
+      ).status,
+      viaInvite ? "Accepted" : "Revoked",
+    );
+    assert.equal(
+      (await group(students[3], g.id)).members.filter(
+        (m) => m.id === students[3].user.id,
+      ).length,
+      1,
+    );
+    assert.equal(
+      (
+        await students[0].request(
+          "POST",
+          "/groups/" + g.id + "/join-requests/" + join.id + "/review",
+          { accept: true },
+        )
+      ).status,
+      409,
+    );
+  }
+});
+
+test("project handover validates class enrollment, live roles, account state and locked classes", async () => {
+  const c = randomUUID();
+  await db.exec(
+    "INSERT dbo.courses(subject_id,semester_id,id,code,name,starts_at,ends_at) VALUES(@subject,@semester,@id,@code,N'Project Design 3',@start,@end)",
+    {
+      subject: FIXTURE_SUBJECT,
+      semester: FIXTURE_SEMESTER,
+      id: c,
+      code: "HANDOVER-" + run,
+      start: new Date(date(-1)),
+      end: new Date(date(30)),
+    },
+  );
+  for (const actor of [teacher, ...students.slice(0, 2)])
+    await db.exec(
+      "INSERT dbo.enrollments(course_id,user_id,role) VALUES(@id,@user,@role)",
+      {
+        id: c,
+        user: actor.user.id,
+        role: actor === teacher ? "lecturer" : "student",
+      },
+    );
+  const g = await ok(
+    students[0],
+    "POST",
+    "/groups",
+    { courseId: c, name: "Nhóm Thiết kế dịch vụ sinh viên" },
+    201,
+  );
+  await invite(students[0], students[1], g.id);
+  const version = (await group(students[0], g.id)).version,
+    path = "/groups/" + g.id + "/transfer-leader",
+    body = { memberId: students[1].user.id, version };
+  assert.equal((await students[2].request("POST", path, body)).status, 404);
+  assert.equal((await teacher.request("POST", path, body)).status, 403);
+  await db.exec(
+    "UPDATE dbo.enrollments SET active=0 WHERE course_id=@id AND user_id=@user",
+    { id: c, user: students[1].user.id },
+  );
+  assert.equal((await students[0].request("POST", path, body)).status, 422);
+  await db.exec(
+    "UPDATE dbo.enrollments SET active=1 WHERE course_id=@id AND user_id=@user",
+    { id: c, user: students[1].user.id },
+  );
+  await db.exec("UPDATE dbo.users SET active=0 WHERE id=@id", {
+    id: students[1].user.id,
+  });
+  try {
+    assert.equal((await students[0].request("POST", path, body)).status, 422);
+  } finally {
+    await db.exec("UPDATE dbo.users SET active=1 WHERE id=@id", {
+      id: students[1].user.id,
+    });
+  }
+  await db.exec("UPDATE dbo.courses SET active=0 WHERE id=@id", { id: c });
+  assert.equal((await students[0].request("POST", path, body)).status, 409);
+  await db.exec("UPDATE dbo.courses SET active=1 WHERE id=@id", { id: c });
+  const unchanged = await group(students[0], g.id);
+  assert.equal(unchanged.version, version);
+  assert.equal(unchanged.isLeader, true);
+  await ok(students[0], "PATCH", "/groups/" + g.id, {
+    name: g.name,
+    description: "Khảo sát nhu cầu sinh viên",
+    leaderId: students[1].user.id,
+    version,
+  });
+  const after = await group(students[1], g.id);
+  assert.equal(after.isLeader, true);
+  assert.equal(after.version, version + 1);
+  assert.equal(after.leaderState, "Temporary");
+  assert.equal(
+    (
+      await db.one(
+        "SELECT COUNT(*) n FROM dbo.notifications WHERE user_id=@user AND kind='group.leader-transferred'",
+        { user: students[1].user.id },
+      )
+    ).n >= 1,
+    true,
+  );
+});
+
+test("simultaneous invitation acceptance and join approval settle one membership without deadlocks", async () => {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const g = await ok(
+      students[0],
+      "POST",
+      "/groups",
+      {
+        courseId,
+        name: "Nhóm Tổng hợp nghiên cứu " + attempt,
+        kind: "Collaboration",
+      },
+      201,
+    );
+    const q = await ok(
+      students[3],
+      "POST",
+      "/groups/" + g.id + "/join-requests",
+      {},
+      201,
+    );
+    const i = await ok(
+      students[0],
+      "POST",
+      "/groups/" + g.id + "/invitations",
+      { email: students[3].user.email },
+      201,
+    );
+    const before = (await group(students[0], g.id)).version;
+    const results = await Promise.all([
+      students[3].request("POST", "/group-invitations/" + i.id + "/accept", {}),
+      students[0].request(
+        "POST",
+        "/groups/" + g.id + "/join-requests/" + q.id + "/review",
+        { accept: true },
+      ),
+    ]);
+    assert.deepEqual(
+      results.map((r) => r.status).sort(),
+      [200, 409],
+      JSON.stringify(results),
+    );
+    const after = await group(students[0], g.id);
+    assert.equal(after.version, before + 1);
+    assert.equal(
+      after.members.filter((m) => m.id === students[3].user.id).length,
+      1,
+    );
+    assert.equal(
+      (
+        await db.one(
+          "SELECT status FROM dbo.group_join_requests WHERE id=@id",
+          { id: q.id },
+        )
+      ).status,
+      "Accepted",
+    );
+  }
+});
+
 async function connectDatabase(config) {
   return academicFixture(await connectSqlDatabase(config));
 }

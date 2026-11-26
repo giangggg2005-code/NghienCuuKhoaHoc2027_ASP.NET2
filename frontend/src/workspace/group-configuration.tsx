@@ -342,7 +342,7 @@ export function GroupApproval({
     >
       <p>
         {g.leaderState === "Temporary"
-          ? "Người tạo nhóm giữ vai trò trưởng nhóm tạm thời."
+          ? "Trưởng nhóm tạm thời điều phối việc mời thành viên và gửi duyệt."
           : g.leaderState === "Electing"
             ? "Đang bầu trưởng nhóm. Trưởng nhóm hiện tại tiếp tục điều phối đến khi có kết quả hợp lệ."
             : "Trưởng nhóm hiện tại điều hành nhóm. Có thể mở bầu cử khi hoạt động bầu trưởng nhóm được bật."}

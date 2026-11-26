@@ -140,3 +140,7 @@ Yêu cầu mới thay thứ tự bầu trước duyệt: Draft gom thành viên 
 ## Học phần và lớp — 26/11/2026
 
 Đọc [51](docs/51_subjects_course_classes_and_semesters.md). academic_subjects là học phần, courses giữ ID lớp hiện có; mỗi lớp bắt buộc thuộc một subject và một semester (schema 022). Không coi courses/courseId cũ là danh mục học phần: quyền, enrollment, nhóm, nhiệm vụ, bài nộp/điểm vẫn theo ID lớp. Class của cùng subject không chia sẻ quyền. API/UI mới dùng classes và subjectId riêng; không đổi parent/học kỳ của lớp đã có hồ sơ. Không sửa migration cũ, seed/reset Dev hoặc gộp hồ sơ theo tên môn.
+
+## Rà soát yêu cầu và bàn giao — 26/11/2026
+
+Đọc [52](docs/52_requirements_and_group_workflow_audit.md) trước khi nhận đạt 100%. P067 bàn giao trưởng tạm thời chỉ Draft, kiểm version/thành viên/role/ghi danh/lớp; Submitted trở về Forming, Active dùng bầu. Thêm thành viên phải chốt cả lời mời và yêu cầu tham gia trong transaction. Gmail/thiết bị video/Drive/UAT/tải/restore chưa nghiệm thu không được ghi là đạt thực tế. Không đổi mật khẩu, seed/reset Dev hoặc sửa migration đã áp dụng để làm audit.

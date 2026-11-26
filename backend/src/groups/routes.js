@@ -1,4 +1,8 @@
-import { groupWorkflowRoutes, addStudentMember } from "./workflow.js";
+import {
+  groupWorkflowRoutes,
+  addStudentMember,
+  transferDraftLeader,
+} from "./workflow.js";
 import {
   syncCourseGroups,
   checkMemberAddition,
@@ -130,18 +134,29 @@ export function groupRoutes(db) {
   r.post("/group-invitations/:id/:action", async (req, res) => {
     const id = uuid.parse(req.params.id),
       action = z.enum(["accept", "decline"]).parse(req.params.action);
+    const identity = await db.one(
+      "SELECT group_id FROM dbo.group_invitations WHERE id=@id AND user_id=@userId",
+      { id, userId: req.user.id },
+    );
+    ensure(identity, 404, "NOT_FOUND", "Không tìm thấy lời mời.");
     await db.transaction(async (tx) => {
-      const invite = await db.one(
-        "SELECT i.*,g.course_id,g.status AS group_status FROM dbo.group_invitations i WITH(UPDLOCK,HOLDLOCK) JOIN dbo.project_groups g WITH(UPDLOCK,HOLDLOCK) ON g.id=i.group_id WHERE i.id=@id AND i.user_id=@userId",
-        { id, userId: req.user.id },
+      // Lock the group before recruitment records, as join review and invitations do.
+      const target = await db.one(
+        "SELECT id,course_id AS courseId,status,group_kind AS kind,max_members AS maxMembers FROM dbo.project_groups WITH(UPDLOCK,HOLDLOCK) WHERE id=@groupId",
+        { groupId: identity.group_id },
         tx,
       );
-      ensure(invite, 404, "NOT_FOUND", "Không tìm thấy lời mời.");
+      const invite = await db.one(
+        "SELECT * FROM dbo.group_invitations WITH(UPDLOCK,HOLDLOCK) WHERE id=@id AND user_id=@userId AND group_id=@groupId",
+        { id, userId: req.user.id, groupId: identity.group_id },
+        tx,
+      );
+      ensure(target && invite, 404, "NOT_FOUND", "Không tìm thấy lời mời.");
       if (invite.status === "Accepted" && action === "accept") return;
       ensure(
         invite.status === "Pending" &&
           invite.expires_at > new Date() &&
-          invite.group_status !== "Archived",
+          target.status !== "Archived",
         409,
         "INVITATION_EXPIRED",
         "Lời mời không còn hiệu lực.",
@@ -156,19 +171,14 @@ export function groupRoutes(db) {
         ensure(
           await db.one(
             "SELECT id FROM dbo.courses WHERE id=@id AND active=1 AND deleted_at IS NULL AND (ends_at IS NULL OR ends_at>SYSUTCDATETIME())",
-            { id: invite.course_id },
+            { id: target.courseId },
             tx,
           ),
           409,
           "COURSE_CLOSED",
           "Lớp học phần đã khóa hoặc kết thúc.",
         );
-        const target = await db.one(
-          "SELECT id,course_id AS courseId,group_kind AS kind,max_members AS maxMembers FROM dbo.project_groups WHERE id=@id",
-          { id: invite.group_id },
-          tx,
-        );
-        await addStudentMember(db, target, req.user.id, tx);
+        await addStudentMember(db, target, req.user.id, tx, invite.invited_by);
       }
       await db.exec(
         "UPDATE dbo.group_invitations SET status=@status WHERE id=@id",
@@ -202,6 +212,7 @@ export function groupRoutes(db) {
           name: z.string().trim().min(2).max(120),
           description: z.string().trim().max(2000),
           leaderId: uuid.optional(),
+          version: z.number().int().min(1).optional(),
         })
         .strict()
         .parse(req.body);
@@ -219,33 +230,23 @@ export function groupRoutes(db) {
         "GROUP_APPROVED",
         "Thông tin và trưởng nhóm chỉ thay đổi khi nhóm chờ duyệt.",
       );
-      if (input.leaderId)
+      if (input.version !== undefined)
         ensure(
-          !group.activities.leaderElection,
+          group.version === input.version,
           409,
-          "USE_ELECTION",
-          "Nhóm đã bật bầu trưởng nhóm, hãy dùng bình chọn để chuyển quyền.",
+          "GROUP_CHANGED",
+          "Nhóm đã thay đổi, hãy tải lại.",
         );
-      if (input.leaderId) {
-        ensure(
-          await db.one(
-            "SELECT user_id FROM dbo.group_members WHERE group_id=@id AND user_id=@leaderId AND active=1",
-            { id, leaderId: input.leaderId },
-            tx,
-          ),
-          422,
-          "NOT_MEMBER",
-          "Trưởng nhóm mới phải là thành viên hiện tại.",
-        );
-        await db.exec(
-          "UPDATE dbo.group_members SET is_leader=0 WHERE group_id=@id;UPDATE dbo.group_members SET is_leader=1 WHERE group_id=@id AND user_id=@leaderId",
-          { id, leaderId: input.leaderId },
-          tx,
-        );
-      }
+      if (input.leaderId)
+        await transferDraftLeader(db, req.user, group, input.leaderId, tx);
       await db.exec(
-        "UPDATE dbo.project_groups SET name=@name,description=@description,version=version+1,updated_at=SYSUTCDATETIME() WHERE id=@id",
-        { id, name: input.name, description: input.description },
+        "UPDATE dbo.project_groups SET name=@name,description=@description,version=version+@increment,updated_at=SYSUTCDATETIME() WHERE id=@id",
+        {
+          id,
+          name: input.name,
+          description: input.description,
+          increment: input.leaderId ? 0 : 1,
+        },
         tx,
       );
       await audit(db, tx, req.user.id, "group.update", "group", id);
@@ -280,6 +281,16 @@ export function groupRoutes(db) {
         "UPDATE dbo.group_invitations SET status=\'Revoked\' WHERE group_id=@id AND user_id=@userId AND status=\'Pending\' AND expires_at<=SYSUTCDATETIME()",
         { id, userId: user.id },
         tx,
+      );
+      ensure(
+        !(await db.one(
+          "SELECT id FROM dbo.group_invitations WHERE group_id=@id AND user_id=@userId AND status='Pending'",
+          { id, userId: user.id },
+          tx,
+        )),
+        409,
+        "INVITATION_PENDING",
+        "Sinh viên đã có lời mời đang chờ phản hồi; lời mời có hiệu lực trong 3 ngày.",
       );
       await db.exec(
         "INSERT dbo.group_invitations(id,group_id,user_id,invited_by,expires_at) VALUES(@inviteId,@id,@userId,@actor,DATEADD(day,3,SYSUTCDATETIME()))",

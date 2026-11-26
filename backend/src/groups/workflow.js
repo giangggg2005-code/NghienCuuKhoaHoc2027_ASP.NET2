@@ -47,7 +47,7 @@ export async function approveGroup(db, user, id, tx, { version } = {}) {
   );
   await audit(db, tx, user.id, "group.approve", "group", id);
 }
-export async function addStudentMember(db, g, userId, tx) {
+export async function addStudentMember(db, g, userId, tx, reviewedBy = userId) {
   await checkMemberAddition(db, g, userId, tx);
   ensure(
     await db.one(
@@ -78,14 +78,86 @@ export async function addStudentMember(db, g, userId, tx) {
       p,
       tx,
     );
+  // One membership decision settles both recruitment paths in the same transaction.
+  await db.exec(
+    "UPDATE dbo.group_join_requests SET status='Accepted',reviewed_by=@actor,reviewed_at=SYSUTCDATETIME() WHERE group_id=@id AND user_id=@user AND status='Pending';UPDATE dbo.group_invitations SET status='Revoked' WHERE group_id=@id AND user_id=@user AND status='Pending'",
+    { id: g.id, user: userId, actor: reviewedBy },
+    tx,
+  );
   await db.exec(
     "UPDATE dbo.project_groups SET version=version+1,approval_state=CASE WHEN status='Draft' AND approval_state='Submitted' THEN 'Forming' ELSE approval_state END WHERE id=@id",
     { id: g.id },
     tx,
   );
 }
+export async function transferDraftLeader(db, user, g, memberId, tx) {
+  ensure(
+    g.status === "Draft" && !["Class", "Council"].includes(g.kind),
+    409,
+    "GROUP_APPROVED",
+    "Chỉ bàn giao trưởng nhóm tạm thời khi nhóm đang lập; nhóm chính thức dùng hoạt động bầu trưởng nhóm.",
+  );
+  ensure(
+    memberId.toLowerCase() !== user.id.toLowerCase(),
+    422,
+    "SAME_LEADER",
+    "Hãy chọn một thành viên khác để bàn giao.",
+  );
+  const target = await db.one(
+    "SELECT m.user_id FROM dbo.group_members m JOIN dbo.users u ON u.id=m.user_id AND u.active=1 WHERE m.group_id=@id AND m.user_id=@memberId AND m.active=1 AND EXISTS(SELECT 1 FROM dbo.enrollments e JOIN dbo.user_roles r ON r.user_id=e.user_id AND r.role=e.role WHERE e.course_id=m.course_id AND e.user_id=m.user_id AND e.active=1 AND ((e.role='student' AND (@kind<>'Project' OR m.project_seat=1)) OR (e.role='lecturer' AND (@kind<>'Project' OR m.project_seat=0))))",
+    { id: g.id, memberId, kind: g.kind },
+    tx,
+  );
+  ensure(
+    target,
+    422,
+    "NOT_MEMBER",
+    "Người nhận phải là thành viên còn hiệu lực và đang ghi danh trong lớp học phần.",
+  );
+  await db.exec(
+    "UPDATE dbo.group_members SET is_leader=CASE WHEN user_id=@memberId THEN 1 ELSE 0 END WHERE group_id=@id;UPDATE dbo.project_groups SET leader_state='Temporary',approval_state=CASE WHEN approval_state='Submitted' THEN 'Forming' ELSE approval_state END,version=version+1,updated_at=SYSUTCDATETIME() WHERE id=@id",
+    { id: g.id, memberId },
+    tx,
+  );
+  await audit(db, tx, user.id, "group.transfer-leader", "group", g.id, {
+    previousLeaderId: user.id,
+    leaderId: memberId,
+  });
+  await notify(
+    db,
+    tx,
+    memberId,
+    "group.leader-transferred",
+    "Bạn được bàn giao trưởng nhóm tạm thời: " + g.name,
+    "/lam-viec/nhom/" + g.id,
+  );
+}
 export function groupWorkflowRoutes(db) {
   const r = Router();
+  r.post("/groups/:id/transfer-leader", async (req, res) => {
+    const id = uuid.parse(req.params.id),
+      p = z
+        .object({ memberId: uuid, version: z.number().int().min(1) })
+        .strict()
+        .parse(req.body);
+    await db.transaction(async (tx) => {
+      const g = await groupAccess(
+        db,
+        req.user,
+        id,
+        { leader: true, write: true },
+        tx,
+      );
+      ensure(
+        g.version === p.version,
+        409,
+        "GROUP_CHANGED",
+        "Nhóm đã thay đổi, hãy tải lại trước khi bàn giao.",
+      );
+      await transferDraftLeader(db, req.user, g, p.memberId, tx);
+    });
+    res.json({ ok: true });
+  });
   r.post("/groups", async (req, res) => {
     const input = z
       .object({
@@ -182,7 +254,7 @@ export function groupWorkflowRoutes(db) {
       for (const userId of new Set(
         input.memberIds.filter((id) => id !== req.user.id),
       ))
-        await addStudentMember(db, g, userId, tx);
+        await addStudentMember(db, g, userId, tx, req.user.id);
       if (teacher) await approveGroup(db, req.user, id, tx);
       await audit(db, tx, req.user.id, "group.create", "group", id, {
         kind: input.kind,
@@ -458,7 +530,7 @@ export function groupWorkflowRoutes(db) {
         "REQUEST_CLOSED",
         "Yêu cầu không còn chờ duyệt.",
       );
-      if (p.accept) await addStudentMember(db, g, q.user_id, tx);
+      if (p.accept) await addStudentMember(db, g, q.user_id, tx, req.user.id);
       await db.exec(
         "UPDATE dbo.group_join_requests SET status=@status,reviewed_by=@user,reviewed_at=SYSUTCDATETIME() WHERE id=@requestId",
         {

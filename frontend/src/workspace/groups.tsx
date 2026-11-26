@@ -358,6 +358,49 @@ function Members({ group: g, reload }: { group: Group; reload: () => void }) {
           </ActionForm>
         </Card>
       )}
+      {g.isLeader &&
+        !managed &&
+        g.status === "Draft" &&
+        g.members.some((m) => !m.isLeader) && (
+          <Card title="Bàn giao trưởng nhóm tạm thời">
+            <p className="live-note">
+              Chọn thành viên tiếp tục điều phối trước khi bạn rời nhóm. Nhóm
+              đang chờ xét duyệt sẽ trở lại bước lập nhóm để gửi duyệt lại.
+            </p>
+            <ActionForm
+              key={g.version}
+              submit="Bàn giao trưởng nhóm"
+              confirm="Sau khi bàn giao, bạn trở thành thành viên và người được chọn có quyền điều phối nhóm. Tiếp tục?"
+              onSubmit={(f) =>
+                api("/groups/" + g.id + "/transfer-leader", "POST", {
+                  memberId: text(f, "memberId"),
+                  version: g.version,
+                })
+              }
+              onDone={reload}
+            >
+              <Field label="Thành viên nhận bàn giao">
+                <select
+                  name="memberId"
+                  aria-label="Thành viên nhận bàn giao"
+                  required
+                  defaultValue=""
+                >
+                  <option value="" disabled>
+                    Chọn thành viên
+                  </option>
+                  {g.members
+                    .filter((m) => !m.isLeader)
+                    .map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                </select>
+              </Field>
+            </ActionForm>
+          </Card>
+        )}
       {g.isLeader && g.status === "Draft" && (
         <Card title="Thông tin nhóm">
           <Button variant="secondary" onClick={() => setEdit((v) => !v)}>
@@ -370,6 +413,7 @@ function Members({ group: g, reload }: { group: Group; reload: () => void }) {
                 api("/groups/" + g.id, "PATCH", {
                   name: text(f, "name"),
                   description: text(f, "description"),
+                  version: g.version,
                 })
               }
               onDone={reload}
