@@ -1,7 +1,6 @@
 import { OverviewReports } from "./overview-reports";
 import { AssignmentSubmission } from "./assignment-submission";
 import {
-  WorkspaceHeaderNavigation,
   WorkspaceProfileMenu,
   HeaderMessages,
   headerShortcuts,
@@ -17,7 +16,6 @@ import {
 } from "../navigation/WebRouter";
 import { PasswordGate } from "./account-security";
 import { PRIVACY_VERSION } from "../../../shared/privacy-policy.js";
-import { RoleSwitcher } from "../navigation/RoleSwitcher";
 import {
   WEB_BASE,
   allowedRoles,
@@ -256,7 +254,6 @@ export function Workspace() {
         href: "/lam-viec/nhiem-vu",
       },
       { label: "Nhóm dự án", icon: "users", href: "/lam-viec/nhom" },
-      { label: "Tin nhắn nhóm", icon: "message", href: "/lam-viec/tin-nhan" },
     ]);
   if (user.roles.includes("student"))
     add("Khảo sát & góp ý", [
@@ -291,11 +288,32 @@ export function Workspace() {
         href: "/lam-viec/quan-tri",
       },
     ]);
-  add("Cá nhân", [
+  const shortcuts = headerShortcuts(routeRole);
+  nav.push(
+    ...shortcuts.filter((item) =>
+      ["/lam-viec/canh-bao-tien-do", "/lam-viec/ho-so-du-an"].includes(
+        item.href,
+      ),
+    ),
+  );
+  const utilityItems: NavItem[] = [
     { label: "Thông báo", icon: "bell", href: "/lam-viec/thong-bao" },
     { label: "Tài khoản của tôi", icon: "users", href: "/lam-viec/tai-khoan" },
-  ]);
-  const navigationItems = [...nav, ...headerShortcuts(routeRole)];
+    ...(routeRole === "student"
+      ? [
+          {
+            label: "Tin nhắn nhóm",
+            icon: "message" as const,
+            href: "/lam-viec/tin-nhan",
+          },
+        ]
+      : []),
+  ];
+  const navigationItems = [
+    ...new Map(
+      [...nav, ...shortcuts, ...utilityItems].map((item) => [item.href, item]),
+    ).values(),
+  ];
   const activePath = location.pathname.startsWith("/lam-viec/bai-nop/nhom/")
     ? routeRole === "student"
       ? "/lam-viec/nhiem-vu"
@@ -321,6 +339,7 @@ export function Workspace() {
         }
         wide={location.pathname.startsWith("/lam-viec/tin-nhan")}
         horizontalNavigation
+        singleHeader
         searchPlaceholder="Tìm chức năng trong menu"
         crumbs={[
           {
@@ -340,12 +359,10 @@ export function Workspace() {
           name: user.name,
           initials: user.initials,
           avatarUrl: user.avatarId ? fileUrl(user.avatarId, true) : undefined,
-          profileHref: "/lam-viec/tai-khoan",
           subtitle: user.roles.map((r) => roleLabel[r]).join(" · "),
         }}
         brandSubtitle="Quản lý dự án học tập"
-        searchItems={[...nav, ...headerShortcuts(routeRole)]}
-        horizontalMenu={<WorkspaceHeaderNavigation nav={nav} user={user} />}
+        searchItems={navigationItems}
         topbarExtra={<HeaderMessages enabled={routeRole === "student"} />}
         profileMenu={
           <WorkspaceProfileMenu
@@ -375,7 +392,6 @@ export function Workspace() {
         }
       >
         <div className="live-stack">
-          <RoleSwitcher roles={actualUser.roles} active={routeRole} />
           <Routes>
             <Route index element={<Overview />} />
             <Route path="hoc-vu" element={<AcademicHome />} />

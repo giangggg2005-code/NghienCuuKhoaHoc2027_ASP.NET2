@@ -42,6 +42,7 @@ export interface Crumb {
 
 export interface AppShellProps {
   horizontalNavigation?: boolean;
+  singleHeader?: boolean;
   horizontalMenu?: ReactNode;
   profileMenu?: ReactNode;
   notificationMenu?: ReactNode;
@@ -79,6 +80,7 @@ function normalizeSearch(text: string): string {
 export function AppShell({
   nav,
   horizontalNavigation = false,
+  singleHeader = false,
   horizontalMenu,
   profileMenu,
   notificationMenu,
@@ -472,7 +474,9 @@ export function AppShell({
         <header
           ref={headerRef}
           className={
-            "pd-topbar" + (horizontalNavigation ? " pd-topbar--horizontal" : "")
+            "pd-topbar" +
+            (horizontalNavigation ? " pd-topbar--horizontal" : "") +
+            (singleHeader ? " pd-topbar--single" : "")
           }
         >
           <button
@@ -511,16 +515,26 @@ export function AppShell({
               </ol>
             </nav>
           ) : null}
-          {horizontalNavigation && (
-            <Link
-              aria-label="Về tổng quan Project Design"
-              className="pd-topbar-brand"
-              to={nav[0]?.href || "/lam-viec"}
-            >
-              <Icon name="cap" />
-              <strong>Project Design</strong>
-            </Link>
-          )}
+          {horizontalNavigation &&
+            (singleHeader ? (
+              <span
+                className="pd-topbar-brand"
+                aria-label={"Project Design · " + user.subtitle}
+              >
+                <Icon name="cap" />
+                <strong>Project Design</strong>
+                <small>{user.subtitle}</small>
+              </span>
+            ) : (
+              <Link
+                aria-label="Về tổng quan Project Design"
+                className="pd-topbar-brand"
+                to={nav[0]?.href || "/lam-viec"}
+              >
+                <Icon name="cap" />
+                <strong>Project Design</strong>
+              </Link>
+            ))}
           {searchPlaceholder && (
             <>
               <button
@@ -645,31 +659,32 @@ export function AppShell({
                   />
                 </Link>
               )}
-              {horizontalMenu ?? (
-                <nav
-                  className="pd-horizontal-nav"
-                  aria-label="Menu ngang theo vai trò"
-                >
-                  {nav
-                    .filter(
-                      (n) =>
-                        n.href !== "/lam-viec/tai-khoan" &&
-                        n.href !== "/lam-viec/thong-bao",
-                    )
-                    .map((n) => (
-                      <Link
-                        key={n.href}
-                        to={n.href}
-                        aria-current={
-                          activeHref === n.href ? "page" : undefined
-                        }
-                      >
-                        <Icon name={n.icon} size={16} />
-                        {n.label}
-                      </Link>
-                    ))}
-                </nav>
-              )}
+              {!singleHeader &&
+                (horizontalMenu ?? (
+                  <nav
+                    className="pd-horizontal-nav"
+                    aria-label="Menu ngang theo vai trò"
+                  >
+                    {nav
+                      .filter(
+                        (n) =>
+                          n.href !== "/lam-viec/tai-khoan" &&
+                          n.href !== "/lam-viec/thong-bao",
+                      )
+                      .map((n) => (
+                        <Link
+                          key={n.href}
+                          to={n.href}
+                          aria-current={
+                            activeHref === n.href ? "page" : undefined
+                          }
+                        >
+                          <Icon name={n.icon} size={16} />
+                          {n.label}
+                        </Link>
+                      ))}
+                  </nav>
+                ))}
             </>
           )}
         </header>

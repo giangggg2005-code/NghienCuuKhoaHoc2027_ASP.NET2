@@ -195,3 +195,82 @@
     right: 0;
   }
 }
+
+/* Live workspace has one global header row. Business navigation stays in the sidebar. */
+.pd-shell .pd-topbar.pd-topbar--single {
+  flex-wrap: nowrap;
+  position: sticky;
+  top: 0;
+  min-height: 64px;
+  padding: 10px 18px;
+  gap: 8px;
+  z-index: 50;
+}
+.pd-topbar--single .pd-topbar-brand {
+  min-width: 0;
+  flex: 1 1 auto;
+  margin-right: 0;
+}
+.pd-topbar--single .pd-topbar-brand small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--pd-ink-3);
+  font-size: 12px;
+}
+.pd-topbar--single > .pd-icon-btn,
+.pd-topbar--single > .workspace-header-popover,
+.pd-topbar--single > .workspace-message-shortcut {
+  flex: 0 0 auto;
+}
+.pd-topbar--single .pd-shell-search {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 12px;
+  width: min(440px, calc(100% - 24px));
+  max-width: none;
+  z-index: 55;
+  padding: 8px;
+  background: var(--pd-surface);
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+  box-shadow: var(--pd-shadow-pop);
+}
+.pd-topbar--single .pd-search-submit {
+  top: 12px;
+  right: 12px;
+}
+@media (max-width: 600px) {
+  .pd-shell .pd-topbar.pd-topbar--single {
+    padding: 8px 10px;
+    gap: 4px;
+  }
+  .pd-topbar--single .pd-topbar-brand small {
+    display: none;
+  }
+  .pd-topbar--single .pd-topbar-brand strong {
+    font-size: 13px;
+  }
+}
+@media (max-width: 380px) {
+  .pd-topbar--single .pd-topbar-brand {
+    visibility: hidden;
+    width: 0;
+  }
+  .pd-topbar--single .workspace-header-trigger {
+    padding-inline: 6px;
+  }
+}
+
+.workspace-current-role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  color: var(--pd-primary);
+  font-size: 14px;
+}
+.workspace-current-role small {
+  color: var(--pd-ink-3);
+  font-size: 11px;
+}

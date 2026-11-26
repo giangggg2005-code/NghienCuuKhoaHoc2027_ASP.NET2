@@ -1,5 +1,7 @@
 # 40 — Tổng quan công việc, checklist AI và menu ngang
 
+**Điều hướng đã thay đổi 26/11/2026:** Bố trí menu ngang hai hàng trong tài liệu này được thay bằng [một header và phân định chức năng](49_single_header_and_navigation_ownership.md). Giữ các luồng nghiệp vụ/cảnh báo/checklist bên dưới.
+
 Cập nhật 21/11/2026 theo ảnh tham khảo chủ dự án. Giữ ReactJS/Node.js/SQL Server, bốn role và URL theo vai trò. Đây là tính năng sản phẩm, không phải quy định chính thức của UEF.
 
 ## Giao diện

@@ -1,5 +1,7 @@
 # 42 — Menu ngang và cảnh báo sớm tiến độ
 
+**Điều hướng đã thay đổi 26/11/2026:** Bố trí menu ngang hai hàng trong tài liệu này được thay bằng [một header và phân định chức năng](49_single_header_and_navigation_ownership.md). Giữ các luồng nghiệp vụ/cảnh báo/checklist bên dưới.
+
 Cập nhật 23/11/2026 theo yêu cầu chủ dự án. ReactJS/Vite + Node.js/Express + SQL Server, schema 019. Đây là quy tắc hỗ trợ sản phẩm, không phải quy định đánh giá của UEF.
 
 ## Menu ngang theo vai trò

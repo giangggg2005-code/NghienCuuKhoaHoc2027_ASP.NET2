@@ -57,3 +57,9 @@ Không suy ra kiểm chứng production, Gmail thật hoặc mọi thiết bị 
 ## Rà soát theo nghiệp vụ — 21/11/2026
 
 Giữ ReactJS/Node.js; giảm chức năng/bộ lọc không áp dụng, đồng bộ metadata quyền và kiểm tra tài khoản đơn/đa vai trò. [35 — Rà soát mức phù hợp](35_project_fit_review.md).
+
+## Điều hướng một hàng — 26/11/2026
+
+Workspace chỉ một header trên cùng: tìm kiếm, tin nhắn, chuông và menu tài khoản/đổi role. Thanh dọc chứa nghiệp vụ; không render lại Danh mục/Tổng quan/Học phần hay thanh vai trò thứ hai. Cảnh báo/Báo cáo về sidebar, Tin nhắn/Thông báo/Tài khoản chỉ trên header. [Quy tắc và kiểm chứng](49_single_header_and_navigation_ownership.md).
+
+Vai trò hiện tại trong avatar chỉ là nhãn; các vai trò khác có liên kết chuyển khu vực.

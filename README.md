@@ -153,3 +153,7 @@ Danh sách dưới lịch mặc định học phần ghi danh mới nhất, đ�
 ## Khung chat rộng — 26/11/2026
 
 Trang tin nhắn tràn chiều rộng phần nội dung; danh sách hội thoại co giãn, panel thông tin/tìm kiếm nằm cạnh hoặc nổi theo container 1100px. Sidebar thu gọn và mobile không che ô soạn tin. Không thay API/quyền hoặc loại nhóm. [Bố cục và kiểm chứng](docs/48_wide_group_messenger_layout.md).
+
+## Điều hướng một hàng — 26/11/2026
+
+Workspace chỉ một header trên cùng: tìm kiếm, tin nhắn, chuông và menu tài khoản/đổi role. Thanh dọc chứa nghiệp vụ; không render lại Danh mục/Tổng quan/Học phần hay thanh vai trò thứ hai. Cảnh báo/Báo cáo về sidebar, Tin nhắn/Thông báo/Tài khoản chỉ trên header. [Quy tắc và kiểm chứng](docs/49_single_header_and_navigation_ownership.md).
