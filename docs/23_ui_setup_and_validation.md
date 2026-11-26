@@ -76,3 +76,7 @@ Nguồn cấu hình: [OpenAI MCP](https://learn.chatgpt.com/docs/extend/mcp?surf
 Lần npm ci ban đầu gặp UNABLE_TO_VERIFY_LEAF_SIGNATURE; Node 24 dùng được kho CA Windows với --use-system-ca. Không tắt strict-ssl hoặc kiểm chứng TLS. Hướng dẫn phiên PowerShell ở tài liệu kết nối MCP.
 
 Vite hiện proxy /api tới nền backend cổng 5080. /api/v1/system/status là endpoint kết nối hiện có. VITE_DATA_SOURCE=http và endpoint nghiệp vụ trong HTTP adapter vẫn chưa chạy đủ: cần hiện thực auth/DB/use case và mapping theo docs/01,06,13,14. Không dùng UI demo làm kết quả hoặc quy chế chính thức UEF.
+
+## Bố cục theo mẫu Smart Home — 26/11/2026
+
+Workspace bốn role có khoảng cách/card/heading đồng nhất, welcome Tổng quan, điểm nhấn tím nhẹ, icon và BrandMark SVG riêng. Giữ Be Vietnam Pro, màu trạng thái, một header, chat rộng và nghiệp vụ/API hiện hành. [Đối chiếu nguồn, triển khai và kiểm chứng](50_smart_home_visual_reference.md).

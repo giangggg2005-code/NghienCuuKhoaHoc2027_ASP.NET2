@@ -128,3 +128,7 @@ Trang tin nhắn tràn chiều rộng phần nội dung; danh sách hội thoạ
 ## Điều hướng một hàng — 26/11/2026
 
 Workspace chỉ một header trên cùng: tìm kiếm, tin nhắn, chuông và menu tài khoản/đổi role. Thanh dọc chứa nghiệp vụ; không render lại Danh mục/Tổng quan/Học phần hay thanh vai trò thứ hai. Cảnh báo/Báo cáo về sidebar, Tin nhắn/Thông báo/Tài khoản chỉ trên header. [Quy tắc và kiểm chứng](docs/49_single_header_and_navigation_ownership.md).
+
+## Bố cục theo mẫu Smart Home — 26/11/2026
+
+Workspace bốn role có khoảng cách/card/heading đồng nhất, welcome Tổng quan, điểm nhấn tím nhẹ, icon và BrandMark SVG riêng. Giữ Be Vietnam Pro, màu trạng thái, một header, chat rộng và nghiệp vụ/API hiện hành. [Đối chiếu nguồn, triển khai và kiểm chứng](docs/50_smart_home_visual_reference.md).

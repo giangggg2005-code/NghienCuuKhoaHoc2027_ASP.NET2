@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../adapters/platform";
 import { Button, Card, Icon } from "../ui";
+import type { IconName } from "../ui/Icon";
 import { ChartPanel } from "./analytics";
 import { Load, useData, when } from "./shared";
 import "../styles/overview-reports.css";
@@ -170,7 +171,27 @@ export function OverviewReports() {
                     className="overview-metric"
                     onClick={() => setSelected(s.key)}
                   >
-                    <span>{s.label}</span>
+                    <span className="overview-metric-head">
+                      <span className="overview-metric-icon" aria-hidden="true">
+                        <Icon
+                          name={
+                            (
+                              {
+                                tasks: "checkSquare",
+                                surveys: "survey",
+                                requests: "inbox",
+                                responses: "award",
+                                accounts: "users",
+                                courses: "cap",
+                                reports: "file",
+                              } as Record<string, IconName>
+                            )[s.key] || "chart"
+                          }
+                          size={21}
+                        />
+                      </span>
+                      <span>{s.label}</span>
+                    </span>
                     <strong>{s.total.toLocaleString("vi-VN")}</strong>
                     <span>
                       {s.unit} trong {d.days} ngày

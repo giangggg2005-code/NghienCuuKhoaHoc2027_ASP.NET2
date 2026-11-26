@@ -1,3 +1,4 @@
+import { BrandMark } from "./BrandMark";
 import {
   useEffect,
   useId,
@@ -310,9 +311,13 @@ export function AppShell({
             className="pd-brand"
             onClick={() => setMenuOpen(false)}
           >
-            <span className="pd-brand__mark" aria-hidden="true">
-              PD
-            </span>
+            {singleHeader ? (
+              <BrandMark size={40} />
+            ) : (
+              <span className="pd-brand__mark" aria-hidden="true">
+                PD
+              </span>
+            )}
             <span className="pd-brand__name">
               <strong>Project Design</strong>
               <span>{brandSubtitle}</span>
@@ -521,7 +526,7 @@ export function AppShell({
                 className="pd-topbar-brand"
                 aria-label={"Project Design · " + user.subtitle}
               >
-                <Icon name="cap" />
+                <BrandMark size={28} />
                 <strong>Project Design</strong>
                 <small>{user.subtitle}</small>
               </span>

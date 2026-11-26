@@ -124,6 +124,7 @@ export function StatusChip({
 export function Card({
   title,
   titleId,
+  icon,
   action,
   meta,
   variant,
@@ -133,6 +134,7 @@ export function Card({
 }: {
   title?: ReactNode;
   titleId?: string;
+  icon?: IconName;
   action?: ReactNode;
   meta?: ReactNode;
   variant?: "flush" | "raised" | "selected" | "dashed";
@@ -147,12 +149,24 @@ export function Card({
     >
       {(title || action || meta) && (
         <div className="pd-card__head">
-          {title && (
-            <h2 className="pd-h2" id={titleId}>
-              {title}
-            </h2>
+          {(title || meta) && (
+            <div className="pd-card__heading">
+              {title && (
+                <h2
+                  className={"pd-h2" + (icon ? " pd-card__title" : "")}
+                  id={titleId}
+                >
+                  {icon && (
+                    <span className="pd-card__title-icon" aria-hidden="true">
+                      <Icon name={icon} size={18} />
+                    </span>
+                  )}
+                  <span>{title}</span>
+                </h2>
+              )}
+              {meta && <span className="pd-muted pd-small">{meta}</span>}
+            </div>
           )}
-          {meta && <span className="pd-muted pd-small">{meta}</span>}
           {action}
         </div>
       )}

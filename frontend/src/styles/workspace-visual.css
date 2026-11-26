@@ -1,0 +1,292 @@
+/* Project Design interpretation of the supplied Smart Home composition. */
+.pd-shell--workspace {
+  --pd-bg: var(--pd-workspace-bg);
+  --pd-surface-2: var(--pd-workspace-muted);
+  --pd-border: var(--pd-workspace-line);
+  background: var(--pd-bg);
+}
+.pd-brand-symbol {
+  display: block;
+  flex: 0 0 auto;
+}
+.pd-shell--workspace:not(.workspace-messaging) .pd-content {
+  padding: clamp(20px, 2.4vw, 32px) clamp(16px, 2.4vw, 32px) 40px;
+}
+.pd-shell--workspace:not(.workspace-messaging) .pd-content > .live-stack {
+  gap: 28px;
+}
+.pd-shell--workspace .pd-sidebar {
+  background: var(--pd-surface);
+}
+.pd-shell--workspace .pd-brand {
+  gap: 12px;
+}
+.pd-shell--workspace .pd-brand__name strong {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.pd-shell--workspace .pd-brand__name > span {
+  line-height: 1.5;
+}
+.pd-shell--workspace .pd-topbar {
+  border-bottom-color: var(--pd-border);
+}
+.pd-shell--workspace .pd-nav__link {
+  border-radius: 12px;
+  min-height: 46px;
+  gap: 12px;
+}
+.pd-shell--workspace .pd-nav__link svg {
+  flex: 0 0 auto;
+}
+.pd-shell--workspace .pd-nav__link[aria-current="page"] {
+  background: var(--pd-violet-soft);
+  color: var(--pd-violet-ink);
+}
+.pd-shell--workspace .pd-nav__section {
+  letter-spacing: 0.035em;
+}
+.pd-shell--workspace .pd-card {
+  border-radius: var(--pd-workspace-card-radius);
+  padding: var(--pd-panel-inset);
+  gap: 20px;
+}
+.pd-card__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 180px;
+}
+.pd-card__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pd-card__title-icon {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: var(--pd-violet-soft);
+  color: var(--pd-violet-ink);
+}
+.pd-shell--workspace .pd-card__head {
+  gap: 12px;
+  padding-bottom: 16px;
+  align-items: center;
+}
+.pd-shell--workspace .pd-h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.pd-shell--workspace .pd-page-head__text {
+  gap: 8px;
+}
+.pd-shell--workspace .pd-page-head .pd-h1 {
+  font-size: clamp(23px, 2.1vw, 30px);
+  line-height: 1.4;
+}
+.pd-shell--workspace .pd-card .pd-card {
+  border-radius: 16px;
+}
+.pd-shell--workspace .analytics-grid,
+.pd-shell--workspace .overview-report-grid,
+.pd-shell--workspace .work-dashboard-grid {
+  gap: var(--pd-layout-gap);
+}
+.pd-shell--workspace .live-grid:has(> .pd-kpi) {
+  gap: 16px;
+}
+.pd-shell--workspace .pd-kpi {
+  border-radius: 18px;
+  padding: 20px;
+  gap: 16px;
+}
+.pd-shell--workspace .pd-kpi .pd-tile {
+  border-radius: 50%;
+  outline: 1px solid var(--pd-primary-line);
+  outline-offset: 4px;
+}
+.pd-shell--workspace .pd-kpi__value {
+  font-size: 28px;
+}
+.pd-shell--workspace .module-records > li {
+  padding: 20px;
+  border-radius: 16px;
+}
+.pd-shell--workspace .module-facts > div {
+  padding: 16px;
+  border-radius: 12px;
+}
+.pd-shell--workspace .filter-panel__body {
+  padding: 20px;
+  background: var(--pd-surface-2);
+  border-color: var(--pd-border);
+  border-radius: 16px;
+}
+.pd-shell--workspace .module-form-section {
+  gap: 20px;
+  padding: 22px;
+  border-radius: 16px;
+}
+.pd-shell--workspace .live-form > fieldset {
+  gap: 20px;
+}
+.pd-shell--workspace .account-table th,
+.pd-shell--workspace .academic-table th {
+  background: var(--pd-surface-2);
+  color: var(--pd-ink-2);
+}
+.pd-shell--workspace .account-table td,
+.pd-shell--workspace .account-table th {
+  padding: 14px 16px;
+}
+.pd-shell--workspace .overview-metrics {
+  gap: 18px;
+}
+.pd-shell--workspace .overview-metric {
+  border-radius: 20px;
+  gap: 10px;
+  padding: 24px;
+}
+.overview-metric-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.overview-metric-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: var(--pd-violet-ink);
+  background: var(--pd-violet-soft);
+}
+.pd-shell--workspace .overview-metric[aria-pressed="true"] {
+  border-color: var(--pd-violet-ink);
+  background: var(--pd-violet-soft);
+}
+.workspace-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 32px;
+  border: 1px solid var(--pd-primary-line);
+  border-radius: 24px;
+  background: var(--pd-welcome-background);
+}
+.workspace-welcome-content {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.workspace-welcome-kicker {
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  color: var(--pd-violet-ink);
+  font-weight: 700;
+}
+.workspace-welcome .pd-page-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+.workspace-welcome .pd-page-head .pd-h1 {
+  font-size: clamp(24px, 2.3vw, 32px);
+}
+.workspace-welcome .pd-lead {
+  color: var(--pd-ink-2);
+  margin: 0;
+}
+.workspace-welcome-mark {
+  width: 148px;
+  height: 148px;
+  flex: 0 0 auto;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--pd-welcome-glass);
+  border: 1px solid var(--pd-surface);
+}
+.pd-shell--workspace .work-reminders {
+  border-radius: 20px;
+  background: var(--pd-welcome-background);
+}
+@media (hover: hover) {
+  .pd-shell--workspace .overview-metric {
+    transition:
+      transform 0.16s ease,
+      border-color 0.16s ease,
+      background 0.16s ease;
+  }
+  .pd-shell--workspace .overview-metric:hover {
+    transform: translateY(-2px);
+  }
+}
+@media (max-width: 750px) {
+  .pd-shell--workspace {
+    --pd-panel-inset: 20px;
+    --pd-layout-gap: 20px;
+  }
+  .workspace-welcome {
+    padding: 24px;
+    gap: 16px;
+  }
+  .workspace-welcome-mark {
+    width: 80px;
+    height: 80px;
+    padding: 14px;
+  }
+  .workspace-welcome-mark svg {
+    width: 52px;
+    height: 52px;
+  }
+  .pd-shell--workspace .pd-card__head {
+    align-items: flex-start;
+  }
+}
+@media (max-width: 480px) {
+  .pd-shell--workspace {
+    --pd-panel-inset: 18px;
+    --pd-layout-gap: 18px;
+  }
+  .workspace-welcome {
+    padding: 22px 20px;
+  }
+  .workspace-welcome-mark {
+    display: none;
+  }
+  .pd-shell--workspace .overview-metric {
+    padding: 20px;
+  }
+  .pd-shell--workspace .pd-kpi {
+    padding: 16px;
+  }
+  .pd-shell--workspace .pd-card__heading {
+    flex-basis: 100%;
+  }
+  .pd-shell--workspace .module-form-section {
+    padding: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pd-shell--workspace .overview-metric {
+    transition: none;
+  }
+  .pd-shell--workspace .overview-metric:hover {
+    transform: none;
+  }
+}

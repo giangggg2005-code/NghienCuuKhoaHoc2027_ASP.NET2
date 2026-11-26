@@ -15,7 +15,13 @@ import {
   type ChartDatum,
 } from "../ui/chart-utils";
 export type ChartKind =
-  "bar" | "column" | "line" | "area" | "donut" | "pie" | "stacked";
+  | "bar"
+  | "column"
+  | "line"
+  | "area"
+  | "donut"
+  | "pie"
+  | "stacked";
 const percent = new Intl.NumberFormat("vi-VN", {
   style: "percent",
   minimumFractionDigits: 1,
@@ -160,6 +166,7 @@ export function ChartPanel({
   return (
     <Card
       className="analytics-card"
+      icon="chart"
       title={title}
       meta={subtitle}
       action={

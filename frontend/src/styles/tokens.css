@@ -5,7 +5,8 @@
  */
 :root {
   /* Font: Be Vietnam Pro — thiết kế cho tiếng Việt */
-  --pd-font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --pd-font:
+    "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* Nền & bề mặt */
   --pd-bg: #f5f7fb;
@@ -31,7 +32,12 @@
   --pd-primary-line: #c9d3ee;
   --pd-primary-line-strong: #9db6ee; /* viền nét đứt vùng tải lên */
   --pd-on-primary: #ffffff; /* chữ/icon trên nền primary, success, final */
-  --pd-on-dark-track: rgba(255, 255, 255, 0.18); /* rãnh vòng tiến độ trên hero */
+  --pd-on-dark-track: rgba(
+    255,
+    255,
+    255,
+    0.18
+  ); /* rãnh vòng tiến độ trên hero */
   --pd-on-hero: #dce5ff;
 
   /* Hổ phách: "hôm nay", bước hiện tại, focus */
@@ -100,6 +106,25 @@
   --pd-shadow-pop: 0 12px 32px rgba(20, 33, 61, 0.08);
   --pd-shadow-dialog: 0 20px 48px rgba(20, 33, 61, 0.25);
   --pd-overlay: rgba(20, 33, 61, 0.45);
+
+  /* Workspace: sắc độ và nhịp bố cục tham khảo Smart Home, giữ màu nghiệp vụ. */
+  --pd-workspace-bg: #f5f5fb;
+  --pd-workspace-muted: #f8f7fc;
+  --pd-workspace-line: #e4e3f0;
+  --pd-violet-ink: #514084;
+  --pd-violet-soft: #efebfa;
+  --pd-rose-soft: #fcf0f6;
+  --pd-brand-violet: #7854a6;
+  --pd-welcome-background: linear-gradient(
+    115deg,
+    #edf2ff 0%,
+    #f1edfb 64%,
+    #fceff4 100%
+  );
+  --pd-welcome-glass: rgba(255, 255, 255, 0.72);
+  --pd-layout-gap: 24px;
+  --pd-panel-inset: 24px;
+  --pd-workspace-card-radius: 20px;
 
   /* Vùng chạm tối thiểu */
   --pd-hit: 44px;

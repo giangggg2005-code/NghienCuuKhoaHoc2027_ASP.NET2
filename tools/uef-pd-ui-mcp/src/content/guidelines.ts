@@ -37,7 +37,9 @@ Bản kit có shared/navigation.js tại shared/; lấy cả shared khi dựng l
 
 Phụ thuộc runtime: react ≥ 18, react-dom, react-router-dom. Không cần thư viện UI hay chart nào khác.`,
 
-  visual: `Tổng quan theo docs/45: báo cáo ngày theo role, kỳ/chỉ số, biểu đồ tương tác và CSV; giữ ChartPanel, không suy ngày hoàn thành từ updated_at hoặc phơi anonymous responses/điểm chưa công bố.
+  visual: `Workspace theo docs/50: dùng token/workspace-visual.css, card heading/meta rõ, khoảng cách 18–32px theo viewport, welcome Tổng quan nền nhạt và BrandMark SVG riêng; giữ font tiếng Việt, màu trạng thái và một header theo docs/49. Không nhập ảnh/font từ mẫu hay thêm công tắc thiết bị gia đình.
+
+Tổng quan theo docs/45: báo cáo ngày theo role, kỳ/chỉ số, biểu đồ tương tác và CSV; giữ ChartPanel, không suy ngày hoàn thành từ updated_at hoặc phơi anonymous responses/điểm chưa công bố.
 
 Thông báo workspace theo docs/44: HeaderNotifications mở hộp chuông; trang danh sách/nội dung có deep-link notice, bộ lọc ẩn/hiện và mobile một khung. Chỉ dùng nội dung đã lưu, read-all theo mốc readThrough; không thay kênh email.
 

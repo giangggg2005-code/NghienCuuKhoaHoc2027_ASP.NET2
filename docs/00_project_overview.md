@@ -1,5 +1,7 @@
 # 00 — Tổng quan dự án
 
+**Giao diện 26/11/2026:** Tham khảo bố cục Smart Home, thống nhất khoảng cách, khung nội dung, icon và biểu trưng Project Design cho bốn vai trò. [Chi tiết](50_smart_home_visual_reference.md).
+
 **Tổng quan 26/11/2026:** Báo cáo ngày, kỳ trước, biểu đồ tương tác, cập nhật và CSV theo quyền bốn vai trò. [Chi tiết](45_overview_statistics_and_dynamic_charts.md).
 
 **Thông báo 26/11/2026:** Chuông xem nhanh, trang danh sách/nội dung, đọc tất cả theo mốc tải và bộ lọc; áp dụng cả bốn vai trò. [Chi tiết](44_notification_inbox_and_preview.md).

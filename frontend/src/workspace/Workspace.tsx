@@ -1,3 +1,4 @@
+import { BrandMark } from "../ui/BrandMark";
 import { OverviewReports } from "./overview-reports";
 import { AssignmentSubmission } from "./assignment-submission";
 import {
@@ -81,6 +82,7 @@ import "../styles/workspace.css";
 import "../styles/workspace-layout.css";
 import "../styles/workspace-modules.css";
 import "../styles/workspace-insights.css";
+import "../styles/workspace-visual.css";
 const roleLabel: Record<string, string> = {
   student: "Sinh viên",
   lecturer: "Giảng viên",
@@ -611,19 +613,32 @@ function Overview() {
           };
   return (
     <>
-      <PageHeader
-        title={"Xin chào " + user.name}
-        subtitle={
-          student
-            ? "Theo dõi công việc và chuẩn bị các bước thực hiện cho dự án."
-            : "Không gian làm việc theo vai trò của bạn."
-        }
-        actions={
-          <LinkButton to={primary.to} icon={primary.icon}>
-            {primary.label}
-          </LinkButton>
-        }
-      />
+      <section
+        className="workspace-welcome"
+        aria-label="Chào mừng đến không gian Project Design"
+      >
+        <div className="workspace-welcome-content">
+          <span className="workspace-welcome-kicker">
+            PROJECT DESIGN · {roleLabel[user.roles[0]]}
+          </span>
+          <PageHeader
+            title={"Xin chào " + user.name}
+            subtitle={
+              student
+                ? "Theo dõi công việc và chuẩn bị các bước thực hiện cho dự án."
+                : "Không gian làm việc theo vai trò của bạn."
+            }
+            actions={
+              <LinkButton to={primary.to} icon={primary.icon}>
+                {primary.label}
+              </LinkButton>
+            }
+          />
+        </div>
+        <div className="workspace-welcome-mark" aria-hidden="true">
+          <BrandMark size={100} />
+        </div>
+      </section>
       <OverviewReports />
       {student ? (
         <>
