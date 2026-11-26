@@ -1,5 +1,9 @@
 # Project Design UEF
 
+> **Học kỳ và ghi danh 27/11/2026:** Hỗ trợ học kỳ 1/2, các kỳ nhỏ A/B và học kỳ hè; chặn sinh viên học hai lớp cùng học phần trong cùng kỳ, cho phép kỳ khác; admin cấu hình học phần tiên quyết và ngưỡng điểm đã công bố. [Quy tắc, schema 023 và kiểm chứng](docs/53_term_prerequisites_and_enrollment_rules.md).
+
+> **Chat gọn 27/11/2026:** Header, toolbar, cụm tin và ô soạn được thu gọn để hiển thị nhiều tin nhắn hơn; thao tác vẫn truy cập bằng chuột, bàn phím và cảm ứng. [Chi tiết](docs/48_wide_group_messenger_layout.md).
+
 > **Rà soát 26/11/2026:** Đối chiếu 76 mục chức năng Word và yêu cầu bổ sung; khôi phục bàn giao trưởng tạm thời trước khi rời, xử lý lời mời trùng và đồng bộ yêu cầu tham gia. [Ma trận, kiểm thử và các điều kiện chưa nghiệm thu thực tế](docs/52_requirements_and_group_workflow_audit.md). Không suy đạt 100% từ số ca kiểm thử.
 
 > **Phân cấp mới 26/11/2026:** Học phần là danh mục độc lập; mỗi lớp học phần thuộc một học phần và một học kỳ. Ghi danh/nhóm/nhiệm vụ/điểm theo lớp; các ID courses cũ được giữ làm ID lớp. [Mô hình, quyền, schema 022 và API/UI hiện hành](docs/51_subjects_course_classes_and_semesters.md) thay cách gộp học phần và lớp ở nội dung lịch sử phía dưới.

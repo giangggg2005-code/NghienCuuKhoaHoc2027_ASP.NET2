@@ -37,3 +37,11 @@ Quyền nhóm lịch sử giữ Archived/course_end_member và enrollment active
 - Diff/UTF-8/mẫu thông tin nhạy cảm và 732 liên kết tài liệu không có lỗi; artifact/CSV/tài khoản Test, storage, dependency và cấu hình cá nhân không vào commit.
 
 Phạm vi kiểm chứng là local Dev/Test, không phải nghiệm thu hạ tầng production hoặc xác nhận dịch vụ Gmail đã giao thư.
+
+## Cân đối khung báo cáo — bổ sung 26/11/2026
+
+Trang Tổng quan dùng workspace-overview để giới hạn thay đổi bố cục trong dashboard bốn vai trò. Biểu đồ và chi tiết ngày chia hai cột bằng nhau; các thẻ cùng hàng giãn bằng chiều cao, có vùng tiêu đề và padding thống nhất. Khoảng cách giữa thẻ 16px, giữa chỉ số 12px; bên trong phần thống kê 14px. Chỉ số gọn hơn, nội dung và hàng so sánh căn nhất quán. Chi tiết ngày trình bày nhãn/số cạnh nhau và liên kết bên dưới, giảm các hàng trống.
+
+Dưới 901px, báo cáo xếp một cột; mobile giảm padding và khoảng cách còn 12px giữa thẻ. Chiều cao thẻ theo nội dung và hàng, không ép mọi báo cáo vào một kích thước cố định gây cắt chữ. Danh sách biểu đồ thanh dài và bảng mở rộng cuộn trong vùng riêng để không kéo thẻ quá cao; số liệu vẫn xem được đầy đủ. Không đổi API, truy vấn, quyền, kỳ/ngày thống kê, CSV hoặc dữ liệu Dev.
+
+Kiểm tra bố cục cuối ngày 27/11/2026: tại 1440 px, hai thẻ báo cáo chính cùng rộng 556 px và cao 451 px; ba thẻ chỉ số cùng rộng 367 px và cao 197 px; hai thẻ phân tích học vụ cùng rộng 556 px và cao 322 px. Tại 390 px, báo cáo về một cột 358 px. Cả hai kích thước đều không tràn ngang.

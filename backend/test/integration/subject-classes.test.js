@@ -228,12 +228,73 @@ test("new class contract validates parent, semester, period and unique identity"
     403,
   );
 });
-test("enrollment and group permissions remain class-specific even when the subject is shared", async () => {
+test("academic year supports main terms, subterms and summer with parent boundaries", async () => {
+  const parent = await ok(
+    admin,
+    "POST",
+    "/academic/admin/semesters",
+    {
+      name: "Học kỳ 1 " + run,
+      schoolYear: "2027-2028-" + run,
+      termKind: "Semester",
+      termCode: "1",
+      parentId: null,
+      startsAt: date(300),
+      endsAt: date(500),
+    },
+    201,
+  );
+  await ok(
+    admin,
+    "POST",
+    "/academic/admin/semesters",
+    {
+      name: "Học kỳ 1A " + run,
+      schoolYear: "2027-2028-" + run,
+      termKind: "Subterm",
+      termCode: "1A",
+      parentId: parent.id,
+      startsAt: date(300),
+      endsAt: date(390),
+    },
+    201,
+  );
+  await ok(
+    admin,
+    "POST",
+    "/academic/admin/semesters",
+    {
+      name: "Học kỳ hè " + run,
+      schoolYear: "2027-2028-" + run,
+      termKind: "Summer",
+      termCode: "HE",
+      parentId: null,
+      startsAt: date(501),
+      endsAt: date(560),
+    },
+    201,
+  );
+  assert.equal(
+    (
+      await admin.request("POST", "/academic/admin/semesters", {
+        name: "Học kỳ 2A sai " + run,
+        schoolYear: "2027-2028-" + run,
+        termKind: "Subterm",
+        termCode: "2A",
+        parentId: parent.id,
+        startsAt: date(300),
+        endsAt: date(390),
+      })
+    ).status,
+    422,
+  );
+});
+test("one student has one class per subject and term, but may repeat in another term", async () => {
   for (const [actor, cls, role] of [
     [students[0], classes[0], "student"],
     [students[1], classes[1], "student"],
     [students[2], classes[0], "student"],
-    [students[2], classes[1], "student"],
+    [students[2], classes[2], "student"],
     [teacher, classes[0], "lecturer"],
   ])
     await ok(
@@ -242,6 +303,14 @@ test("enrollment and group permissions remain class-specific even when the subje
       "/academic/admin/classes/" + cls.id + "/enroll-bulk",
       { emails: [actor.user.email], role },
     );
+  const conflict = await ok(
+    admin,
+    "POST",
+    "/academic/admin/classes/" + classes[1].id + "/enroll-bulk",
+    { emails: [students[2].user.email], role: "student" },
+  );
+  assert.equal(conflict.enrolled.length, 0);
+  assert.equal(conflict.blocked[0].code, "SUBJECT_TERM_ENROLLMENT_CONFLICT");
   const own = await ok(students[0], "GET", "/academic/subjects/" + subject.id);
   assert.deepEqual(
     own.classes.map((c) => c.id),
@@ -280,7 +349,7 @@ test("enrollment and group permissions remain class-specific even when the subje
       students[2],
       "POST",
       "/groups",
-      { courseId: classes[1].id, name: "Nhóm Kết nối cộng đồng" },
+      { courseId: classes[2].id, name: "Nhóm Kết nối cộng đồng" },
       201,
     );
   assert.notEqual(a.id, b.id);
@@ -295,8 +364,123 @@ test("enrollment and group permissions remain class-specific even when the subje
     404,
   );
   assert.equal(
-    (await ok(students[0], "GET", "/my-tasks?courseId=" + classes[1].id)).total,
+    (await ok(students[0], "GET", "/my-tasks?courseId=" + classes[2].id)).total,
     0,
+  );
+});
+test("prerequisites require an earlier published individual grade and reject cycles", async () => {
+  const prerequisite = await ok(
+      admin,
+      "POST",
+      "/academic/admin/subjects",
+      { code: "PRE-" + run, name: "Nền tảng dự án " + run },
+      201,
+    ),
+    dependent = await ok(
+      admin,
+      "POST",
+      "/academic/admin/subjects",
+      {
+        code: "DEP-" + run,
+        name: "Dự án nâng cao " + run,
+        prerequisites: [{ subjectId: prerequisite.id, minimumScore: 5 }],
+      },
+      201,
+    ),
+    prerequisiteClass = await ok(
+      admin,
+      "POST",
+      "/academic/admin/classes",
+      {
+        ...payload(20, semesters[0]),
+        subjectId: prerequisite.id,
+        code: "PRE-" + run + "-B01",
+        name: "Nền tảng dự án — B01",
+      },
+      201,
+    ),
+    dependentClass = await ok(
+      admin,
+      "POST",
+      "/academic/admin/classes",
+      {
+        ...payload(21, semesters[1], 1),
+        subjectId: dependent.id,
+        code: "DEP-" + run + "-B01",
+        name: "Dự án nâng cao — B01",
+      },
+      201,
+    );
+  const blocked = await ok(
+    admin,
+    "POST",
+    "/academic/admin/classes/" + dependentClass.id + "/enroll-bulk",
+    { emails: [students[1].user.email], role: "student" },
+  );
+  assert.equal(blocked.blocked[0].code, "PREREQUISITES_NOT_COMPLETED");
+  assert.equal(
+    (
+      await students[1].request(
+        "POST",
+        "/academic/classes/" + dependentClass.id + "/enrollment-requests",
+        { role: "student" },
+      )
+    ).status,
+    409,
+  );
+  await ok(
+    admin,
+    "POST",
+    "/academic/admin/classes/" + prerequisiteClass.id + "/enroll-bulk",
+    { emails: [students[1].user.email], role: "student" },
+  );
+  const group = await ok(
+      students[1],
+      "POST",
+      "/groups",
+      { courseId: prerequisiteClass.id, name: "Nhóm Nền tảng " + run },
+      201,
+    ),
+    rubricId = randomUUID(),
+    gradeId = randomUUID();
+  await db.exec(
+    "INSERT dbo.school_rubrics(id,name,criteria_json,created_by) VALUES(@rubricId,@name,N'[]',@adminId); INSERT dbo.group_grades(id,group_id,version,rubric_id,process_json,final_json,process_score,final_score,group_score,created_by,published_at) VALUES(@gradeId,@groupId,1,@rubricId,N'{}',N'{}',6,6,6,@adminId,SYSUTCDATETIME()); INSERT dbo.individual_grades(grade_id,user_id,score) VALUES(@gradeId,@studentId,6)",
+    {
+      rubricId,
+      gradeId,
+      groupId: group.id,
+      adminId: admin.user.id,
+      studentId: students[1].user.id,
+      name: "Rubric tiên quyết " + run,
+    },
+  );
+  const accepted = await ok(
+    admin,
+    "POST",
+    "/academic/admin/classes/" + dependentClass.id + "/enroll-bulk",
+    { emails: [students[1].user.email], role: "student" },
+  );
+  assert.deepEqual(accepted.enrolled, [students[1].user.email]);
+  const prerequisiteView = await ok(
+    admin,
+    "GET",
+    "/academic/admin/subjects/" + dependent.id,
+  );
+  assert.equal(prerequisiteView.prerequisites[0].minimumScore, 5);
+  assert.equal(
+    (
+      await admin.request(
+        "PATCH",
+        "/academic/admin/subjects/" + prerequisite.id,
+        {
+          code: "PRE-" + run,
+          name: "Nền tảng dự án " + run,
+          version: 1,
+          prerequisites: [{ subjectId: dependent.id, minimumScore: 5 }],
+        },
+      )
+    ).status,
+    422,
   );
 });
 test("classes with academic records cannot be reassigned and used subjects preserve history", async () => {

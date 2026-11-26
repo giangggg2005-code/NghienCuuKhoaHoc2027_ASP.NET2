@@ -20,7 +20,7 @@ Migration **022_subjects_and_course_classes.sql** thêm academic_subjects (id, c
 
 Các lớp cũ giữ nguyên ID, nhóm, người dùng, nhiệm vụ, bài nộp, điểm, mật khẩu và tệp. Migration nhận diện Project Design 1/2/3 qua tên/mã đã có và gom thành danh mục tương ứng. Các tên khác thành học phần riêng để tránh gộp nhầm. Lớp thiếu học kỳ được gắn học kỳ hiện có bao phủ ngày học/ngày tạo; trường hợp không có khung tương ứng được đưa vào học kỳ bổ sung bao phủ hồ sơ đang có. Không suy điểm hay ngày nộp mới, không reset/seed Dev. Ngày học còn thiếu vẫn hiện “Chưa cấu hình” và cần admin hoàn thiện trước khi mở khóa.
 
-Code/name của lớp là thông tin lớp, subjectCode/subjectName là thông tin học phần. Code học phần và code lớp độc lập; code lớp tiếp tục duy nhất toàn hệ thống, kể cả lớp đã xóa, để giữ liên kết/lịch sử rõ ràng. Sĩ số nhóm và một suất nhóm Project hiệu lực áp dụng **theo lớp**, không khóa sinh viên chỉ vì đang học một lớp khác của cùng học phần.
+Code/name của lớp là thông tin lớp, subjectCode/subjectName là thông tin học phần. Code học phần và code lớp độc lập; code lớp tiếp tục duy nhất toàn hệ thống, kể cả lớp đã xóa, để giữ liên kết/lịch sử rõ ràng. Sĩ số nhóm và một suất nhóm Project hiệu lực áp dụng **theo lớp**. Từ migration 023, sinh viên chỉ được ghi danh một lớp của cùng học phần trong cùng kỳ; cùng học phần ở kỳ khác vẫn được phép. Xem [quy tắc học kỳ, tiên quyết và ghi danh](53_term_prerequisites_and_enrollment_rules.md).
 
 ## Quyền và nghiệp vụ
 

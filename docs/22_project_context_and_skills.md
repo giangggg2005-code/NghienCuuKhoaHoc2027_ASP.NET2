@@ -1,5 +1,11 @@
 # 22 — Bối cảnh dự án và cách chọn skill
 
+**Học kỳ và ghi danh 27/11/2026:** Kỳ chính 1/2, kỳ nhỏ A/B và kỳ hè; một suất sinh viên theo học phần–kỳ, điều kiện tiên quyết dựa trên điểm cá nhân đã công bố, schema 023. [Quy tắc, ngoại lệ và kiểm chứng](53_term_prerequisites_and_enrollment_rules.md).
+
+**Mật độ chat 27/11/2026:** Gom tin liên tiếp, menu thao tác nổi, header/toolbar/ô soạn gọn để hiển thị nhiều hội thoại hơn; giữ accessibility và mobile. [Chi tiết](48_wide_group_messenger_layout.md).
+
+**Khung thống kê 26/11/2026:** Tổng quan bốn role dùng cột đều, thẻ cùng hàng cao bằng nhau và khoảng cách gọn; quy tắc chỉ trong workspace-overview. [Bố cục và kiểm chứng](45_overview_statistics_and_dynamic_charts.md).
+
 **Phóng to chat 26/11/2026:** Nút phóng to/thu nhỏ dành cửa sổ web cho cuộc trò chuyện, Escape và trở lại bố cục cũ, giữ nội dung soạn. [Bố cục và kiểm chứng](48_wide_group_messenger_layout.md).
 
 > **Rà soát 26/11/2026:** Đối chiếu 76 mục chức năng Word và yêu cầu bổ sung; khôi phục bàn giao trưởng tạm thời trước khi rời, xử lý lời mời trùng và đồng bộ yêu cầu tham gia. [Ma trận, kiểm thử và các điều kiện chưa nghiệm thu thực tế](52_requirements_and_group_workflow_audit.md). Không suy đạt 100% từ số ca kiểm thử.

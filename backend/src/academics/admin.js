@@ -7,6 +7,10 @@ import { roles } from "../auth/session.js";
 import { ensure } from "../lib/errors.js";
 import { audit, notify } from "../lib/repository.js";
 import { decimal } from "./service.js";
+import {
+  enrollmentEligibility,
+  upsertEnrollment,
+} from "./enrollment-policy.js";
 const uuid = z.uuid();
 export function academicAdminRoutes(db) {
   const r = Router();
@@ -21,7 +25,7 @@ export function academicAdminRoutes(db) {
         })
         .strict()
         .parse(req.body);
-    const result = { enrolled: [], missing: [], wrongRole: [] };
+    const result = { enrolled: [], missing: [], wrongRole: [], blocked: [] };
     await db.transaction(async (tx) => {
       ensure(
         await db.one(
@@ -53,11 +57,16 @@ export function academicAdminRoutes(db) {
           result.wrongRole.push(email);
           continue;
         }
-        await db.exec(
-          "IF EXISTS(SELECT 1 FROM dbo.enrollments WHERE course_id=@id AND user_id=@userId AND role=@role) UPDATE dbo.enrollments SET active=1 WHERE course_id=@id AND user_id=@userId AND role=@role ELSE INSERT dbo.enrollments(course_id,user_id,role) VALUES(@id,@userId,@role)",
-          { id, userId: u.id, role },
-          tx,
-        );
+        const eligibility = await enrollmentEligibility(db, id, u.id, role, tx);
+        if (!eligibility.allowed) {
+          result.blocked.push({
+            email,
+            code: eligibility.code,
+            message: eligibility.message,
+          });
+          continue;
+        }
+        await upsertEnrollment(db, id, u.id, role, tx);
         result.enrolled.push(email);
       }
       await audit(db, tx, req.user.id, "course.enroll-bulk", "course", id, {
@@ -110,11 +119,7 @@ export function academicAdminRoutes(db) {
           "COURSE_CLOSED",
           "Lớp học phần đã đóng.",
         );
-        await db.exec(
-          "IF EXISTS(SELECT 1 FROM dbo.enrollments WHERE course_id=@courseId AND user_id=@userId AND role=@role) UPDATE dbo.enrollments SET active=1 WHERE course_id=@courseId AND user_id=@userId AND role=@role ELSE INSERT dbo.enrollments(course_id,user_id,role) VALUES(@courseId,@userId,@role)",
-          { courseId: x.course_id, userId: x.user_id, role: x.role },
-          tx,
-        );
+        await upsertEnrollment(db, x.course_id, x.user_id, x.role, tx);
       }
       await db.exec(
         "UPDATE dbo.enrollment_requests SET status=@status,note=@note WHERE id=@id",

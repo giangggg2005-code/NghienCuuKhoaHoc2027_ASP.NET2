@@ -532,11 +532,22 @@ test("revoked council recipients stop receiving events on existing Socket connec
 });
 
 test("teacher-created project groups count only student seats and personal tasks follow current role", async () => {
-  const c = randomUUID();
+  const c = randomUUID(),
+    subjectId = randomUUID();
   await db.exec(
-    "INSERT dbo.courses(subject_id,semester_id,id,code,name,starts_at,ends_at) VALUES('befb0728-a306-4393-bff5-6707bc582a45','ed75b0f6-c341-42ba-83b6-0a30a8a1b6e4',@id,@code,N'Project Design 1',@start,@end)",
+    "INSERT dbo.academic_subjects(id,code,name) VALUES(@id,@code,@name)",
+    {
+      id: subjectId,
+      code: "TEACHER-SUBJECT-" + run,
+      name: "Học phần điều phối nhóm " + run,
+    },
+  );
+  await db.exec(
+    "INSERT dbo.courses(subject_id,semester_id,id,code,name,starts_at,ends_at) VALUES(@subjectId,@semesterId,@id,@code,N'Project Design 1',@start,@end)",
     {
       id: c,
+      subjectId,
+      semesterId: FIXTURE_SEMESTER,
       code: "TEACHER-" + run,
       start: new Date(date(-5)),
       end: new Date(date(90)),
@@ -827,11 +838,20 @@ test("membership acceptance settles both the pending request and competing invit
 });
 
 test("project handover validates class enrollment, live roles, account state and locked classes", async () => {
-  const c = randomUUID();
+  const c = randomUUID(),
+    subjectId = randomUUID();
+  await db.exec(
+    "INSERT dbo.academic_subjects(id,code,name) VALUES(@id,@code,@name)",
+    {
+      id: subjectId,
+      code: "HANDOVER-SUBJECT-" + run,
+      name: "Học phần bàn giao nhóm " + run,
+    },
+  );
   await db.exec(
     "INSERT dbo.courses(subject_id,semester_id,id,code,name,starts_at,ends_at) VALUES(@subject,@semester,@id,@code,N'Project Design 3',@start,@end)",
     {
-      subject: FIXTURE_SUBJECT,
+      subject: subjectId,
       semester: FIXTURE_SEMESTER,
       id: c,
       code: "HANDOVER-" + run,

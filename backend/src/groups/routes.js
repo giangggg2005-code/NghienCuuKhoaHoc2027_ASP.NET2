@@ -17,6 +17,7 @@ import { groupAccess } from "./access.js";
 import { roles } from "../auth/session.js";
 import { ensure } from "../lib/errors.js";
 import { audit, notify, paging } from "../lib/repository.js";
+import { upsertEnrollment } from "../academics/enrollment-policy.js";
 const uuid = z.uuid();
 export function groupRoutes(db) {
   const r = Router();
@@ -81,23 +82,7 @@ export function groupRoutes(db) {
         "ENROLLMENT_ROLE",
         "Tài khoản chưa có vai trò tương ứng.",
       );
-      const old = await db.one(
-        "SELECT user_id FROM dbo.enrollments WITH(UPDLOCK,HOLDLOCK) WHERE course_id=@id AND user_id=@userId AND role=@role",
-        { id, ...input },
-        tx,
-      );
-      if (old)
-        await db.exec(
-          "UPDATE dbo.enrollments SET active=1 WHERE course_id=@id AND user_id=@userId AND role=@role",
-          { id, ...input },
-          tx,
-        );
-      else
-        await db.exec(
-          "INSERT dbo.enrollments(course_id,user_id,role) VALUES(@id,@userId,@role)",
-          { id, ...input },
-          tx,
-        );
+      await upsertEnrollment(db, id, input.userId, input.role, tx);
       await audit(db, tx, req.user.id, "course.enroll", "course", id, {
         userId: input.userId,
         role: input.role,

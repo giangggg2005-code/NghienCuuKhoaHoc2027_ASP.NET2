@@ -9,6 +9,11 @@ export const semesterInput = z
   .object({
     name: z.string().trim().min(2).max(120),
     schoolYear: z.string().trim().min(4).max(30),
+    termKind: z
+      .enum(["Legacy", "Semester", "Subterm", "Summer"])
+      .default("Legacy"),
+    termCode: z.string().trim().min(1).max(20).nullable().default(null),
+    parentId: z.uuid().nullable().default(null),
     startsAt: date,
     endsAt: date,
   })
@@ -69,6 +74,30 @@ export async function saveSemester(db, user, input, id = null) {
     "DATES",
     "Ngày kết thúc học kỳ phải sau ngày bắt đầu.",
   );
+  if (p.termKind === "Subterm") {
+    ensure(
+      p.parentId && ["1A", "1B", "2A", "2B"].includes(p.termCode),
+      422,
+      "SUBTERM_STRUCTURE",
+      "Học kỳ nhỏ phải chọn học kỳ cha và mã 1A, 1B, 2A hoặc 2B.",
+    );
+  } else {
+    ensure(
+      !p.parentId,
+      422,
+      "SEMESTER_PARENT",
+      "Chỉ học kỳ nhỏ mới được gắn học kỳ cha.",
+    );
+    if (p.termKind === "Semester")
+      ensure(
+        ["1", "2"].includes(p.termCode),
+        422,
+        "SEMESTER_CODE",
+        "Học kỳ chính dùng mã 1 hoặc 2.",
+      );
+    if (p.termKind === "Summer") p.termCode = "HE";
+    if (p.termKind === "Legacy") p.termCode = null;
+  }
   return catalogMutation(db, async (tx) => {
     const old = id
       ? await db.one(
@@ -78,6 +107,42 @@ export async function saveSemester(db, user, input, id = null) {
         )
       : null;
     if (id) currentVersion(old, p.version, "Học kỳ");
+    const parent = p.parentId
+      ? await db.one(
+          "SELECT * FROM dbo.semesters WITH(UPDLOCK,HOLDLOCK) WHERE id=@id",
+          { id: p.parentId },
+          tx,
+        )
+      : null;
+    if (p.termKind === "Subterm") {
+      ensure(
+        parent &&
+          parent.term_kind === "Semester" &&
+          parent.school_year === p.schoolYear &&
+          p.termCode.startsWith(parent.term_code),
+        422,
+        "SUBTERM_PARENT",
+        "Học kỳ nhỏ phải thuộc đúng học kỳ chính và cùng năm học.",
+      );
+      ensure(
+        new Date(p.startsAt) >= parent.starts_at &&
+          new Date(p.endsAt) <= parent.ends_at,
+        422,
+        "SUBTERM_DATES",
+        "Thời gian học kỳ nhỏ phải nằm trong học kỳ chính.",
+      );
+    }
+    if (p.termCode)
+      ensure(
+        !(await db.one(
+          "SELECT id FROM dbo.semesters WITH(UPDLOCK,HOLDLOCK) WHERE school_year=@schoolYear AND term_code=@termCode AND (@id IS NULL OR id<>@id)",
+          { id, ...p },
+          tx,
+        )),
+        409,
+        "TERM_CODE_EXISTS",
+        "Mã học kỳ đã tồn tại trong năm học này.",
+      );
     const identityChanged =
       !old ||
       old.name.trim().toLocaleLowerCase("vi") !==
@@ -106,16 +171,27 @@ export async function saveSemester(db, user, input, id = null) {
         "COURSE_DATES",
         "Thời gian mới không được loại lớp học phần đã gắn với học kỳ, kể cả lịch sử lớp học phần đã xóa.",
       );
+    if (id)
+      ensure(
+        !(await db.one(
+          "SELECT TOP(1) id FROM dbo.semesters WHERE parent_id=@id AND (starts_at<@startsAt OR ends_at>@endsAt OR school_year<>@schoolYear)",
+          { id, ...p },
+          tx,
+        )),
+        409,
+        "SUBTERM_DATES",
+        "Thời gian hoặc năm học mới không được loại học kỳ nhỏ hiện có.",
+      );
     const key = id || randomUUID();
     if (id)
       await db.exec(
-        "UPDATE dbo.semesters SET name=@name,school_year=@schoolYear,starts_at=@startsAt,ends_at=@endsAt,version=version+1 WHERE id=@id",
+        "UPDATE dbo.semesters SET name=@name,school_year=@schoolYear,term_kind=@termKind,term_code=@termCode,parent_id=@parentId,starts_at=@startsAt,ends_at=@endsAt,version=version+1 WHERE id=@id",
         { id: key, ...p },
         tx,
       );
     else
       await db.exec(
-        "INSERT dbo.semesters(id,name,school_year,starts_at,ends_at) VALUES(@id,@name,@schoolYear,@startsAt,@endsAt)",
+        "INSERT dbo.semesters(id,name,school_year,term_kind,term_code,parent_id,starts_at,ends_at) VALUES(@id,@name,@schoolYear,@termKind,@termCode,@parentId,@startsAt,@endsAt)",
         { id: key, ...p },
         tx,
       );
@@ -147,6 +223,16 @@ export async function deleteSemester(db, user, id, version) {
       409,
       "SEMESTER_USED",
       "Không xóa học kỳ đã có lớp học phần, kể cả lớp học phần đã xóa để giữ lịch sử.",
+    );
+    ensure(
+      !(await db.one(
+        "SELECT TOP(1) id FROM dbo.semesters WHERE parent_id=@id",
+        { id },
+        tx,
+      )),
+      409,
+      "SEMESTER_HAS_CHILDREN",
+      "Không xóa học kỳ chính đang có học kỳ nhỏ.",
     );
     await db.exec("DELETE dbo.semesters WHERE id=@id", { id }, tx);
     await audit(db, tx, user.id, "semester.delete", "semester", id);

@@ -31,6 +31,12 @@ interface Subject {
   active: boolean;
   version: number;
   classCount: number;
+  prerequisites?: {
+    subjectId: string;
+    code: string;
+    name: string;
+    minimumScore: number;
+  }[];
   classes?: ClassRow[];
 }
 interface ClassRow {
@@ -336,6 +342,23 @@ export function SubjectDetails({ admin = false }: { admin?: boolean }) {
                 <Empty>Chưa có lớp phù hợp với bộ lọc.</Empty>
               )}
             </Card>
+            <Card
+              title="Điều kiện học trước"
+              meta="Sinh viên phải có điểm cá nhân đã công bố đạt ngưỡng trước khi xin ghi danh."
+            >
+              {s.prerequisites?.length ? (
+                <ul className="module-records">
+                  {s.prerequisites.map((p) => (
+                    <li key={p.subjectId}>
+                      <strong>{p.code}</strong> · {p.name}
+                      <span>Điểm tối thiểu {Number(p.minimumScore)}/10</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>Học phần này không yêu cầu học phần tiên quyết.</p>
+              )}
+            </Card>
             {admin && (
               <Card title="Vòng đời học phần">
                 <Command
@@ -464,7 +487,14 @@ export function SubjectEditor() {
   );
 }
 function SubjectForm({ initial: s }: { initial?: Subject }) {
-  const navigate = useNavigate();
+  const navigate = useNavigate(),
+    options = useData<{ items: Subject[] }>("/academic/admin/subject-options"),
+    [prerequisites, setPrerequisites] = useState(
+      s?.prerequisites?.map((p) => ({
+        subjectId: p.subjectId,
+        minimumScore: Number(p.minimumScore),
+      })) ?? [],
+    );
   return (
     <>
       <PageHeader
@@ -489,6 +519,7 @@ function SubjectForm({ initial: s }: { initial?: Subject }) {
                 description: text(f, "description"),
                 credits: text(f, "credits") ? Number(text(f, "credits")) : null,
                 active: new FormData(f).has("active"),
+                prerequisites,
                 ...(s ? { version: s.version } : {}),
               },
             );
@@ -536,6 +567,80 @@ function SubjectForm({ initial: s }: { initial?: Subject }) {
               defaultValue={s?.description}
             />
           </Field>
+          <fieldset className="subject-prerequisites">
+            <legend>Học phần tiên quyết</legend>
+            <p className="section-note">
+              Chỉ áp dụng cho lần ghi danh mới. Ngưỡng mặc định là 5/10 và phải
+              dựa trên điểm cá nhân đã công bố ở học kỳ trước.
+            </p>
+            <Load state={options}>
+              {(d) => (
+                <div className="subject-prerequisite-list">
+                  {d.items
+                    .filter((item) => item.id !== s?.id && item.active)
+                    .map((item) => {
+                      const selected = prerequisites.find(
+                        (p) => p.subjectId === item.id,
+                      );
+                      return (
+                        <div key={item.id} className="subject-prerequisite-row">
+                          <label className="live-check">
+                            <input
+                              type="checkbox"
+                              checked={!!selected}
+                              onChange={(e) =>
+                                setPrerequisites((current) =>
+                                  e.target.checked
+                                    ? [
+                                        ...current,
+                                        {
+                                          subjectId: item.id,
+                                          minimumScore: 5,
+                                        },
+                                      ]
+                                    : current.filter(
+                                        (p) => p.subjectId !== item.id,
+                                      ),
+                                )
+                              }
+                            />
+                            <span>
+                              <strong>{item.code}</strong> · {item.name}
+                            </span>
+                          </label>
+                          {selected && (
+                            <Field label={"Điểm tối thiểu cho " + item.code}>
+                              <input
+                                aria-label={"Điểm tối thiểu cho " + item.code}
+                                type="number"
+                                min="0"
+                                max="10"
+                                step="0.25"
+                                value={selected.minimumScore}
+                                onChange={(e) =>
+                                  setPrerequisites((current) =>
+                                    current.map((p) =>
+                                      p.subjectId === item.id
+                                        ? {
+                                            ...p,
+                                            minimumScore: Number(
+                                              e.target.value,
+                                            ),
+                                          }
+                                        : p,
+                                    ),
+                                  )
+                                }
+                              />
+                            </Field>
+                          )}
+                        </div>
+                      );
+                    })}
+                </div>
+              )}
+            </Load>
+          </fieldset>
           <label className="live-check">
             <input
               type="checkbox"

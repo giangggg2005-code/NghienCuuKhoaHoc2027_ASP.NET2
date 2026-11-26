@@ -13,6 +13,14 @@ Cập nhật 26/11/2026 theo ảnh Zalo chủ dự án cung cấp. Phạm vi là
 
 CSS nằm trong messenger.css và workspace-layout.css, chỉ áp vào workspace-messaging. Không thay bố cục Tổng quan/Việc của tôi hay giao diện chat nhúng ở trang nhóm khác. Container query dùng khả năng CSS có sẵn, không thêm dependency.
 
+## Mật độ hội thoại — bổ sung 27/11/2026
+
+Khung chat không chỉ phóng to chiều ngang mà còn tối ưu chiều dọc: header và toolbar gọn, tin liên tiếp trong 5 phút được gom theo người gửi, metadata trung gian giữ cho trình đọc màn hình nhưng không chiếm dòng, nút thao tác nổi khi hover/focus (luôn có trên thiết bị cảm ứng), và menu thao tác nổi không đẩy các tin khác. Ô soạn là một hàng 38 px, tự tăng đến 120 px khi xuống dòng; nhắc tên, biểu cảm, tệp và Gửi vẫn dùng bàn phím và aria-label đầy đủ.
+
+Mục tiêu kiểm tra ở viewport desktop là vùng lịch sử tăng rõ rệt và hiển thị nhiều tin hơn so với bản trước, nhưng không giảm cỡ chữ nội dung dưới 13 px, không mất trạng thái đã gửi/đã xem cuối cụm và không che tin ở mobile.
+
+Kiểm tra cuối ngày 27/11/2026 tại 1440×900: header 62 px, toolbar 35 px, ô soạn 58 px và vùng lịch sử 676 px; 7 tin nhắn có độ dài khác nhau hiển thị trọn trong vùng nhìn hiện tại. Tại 390×844, ô soạn vẫn cao 58 px, nằm trọn trong viewport, ba nút tệp/@/biểu cảm không đè lên chữ gợi ý, và trang không tràn ngang. Ảnh kiểm tra nằm trong `output/playwright` và không được theo dõi bởi Git.
+
 ## Kiểm chứng
 
 - Build/check/MCP đạt trên workspace; giao diện thay đổi không thêm logic nghiệp vụ hoặc test SQL mới. Những chỉnh sửa nhóm/học phần đang chờ chốt được giữ riêng, không đưa vào commit bố cục chat.

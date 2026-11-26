@@ -22,6 +22,7 @@ const config = { ...readConfig(), allowedOrigins: ["http://127.0.0.1:5174"] },
   password = "Chat!2027";
 const courseId = randomUUID(),
   draftCourseId = randomUUID(),
+  draftSubjectId = randomUUID(),
   groupId = randomUUID(),
   draftId = randomUUID();
 let db,
@@ -109,11 +110,21 @@ before(async () => {
   await db.exec("INSERT dbo.user_roles(user_id,role) VALUES(@id,'admin')", {
     id: admin.user.id,
   });
+  await db.exec(
+    "INSERT dbo.academic_subjects(id,code,name) VALUES(@id,@code,@name)",
+    {
+      id: draftSubjectId,
+      code: "CHAT-DRAFT-" + run,
+      name: "Không gian chat nháp " + run,
+    },
+  );
   for (const id of [courseId, draftCourseId])
     await db.exec(
-      "INSERT dbo.courses(subject_id,semester_id,id,code,name,starts_at,ends_at,selection_opens_at,selection_closes_at) VALUES('befb0728-a306-4393-bff5-6707bc582a45','ed75b0f6-c341-42ba-83b6-0a30a8a1b6e4',@id,@code,@name,@start,@end,@start,@end)",
+      "INSERT dbo.courses(subject_id,semester_id,id,code,name,starts_at,ends_at,selection_opens_at,selection_closes_at) VALUES(@subjectId,@semesterId,@id,@code,@name,@start,@end,@start,@end)",
       {
         id,
+        subjectId: id === draftCourseId ? draftSubjectId : FIXTURE_SUBJECT,
+        semesterId: FIXTURE_SEMESTER,
         code: "CHAT-" + id.slice(0, 8),
         name: "Học phần chat kiểm thử",
         start: new Date(date(-5)),

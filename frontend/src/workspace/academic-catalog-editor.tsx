@@ -112,9 +112,13 @@ function SemesterForm({
   search: string;
   reload?: () => void;
 }) {
-  const initial = {
+  const semesters = useData<{ items: Semester[] }>("/academic/admin/semesters"),
+    initial = {
       name: s?.name ?? "",
       schoolYear: s?.schoolYear ?? "",
+      termKind: s?.termKind ?? ("Semester" as Semester["termKind"]),
+      termCode: s?.termCode ?? "1",
+      parentId: s?.parentId ?? "",
       startsAt: displayDateTime(s?.startsAt),
       endsAt: displayDateTime(s?.endsAt),
     },
@@ -134,6 +138,9 @@ function SemesterForm({
     return {
       name: v.name.trim(),
       schoolYear: v.schoolYear.trim(),
+      termKind: v.termKind,
+      termCode: v.termKind === "Summer" ? "HE" : v.termCode,
+      parentId: v.termKind === "Subterm" ? v.parentId : null,
       startsAt,
       endsAt,
       ...(s ? { version: s.version } : {}),
@@ -202,6 +209,79 @@ function SemesterForm({
                     maxLength={30}
                   />
                 </Field>
+                <Field label="Loại học kỳ">
+                  <select
+                    aria-label="Loại học kỳ"
+                    value={v.termKind}
+                    onChange={(e) => {
+                      const termKind = e.target.value as Semester["termKind"];
+                      setV({
+                        ...v,
+                        termKind,
+                        termCode:
+                          termKind === "Summer"
+                            ? "HE"
+                            : termKind === "Subterm"
+                              ? "1A"
+                              : termKind === "Legacy"
+                                ? ""
+                                : "1",
+                        parentId: termKind === "Subterm" ? v.parentId : "",
+                      });
+                    }}
+                  >
+                    {s?.termKind === "Legacy" && (
+                      <option value="Legacy">Học kỳ lịch sử</option>
+                    )}
+                    <option value="Semester">Học kỳ chính</option>
+                    <option value="Subterm">Học kỳ nhỏ</option>
+                    <option value="Summer">Học kỳ hè</option>
+                  </select>
+                </Field>
+                {v.termKind !== "Legacy" && (
+                  <Field label="Mã học kỳ">
+                    <select
+                      aria-label="Mã học kỳ"
+                      value={v.termCode}
+                      disabled={v.termKind === "Summer"}
+                      onChange={(e) => setV({ ...v, termCode: e.target.value })}
+                    >
+                      {(v.termKind === "Semester"
+                        ? ["1", "2"]
+                        : v.termKind === "Subterm"
+                          ? ["1A", "1B", "2A", "2B"]
+                          : ["HE"]
+                      ).map((code) => (
+                        <option key={code} value={code}>
+                          {code === "HE" ? "Hè" : code}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                )}
+                {v.termKind === "Subterm" && (
+                  <Field label="Học kỳ chính">
+                    <select
+                      aria-label="Học kỳ chính"
+                      required
+                      value={v.parentId}
+                      onChange={(e) => setV({ ...v, parentId: e.target.value })}
+                    >
+                      <option value="">Chọn học kỳ chính</option>
+                      {semesters.data?.items
+                        .filter(
+                          (item) =>
+                            item.termKind === "Semester" &&
+                            (!v.schoolYear || item.schoolYear === v.schoolYear),
+                        )
+                        .map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.name} · {item.schoolYear}
+                          </option>
+                        ))}
+                    </select>
+                  </Field>
+                )}
               </div>
             </Card>
             <Card title="Khung thời gian">

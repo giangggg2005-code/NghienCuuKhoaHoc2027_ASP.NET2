@@ -195,3 +195,36 @@
 .catalog-editor-cancel {
   margin-top: var(--pd-s-3);
 }
+
+.subject-prerequisites {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--pd-border);
+  border-radius: 14px;
+}
+.subject-prerequisites > legend {
+  padding: 0 6px;
+  font-weight: 700;
+}
+.subject-prerequisite-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.subject-prerequisite-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 210px);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--pd-surface-2);
+}
+.subject-prerequisite-row .pd-field {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .subject-prerequisite-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

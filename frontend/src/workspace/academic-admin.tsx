@@ -107,6 +107,7 @@ function Enrollment() {
       enrolled: string[];
       missing: string[];
       wrongRole: string[];
+      blocked: { email: string; code: string; message: string }[];
     } | null>(null),
     [emails, setEmails] = useState(""),
     [fileError, setFileError] = useState("");
@@ -126,6 +127,7 @@ function Enrollment() {
                 enrolled: string[];
                 missing: string[];
                 wrongRole: string[];
+                blocked: { email: string; code: string; message: string }[];
               }>(
                 "/academic/admin/classes/" + selected + "/enroll-bulk",
                 "POST",
@@ -203,6 +205,18 @@ function Enrollment() {
               Chưa có vai trò phù hợp:{" "}
               {result.wrongRole.join(", ") || "Không có"}
             </p>
+            <p>
+              Không đủ điều kiện ghi danh: {result.blocked.length || "Không có"}
+            </p>
+            {result.blocked.length > 0 && (
+              <ul>
+                {result.blocked.map((item) => (
+                  <li key={item.email + item.code}>
+                    <strong>{item.email}</strong>: {item.message}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         )}
       </Card>

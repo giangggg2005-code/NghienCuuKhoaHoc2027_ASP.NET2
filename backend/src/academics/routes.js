@@ -4,6 +4,7 @@ import { z } from "zod";
 import { randomUUID } from "node:crypto";
 import { ensure } from "../lib/errors.js";
 import { courseAccess, academicGroup } from "./service.js";
+import { ensureEnrollmentAllowed } from "./enrollment-policy.js";
 const uuid = z.uuid();
 export function academicRoutes(db) {
   const r = Router();
@@ -58,6 +59,7 @@ export function academicRoutes(db) {
         "ENROLLED",
         "Bạn đã được ghi danh.",
       );
+      await ensureEnrollmentAllowed(db, id, req.user.id, p.role, tx);
       await db.exec(
         "INSERT dbo.enrollment_requests(id,course_id,user_id,role) VALUES(@key,@id,@userId,@role)",
         { key, id, userId: req.user.id, ...p },

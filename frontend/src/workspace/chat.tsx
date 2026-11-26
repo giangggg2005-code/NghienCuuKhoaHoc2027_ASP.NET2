@@ -579,6 +579,7 @@ export function Chat({
           ) : items.length ? (
             items.map((m, index) => {
               const previous = items[index - 1],
+                next = items[index + 1],
                 mine = m.senderId === user.id;
               const newDay =
                 !previous ||
@@ -589,6 +590,12 @@ export function Chat({
                 previous.senderId === m.senderId &&
                 Date.parse(m.createdAt) - Date.parse(previous.createdAt) <
                   300000;
+              const continues =
+                !!next &&
+                new Date(next.createdAt).toLocaleDateString() ===
+                  new Date(m.createdAt).toLocaleDateString() &&
+                next.senderId === m.senderId &&
+                Date.parse(next.createdAt) - Date.parse(m.createdAt) < 300000;
               return (
                 <Fragment key={m.id}>
                   {newDay && (
@@ -601,7 +608,8 @@ export function Chat({
                     className={
                       "chat-message-row" +
                       (mine ? " chat-message-row--mine" : "") +
-                      (grouped ? " chat-message-row--grouped" : "")
+                      (grouped ? " chat-message-row--grouped" : "") +
+                      (continues ? " chat-message-row--continues" : "")
                     }
                   >
                     {!mine && (
@@ -919,6 +927,7 @@ export function Chat({
               <Button
                 variant="ghost"
                 size="sm"
+                icon="smile"
                 aria-expanded={emojiOpen}
                 onClick={() => setEmojiOpen((v) => !v)}
               >

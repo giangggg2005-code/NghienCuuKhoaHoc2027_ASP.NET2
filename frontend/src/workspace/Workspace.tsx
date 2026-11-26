@@ -626,7 +626,7 @@ function Overview() {
             icon: "shield" as const,
           };
   return (
-    <>
+    <div className="workspace-overview">
       <section
         className="workspace-welcome"
         aria-label="Chào mừng đến không gian Project Design"
@@ -668,7 +668,7 @@ function Overview() {
           <AcademicDashboard />
         </>
       )}
-    </>
+    </div>
   );
 }
 export function WorkspaceRedirect() {

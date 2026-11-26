@@ -147,3 +147,131 @@
     transition: none;
   }
 }
+
+/* Overview cards share a compact grid; expanded details remain readable. */
+.workspace-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.workspace-overview .analytics-section {
+  gap: 14px;
+}
+.workspace-overview .analytics-grid,
+.workspace-overview .overview-report-grid,
+.workspace-overview .work-dashboard-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.workspace-overview .analytics-grid > *,
+.workspace-overview .overview-report-grid > *,
+.workspace-overview .work-dashboard-grid > * {
+  min-width: 0;
+}
+.workspace-overview .analytics-grid > .pd-card,
+.workspace-overview .overview-report-grid > .pd-card,
+.workspace-overview .analytics-card {
+  height: 100%;
+  padding: 18px;
+  gap: 12px;
+}
+.workspace-overview .overview-animated-chart {
+  display: flex;
+  flex-direction: column;
+}
+.workspace-overview .overview-animated-chart > .analytics-card {
+  flex: 1;
+}
+.workspace-overview .analytics-card > .pd-card__head,
+.workspace-overview .overview-report-grid > .pd-card > .pd-card__head {
+  min-height: 72px;
+  padding-bottom: 12px;
+  gap: 8px;
+  align-content: start;
+}
+.workspace-overview .analytics-canvas {
+  min-height: 200px;
+}
+.workspace-overview .analytics-canvas--bar {
+  max-height: 240px;
+  overflow-y: auto;
+  justify-content: flex-start;
+  scrollbar-gutter: stable;
+}
+.workspace-overview .analytics-table {
+  max-height: 260px;
+  overflow: auto;
+}
+.workspace-overview .analytics-footnote {
+  margin-top: auto;
+  margin-bottom: 0;
+}
+.workspace-overview .overview-metrics {
+  gap: 12px;
+  grid-auto-rows: 1fr;
+}
+.workspace-overview .overview-metric {
+  padding: 16px 18px;
+  gap: 6px;
+  border-radius: 16px;
+  min-width: 0;
+}
+.workspace-overview .overview-metric-head {
+  min-height: 40px;
+}
+.workspace-overview .overview-metric strong {
+  font-size: 28px;
+  line-height: 1.25;
+}
+.workspace-overview .overview-metric small {
+  margin-top: auto;
+}
+.workspace-overview .overview-report-toolbar {
+  padding: 12px 16px;
+  gap: 12px;
+}
+.workspace-overview .overview-day {
+  gap: 6px;
+}
+.workspace-overview .overview-daily {
+  margin: 0;
+}
+.workspace-overview .overview-daily li {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  padding: 10px 0;
+  align-items: start;
+}
+.workspace-overview .overview-daily li > span {
+  overflow-wrap: anywhere;
+}
+.workspace-overview .overview-daily li > strong {
+  text-align: right;
+}
+.workspace-overview .overview-daily a {
+  grid-column: 1 / -1;
+}
+@media (max-width: 900px) {
+  .workspace-overview .analytics-grid,
+  .workspace-overview .overview-report-grid,
+  .workspace-overview .work-dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .workspace-overview {
+    gap: 16px;
+  }
+  .workspace-overview .analytics-grid,
+  .workspace-overview .overview-report-grid,
+  .workspace-overview .work-dashboard-grid {
+    gap: 12px;
+  }
+  .workspace-overview .analytics-grid > .pd-card,
+  .workspace-overview .overview-report-grid > .pd-card,
+  .workspace-overview .analytics-card {
+    padding: 16px;
+  }
+}

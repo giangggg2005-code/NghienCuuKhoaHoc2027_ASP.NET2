@@ -9,6 +9,66 @@ import { subjectInput } from "./subject-model.js";
 const uuid = z.uuid();
 const columns =
   "s.id,s.code,s.name,s.description,s.credits,s.active,s.version,s.created_at AS createdAt,s.deleted_at AS deletedAt";
+async function prerequisites(db, subjectId, tx) {
+  return db.rows(
+    "SELECT p.prerequisite_subject_id AS subjectId,a.code,a.name,p.minimum_score AS minimumScore FROM dbo.subject_prerequisites p JOIN dbo.academic_subjects a ON a.id=p.prerequisite_subject_id WHERE p.subject_id=@subjectId ORDER BY a.code,a.id",
+    { subjectId },
+    tx,
+  );
+}
+async function replacePrerequisites(db, subjectId, items, userId, tx) {
+  if (items === undefined) return;
+  ensure(
+    new Set(items.map((x) => x.subjectId)).size === items.length,
+    422,
+    "PREREQUISITE_DUPLICATE",
+    "Một học phần tiên quyết chỉ được chọn một lần.",
+  );
+  await db.exec(
+    "DELETE dbo.subject_prerequisites WHERE subject_id=@subjectId",
+    { subjectId },
+    tx,
+  );
+  for (const item of items) {
+    ensure(
+      item.subjectId !== subjectId,
+      422,
+      "PREREQUISITE_SELF",
+      "Học phần không thể là tiên quyết của chính nó.",
+    );
+    ensure(
+      await db.one(
+        "SELECT id FROM dbo.academic_subjects WITH(UPDLOCK,HOLDLOCK) WHERE id=@id AND deleted_at IS NULL AND active=1",
+        { id: item.subjectId },
+        tx,
+      ),
+      422,
+      "PREREQUISITE_NOT_AVAILABLE",
+      "Học phần tiên quyết phải còn trong danh mục và đang hoạt động.",
+    );
+    const cycle = await db.one(
+      "WITH dependency(id,path) AS (SELECT prerequisite_subject_id,CONVERT(nvarchar(max),CONVERT(nvarchar(36),prerequisite_subject_id)) FROM dbo.subject_prerequisites WHERE subject_id=@candidate UNION ALL SELECT p.prerequisite_subject_id,d.path+N','+CONVERT(nvarchar(36),p.prerequisite_subject_id) FROM dependency d JOIN dbo.subject_prerequisites p ON p.subject_id=d.id WHERE CHARINDEX(CONVERT(nvarchar(36),p.prerequisite_subject_id),d.path)=0) SELECT TOP(1) id FROM dependency WHERE id=@subjectId OPTION(MAXRECURSION 100)",
+      { candidate: item.subjectId, subjectId },
+      tx,
+    );
+    ensure(
+      !cycle,
+      422,
+      "PREREQUISITE_CYCLE",
+      "Chuỗi học phần tiên quyết tạo thành vòng lặp.",
+    );
+    await db.exec(
+      "INSERT dbo.subject_prerequisites(subject_id,prerequisite_subject_id,minimum_score,created_by) VALUES(@subjectId,@prerequisiteId,@minimumScore,@userId)",
+      {
+        subjectId,
+        prerequisiteId: item.subjectId,
+        minimumScore: item.minimumScore,
+        userId,
+      },
+      tx,
+    );
+  }
+}
 const query = z
   .object({
     search: z.string().trim().max(160).optional(),
@@ -81,7 +141,11 @@ async function details(db, user, id, raw, admin) {
     "NOT_FOUND",
     "Không tìm thấy học phần trong phạm vi lớp của bạn.",
   );
-  return { ...subject, classes };
+  return {
+    ...subject,
+    prerequisites: await prerequisites(db, id),
+    classes,
+  };
 }
 export function subjectRoutes(db) {
   const r = Router();
@@ -167,6 +231,7 @@ export function subjectRoutes(db) {
             { id, ...p },
             tx,
           );
+          await replacePrerequisites(db, id, p.prerequisites, req.user.id, tx);
           await audit(
             db,
             tx,
@@ -174,6 +239,7 @@ export function subjectRoutes(db) {
             method === "post" ? "subject.create" : "subject.update",
             "subject",
             id,
+            { prerequisiteCount: p.prerequisites?.length },
           );
         });
         res.status(method === "post" ? 201 : 200).json({ id });

@@ -29,7 +29,7 @@ const semesterFrom =
 const courseFrom =
   " FROM dbo.courses c LEFT JOIN dbo.semesters s ON s.id=c.semester_id OUTER APPLY(SELECT COUNT(DISTINCT CASE WHEN e.active=1 THEN e.user_id END) AS enrolledCount,COUNT(CASE WHEN e.active=1 AND e.role='student' THEN 1 END) AS studentCount,COUNT(CASE WHEN e.active=1 AND e.role='lecturer' THEN 1 END) AS lecturerCount FROM dbo.enrollments e WHERE e.course_id=c.id) n OUTER APPLY(SELECT COUNT(*) AS groupCount FROM dbo.project_groups g WHERE g.course_id=c.id) g ";
 const semesterColumns =
-  "s.id,s.name,s.school_year AS schoolYear,s.starts_at AS startsAt,s.ends_at AS endsAt,s.version,n.usedCourseCount,n.courseCount,n.deletedCourseCount," +
+  "s.id,s.name,s.school_year AS schoolYear,s.term_kind AS termKind,s.term_code AS termCode,s.parent_id AS parentId,(SELECT p.name FROM dbo.semesters p WHERE p.id=s.parent_id) AS parentName,s.starts_at AS startsAt,s.ends_at AS endsAt,s.version,n.usedCourseCount,n.courseCount,n.deletedCourseCount," +
   phase("s") +
   " AS phase";
 const courseColumns =
@@ -320,7 +320,7 @@ export function academicCatalogRoutes(db) {
   r.get("/academic/admin/semesters", async (req, res) =>
     res.json({
       items: await db.rows(
-        "SELECT id,name,school_year AS schoolYear,starts_at AS startsAt,ends_at AS endsAt,version FROM dbo.semesters ORDER BY starts_at DESC,id",
+        "SELECT id,name,school_year AS schoolYear,term_kind AS termKind,term_code AS termCode,parent_id AS parentId,starts_at AS startsAt,ends_at AS endsAt,version FROM dbo.semesters ORDER BY starts_at DESC,id",
       ),
     }),
   );

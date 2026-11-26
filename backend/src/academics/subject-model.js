@@ -14,6 +14,17 @@ export const subjectInput = z
       .nullable()
       .default(null),
     active: z.boolean().default(true),
+    prerequisites: z
+      .array(
+        z
+          .object({
+            subjectId: z.uuid(),
+            minimumScore: z.number().min(0).max(10).default(5),
+          })
+          .strict(),
+      )
+      .max(30)
+      .optional(),
     version: z.number().int().positive().optional(),
   })
   .strict();

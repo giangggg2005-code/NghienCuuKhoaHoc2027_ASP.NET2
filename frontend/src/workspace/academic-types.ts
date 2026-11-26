@@ -2,6 +2,10 @@ export interface Semester {
   id: string;
   name: string;
   schoolYear: string;
+  termKind: "Legacy" | "Semester" | "Subterm" | "Summer";
+  termCode: string | null;
+  parentId: string | null;
+  parentName?: string | null;
   startsAt: string;
   endsAt: string;
   version: number;
