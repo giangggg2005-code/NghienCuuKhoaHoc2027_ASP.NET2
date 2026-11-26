@@ -21,3 +21,13 @@ CSS nằm trong messenger.css và workspace-layout.css, chỉ áp vào workspace
 - Gửi tin thật thành công trên Test riêng từ ô soạn ở mobile; không chạy scheduler/mailer hoặc seed Dev. Đã xem ảnh desktop/mobile. Diff/UTF-8/mẫu credential và liên kết tài liệu được kiểm tra; ảnh, tài khoản và log Test không vào commit.
 
 Đây là kiểm chứng local, không tuyên bố triển khai production. Loại nhóm lớp/ban cán sự và các luồng mới của chúng vẫn thuộc yêu cầu riêng đang chờ làm rõ.
+
+## Phóng to cuộc trò chuyện — bổ sung 26/11/2026
+
+Thanh đầu cuộc trò chuyện có nút icon **Phóng to khung chat**, đổi thành **Thu nhỏ khung chat** khi bật. Chế độ này dành toàn bộ cửa sổ web cho cuộc trò chuyện hiện tại, tạm ẩn menu ứng dụng, header và danh sách nhóm. Tìm tin nhắn, thông tin nhóm và ô soạn vẫn dùng được. Không mở tab/cửa sổ mới hoặc yêu cầu trình duyệt chuyển sang chế độ fullscreen.
+
+Nút thu nhỏ hoặc Escape trả lại bố cục và trạng thái thu gọn menu trước đó. Nếu bảng tìm kiếm/thông tin đang mở, Escape đóng bảng trước; Escape của hộp thoại con không đồng thời thoát phóng to. Chuyển nhóm/trang tự về bố cục thường. Chat giữ cùng component/DOM, nên nội dung đang soạn, kết nối và lịch sử không được dựng lại chỉ vì đổi kích thước. Icon có nhãn truy cập, tooltip và aria-pressed; tương tác giữ focus ở nút.
+
+Triển khai ở messenger.tsx/messenger.css và hai icon nét mới trong ui/Icon.tsx; không thay API, quyền, dữ liệu hoặc schema.
+
+Kiểm chứng bổ sung: build React/Node/MCP, typecheck, 31 frontend unit và 39 backend unit đạt; MCP review 111 file không có lỗi/cảnh báo. Playwright trên Test riêng kiểm 390/768/1024/1440px, nút/Enter/Escape, ưu tiên đóng bảng tìm kiếm/thông tin, chuyển nhóm/trang và phục hồi cuộn/focus. Desktop 1440px: vùng chat 912px → 1440px → 912px; tùy chọn sidebar thu gọn được giữ. DOM ô nhập và nội dung đang soạn giữ nguyên qua phóng to/thu nhỏ; ô nhập ở trong viewport, không tràn ngang tại các kích thước đã thử. Ảnh desktop/mobile được xem trực tiếp; không thêm dữ liệu hoặc gửi tin trong Dev. Artifact kiểm thử trong output/playwright không đưa lên Git.

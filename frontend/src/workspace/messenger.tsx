@@ -32,12 +32,14 @@ export function GroupMessenger() {
     [page, setPage] = useState(1),
     [listSearch, setListSearch] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false),
-    [infoOpen, setInfoOpen] = useState(false);
+    [infoOpen, setInfoOpen] = useState(false),
+    [expanded, setExpanded] = useState(false);
   const [desktop, setDesktop] = useState(
     () => window.matchMedia("(min-width:751px)").matches,
   );
   const infoButton = useRef<HTMLButtonElement>(null),
-    searchButton = useRef<HTMLButtonElement>(null);
+    searchButton = useRef<HTMLButtonElement>(null),
+    expandButton = useRef<HTMLButtonElement>(null);
   const path = "/chat-groups" + query({ search, page });
   const conversations = useData<Page<Conversation>>(path),
     selected = useData<Group>(id ? "/groups/" + id : null);
@@ -60,7 +62,40 @@ export function GroupMessenger() {
   useEffect(() => {
     setSearchOpen(false);
     setInfoOpen(false);
+    setExpanded(false);
   }, [id]);
+  useEffect(() => {
+    if (
+      selected.error ||
+      (selected.data &&
+        (!selected.data.isMember || !selected.data.activities.chat))
+    )
+      setExpanded(false);
+  }, [selected.error, selected.data]);
+  useEffect(() => {
+    if (!expanded) return;
+    function escape(event: KeyboardEvent) {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        document.querySelector("dialog[open]")
+      )
+        return;
+      event.preventDefault();
+      if (searchOpen) {
+        setSearchOpen(false);
+        searchButton.current?.focus();
+      } else if (infoOpen) {
+        setInfoOpen(false);
+        infoButton.current?.focus();
+      } else {
+        setExpanded(false);
+        expandButton.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [expanded, searchOpen, infoOpen]);
   if (!id && desktop && conversations.data?.items[0])
     return (
       <Navigate
@@ -73,7 +108,9 @@ export function GroupMessenger() {
       <h1 className="pd-sr-only">Tin nhắn nhóm</h1>
       <div
         className={
-          "live-messenger" + (id ? " live-messenger--selected" : "") + ""
+          "live-messenger" +
+          (id ? " live-messenger--selected" : "") +
+          (expanded ? " live-messenger--expanded" : "")
         }
       >
         <aside
@@ -241,6 +278,23 @@ export function GroupMessenger() {
                         </span>
                       </div>
                       <div className="chat-icon-actions">
+                        <Button
+                          ref={expandButton}
+                          variant="ghost"
+                          icon={expanded ? "minimize" : "maximize"}
+                          aria-label={
+                            expanded
+                              ? "Thu nhỏ khung chat"
+                              : "Phóng to khung chat"
+                          }
+                          title={
+                            expanded
+                              ? "Thu nhỏ khung chat (Esc)"
+                              : "Phóng to khung chat"
+                          }
+                          aria-pressed={expanded}
+                          onClick={() => setExpanded((v) => !v)}
+                        />
                         <Button
                           ref={searchButton}
                           variant="ghost"

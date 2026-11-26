@@ -48,6 +48,8 @@ export const ICONS = {
   box: "M4 7h16v12H4zM9 7V5h6v2",
   bulb: "M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3z",
   question: "M9 9a3 3 0 1 1 4 2.8c-.6.3-1 .9-1 1.6V14M12 17.5h.01",
+  maximize: "M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5",
+  minimize: "M3 8h5V3M16 3v5h5M21 16h-5v5M8 21v-5H3",
   minus: "M6 12h12",
   key: "M15 7a4 4 0 1 1-3.9 5H3v3h3v3h3v-3h2.1A4 4 0 0 1 15 7z",
   chart: "M4 20V10M10 20V4M16 20v-7M22 20H2",
