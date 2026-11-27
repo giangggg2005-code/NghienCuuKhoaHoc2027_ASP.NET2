@@ -64,7 +64,7 @@ import {
 } from "../ui";
 import { ActionForm, Command, Empty, Field, text, useData } from "./shared";
 import { Surveys, SurveyEditor, SurveyDetail } from "./surveys";
-import { Groups, GroupWorkspace } from "./groups";
+import { CreateGroupPage, Groups, GroupWorkspace } from "./groups";
 import {
   ExpertDirectory,
   ExpertDetail,
@@ -428,6 +428,7 @@ export function Workspace() {
               }
             />
             <Route path="nhom" element={<Groups />} />
+            <Route path="nhom/tao-moi" element={<CreateGroupPage />} />
             <Route path="nhom/:id/*" element={<GroupWorkspace />} />
             <Route path="tin-nhan" element={<GroupMessenger />} />
             <Route path="tin-nhan/:id" element={<GroupMessenger />} />

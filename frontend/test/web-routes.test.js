@@ -184,6 +184,26 @@ test("submission workspaces have separate canonical role routes", () => {
   ]);
 });
 
+test("group creation has a dedicated canonical route for academic roles", () => {
+  for (const [role, slug] of [
+    ["student", "sinh-vien"],
+    ["lecturer", "giang-vien"],
+  ]) {
+    const legacy = "/lam-viec/nhom/tao-moi?courseId=course-1";
+    const web = toWebPath(legacy, { role, roles: [role] });
+    assert.equal(
+      web,
+      "/project-design/" + slug + "/nhom/tao-moi?courseId=course-1",
+    );
+    const parsed = fromWebPath(web);
+    assert.equal(parsed.pathname, "/lam-viec/nhom/tao-moi");
+    assert.equal(
+      new URLSearchParams(parsed.search).get("courseId"),
+      "course-1",
+    );
+  }
+});
+
 test("course workflows remain children of the selected course for both academic roles", () => {
   for (const role of ["student", "lecturer"]) {
     const slug = role === "student" ? "sinh-vien" : "giang-vien";

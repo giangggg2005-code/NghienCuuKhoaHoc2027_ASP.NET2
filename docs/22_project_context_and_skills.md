@@ -1,5 +1,7 @@
 # 22 — Bối cảnh dự án và cách chọn skill
 
+**Tạo nhóm 27/11/2026:** Sinh viên và giảng viên có màn hình con riêng để tạo nhóm; mở trực tiếp từ danh sách nhóm hoặc lớp học phần, giữ luồng trưởng nhóm tạm thời và giảng viên xét duyệt. [Luồng và giao diện](54_group_creation_workspace.md).
+
 **Học kỳ và ghi danh 27/11/2026:** Kỳ chính 1/2, kỳ nhỏ A/B và kỳ hè; một suất sinh viên theo học phần–kỳ, điều kiện tiên quyết dựa trên điểm cá nhân đã công bố, schema 023. [Quy tắc, ngoại lệ và kiểm chứng](53_term_prerequisites_and_enrollment_rules.md).
 
 **Mật độ chat 27/11/2026:** Gom tin liên tiếp, menu thao tác nổi, header/toolbar/ô soạn gọn để hiển thị nhiều hội thoại hơn; giữ accessibility và mobile. [Chi tiết](48_wide_group_messenger_layout.md).

@@ -39,7 +39,6 @@ export function Groups() {
   const [params] = useSearchParams(),
     courseId = params.get("courseId") || "",
     [filter, setFilter] = useState<FilterValues>({ courseId }),
-    [creating, setCreating] = useState(false),
     user = useLiveUser();
   const groups = useData<{ items: Group[] }>("/groups?pageSize=100"),
     courses = useData<{ items: Course[] }>("/classes"),
@@ -113,9 +112,15 @@ export function Groups() {
         title="Nhóm trong lớp học phần"
         subtitle="Mỗi nhóm có thành viên, trưởng nhóm và hoạt động riêng."
         actions={
-          <Button icon="plus" onClick={() => setCreating((v) => !v)}>
-            {creating ? "Đóng tạo nhóm" : "Tạo nhóm"}
-          </Button>
+          <LinkButton
+            icon="plus"
+            to={
+              "/lam-viec/nhom/tao-moi" +
+              (filter.courseId ? "?courseId=" + filter.courseId : "")
+            }
+          >
+            Tạo nhóm
+          </LinkButton>
         }
       />
       <Card title="Lời mời tham gia">
@@ -184,16 +189,64 @@ export function Groups() {
           )
         }
       </Load>
-      {creating && (
-        <CreateGroup
-          courses={courses.data?.items ?? []}
-          courseId={courseId}
-          teacher={user.roles.includes("lecturer")}
-        />
-      )}
       {user.roles.includes("student") && (
         <BrowseGroups courseId={filter.courseId || ""} />
       )}
+    </>
+  );
+}
+export function CreateGroupPage() {
+  const [params] = useSearchParams(),
+    requestedCourseId = params.get("courseId") || "",
+    user = useLiveUser(),
+    courses = useData<{ items: Course[] }>("/classes");
+  return (
+    <>
+      <PageHeader
+        title="Tạo nhóm trong lớp học phần"
+        subtitle="Khởi tạo nhóm, chọn hoạt động và mời thành viên trước khi gửi giảng viên xét duyệt."
+        actions={
+          <LinkButton variant="secondary" to="/lam-viec/nhom">
+            Về danh sách nhóm
+          </LinkButton>
+        }
+      />
+      <div
+        className="live-grid group-create-guide"
+        aria-label="Các bước tạo nhóm"
+      >
+        <Card title="1 · Khởi tạo">
+          <p>Chọn lớp học phần, đặt tên nhóm và xác định sĩ số phù hợp.</p>
+        </Card>
+        <Card title="2 · Gom thành viên">
+          <p>Người tạo là trưởng nhóm tạm thời và có thể gửi lời mời.</p>
+        </Card>
+        <Card title="3 · Gửi xét duyệt">
+          <p>
+            Khi đủ điều kiện, nhóm gửi giảng viên duyệt để hoạt động chính thức.
+          </p>
+        </Card>
+      </div>
+      <Load state={courses}>
+        {(data) =>
+          data.items.length ? (
+            <CreateGroup
+              courses={data.items}
+              courseId={
+                data.items.some((course) => course.id === requestedCourseId)
+                  ? requestedCourseId
+                  : ""
+              }
+              teacher={user.roles.includes("lecturer")}
+            />
+          ) : (
+            <Empty>
+              Bạn chưa có lớp học phần đang hoạt động để tạo nhóm. Hãy kiểm tra
+              ghi danh hoặc liên hệ người phụ trách lớp học phần.
+            </Empty>
+          )
+        }
+      </Load>
     </>
   );
 }

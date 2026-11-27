@@ -158,9 +158,20 @@ export function CourseFlow({
         )}
       </LocalCollection>
       {!teacher && section === "groups" && planningOpen && (
-        <LinkButton to={"/lam-viec/nhom?courseId=" + courseId}>
-          Tham gia hoặc tạo nhóm trong lớp học phần
-        </LinkButton>
+        <div className="live-row">
+          <LinkButton
+            to={"/lam-viec/nhom/tao-moi?courseId=" + courseId}
+            icon="plus"
+          >
+            Tạo nhóm mới
+          </LinkButton>
+          <LinkButton
+            to={"/lam-viec/nhom?courseId=" + courseId}
+            variant="secondary"
+          >
+            Tìm nhóm để tham gia
+          </LinkButton>
+        </div>
       )}
     </Card>
   );
