@@ -4,6 +4,11 @@
   flex-wrap: wrap;
   gap: 12px;
 }
+.task-calendar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .task-calendar-navigation {
   display: flex;
   flex-wrap: wrap;
@@ -165,6 +170,86 @@
 .task-calendar-hint {
   margin-bottom: 0;
 }
+
+body:has(.task-calendar-card--expanded) {
+  overflow: hidden;
+}
+.pd-shell--workspace .task-calendar-card--expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  padding: 12px 14px;
+  gap: 8px;
+  border: 0;
+  border-radius: 0;
+  background: var(--pd-bg);
+  box-shadow: none;
+}
+.pd-shell--workspace .task-calendar-card--expanded > .pd-card__head {
+  flex: 0 0 auto;
+  padding-bottom: 8px;
+}
+.task-calendar-card--expanded .task-calendar-toolbar {
+  flex: 0 0 auto;
+  gap: 8px;
+}
+.task-calendar-card--expanded .task-calendar-caption {
+  flex: 0 0 auto;
+  margin: 2px 0;
+}
+.task-calendar-card--expanded .task-calendar-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  border-radius: 8px;
+}
+.task-calendar-card--expanded .task-calendar-grid {
+  width: 100%;
+  min-width: 100%;
+}
+.task-calendar-card--expanded .task-calendar-corner {
+  padding: 10px 4px;
+}
+.task-calendar-card--expanded .task-calendar-day-head {
+  gap: 1px;
+  padding: 6px 3px;
+  font-size: 12px;
+}
+.task-calendar-card--expanded .task-calendar-day-head small {
+  font-size: 10px;
+}
+.task-calendar-card--expanded .task-calendar-event {
+  gap: 1px;
+  padding: 5px 6px;
+  border-left-width: 2px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.25;
+}
+.task-calendar-card--expanded .task-calendar-event time {
+  font-size: 10px;
+}
+.task-calendar-card--expanded .task-calendar-event-title {
+  -webkit-line-clamp: 2;
+  line-height: 14px;
+}
+.task-calendar-card--expanded .task-calendar-event-group {
+  font-size: 10px;
+}
+.task-calendar-card--expanded .task-calendar-event-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.task-calendar-card--expanded .task-calendar-hint {
+  flex: 0 0 auto;
+  font-size: 11px;
+}
 .my-tasks-list-controls {
   display: flex;
   flex-wrap: wrap;
@@ -196,6 +281,15 @@
   }
   .task-calendar-scroll {
     max-height: 560px;
+  }
+  .pd-shell--workspace .task-calendar-card--expanded {
+    padding: 8px;
+  }
+  .task-calendar-card--expanded .task-calendar-grid {
+    min-width: 900px;
+  }
+  .task-calendar-card--expanded .task-calendar-scroll {
+    max-height: none;
   }
 }
 

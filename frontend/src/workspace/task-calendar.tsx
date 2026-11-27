@@ -32,13 +32,39 @@ export function TaskCalendar({ now }: { now: Date }) {
   const [selected, setSelected] = useState(() => addDays(new Date(), 0));
   const [compact, setCompact] = useState(true);
   const [view, setView] = useState<"week" | "day">("week");
+  const [expanded, setExpanded] = useState(false);
+  const expandButton = useRef<HTMLButtonElement>(null);
+  const compactBeforeExpand = useRef(true);
   const days = calendarDays(selected, view);
   const range = calendarRange(selected, view);
   const state = useData<{ items: MyTask[] }>(
     "/my-tasks/calendar" + query(range),
   );
+  const closeExpanded = () => {
+    setExpanded(false);
+    setCompact(compactBeforeExpand.current);
+    window.requestAnimationFrame(() => expandButton.current?.focus());
+  };
+  useEffect(() => {
+    if (!expanded) return;
+    const escape = (event: KeyboardEvent) => {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        document.querySelector("dialog[open]")
+      )
+        return;
+      event.preventDefault();
+      closeExpanded();
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [expanded]);
   return (
     <Card
+      className={
+        "task-calendar-card" + (expanded ? " task-calendar-card--expanded" : "")
+      }
       title={
         view === "week"
           ? "Lịch nhiệm vụ trong tuần"
@@ -46,9 +72,30 @@ export function TaskCalendar({ now }: { now: Date }) {
       }
       titleId="task-calendar-title"
       action={
-        <Button variant="secondary" icon="refresh" onClick={state.reload}>
-          Làm mới lịch
-        </Button>
+        <div className="task-calendar-actions">
+          <Button variant="secondary" icon="refresh" onClick={state.reload}>
+            Làm mới lịch
+          </Button>
+          <Button
+            ref={expandButton}
+            variant="secondary"
+            icon={expanded ? "minimize" : "maximize"}
+            aria-pressed={expanded}
+            title={
+              expanded ? "Thu nhỏ lịch nhiệm vụ" : "Phóng to lịch nhiệm vụ"
+            }
+            onClick={() => {
+              if (expanded) closeExpanded();
+              else {
+                compactBeforeExpand.current = compact;
+                setCompact(true);
+                setExpanded(true);
+              }
+            }}
+          >
+            {expanded ? "Thu nhỏ" : "Phóng to lịch"}
+          </Button>
+        </div>
       }
     >
       <div className="task-calendar-toolbar">
@@ -122,6 +169,7 @@ export function TaskCalendar({ now }: { now: Date }) {
             days={days}
             selected={selected}
             compact={compact}
+            expanded={expanded}
             items={data.items}
             now={now}
           />
@@ -144,16 +192,21 @@ function CalendarGrid({
   now,
   selected,
   compact,
+  expanded,
 }: {
   compact: boolean;
+  expanded: boolean;
   selected: Date;
   days: Date[];
   items: MyTask[];
   now: Date;
 }) {
   const scroll = useRef<HTMLDivElement>(null);
-  const timeline = buildCalendarTimeline(items, days, compact);
-  const layouts = days.map((day) => layoutDay(items, day, timeline));
+  const eventHeight = expanded ? 84 : EVENT_HEIGHT;
+  const timeline = buildCalendarTimeline(items, days, compact, eventHeight);
+  const layouts = days.map((day) =>
+    layoutDay(items, day, timeline, eventHeight),
+  );
   const selectedKey = dateKey(selected);
   useEffect(() => {
     const node = scroll.current;
@@ -198,7 +251,10 @@ function CalendarGrid({
       )}
       <div
         id="lich-cong-viec"
-        className="task-calendar-scroll"
+        className={
+          "task-calendar-scroll" +
+          (expanded ? " task-calendar-scroll--expanded" : "")
+        }
         ref={scroll}
         tabIndex={0}
         role="region"
@@ -207,13 +263,14 @@ function CalendarGrid({
         <div
           className="task-calendar-grid"
           style={{
-            gridTemplateColumns:
-              "60px " +
-              layouts
-                .map(
-                  (d) => "minmax(" + d.lanes * 144 + "px, " + d.lanes + "fr)",
-                )
-                .join(" "),
+            gridTemplateColumns: expanded
+              ? "48px repeat(" + days.length + ", minmax(0, 1fr))"
+              : "60px " +
+                layouts
+                  .map(
+                    (d) => "minmax(" + d.lanes * 144 + "px, " + d.lanes + "fr)",
+                  )
+                  .join(" "),
           }}
         >
           <div className="task-calendar-corner">Giờ</div>
@@ -309,7 +366,7 @@ function CalendarGrid({
                       left:
                         "calc(" + (lane * 100) / layouts[i].lanes + "% + 4px)",
                       width: "calc(" + 100 / layouts[i].lanes + "% - 8px)",
-                      height: EVENT_HEIGHT,
+                      height: eventHeight,
                     }}
                     aria-label={
                       task.title +
@@ -336,7 +393,9 @@ function CalendarGrid({
                     <span className="task-calendar-event-group">
                       {task.groupName}
                     </span>
-                    <State value={task.status} />
+                    <span className="task-calendar-event-status">
+                      <State value={task.status} />
+                    </span>
                   </Link>
                 );
               })}

@@ -33,6 +33,7 @@ export function layoutDay(
   items: MyTask[],
   day: Date,
   timeline?: CalendarTimeline,
+  eventHeight = EVENT_HEIGHT,
 ) {
   const laneEnds: number[] = [];
   const events = items
@@ -50,7 +51,7 @@ export function layoutDay(
           60;
       let lane = laneEnds.findIndex((end) => end <= top);
       if (lane < 0) lane = laneEnds.length;
-      laneEnds[lane] = top + EVENT_HEIGHT + 8;
+      laneEnds[lane] = top + eventHeight + 8;
       return { task, top, lane };
     });
   return { events, lanes: Math.max(1, laneEnds.length) };
@@ -72,6 +73,7 @@ export function buildCalendarTimeline(
   items: MyTask[],
   days: Date[],
   compact: boolean,
+  eventHeight = EVENT_HEIGHT,
 ): CalendarTimeline {
   const keys = new Set(days.map(dateKey));
   const visible = items.filter((t) => keys.has(dateKey(new Date(t.dueAt))));
@@ -83,7 +85,7 @@ export function buildCalendarTimeline(
         top: hour * HOUR_HEIGHT,
         height: HOUR_HEIGHT,
       })),
-      height: DAY_HEIGHT + EVENT_HEIGHT + 8,
+      height: DAY_HEIGHT + eventHeight + 8,
       hiddenHours: 0,
     };
   const occupied = new Set(visible.map((t) => new Date(t.dueAt).getHours()));
@@ -119,7 +121,7 @@ export function buildCalendarTimeline(
               d.getSeconds() / 60) *
               HOUR_HEIGHT) /
               60 +
-            EVENT_HEIGHT
+            eventHeight
           );
         });
       const padding = Math.max(0, ...ends.map((end) => end - top)) + 8;

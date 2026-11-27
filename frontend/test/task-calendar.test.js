@@ -142,3 +142,21 @@ test("empty compact calendar has no fake time slots and full-day mode keeps 24 h
   assert.equal(buildCalendarTimeline([], [day], true).bands.length, 0);
   assert.equal(buildCalendarTimeline([], [day], false).bands.length, 24);
 });
+
+test("expanded density can shorten cards without losing tasks or overlap safety", () => {
+  const day = new Date(2026, 10, 20),
+    items = [
+      item("first", "2026-11-20T02:00:00Z"),
+      item("second", "2026-11-20T03:05:00Z"),
+    ],
+    eventHeight = 80,
+    denseTimeline = buildCalendarTimeline(items, [day], true, eventHeight),
+    dense = layoutDay(items, day, denseTimeline, eventHeight),
+    regularTimeline = buildCalendarTimeline(items, [day], true),
+    regular = layoutDay(items, day, regularTimeline);
+  assert.equal(dense.events.length, items.length);
+  assert.equal(dense.lanes, 1);
+  assert.equal(regular.lanes, 2);
+  for (const event of dense.events)
+    assert.ok(event.top + eventHeight <= denseTimeline.height);
+});
