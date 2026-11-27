@@ -69,7 +69,7 @@ export function expertRequestRoutes(db) {
       "due-soon": "e.due_at ASC,e.id",
     }[q.sort];
     const items = await db.rows(
-      "SELECT e.id,e.title,e.mode,e.status,e.due_at AS dueAt,e.created_at AS createdAt,e.version,s.display_name AS studentName,x.display_name AS expertName,c.name AS categoryName FROM dbo.evaluation_requests e JOIN dbo.users s ON s.id=e.student_id JOIN dbo.users x ON x.id=e.expert_id JOIN dbo.expertise_categories c ON c.id=e.category_id WHERE " +
+      "SELECT e.id,e.title,e.description,e.objective,e.mode,e.status,e.due_at AS dueAt,e.created_at AS createdAt,e.version,s.display_name AS studentName,x.display_name AS expertName,c.name AS categoryName,g.name AS groupName,cl.code AS classCode,a.name AS subjectName,sm.name AS semesterName FROM dbo.evaluation_requests e JOIN dbo.users s ON s.id=e.student_id JOIN dbo.users x ON x.id=e.expert_id JOIN dbo.expertise_categories c ON c.id=e.category_id LEFT JOIN dbo.project_groups g ON g.id=e.group_id LEFT JOIN dbo.courses cl ON cl.id=g.course_id LEFT JOIN dbo.academic_subjects a ON a.id=cl.subject_id LEFT JOIN dbo.semesters sm ON sm.id=cl.semester_id WHERE " +
         where +
         " ORDER BY " +
         order +

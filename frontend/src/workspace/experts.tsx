@@ -17,7 +17,8 @@ import {
   type FileItem,
   type Page,
 } from "../adapters/platform";
-import { Button, Card, LinkButton, PageHeader } from "../ui";
+import { Button, Card, Chip, Icon, LinkButton, PageHeader } from "../ui";
+import "../styles/expert-requests.css";
 import {
   ActionForm,
   Command,
@@ -43,6 +44,57 @@ const modes = {
   Written: "Góp ý bằng văn bản",
   Video: "Họp trực tuyến",
 };
+const requestLabels: Record<string, string> = {
+  Draft: "Bản nháp",
+  Submitted: "Đã gửi",
+  Pending: "Chờ tiếp nhận",
+  Accepted: "Đã tiếp nhận",
+  InProgress: "Đang thực hiện",
+  NeedMoreInformation: "Cần bổ sung",
+  Scheduled: "Đã lên lịch",
+  Completed: "Hoàn thành",
+  Rejected: "Từ chối",
+  Cancelled: "Đã hủy",
+};
+const finishedRequestStatuses = ["Completed", "Cancelled", "Rejected"];
+
+function requestContext(request: Evaluation) {
+  return [
+    request.subjectName,
+    request.classCode,
+    request.semesterName,
+    request.groupName,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function requestDeadlineClass(request: Evaluation) {
+  if (
+    !request.dueAt ||
+    finishedRequestStatuses.includes(request.status) ||
+    Number.isNaN(new Date(request.dueAt).getTime())
+  )
+    return "";
+  return new Date(request.dueAt).getTime() < Date.now()
+    ? " request-deadline--late"
+    : "";
+}
+
+function requestDate(value?: string | null) {
+  if (!value) return "Chưa đặt";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Chưa xác định";
+  return new Intl.DateTimeFormat("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(date);
+}
 export function ExpertDirectory() {
   const [filter, setFilter] = useState<FilterValues>({}),
     [page, setPage] = useState(1);
@@ -393,6 +445,7 @@ function RequestEditor({
   const projectGroups = useData<{ items: Group[] }>("/groups?pageSize=100");
   return (
     <ActionForm
+      className="request-editor"
       submit="Lưu yêu cầu nháp"
       onSubmit={async (f) => {
         const r = await api<{ id: string }>(
@@ -416,102 +469,154 @@ function RequestEditor({
         else navigate("/lam-viec/yeu-cau/" + r.id);
       }}
     >
-      <Field label="Nhóm dự án nhận góp ý">
-        <select
-          aria-label="Nhóm dự án nhận góp ý"
-          name="groupId"
-          defaultValue={initial?.groupId ?? ""}
-        >
-          <option value="">Yêu cầu cá nhân</option>
-          {projectGroups.data?.items
-            .filter((g) => g.status !== "Archived")
-            .map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
-              </option>
-            ))}
-        </select>
-      </Field>
-      <Field label="Tiêu đề yêu cầu">
-        <input
-          aria-label="Tiêu đề yêu cầu"
-          name="title"
-          required
-          minLength={2}
-          maxLength={200}
-          defaultValue={initial?.title}
-        />
-      </Field>
-      <Field label="Lĩnh vực cần góp ý">
-        <select
-          aria-label="Lĩnh vực cần góp ý"
-          name="categoryId"
-          required
-          defaultValue={initial?.categoryId}
-          disabled={initial?.status === "NeedMoreInformation"}
-        >
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-        {initial?.status === "NeedMoreInformation" && (
+      <p className="request-editor__intro">
+        Cung cấp đủ bối cảnh, mục tiêu và câu hỏi trọng tâm để chuyên gia có thể
+        phản hồi đúng vấn đề của nhóm ngay từ lần đầu.
+      </p>
+      <section className="module-form-section request-editor__section">
+        <div className="request-section-heading">
+          <span className="request-section-heading__icon">
+            <Icon name="users" size={19} />
+          </span>
+          <div>
+            <h3>Phạm vi yêu cầu</h3>
+            <p>Gắn yêu cầu với dự án và lĩnh vực chuyên môn phù hợp.</p>
+          </div>
+        </div>
+        <div className="request-editor__grid">
+          <Field label="Nhóm dự án nhận góp ý">
+            <select
+              aria-label="Nhóm dự án nhận góp ý"
+              name="groupId"
+              defaultValue={initial?.groupId ?? ""}
+            >
+              <option value="">Yêu cầu cá nhân</option>
+              {projectGroups.data?.items
+                .filter((g) => g.status !== "Archived")
+                .map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
+            </select>
+          </Field>
+          <Field label="Lĩnh vực cần góp ý">
+            <select
+              aria-label="Lĩnh vực cần góp ý"
+              name="categoryId"
+              required
+              defaultValue={initial?.categoryId}
+              disabled={initial?.status === "NeedMoreInformation"}
+            >
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            {initial?.status === "NeedMoreInformation" && (
+              <input
+                aria-label="Lĩnh vực cần góp ý"
+                type="hidden"
+                name="categoryId"
+                value={initial.categoryId}
+              />
+            )}
+          </Field>
+        </div>
+        <Field label="Tiêu đề yêu cầu">
           <input
-            aria-label="Lĩnh vực cần góp ý"
-            type="hidden"
-            name="categoryId"
-            value={initial.categoryId}
-          />
-        )}
-      </Field>
-      <Field label="Mô tả dự án và vấn đề">
-        <textarea
-          aria-label="Mô tả dự án và vấn đề"
-          name="description"
-          required
-          minLength={2}
-          maxLength={8000}
-          defaultValue={initial?.description}
-        />
-      </Field>
-      <Field label="Mục tiêu cần chuyên gia hỗ trợ">
-        <textarea
-          aria-label="Mục tiêu cần chuyên gia hỗ trợ"
-          name="objective"
-          maxLength={2000}
-          defaultValue={initial?.objective}
-        />
-      </Field>
-      <div className="live-grid">
-        <Field label="Hình thức góp ý">
-          <select
-            aria-label="Hình thức góp ý"
-            value={mode}
-            disabled={initial?.status === "NeedMoreInformation"}
-            onChange={(e) => setMode(e.target.value as Evaluation["mode"])}
-          >
-            {Object.entries(modes).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Hạn mong muốn nhận phản hồi">
-          <input
-            aria-label="Hạn mong muốn nhận phản hồi"
-            name="dueAt"
-            type="datetime-local"
-            defaultValue={localDate(initial?.dueAt)}
+            aria-label="Tiêu đề yêu cầu"
+            name="title"
+            required
+            minLength={2}
+            maxLength={200}
+            placeholder="Ví dụ: Rà soát bộ câu hỏi phỏng vấn người dùng"
+            defaultValue={initial?.title}
           />
         </Field>
-      </div>
+      </section>
+      <section className="module-form-section request-editor__section">
+        <div className="request-section-heading">
+          <span className="request-section-heading__icon">
+            <Icon name="file" size={19} />
+          </span>
+          <div>
+            <h3>Bối cảnh và kết quả mong đợi</h3>
+            <p>
+              Nêu tình trạng hiện tại, vấn đề cần giải quyết và đầu ra cần có.
+            </p>
+          </div>
+        </div>
+        <Field label="Mô tả dự án và vấn đề">
+          <textarea
+            aria-label="Mô tả dự án và vấn đề"
+            name="description"
+            required
+            minLength={2}
+            maxLength={8000}
+            placeholder="Mô tả ngắn dự án, đối tượng sử dụng, phần nhóm đã hoàn thành và điểm đang cần chuyên gia làm rõ."
+            defaultValue={initial?.description}
+          />
+        </Field>
+        <Field label="Mục tiêu cần chuyên gia hỗ trợ">
+          <textarea
+            aria-label="Mục tiêu cần chuyên gia hỗ trợ"
+            name="objective"
+            maxLength={2000}
+            placeholder="Nêu kết quả cụ thể nhóm muốn nhận được sau góp ý."
+            defaultValue={initial?.objective}
+          />
+        </Field>
+      </section>
+      <section className="module-form-section request-editor__section">
+        <div className="request-section-heading">
+          <span className="request-section-heading__icon">
+            <Icon name="calendar" size={19} />
+          </span>
+          <div>
+            <h3>Hình thức và thời hạn</h3>
+            <p>Chọn cách trao đổi phù hợp với nội dung cần góp ý.</p>
+          </div>
+        </div>
+        <div className="request-editor__grid">
+          <Field label="Hình thức góp ý">
+            <select
+              aria-label="Hình thức góp ý"
+              value={mode}
+              disabled={initial?.status === "NeedMoreInformation"}
+              onChange={(e) => setMode(e.target.value as Evaluation["mode"])}
+            >
+              {Object.entries(modes).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Hạn mong muốn nhận phản hồi">
+            <input
+              aria-label="Hạn mong muốn nhận phản hồi"
+              name="dueAt"
+              type="datetime-local"
+              defaultValue={localDate(initial?.dueAt)}
+            />
+          </Field>
+        </div>
+      </section>
       {mode === "Questions" && (
-        <section className="live-stack">
-          <h3>Câu hỏi gửi chuyên gia</h3>
+        <section className="module-form-section request-editor__section request-editor__questions">
+          <div className="request-section-heading">
+            <span className="request-section-heading__icon">
+              <Icon name="question" size={19} />
+            </span>
+            <div>
+              <h3>Câu hỏi gửi chuyên gia</h3>
+              <p>Mỗi câu chỉ nên tập trung vào một vấn đề cần quyết định.</p>
+            </div>
+          </div>
           {questions.map((q, i) => (
-            <div key={q.id} className="live-row">
+            <div key={q.id} className="request-question-editor">
               <Field label={"Câu hỏi chuyên gia " + (i + 1)}>
                 <textarea
                   aria-label={"Câu hỏi chuyên gia " + (i + 1)}
@@ -529,6 +634,7 @@ function RequestEditor({
               </Field>
               <Button
                 variant="danger"
+                size="sm"
                 disabled={questions.length <= 1}
                 onClick={() =>
                   setQuestions((qs) => qs.filter((x) => x.id !== q.id))
@@ -540,6 +646,7 @@ function RequestEditor({
           ))}
           <Button
             variant="secondary"
+            icon="plus"
             disabled={questions.length >= 30}
             onClick={() =>
               setQuestions((q) => [
@@ -552,7 +659,20 @@ function RequestEditor({
           </Button>
         </section>
       )}
-      <Uploads files={files} onChange={setFiles} />
+      <section className="module-form-section request-editor__section">
+        <div className="request-section-heading">
+          <span className="request-section-heading__icon">
+            <Icon name="paperclip" size={19} />
+          </span>
+          <div>
+            <h3>Tài liệu tham khảo</h3>
+            <p>
+              Đính kèm bản mô tả, biểu mẫu hoặc hình ảnh cần chuyên gia xem.
+            </p>
+          </div>
+        </div>
+        <Uploads files={files} onChange={setFiles} />
+      </section>
     </ActionForm>
   );
 }
@@ -578,18 +698,6 @@ export function Requests() {
             query({ ...listingQuery(filter), view: effectiveView, page })
         : null,
     );
-  const requestLabels: Record<string, string> = {
-    Draft: "Bản nháp",
-    Submitted: "Đã gửi",
-    Pending: "Chờ tiếp nhận",
-    Accepted: "Đã tiếp nhận",
-    InProgress: "Đang thực hiện",
-    NeedMoreInformation: "Cần bổ sung",
-    Scheduled: "Đã lên lịch",
-    Completed: "Hoàn thành",
-    Rejected: "Từ chối",
-    Cancelled: "Đã hủy",
-  };
   const fields: FilterField[] = [
     { key: "search", label: "Tìm yêu cầu hoặc người tham gia", type: "search" },
     {
@@ -666,7 +774,7 @@ export function Requests() {
       </>
     );
   return (
-    <>
+    <div className="expert-requests">
       <PageHeader
         title="Yêu cầu góp ý"
         subtitle={
@@ -683,7 +791,10 @@ export function Requests() {
         }
       />
       {views.length > 1 && (
-        <nav className="live-row" aria-label="Hộp yêu cầu của tôi">
+        <nav
+          className="live-row request-view-switcher"
+          aria-label="Hộp yêu cầu của tôi"
+        >
           {views.map((v) => (
             <Button
               key={v.value}
@@ -713,35 +824,108 @@ export function Requests() {
       />
       <Load state={state}>
         {(d) => (
-          <Card>
+          <section
+            className="request-list-panel"
+            aria-labelledby="request-list-title"
+          >
+            <header className="request-list-panel__head">
+              <div>
+                <p className="request-list-panel__eyebrow">
+                  {effectiveView === "incoming"
+                    ? "Hộp yêu cầu chuyên gia"
+                    : "Hồ sơ góp ý của tôi"}
+                </p>
+                <h2 id="request-list-title">
+                  {d.total} yêu cầu{" "}
+                  {effectiveView === "incoming" ? "được giao" : "đã tạo"}
+                </h2>
+              </div>
+              <p>
+                Mở từng hồ sơ để xem đầy đủ bối cảnh, câu hỏi, tài liệu và lịch
+                sử xử lý.
+              </p>
+            </header>
             {d.items.length ? (
-              <ul className="live-list">
-                {d.items.map((e) => (
-                  <li key={e.id}>
-                    <h3>
-                      <Link to={"/lam-viec/yeu-cau/" + e.id}>{e.title}</Link>
-                    </h3>
-                    <State value={e.status} />
-                    <p>
-                      {modes[e.mode]} · {e.categoryName}
-                    </p>
-                    <small>
-                      {effectiveView === "incoming"
-                        ? e.studentName
-                        : e.expertName}{" "}
-                      · Hạn {when(e.dueAt)}
-                    </small>
-                  </li>
-                ))}
+              <ul className="request-card-grid">
+                {d.items.map((e) => {
+                  const context = requestContext(e);
+                  return (
+                    <li key={e.id}>
+                      <article className="request-card">
+                        <div className="request-card__topline">
+                          <State value={e.status} />
+                          <Chip icon={e.mode === "Video" ? "message" : "file"}>
+                            {modes[e.mode]}
+                          </Chip>
+                        </div>
+                        <div className="request-card__body">
+                          <h3>
+                            <Link to={"/lam-viec/yeu-cau/" + e.id}>
+                              {e.title}
+                            </Link>
+                          </h3>
+                          {context && (
+                            <p className="request-card__context">{context}</p>
+                          )}
+                          <p className="request-card__summary">
+                            {e.objective ||
+                              e.description ||
+                              "Mở hồ sơ để xem nội dung cần chuyên gia góp ý."}
+                          </p>
+                        </div>
+                        <dl className="request-card__facts">
+                          <div>
+                            <dt>
+                              {effectiveView === "incoming"
+                                ? "Người gửi"
+                                : "Chuyên gia"}
+                            </dt>
+                            <dd>
+                              {effectiveView === "incoming"
+                                ? e.studentName
+                                : e.expertName}
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>Lĩnh vực</dt>
+                            <dd>{e.categoryName}</dd>
+                          </div>
+                          <div
+                            className={
+                              "request-deadline" + requestDeadlineClass(e)
+                            }
+                          >
+                            <dt>Hạn phản hồi</dt>
+                            <dd>{requestDate(e.dueAt)}</dd>
+                          </div>
+                          <div>
+                            <dt>Ngày gửi</dt>
+                            <dd>{requestDate(e.createdAt)}</dd>
+                          </div>
+                        </dl>
+                        <div className="request-card__footer">
+                          <span>{requestLabels[e.status] ?? e.status}</span>
+                          <LinkButton
+                            size="sm"
+                            variant="secondary"
+                            to={"/lam-viec/yeu-cau/" + e.id}
+                          >
+                            Xem hồ sơ yêu cầu
+                          </LinkButton>
+                        </div>
+                      </article>
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <Empty>Chưa có yêu cầu phù hợp.</Empty>
             )}
             <Pager page={page} total={d.total} onChange={setPage} />
-          </Card>
+          </section>
         )}
       </Load>
-    </>
+    </div>
   );
 }
 export function RequestDetail() {
@@ -774,7 +958,8 @@ function RequestBody({
   const [note, setNote] = useState(""),
     [editing, setEditing] = useState(false),
     categories = useData<{ items: Category[] }>("/expertise-categories"),
-    finished = ["Completed", "Cancelled", "Rejected"].includes(r.status);
+    finished = finishedRequestStatuses.includes(r.status),
+    context = requestContext(r);
   const action = (action: string) =>
     api("/evaluation-requests/" + r.id + "/action", "POST", {
       action,
@@ -782,7 +967,7 @@ function RequestBody({
       version: r.version,
     });
   return (
-    <>
+    <div className="expert-request-detail">
       <PageHeader
         title={r.title}
         subtitle={[modes[r.mode], r.subjectName, r.classCode, r.semesterName]
@@ -795,6 +980,38 @@ function RequestBody({
           </LinkButton>
         }
       />
+      <section className="request-overview" aria-label="Tóm tắt yêu cầu">
+        <div className="request-overview__primary">
+          <span className="request-overview__icon" aria-hidden="true">
+            <Icon name={r.mode === "Video" ? "message" : "inbox"} size={24} />
+          </span>
+          <div>
+            <p className="request-overview__eyebrow">Hồ sơ góp ý chuyên môn</p>
+            <p className="request-overview__summary">
+              {r.objective ||
+                "Chuyên gia xem bối cảnh và đưa ra khuyến nghị phù hợp cho dự án."}
+            </p>
+          </div>
+        </div>
+        <dl className="request-overview__facts">
+          <div>
+            <dt>Người gửi</dt>
+            <dd>{r.studentName}</dd>
+          </div>
+          <div>
+            <dt>Chuyên gia</dt>
+            <dd>{r.expertName}</dd>
+          </div>
+          <div>
+            <dt>Lĩnh vực</dt>
+            <dd>{r.categoryName}</dd>
+          </div>
+          <div className={"request-deadline" + requestDeadlineClass(r)}>
+            <dt>Hạn phản hồi</dt>
+            <dd>{requestDate(r.dueAt)}</dd>
+          </div>
+        </dl>
+      </section>
       <ModuleSections
         label="Các phần yêu cầu góp ý"
         parameter="requestSection"
@@ -804,114 +1021,257 @@ function RequestBody({
             id: "content",
             label: "Nội dung & xử lý",
             content: (
-              <>
-                <Card title="Nội dung yêu cầu">
-                  <p className="live-pre">{r.description}</p>
-                  <h3>Mục tiêu</h3>
-                  <p className="live-pre">{r.objective || "Chưa ghi riêng"}</p>
-                  <p>Hạn mong muốn: {when(r.dueAt)}</p>
-                  <Files items={r.attachments} />
+              <div className="request-detail-layout">
+                <div className="request-detail-main">
+                  <Card
+                    className="request-content-card"
+                    title="Nội dung cần góp ý"
+                    icon="file"
+                  >
+                    <section className="request-content-section">
+                      <h3>Bối cảnh dự án và vấn đề hiện tại</h3>
+                      <p className="live-pre">{r.description}</p>
+                    </section>
+                    <section className="request-content-section request-content-section--highlight">
+                      <h3>Kết quả nhóm mong muốn nhận được</h3>
+                      <p className="live-pre">
+                        {r.objective ||
+                          "Nhóm mong nhận được nhận xét cụ thể và hướng điều chỉnh phù hợp."}
+                      </p>
+                    </section>
+                  </Card>
                   {r.questions.length > 0 && (
-                    <ol>
-                      {r.questions.map((q) => (
-                        <li key={q.id}>{q.prompt}</li>
-                      ))}
-                    </ol>
+                    <Card
+                      className="request-questions-card"
+                      title={`${r.questions.length} câu hỏi trọng tâm`}
+                      icon="question"
+                      meta="Chuyên gia phản hồi theo từng câu"
+                    >
+                      <ol className="request-question-list">
+                        {r.questions.map((q, index) => (
+                          <li key={q.id}>
+                            <span>{index + 1}</span>
+                            <p>{q.prompt}</p>
+                          </li>
+                        ))}
+                      </ol>
+                    </Card>
                   )}
+                  <Card
+                    className="request-files-card"
+                    title="Tài liệu tham khảo"
+                    icon="paperclip"
+                    meta={
+                      r.attachments.length
+                        ? `${r.attachments.length} tệp trong hồ sơ`
+                        : "Chưa có tệp đính kèm"
+                    }
+                  >
+                    {r.attachments.length ? (
+                      <Files items={r.attachments} />
+                    ) : (
+                      <p className="request-empty-note">
+                        Nội dung yêu cầu hiện không kèm tài liệu tham khảo.
+                      </p>
+                    )}
+                  </Card>
+                  {editing && (
+                    <Card
+                      className="request-edit-card"
+                      title="Bổ sung hồ sơ yêu cầu"
+                      icon="file"
+                      action={
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setEditing(false)}
+                        >
+                          Đóng
+                        </Button>
+                      }
+                    >
+                      <Load state={categories}>
+                        {(d) => (
+                          <RequestEditor
+                            initial={r}
+                            expertId={r.expertId}
+                            categories={d.items}
+                            onDone={reload}
+                          />
+                        )}
+                      </Load>
+                    </Card>
+                  )}
+                </div>
+                <aside className="request-detail-aside">
+                  <Card title="Thông tin yêu cầu" icon="inbox">
+                    <dl className="request-detail-facts">
+                      <div>
+                        <dt>Trạng thái</dt>
+                        <dd>
+                          <State value={r.status} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Hình thức</dt>
+                        <dd>{modes[r.mode]}</dd>
+                      </div>
+                      <div>
+                        <dt>Lĩnh vực</dt>
+                        <dd>{r.categoryName}</dd>
+                      </div>
+                      <div>
+                        <dt>Hạn phản hồi</dt>
+                        <dd className={requestDeadlineClass(r).trim()}>
+                          {requestDate(r.dueAt)}
+                        </dd>
+                      </div>
+                      {context && (
+                        <div>
+                          <dt>Phạm vi dự án</dt>
+                          <dd>{context}</dd>
+                        </div>
+                      )}
+                    </dl>
+                    <div className="request-participants">
+                      <div>
+                        <span
+                          className="request-participants__avatar"
+                          aria-hidden="true"
+                        >
+                          {r.studentName.slice(0, 1)}
+                        </span>
+                        <p>
+                          <small>Người gửi</small>
+                          <strong>{r.studentName}</strong>
+                        </p>
+                      </div>
+                      <div>
+                        <span
+                          className="request-participants__avatar request-participants__avatar--expert"
+                          aria-hidden="true"
+                        >
+                          {r.expertName.slice(0, 1)}
+                        </span>
+                        <p>
+                          <small>Chuyên gia</small>
+                          <strong>{r.expertName}</strong>
+                        </p>
+                      </div>
+                    </div>
+                  </Card>
                   {r.isStudent &&
                     ["Draft", "NeedMoreInformation"].includes(r.status) && (
-                      <>
+                      <Card title="Hoàn thiện hồ sơ" icon="file">
+                        <p className="request-aside-copy">
+                          Kiểm tra lại nội dung, câu hỏi và tệp trước khi gửi
+                          chuyên gia.
+                        </p>
                         <Button
+                          block
                           variant="secondary"
                           onClick={() => setEditing((x) => !x)}
                         >
-                          {editing ? "Đóng chỉnh sửa" : "Sửa / bổ sung yêu cầu"}
+                          {editing
+                            ? "Đóng phần chỉnh sửa"
+                            : "Sửa hoặc bổ sung yêu cầu"}
                         </Button>
-                        {editing && (
-                          <Load state={categories}>
-                            {(d) => (
-                              <RequestEditor
-                                initial={r}
-                                expertId={r.expertId}
-                                categories={d.items}
-                                onDone={reload}
-                              />
-                            )}
-                          </Load>
-                        )}
-                      </>
+                      </Card>
                     )}
-                </Card>
-                {!finished && (r.isStudent || r.isExpert) && (
-                  <Card title="Xử lý yêu cầu">
-                    <Field label="Lý do hoặc thông tin cần bổ sung">
-                      <textarea
-                        aria-label="Lý do hoặc thông tin cần bổ sung"
-                        maxLength={2000}
-                        value={note}
-                        onChange={(e) => setNote(e.target.value)}
-                      />
-                    </Field>
-                    <div className="live-row">
-                      {r.isStudent &&
-                        ["Draft", "NeedMoreInformation"].includes(r.status) && (
+                  {!finished && (r.isStudent || r.isExpert) && (
+                    <Card
+                      className="request-actions-card"
+                      title="Thao tác xử lý"
+                      icon="checkSquare"
+                    >
+                      {(r.isExpert || r.status !== "Draft") && (
+                        <Field
+                          label={
+                            r.isExpert
+                              ? "Nội dung trao đổi với sinh viên"
+                              : "Lý do hủy yêu cầu"
+                          }
+                          hint={
+                            r.isExpert
+                              ? "Bắt buộc khi từ chối hoặc yêu cầu bổ sung."
+                              : "Bắt buộc nếu yêu cầu đã được gửi."
+                          }
+                        >
+                          <textarea
+                            aria-label={
+                              r.isExpert
+                                ? "Nội dung trao đổi với sinh viên"
+                                : "Lý do hủy yêu cầu"
+                            }
+                            maxLength={2000}
+                            value={note}
+                            onChange={(e) => setNote(e.target.value)}
+                          />
+                        </Field>
+                      )}
+                      <div className="request-action-list">
+                        {r.isStudent &&
+                          ["Draft", "NeedMoreInformation"].includes(
+                            r.status,
+                          ) && (
+                            <Command
+                              label="Gửi cho chuyên gia"
+                              variant="primary"
+                              confirm="Gửi nội dung đã lưu cho chuyên gia? Hãy lưu phần chỉnh sửa trước."
+                              run={() => action("submit")}
+                              onDone={reload}
+                            />
+                          )}
+                        {r.isExpert && r.status === "Pending" && (
+                          <>
+                            <Command
+                              label="Tiếp nhận yêu cầu"
+                              variant="primary"
+                              run={() => action("accept")}
+                              onDone={reload}
+                            />
+                            <Command
+                              label="Từ chối tiếp nhận"
+                              confirm="Từ chối yêu cầu này? Cần ghi rõ lý do."
+                              variant="danger"
+                              run={() => action("reject")}
+                              onDone={reload}
+                            />
+                          </>
+                        )}
+                        {r.isExpert && r.status === "Accepted" && (
                           <Command
-                            label="Gửi cho chuyên gia"
+                            label="Bắt đầu xử lý"
                             variant="primary"
-                            confirm="Gửi nội dung đã lưu cho chuyên gia? Hãy lưu phần chỉnh sửa trước."
-                            run={() => action("submit")}
+                            run={() => action("start")}
                             onDone={reload}
                           />
                         )}
-                      {r.isExpert && r.status === "Pending" && (
-                        <>
+                        {r.isExpert &&
+                          ["Pending", "Accepted", "InProgress"].includes(
+                            r.status,
+                          ) && (
+                            <Command
+                              label="Yêu cầu bổ sung"
+                              confirm="Trả yêu cầu để sinh viên bổ sung? Cần mô tả thông tin còn thiếu."
+                              run={() => action("need-info")}
+                              onDone={reload}
+                            />
+                          )}
+                        {r.isStudent && (
                           <Command
-                            label="Tiếp nhận yêu cầu"
-                            variant="primary"
-                            run={() => action("accept")}
-                            onDone={reload}
-                          />
-                          <Command
-                            label="Từ chối tiếp nhận"
-                            confirm="Từ chối yêu cầu này? Cần ghi rõ lý do."
+                            label="Hủy yêu cầu"
                             variant="danger"
-                            run={() => action("reject")}
-                            onDone={reload}
-                          />
-                        </>
-                      )}
-                      {r.isExpert && r.status === "Accepted" && (
-                        <Command
-                          label="Bắt đầu xử lý"
-                          variant="primary"
-                          run={() => action("start")}
-                          onDone={reload}
-                        />
-                      )}
-                      {r.isExpert &&
-                        ["Pending", "Accepted", "InProgress"].includes(
-                          r.status,
-                        ) && (
-                          <Command
-                            label="Yêu cầu bổ sung"
-                            confirm="Trả yêu cầu để sinh viên bổ sung? Cần mô tả thông tin còn thiếu."
-                            run={() => action("need-info")}
+                            confirm="Hủy yêu cầu góp ý này? Yêu cầu đã gửi cần có lý do hủy."
+                            run={() => action("cancel")}
                             onDone={reload}
                           />
                         )}
-                      {r.isStudent && (
-                        <Command
-                          label="Hủy yêu cầu"
-                          variant="danger"
-                          confirm="Hủy yêu cầu góp ý này? Yêu cầu đã gửi cần có lý do hủy."
-                          run={() => action("cancel")}
-                          onDone={reload}
-                        />
-                      )}
-                    </div>
-                  </Card>
-                )}
-              </>
+                      </div>
+                    </Card>
+                  )}
+                </aside>
+              </div>
             ),
           },
           {
@@ -920,20 +1280,71 @@ function RequestBody({
             content: (
               <>
                 {r.response?.submittedAt ? (
-                  <Card title={r.response.title || "Kết quả góp ý chuyên gia"}>
-                    <p className="live-subtle">
-                      Gửi lúc {when(r.response.submittedAt)}
-                    </p>
-                    {r.questions.map((q) => (
-                      <section key={q.id}>
-                        <h3>{q.prompt}</h3>
-                        <p className="live-pre">{r.response?.answers[q.id]}</p>
+                  <div className="request-response-layout">
+                    <Card
+                      className="request-response-card"
+                      title={r.response.title || "Kết quả góp ý chuyên gia"}
+                      icon="award"
+                      meta={`Gửi chính thức ${requestDate(r.response.submittedAt)}`}
+                    >
+                      {r.questions.length > 0 && (
+                        <section className="request-response-section">
+                          <h3>Trả lời câu hỏi của nhóm</h3>
+                          <div className="request-answer-list">
+                            {r.questions.map((q, index) => (
+                              <article key={q.id}>
+                                <p className="request-answer-list__question">
+                                  <span>{index + 1}</span>
+                                  {q.prompt}
+                                </p>
+                                <p className="live-pre">
+                                  {r.response?.answers[q.id] ||
+                                    "Chuyên gia chưa ghi câu trả lời riêng cho nội dung này."}
+                                </p>
+                              </article>
+                            ))}
+                          </div>
+                        </section>
+                      )}
+                      {r.response.body && (
+                        <section className="request-response-section">
+                          <h3>Nhận xét chuyên môn</h3>
+                          <p className="live-pre">{r.response.body}</p>
+                        </section>
+                      )}
+                      <section className="request-response-section request-response-section--recommendation">
+                        <h3>Khuyến nghị cho bước tiếp theo</h3>
+                        <p className="live-pre">
+                          {r.response.recommendations ||
+                            "Chuyên gia chưa ghi khuyến nghị bổ sung."}
+                        </p>
                       </section>
-                    ))}
-                    <p className="live-pre">{r.response.body}</p>
-                    <h3>Khuyến nghị</h3>
-                    <p className="live-pre">{r.response.recommendations}</p>
-                  </Card>
+                    </Card>
+                    <aside>
+                      <Card title="Thông tin phản hồi" icon="checkSquare">
+                        <dl className="request-detail-facts">
+                          <div>
+                            <dt>Người phản hồi</dt>
+                            <dd>{r.expertName}</dd>
+                          </div>
+                          <div>
+                            <dt>Hình thức</dt>
+                            <dd>{modes[r.mode]}</dd>
+                          </div>
+                          <div>
+                            <dt>Trạng thái</dt>
+                            <dd>
+                              <State value={r.status} />
+                            </dd>
+                          </div>
+                          <div>
+                            <dt>Thời điểm gửi</dt>
+                            <dd>{requestDate(r.response.submittedAt)}</dd>
+                          </div>
+                        </dl>
+                      </Card>
+                    </aside>
+                  </div>
                 ) : r.isExpert &&
                   ["Accepted", "InProgress", "Scheduled"].includes(r.status) ? (
                   <ExpertResponse request={r} reload={reload} />
@@ -976,7 +1387,7 @@ function RequestBody({
           },
         ]}
       />
-    </>
+    </div>
   );
 }
 function ExpertResponse({

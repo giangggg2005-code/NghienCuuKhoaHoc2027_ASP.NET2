@@ -1,5 +1,7 @@
 # 22 — Bối cảnh dự án và cách chọn skill
 
+**Yêu cầu góp ý 27/11/2026:** Danh sách dạng hồ sơ, trang chi tiết hai cột, phản hồi chính thức và biểu mẫu theo từng khối; API trả đủ tên/phạm vi, dữ liệu khởi tạo dùng tình huống Project Design cụ thể. [Bố cục, quyền và kiểm chứng](56_expert_feedback_request_interface.md).
+
 **Phóng to lịch nhiệm vụ 27/11/2026:** Lịch tuần có chế độ toàn cửa sổ, bảy ngày chia đều trên desktop, thẻ nhiệm vụ mật độ cao và khôi phục bằng Escape. [Hành vi và kiểm chứng](55_expanded_task_calendar.md).
 
 **Tạo nhóm 27/11/2026:** Sinh viên và giảng viên có màn hình con riêng để tạo nhóm; mở trực tiếp từ danh sách nhóm hoặc lớp học phần, giữ luồng trưởng nhóm tạm thời và giảng viên xét duyệt. [Luồng và giao diện](54_group_creation_workspace.md).

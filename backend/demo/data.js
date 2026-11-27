@@ -1115,10 +1115,11 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     add("expert_profiles", null, {
       user_id: userId,
       title: "" + title,
-      organization: "Phòng thực nghiệm Project Design",
-      biography: "",
+      organization: "Trường Đại học Kinh tế - Tài chính TP.HCM (UEF)",
+      biography:
+        "Đồng hành cùng sinh viên Project Design trong việc xác định vấn đề, kiểm chứng nhu cầu và hoàn thiện giải pháp dựa trên bằng chứng.",
       experience:
-        "Hỗ trợ xây dựng câu hỏi, nhận xét tính khả thi và đánh giá nguyên mẫu.",
+        "Có kinh nghiệm hướng dẫn xây dựng câu hỏi nghiên cứu, phản biện tính khả thi và tổ chức đánh giá nguyên mẫu với người dùng.",
       availability: "Thứ Hai–Thứ Sáu, 09:00–11:00 và 14:00–16:00",
       accepting: true,
       active: true,
@@ -1143,7 +1144,12 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
       "Written",
       "Completed",
     ],
-    ["video-complete", "Lịch sử phỏng vấn chuyên gia", "Video", "Completed"],
+    [
+      "video-complete",
+      "Đánh giá luồng sử dụng nguyên mẫu trên thiết bị di động",
+      "Video",
+      "Completed",
+    ],
     [
       "questions-submitted",
       "Nhờ rà soát câu hỏi trước phát hành",
@@ -1159,30 +1165,40 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     ],
     [
       "questions-info",
-      "Bổ sung thông tin về đối tượng khảo sát",
+      "Xác định mẫu khảo sát sinh viên Project Design",
       "Questions",
       "NeedMoreInformation",
     ],
     [
       "video-scheduled",
-      "Phỏng vấn về trải nghiệm người dùng",
+      "Phỏng vấn về trải nghiệm lập kế hoạch nhóm",
       "Video",
       "Scheduled",
     ],
-    ["video-proposed", "Lịch hẹn đang chờ xác nhận", "Video", "Accepted"],
+    [
+      "video-proposed",
+      "Trao đổi về quy trình kiểm thử khả năng sử dụng",
+      "Video",
+      "Accepted",
+    ],
     [
       "written-rejected",
-      "Yêu cầu nằm ngoài lĩnh vực chuyên môn",
+      "Rà soát kế hoạch truyền thông cho ngày hội dự án",
       "Written",
       "Rejected",
     ],
     [
       "written-cancelled",
-      "Yêu cầu đã hủy theo kế hoạch nhóm",
+      "Đánh giá phương án triển khai thử nghiệm tại lớp",
       "Written",
       "Cancelled",
     ],
-    ["written-draft", "Bản nháp xin góp ý báo cáo", "Written", "Draft"],
+    [
+      "written-draft",
+      "Rà soát cấu trúc báo cáo tiến độ giai đoạn 2",
+      "Written",
+      "Draft",
+    ],
     [
       "leader-complete",
       "Góp ý kế hoạch phân công của trưởng nhóm",
@@ -1192,7 +1208,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     ],
     [
       "leader-submitted",
-      "Xin chuyên gia đánh giá kế hoạch tiếp theo",
+      "Ưu tiên công việc cho giai đoạn kiểm thử nguyên mẫu",
       "Questions",
       "Submitted",
       u.leader,
@@ -1224,16 +1240,79 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     expert = u.expert,
     category = "research",
   ] of requestDefs) {
+    const content = key.includes("business")
+      ? {
+          description:
+            "Nhóm đã hoàn thiện mô hình giá trị và kế hoạch thử nghiệm giải pháp quản lý dự án học tập. Nhóm cần phản biện về nhóm người dùng ưu tiên, chi phí vận hành và cách đo mức độ sẵn sàng sử dụng.",
+          objective:
+            "Xác định ba giả định kinh doanh cần kiểm chứng trước, cùng bộ chỉ số phù hợp cho đợt thử nghiệm đầu tiên.",
+          questions: [
+            "Nhóm nên ưu tiên kiểm chứng giả định nào trước khi mở rộng thử nghiệm?",
+            "Những chỉ số nào phản ánh đúng khả năng duy trì sử dụng giải pháp?",
+          ],
+        }
+      : key.includes("video")
+        ? {
+            description:
+              "Nhóm đã xây dựng nguyên mẫu luồng lập kế hoạch, nhận nhiệm vụ và nộp kết quả trên thiết bị di động. Nhóm muốn trao đổi trực tiếp để rà soát các điểm gây nhầm lẫn khi sinh viên lần đầu sử dụng.",
+            objective:
+              "Thống nhất kịch bản kiểm thử 15 phút và nhận khuyến nghị về thứ tự thông tin, nhãn thao tác và phản hồi sau khi nộp bài.",
+            questions: [
+              "Kịch bản kiểm thử hiện tại đã bao phủ đúng nhiệm vụ chính của người dùng chưa?",
+              "Nhóm nên quan sát những dấu hiệu nào để nhận biết người dùng đang gặp khó khăn?",
+            ],
+          }
+        : key.includes("leader")
+          ? {
+              description:
+                "Nhóm đã chia kế hoạch giai đoạn kiểm thử thành các công việc nghiên cứu, hoàn thiện giao diện và tổng hợp kết quả. Trưởng nhóm cần góp ý về thứ tự ưu tiên và cách cân bằng khối lượng giữa các thành viên.",
+              objective:
+                "Hoàn thiện kế hoạch hai tuần với đầu ra đo được, quan hệ phụ thuộc rõ ràng và khối lượng phù hợp năng lực từng thành viên.",
+              questions: [
+                "Công việc nào cần hoàn thành trước để không làm chậm đợt kiểm thử?",
+                "Cách chia khối lượng hiện tại đã đủ rõ để đánh giá đóng góp chưa?",
+              ],
+            }
+          : key.includes("teacher")
+            ? {
+                description:
+                  "Nhóm đã soạn mục tiêu nghiên cứu, tiêu chí chọn người tham gia và kế hoạch thu thập dữ liệu cho đề tài quản lý tiến độ Project Design. Nhóm cần giảng viên phản biện trước khi triển khai chính thức.",
+                objective:
+                  "Bảo đảm câu hỏi nghiên cứu, phương pháp thu thập và tiêu chí đánh giá liên kết chặt chẽ với nhau.",
+                questions: [
+                  "Câu hỏi nghiên cứu đã đủ cụ thể để kiểm chứng trong một học kỳ chưa?",
+                  "Cần bổ sung nguồn dữ liệu nào để giảm thiên lệch trong kết quả?",
+                ],
+              }
+            : mode === "Questions"
+              ? {
+                  description:
+                    "Nhóm đã xây dựng bộ câu hỏi dành cho sinh viên đang thực hiện Project Design nhằm tìm hiểu cách phân công, theo dõi hạn và trao đổi trong nhóm. Trước khi phát hành, nhóm cần rà soát cách diễn đạt và thứ tự câu hỏi.",
+                  objective:
+                    "Loại bỏ câu hỏi dẫn dắt, rút ngắn thời gian trả lời xuống dưới 7 phút và bảo đảm mỗi câu đo một nội dung rõ ràng.",
+                  questions: [
+                    "Bộ câu hỏi đã đo đúng nhu cầu và tránh câu hỏi dẫn dắt chưa?",
+                    "Nhóm nên thử nghiệm bộ câu hỏi với bao nhiêu người trước khi phát hành rộng?",
+                  ],
+                }
+              : {
+                  description:
+                    "Nhóm đang phát triển hệ thống hỗ trợ quản lý và đánh giá quá trình thực hiện dự án trong học phần Project Design. Bản mô tả hiện đã có luồng nhóm, nhiệm vụ, nộp kết quả và xin góp ý chuyên môn; nhóm cần phản biện về tính khả thi khi vận hành trong một lớp học phần.",
+                  objective:
+                    "Xác định những rủi ro triển khai quan trọng, nội dung cần ưu tiên trong phiên bản đầu và tiêu chí dùng để đánh giá hiệu quả giải pháp.",
+                  questions: [
+                    "Phạm vi phiên bản đầu đã phù hợp với thời gian một học kỳ chưa?",
+                    "Nhóm nên kiểm chứng nguyên mẫu bằng tình huống sử dụng nào?",
+                  ],
+                };
     const requestId = add("evaluation_requests", "request-" + key, {
       student_id: owner,
       expert_id: expert,
       category_id: id("category-" + category),
       group_id: activeGroup,
       title: "" + title,
-      description:
-        "Nhóm đang xây dựng giải pháp hỗ trợ sinh viên quản lý công việc và cần góp ý chuyên môn.",
-      objective:
-        "Kiểm tra tính rõ ràng, khả thi và phương pháp đánh giá của đề xuất.",
+      description: content.description,
+      objective: content.objective,
       mode,
       status,
       due_at: day(10, 17),
@@ -1245,13 +1324,12 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
         ? [
             add("evaluation_questions", "request-" + key + "-q1", {
               request_id: requestId,
-              prompt:
-                "Bộ câu hỏi đã đo đúng nhu cầu và tránh câu hỏi dẫn dắt chưa?",
+              prompt: content.questions[0],
               position: 0,
             }),
             add("evaluation_questions", "request-" + key + "-q2", {
               request_id: requestId,
-              prompt: "Nhóm nên kiểm chứng nguyên mẫu bằng cách nào?",
+              prompt: content.questions[1],
               position: 1,
             }),
           ]
@@ -1260,16 +1338,16 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
       add("evaluation_responses", null, {
         request_id: requestId,
         title: "Nhận xét và khuyến nghị chuyên môn",
-        body: "Đề xuất có mục tiêu rõ ràng. Nhóm cần tách nhu cầu của người dùng khỏi giả định về giải pháp, thử bộ câu hỏi với một nhóm nhỏ trước khi phát hành rộng.\n\nVới nguyên mẫu, hãy theo dõi khả năng hoàn thành nhiệm vụ và ghi nhận khó khăn người dùng gặp phải.",
+        body: "Hồ sơ đã nêu được vấn đề và đối tượng sử dụng. Nhóm nên tách rõ dữ liệu cần thu thập với giả định về giải pháp, sau đó kiểm tra từng giả định bằng một tình huống sử dụng cụ thể.\n\nKhi thử nguyên mẫu, cần ghi nhận khả năng hoàn thành nhiệm vụ, thời gian thực hiện và các điểm người dùng phải dừng lại để hỏi.",
         recommendations:
-          "Làm rõ mẫu khảo sát, kiểm tra ngôn ngữ câu hỏi và bổ sung tiêu chí đánh giá khả năng sử dụng.",
+          "Thử với 5–7 người thuộc đúng nhóm người dùng mục tiêu, tổng hợp lỗi theo mức ảnh hưởng và ưu tiên sửa các điểm cản trở việc hoàn thành nhiệm vụ trước.",
         answers_json: j(
           Object.fromEntries(
             questionIds.map((qid, i) => [
               qid,
               i === 0
-                ? "Cần viết câu hỏi trung lập và mỗi câu chỉ đo một nội dung."
-                : "Cho người tham gia thực hiện tình huống thực tế rồi phỏng vấn ngắn.",
+                ? "Nên dùng cách diễn đạt trung lập, tránh gộp hai ý trong cùng một câu và thêm lựa chọn không áp dụng khi cần."
+                : "Hãy thử với một nhóm nhỏ trước, quan sát cách họ hoàn thành tình huống rồi phỏng vấn ngắn để hiểu nguyên nhân.",
             ]),
           ),
         ),
@@ -1342,8 +1420,8 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
             ? "Proposed"
             : "Confirmed",
         summary: complete
-          ? "Nội dung phỏng vấn giả lập để xem lịch sử; không có bản ghi video thực tế."
-          : "Có thể đề xuất thay đổi lịch hẹn.",
+          ? "Đã rà soát luồng lập kế hoạch và nộp kết quả. Nhóm thống nhất rút gọn phần thông tin đầu trang, làm rõ trạng thái lưu nháp và bổ sung xác nhận trước khi nộp chính thức."
+          : "Trao đổi tập trung vào kịch bản kiểm thử và các tiêu chí quan sát khả năng sử dụng.",
         created_at: day(-3),
       });
       if (complete)

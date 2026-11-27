@@ -177,6 +177,7 @@ export interface Evaluation {
   classCode?: string | null;
   subjectName?: string | null;
   semesterName?: string | null;
+  groupName?: string | null;
   id: string;
   groupId: string | null;
   isTeacher: boolean;
@@ -189,6 +190,7 @@ export interface Evaluation {
   mode: "Questions" | "Written" | "Video";
   status: string;
   dueAt: string | null;
+  createdAt?: string;
   version: number;
   isStudent: boolean;
   isExpert: boolean;

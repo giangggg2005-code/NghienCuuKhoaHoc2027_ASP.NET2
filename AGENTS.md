@@ -144,3 +144,7 @@ Yêu cầu mới thay thứ tự bầu trước duyệt: Draft gom thành viên 
 ## Rà soát yêu cầu và bàn giao — 26/11/2026
 
 Đọc [52](docs/52_requirements_and_group_workflow_audit.md) trước khi nhận đạt 100%. P067 bàn giao trưởng tạm thời chỉ Draft, kiểm version/thành viên/role/ghi danh/lớp; Submitted trở về Forming, Active dùng bầu. Thêm thành viên phải chốt cả lời mời và yêu cầu tham gia trong transaction. Gmail/thiết bị video/Drive/UAT/tải/restore chưa nghiệm thu không được ghi là đạt thực tế. Không đổi mật khẩu, seed/reset Dev hoặc sửa migration đã áp dụng để làm audit.
+
+## Yêu cầu góp ý chuyên gia — 27/11/2026
+
+Đọc [56](docs/56_expert_feedback_request_interface.md). Danh sách hiển thị như hồ sơ có người gửi/nhận, lĩnh vực, hình thức, hạn và phạm vi lớp/nhóm; chi tiết tách nội dung, xử lý, phản hồi, lịch và lịch sử. API chi tiết phải trả tên người gửi/chuyên gia/lĩnh vực, không để frontend suy đoán. Dữ liệu khởi tạo dùng tình huống Project Design cụ thể nhưng không tự ghi đè Dev; giữ quyền P057/P077–P084 và phản hồi chính thức bất biến.
