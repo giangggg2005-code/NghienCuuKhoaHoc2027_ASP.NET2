@@ -94,10 +94,10 @@ export function groupActivities(db) {
           });
         if (formal)
           ensure(
-            g.kind === "Project",
+            g.status === "Active" || g.status === "Archived",
             409,
-            "PROJECT_GROUP_REQUIRED",
-            "Chấm điểm và đóng góp học thuật áp dụng cho nhóm đề tài.",
+            "GROUP_NOT_APPROVED",
+            "Chấm điểm và đóng góp học thuật áp dụng sau khi nhóm được duyệt.",
           );
       }
       next();

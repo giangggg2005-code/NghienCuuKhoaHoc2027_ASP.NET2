@@ -1,5 +1,3 @@
-import { GROUP_KINDS } from "./group-configuration";
-import type { GroupKind } from "../adapters/platform";
 import { Link } from "react-router-dom";
 import { Card, Chip, LinkButton } from "../ui";
 import { LocalCollection } from "./local-collection";
@@ -81,7 +79,7 @@ export function CourseFlow({
                 </div>
                 {section === "groups" ? (
                   <>
-                    <p>{GROUP_KINDS[(g.kind || "Project") as GroupKind]}</p>
+                    <p>Nhóm trong lớp học phần</p>
                     <p>
                       {g.electedAt
                         ? "Đã bầu trưởng nhóm"

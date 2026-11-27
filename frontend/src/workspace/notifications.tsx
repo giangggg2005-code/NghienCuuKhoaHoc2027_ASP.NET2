@@ -42,7 +42,7 @@ function category(kind: string) {
         grade: "Điểm đánh giá",
         topic: "Đề tài",
         invitation: "Lời mời nhóm",
-        group: "Nhóm dự án",
+        group: "Nhóm",
         poll: "Bình chọn",
         contribution: "Đóng góp",
       } as Record<string, string>

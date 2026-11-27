@@ -155,7 +155,7 @@ export async function contributionSnapshot(
   tx,
 ) {
   const members = await db.rows(
-    "SELECT m.user_id AS id,u.display_name AS name FROM dbo.group_members m JOIN dbo.users u ON u.id=m.user_id WHERE m.group_id=@groupId AND m.project_seat=1 AND (m.active=1 OR m.course_end_member=1) ORDER BY m.user_id",
+    "SELECT m.user_id AS id,u.display_name AS name FROM dbo.group_members m JOIN dbo.users u ON u.id=m.user_id WHERE m.group_id=@groupId AND (m.active=1 OR m.course_end_member=1) AND EXISTS(SELECT 1 FROM dbo.enrollments e WHERE e.course_id=m.course_id AND e.user_id=m.user_id AND e.role='student') ORDER BY m.user_id",
     { groupId },
     tx,
   );
@@ -224,7 +224,7 @@ export async function saveContribution(
 }
 export async function academicDue(db) {
   const groups = await db.rows(
-    "SELECT g.id FROM dbo.project_groups g JOIN dbo.courses c ON c.id=g.course_id WHERE g.group_kind='Project' AND g.approved_at IS NOT NULL AND c.final_due_at<=SYSUTCDATETIME() AND NOT EXISTS(SELECT 1 FROM dbo.contribution_versions v WHERE v.group_id=g.id AND v.milestone_id IS NULL AND v.submitted_at IS NOT NULL)",
+    "SELECT g.id FROM dbo.project_groups g JOIN dbo.courses c ON c.id=g.course_id WHERE g.approved_at IS NOT NULL AND c.final_due_at<=SYSUTCDATETIME() AND NOT EXISTS(SELECT 1 FROM dbo.contribution_versions v WHERE v.group_id=g.id AND v.milestone_id IS NULL AND v.submitted_at IS NOT NULL)",
   );
   for (const g of groups)
     await db.transaction(async (tx) => {

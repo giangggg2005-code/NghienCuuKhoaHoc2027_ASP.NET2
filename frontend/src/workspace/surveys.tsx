@@ -310,9 +310,9 @@ function Editor({ initial }: { initial: Partial<Survey> }) {
                   defaultValue={initial.audience}
                 />
               </Field>
-              <Field label="Nhóm dự án liên quan">
+              <Field label="Nhóm liên quan">
                 <select
-                  aria-label="Nhóm dự án liên quan"
+                  aria-label="Nhóm liên quan"
                   name="groupId"
                   defaultValue={initial.groupId ?? ""}
                 >

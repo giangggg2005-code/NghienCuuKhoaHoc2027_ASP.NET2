@@ -135,7 +135,7 @@ async function invite(leader, member, id) {
   );
   await ok(member, "POST", "/group-invitations/" + i.id + "/accept", {});
 }
-test("unified groups keep project seats distinct from additional group memberships", async () => {
+test("all groups share one model and members may join several named groups", async () => {
   project = (
     await ok(
       students[0],
@@ -156,7 +156,7 @@ test("unified groups keep project seats distinct from additional group membershi
         {},
       )
     ).status,
-    409,
+    200,
   );
   assert.equal(
     (
@@ -197,34 +197,19 @@ test("unified groups keep project seats distinct from additional group membershi
     )
   ).id;
   await invite(students[0], students[1], collab);
-  assert.equal(
-    (
-      await students[0].request("POST", "/groups", {
-        courseId,
-        name: "Nhóm đề tài thứ hai",
-      })
-    ).status,
-    409,
-  );
+  const mine = await ok(students[0], "GET", "/groups?pageSize=100");
+  assert.ok(mine.items.some((item) => item.id === project));
+  assert.ok(mine.items.some((item) => item.id === collab));
+  assert.equal("kind" in (await group(students[0], collab)), false);
   assert.equal(
     (
       await students[3].request("POST", "/groups", {
         courseId,
-        name: "Nhóm sai sĩ số",
+        name: "Nhóm quy mô mở",
         maxMembers: 20,
       })
     ).status,
-    422,
-  );
-  assert.equal(
-    (
-      await students[0].request("POST", "/groups", {
-        courseId,
-        name: "Nhóm lớp",
-        kind: "Class",
-      })
-    ).status,
-    403,
+    201,
   );
 });
 test("approval supports revision and optimistic configuration, then retains the existing leader", async () => {
@@ -273,7 +258,7 @@ test("approval supports revision and optimistic configuration, then retains the 
   assert.equal(g.members.find((m) => m.isLeader).id, students[0].user.id);
   await ok(teacher, "POST", "/groups/" + collab + "/activate", {});
 });
-test("class and council groups auto-activate, derive members and deny manual recruitment", async () => {
+test("group names do not change membership or feature behavior", async () => {
   classGroup = (
     await ok(
       teacher,
@@ -294,13 +279,17 @@ test("class and council groups auto-activate, derive members and deny manual rec
   ).id;
   let g = await group(teacher, classGroup);
   assert.equal(g.status, "Active");
-  assert.equal(g.members.length, 6);
+  assert.equal(g.members.length, 1);
+  await invite(teacher, students[0], classGroup);
+  await invite(teacher, students[0], council);
+  await invite(teacher, students[1], council);
   g = await group(students[0], council);
-  assert.equal(g.members.length, 2);
+  assert.equal(g.members.length, 3);
+  assert.equal("kind" in g, false);
   assert.equal(
     (await students[1].request("GET", "/groups/" + council + "/messages"))
       .status,
-    404,
+    200,
   );
   assert.equal(
     (await teacher.request("GET", "/groups/" + project + "/messages")).status,
@@ -308,29 +297,11 @@ test("class and council groups auto-activate, derive members and deny manual rec
   );
   const inbox = await ok(teacher, "GET", "/chat-groups");
   assert.ok(inbox.items.some((g) => g.id === classGroup));
-  assert.ok(!inbox.items.some((g) => g.id === project));
-  assert.equal(
-    (
-      await teacher.request("POST", "/groups/" + classGroup + "/invitations", {
-        email: students[0].user.email,
-      })
-    ).status,
-    409,
-  );
-  assert.equal(
-    (
-      await students[3].request(
-        "POST",
-        "/groups/" + classGroup + "/join-requests",
-        {},
-      )
-    ).status,
-    409,
-  );
+  assert.ok(inbox.items.some((g) => g.id === council));
   assert.equal(
     (await teacher.request("GET", "/academic/groups/" + classGroup + "/grades"))
       .status,
-    403,
+    200,
   );
 });
 async function election(votes) {
@@ -360,7 +331,7 @@ async function election(votes) {
     reason: "Đã thống nhất kết quả",
   });
 }
-test("ties retain the leader; unique winner transfers authority and council access", async () => {
+test("ties retain the leader and a unique winner transfers authority", async () => {
   await election([
     [0, 0],
     [1, 1],
@@ -376,16 +347,6 @@ test("ties retain the leader; unique winner transfers authority and council acce
   g = await group(teacher, project);
   assert.equal(g.members.find((m) => m.isLeader).id, students[1].user.id);
   assert.equal(
-    (await students[0].request("GET", "/groups/" + council + "/messages"))
-      .status,
-    404,
-  );
-  assert.equal(
-    (await students[1].request("GET", "/groups/" + council + "/messages"))
-      .status,
-    200,
-  );
-  assert.equal(
     (
       await students[0].request("POST", "/groups/" + project + "/invitations", {
         email: students[3].user.email,
@@ -394,24 +355,9 @@ test("ties retain the leader; unique winner transfers authority and council acce
     403,
   );
 });
-test("activity flags are enforced on direct URLs and cannot hide existing business data", async () => {
-  assert.equal(
-    (
-      await students[0].request(
-        "POST",
-        "/academic/courses/" + courseId + "/topics",
-        {
-          groupId: collab,
-          name: "Đề xuất giải pháp",
-          problem: "Nhu cầu học tập",
-          solution: "Quản lý công việc",
-          technology: "React và Node.js",
-        },
-      )
-    ).status,
-    403,
-  );
+test("every named group exposes the same feature set", async () => {
   let g = await group(teacher, collab);
+  assert.ok(Object.values(g.activities).every(Boolean));
   const activities = { ...g.activities, tasks: false };
   await ok(teacher, "PUT", "/groups/" + collab + "/configuration", {
     version: g.version,
@@ -419,37 +365,16 @@ test("activity flags are enforced on direct URLs and cannot hide existing busine
     maxMembers: 5,
     activities,
   });
+  g = await group(students[0], collab);
+  assert.ok(Object.values(g.activities).every(Boolean));
   assert.equal(
     (await students[0].request("GET", "/groups/" + collab + "/tasks")).status,
-    403,
-  );
-  assert.equal(
-    (
-      await students[0].request("POST", "/groups/" + collab + "/polls", {
-        kind: "Work",
-        title: "Phân công",
-        options: ["A", "B"],
-        closesAt: date(1),
-      })
-    ).status,
-    403,
-  );
-  g = await group(teacher, project);
-  assert.equal(
-    (
-      await teacher.request("PUT", "/groups/" + project + "/configuration", {
-        version: g.version,
-        minMembers: 3,
-        maxMembers: 5,
-        activities: { ...g.activities, chat: false },
-      })
-    ).status,
-    409,
+    200,
   );
   assert.equal(
     (await students[0].request("GET", "/academic/groups/" + collab + "/grades"))
       .status,
-    403,
+    200,
   );
 });
 test("join review serializes capacity and rejects stale or closed requests", async () => {
@@ -488,14 +413,22 @@ test("join review serializes capacity and rejects stale or closed requests", asy
   );
 });
 
-test("revoked council recipients stop receiving events on existing Socket connections", async () => {
+test("removed members stop receiving events on existing Socket connections", async () => {
+  const channel = await ok(
+    students[0],
+    "POST",
+    "/groups",
+    { courseId, name: "Nhóm trao đổi kế hoạch" },
+    201,
+  );
+  await invite(students[0], students[2], channel.id);
   const socket = io(base, {
     transports: ["websocket"],
     extraHeaders: {
-      Cookie: students[1].cookie,
+      Cookie: students[2].cookie,
       Origin: "http://127.0.0.1:5174",
     },
-    auth: { csrfToken: students[1].csrf, role: "student" },
+    auth: { csrfToken: students[2].csrf, role: "student" },
     reconnection: false,
   });
   sockets.push(socket);
@@ -504,34 +437,36 @@ test("revoked council recipients stop receiving events on existing Socket connec
     socket.once("connect_error", reject);
   });
   const joined = await new Promise((resolve) =>
-    socket.emit("group:join", { groupId: council }, resolve),
+    socket.emit("group:join", { groupId: channel.id }, resolve),
   );
   assert.equal(joined.ok, true);
   let received = 0;
   socket.on("chat:message", () => received++);
   const message = () =>
     ok(
-      teacher,
+      students[0],
       "POST",
-      "/groups/" + council + "/messages",
-      { clientId: randomUUID(), body: "Kế hoạch của ban cán sự" },
+      "/groups/" + channel.id + "/messages",
+      { clientId: randomUUID(), body: "Kế hoạch làm việc tuần này" },
       201,
     );
   const first = new Promise((resolve) => socket.once("chat:message", resolve));
   await message();
   await first;
   assert.equal(received, 1);
-  await election([
-    [0, 0],
-    [1, 0],
-    [2, 0],
-  ]);
+  await ok(
+    students[0],
+    "DELETE",
+    "/groups/" + channel.id + "/members/" + students[2].user.id,
+    undefined,
+    204,
+  );
   await message();
   await new Promise((resolve) => setTimeout(resolve, 350));
   assert.equal(received, 1);
 });
 
-test("teacher-created project groups count only student seats and personal tasks follow current role", async () => {
+test("teacher-created groups use invitations and personal tasks follow current role", async () => {
   const c = randomUUID(),
     subjectId = randomUUID();
   await db.exec(
@@ -574,6 +509,8 @@ test("teacher-created project groups count only student seats and personal tasks
     201,
   );
   assert.equal(g.status, "Active");
+  for (const student of students.slice(0, 3))
+    await invite(teacher, student, g.id);
   assert.equal((await group(teacher, g.id)).members.length, 4);
   assert.equal(g.isMember, true);
   const task = await ok(
@@ -610,7 +547,7 @@ test("teacher-created project groups count only student seats and personal tasks
   );
   assert.equal(
     (await teacher.request("GET", "/groups/" + chatOnly.id + "/polls")).status,
-    403,
+    200,
   );
   await ok(
     teacher,

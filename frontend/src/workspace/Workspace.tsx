@@ -501,7 +501,7 @@ function Auth({ onLogin, error }: { onLogin: () => void; error: string }) {
     <main className="live-auth live-stack">
       <PageHeader
         title="Project Design UEF"
-        subtitle="Khảo sát, góp ý chuyên gia và cộng tác cùng nhóm dự án."
+        subtitle="Khảo sát, góp ý chuyên gia và cộng tác cùng nhóm."
       />
       <Card title={register ? "Tạo tài khoản sinh viên" : "Đăng nhập"}>
         <ActionForm

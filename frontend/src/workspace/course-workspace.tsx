@@ -119,7 +119,7 @@ export interface CourseGroupRow {
 }
 export function CourseGroups({ items }: { items: CourseGroupRow[] }) {
   return (
-    <Card title="Nhóm dự án">
+    <Card title="Nhóm trong lớp học phần">
       <LocalCollection
         items={items}
         label="Tìm kiếm & lọc nhóm lớp học phần"

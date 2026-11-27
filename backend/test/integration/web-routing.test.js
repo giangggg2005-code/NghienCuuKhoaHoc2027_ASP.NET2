@@ -178,7 +178,7 @@ test("old and new notifications resolve to the recipient role and preserve a saf
   assert.equal(list.status, 200);
   assert.equal(list.data.items[0].path, owner);
 });
-test("realtime group membership and video respect the selected role on a multi-role account", async () => {
+test("realtime group membership follows the account while video keeps its selected-role scope", async () => {
   const { io } = await import("socket.io-client");
   async function connect(
     role,
@@ -211,7 +211,7 @@ test("realtime group membership and video respect the selected role on a multi-r
       socket.disconnect();
     }
   }
-  assert.equal((await connect("lecturer")).ok, false);
+  assert.equal((await connect("lecturer")).ok, true);
   assert.equal((await connect("student")).ok, true);
   const video = manifest.ids.scheduledVideo;
   const appointment = await db.one(

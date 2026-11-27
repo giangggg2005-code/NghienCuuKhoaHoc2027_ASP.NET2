@@ -485,7 +485,7 @@ export function CourseDetails() {
                 value={c.lecturerCount}
                 icon="cap"
               />
-              <KpiCard label="Nhóm dự án" value={c.groupCount} icon="book" />
+              <KpiCard label="Nhóm" value={c.groupCount} icon="book" />
               <KpiCard
                 label="Tài khoản ghi danh hiệu lực"
                 value={c.enrolledCount}

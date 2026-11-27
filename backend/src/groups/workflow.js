@@ -7,10 +7,8 @@ import { ensure } from "../lib/errors.js";
 import { audit, notify } from "../lib/repository.js";
 import {
   activityInput,
-  groupKind,
   defaults,
   validateConfiguration,
-  syncManagedGroup,
   groupSize,
   checkMemberAddition,
 } from "./configuration.js";
@@ -47,19 +45,19 @@ export async function approveGroup(db, user, id, tx, { version } = {}) {
   );
   await audit(db, tx, user.id, "group.approve", "group", id);
 }
-export async function addStudentMember(db, g, userId, tx, reviewedBy = userId) {
+export async function addGroupMember(db, g, userId, tx, reviewedBy = userId) {
   await checkMemberAddition(db, g, userId, tx);
   ensure(
     await db.one(
-      "SELECT e.user_id FROM dbo.enrollments e JOIN dbo.users u ON u.id=e.user_id AND u.active=1 JOIN dbo.user_roles r ON r.user_id=e.user_id AND r.role=e.role WHERE e.course_id=@course AND e.user_id=@user AND e.role='student' AND e.active=1",
+      "SELECT e.user_id FROM dbo.enrollments e JOIN dbo.users u ON u.id=e.user_id AND u.active=1 JOIN dbo.user_roles r ON r.user_id=e.user_id AND r.role=e.role WHERE e.course_id=@course AND e.user_id=@user AND e.role IN ('student','lecturer') AND e.active=1",
       { course: g.courseId, user: userId },
       tx,
     ),
     422,
     "ENROLLMENT_REQUIRED",
-    "Sinh viên không còn ghi danh hiệu lực trong lớp học phần.",
+    "Tài khoản không còn ghi danh hiệu lực trong lớp học phần.",
   );
-  const p = { id: g.id, course: g.courseId, user: userId, kind: g.kind };
+  const p = { id: g.id, course: g.courseId, user: userId };
   if (
     await db.one(
       "SELECT user_id FROM dbo.group_members WHERE group_id=@id AND user_id=@user",
@@ -74,7 +72,7 @@ export async function addStudentMember(db, g, userId, tx, reviewedBy = userId) {
     );
   else
     await db.exec(
-      "INSERT dbo.group_members(group_id,course_id,user_id,group_kind) VALUES(@id,@course,@user,@kind)",
+      "INSERT dbo.group_members(group_id,course_id,user_id,group_kind,project_seat) SELECT @id,@course,@user,g.group_kind,0 FROM dbo.project_groups g WHERE g.id=@id",
       p,
       tx,
     );
@@ -92,7 +90,7 @@ export async function addStudentMember(db, g, userId, tx, reviewedBy = userId) {
 }
 export async function transferDraftLeader(db, user, g, memberId, tx) {
   ensure(
-    g.status === "Draft" && !["Class", "Council"].includes(g.kind),
+    g.status === "Draft",
     409,
     "GROUP_APPROVED",
     "Chỉ bàn giao trưởng nhóm tạm thời khi nhóm đang lập; nhóm chính thức dùng hoạt động bầu trưởng nhóm.",
@@ -104,8 +102,8 @@ export async function transferDraftLeader(db, user, g, memberId, tx) {
     "Hãy chọn một thành viên khác để bàn giao.",
   );
   const target = await db.one(
-    "SELECT m.user_id FROM dbo.group_members m JOIN dbo.users u ON u.id=m.user_id AND u.active=1 WHERE m.group_id=@id AND m.user_id=@memberId AND m.active=1 AND EXISTS(SELECT 1 FROM dbo.enrollments e JOIN dbo.user_roles r ON r.user_id=e.user_id AND r.role=e.role WHERE e.course_id=m.course_id AND e.user_id=m.user_id AND e.active=1 AND ((e.role='student' AND (@kind<>'Project' OR m.project_seat=1)) OR (e.role='lecturer' AND (@kind<>'Project' OR m.project_seat=0))))",
-    { id: g.id, memberId, kind: g.kind },
+    "SELECT m.user_id FROM dbo.group_members m JOIN dbo.users u ON u.id=m.user_id AND u.active=1 WHERE m.group_id=@id AND m.user_id=@memberId AND m.active=1 AND EXISTS(SELECT 1 FROM dbo.enrollments e JOIN dbo.user_roles r ON r.user_id=e.user_id AND r.role=e.role WHERE e.course_id=m.course_id AND e.user_id=m.user_id AND e.active=1 AND e.role IN ('student','lecturer'))",
+    { id: g.id, memberId },
     tx,
   );
   ensure(
@@ -164,11 +162,15 @@ export function groupWorkflowRoutes(db) {
         courseId: uuid,
         name: z.string().trim().min(2).max(120),
         description: z.string().trim().max(2000).default(""),
-        kind: groupKind.default("Project"),
+        // Chấp nhận nhưng bỏ qua hai trường cũ để client đã triển khai không
+        // hỏng ngay khi chuyển sang mô hình nhóm không phân loại.
+        kind: z
+          .enum(["Project", "Class", "Council", "Collaboration"])
+          .optional(),
+        activities: activityInput.optional(),
+        memberIds: z.array(uuid).max(1000).optional(),
         minMembers: capacity.optional(),
         maxMembers: capacity.optional(),
-        activities: activityInput.optional(),
-        memberIds: z.array(uuid).max(1000).default([]),
       })
       .strict()
       .parse(req.body);
@@ -181,46 +183,13 @@ export function groupWorkflowRoutes(db) {
           { write: true },
           tx,
         ),
-        teacher = c.isTeacher;
-      ensure(
-        teacher || !["Class", "Council"].includes(input.kind),
-        403,
-        "INSTRUCTOR_REQUIRED",
-        "Nhóm lớp và ban cán sự do giảng viên phụ trách tạo.",
-      );
-      ensure(
-        teacher || !input.memberIds.length,
-        403,
-        "CONSENT_REQUIRED",
-        "Sinh viên mời thành viên bằng lời mời, không tự thêm người khác.",
-      );
-      const min =
-          input.minMembers === undefined
-            ? input.kind === "Project"
-              ? 3
-              : null
-            : input.minMembers,
-        max =
-          input.maxMembers === undefined
-            ? input.kind === "Project"
-              ? 5
-              : null
-            : input.maxMembers,
-        activities = input.activities ?? defaults(input.kind);
-      validateConfiguration(req.user, input.kind, min, max, activities);
-      if (input.kind === "Project" && !teacher)
-        ensure(
-          !(await db.one(
-            "SELECT group_id FROM dbo.group_members WITH(UPDLOCK,HOLDLOCK) WHERE course_id=@course AND user_id=@user AND active=1 AND group_kind='Project' AND project_seat=1",
-            { course: input.courseId, user: req.user.id },
-            tx,
-          )),
-          409,
-          "ALREADY_IN_GROUP",
-          "Bạn đã thuộc nhóm đề tài trong lớp học phần này.",
-        );
+        teacher = c.isTeacher,
+        min = input.minMembers === undefined ? null : input.minMembers,
+        max = input.maxMembers === undefined ? null : input.maxMembers,
+        activities = defaults();
+      validateConfiguration(min, max);
       await db.exec(
-        "INSERT dbo.project_groups(id,course_id,name,description,created_by,group_kind,min_members,max_members,activities_json) VALUES(@id,@courseId,@name,@description,@creator,@kind,@min,@max,@activities)",
+        "INSERT dbo.project_groups(id,course_id,name,description,created_by,group_kind,min_members,max_members,activities_json) VALUES(@id,@courseId,@name,@description,@creator,'Project',@min,@max,@activities)",
         {
           id,
           ...input,
@@ -232,33 +201,23 @@ export function groupWorkflowRoutes(db) {
         tx,
       );
       await db.exec(
-        "INSERT dbo.group_members(group_id,course_id,user_id,is_leader,group_kind,project_seat) VALUES(@id,@course,@creator,1,@kind,@seat)",
+        "INSERT dbo.group_members(group_id,course_id,user_id,is_leader,group_kind,project_seat) VALUES(@id,@course,@creator,1,'Project',0)",
         {
           id,
           course: input.courseId,
           creator: req.user.id,
-          kind: input.kind,
-          seat: !teacher,
         },
         tx,
       );
       const g = {
         id,
         courseId: input.courseId,
-        kind: input.kind,
         status: "Draft",
         minMembers: min,
         maxMembers: max,
       };
-      await syncManagedGroup(db, g, tx);
-      for (const userId of new Set(
-        input.memberIds.filter((id) => id !== req.user.id),
-      ))
-        await addStudentMember(db, g, userId, tx, req.user.id);
       if (teacher) await approveGroup(db, req.user, id, tx);
-      await audit(db, tx, req.user.id, "group.create", "group", id, {
-        kind: input.kind,
-      });
+      await audit(db, tx, req.user.id, "group.create", "group", id);
     });
     const g = await groupAccess(db, req.user, id);
     res.status(201).json(g);
@@ -370,7 +329,7 @@ export function groupWorkflowRoutes(db) {
           version: z.number().int(),
           minMembers: capacity,
           maxMembers: capacity,
-          activities: activityInput,
+          activities: activityInput.optional(),
         })
         .strict()
         .parse(req.body);
@@ -391,37 +350,7 @@ export function groupWorkflowRoutes(db) {
         "GROUP_CHANGED",
         "Cấu hình đã thay đổi, hãy tải lại.",
       );
-      validateConfiguration(
-        req.user,
-        g.kind,
-        p.minMembers,
-        p.maxMembers,
-        p.activities,
-      );
-      const used = {
-        chat: "dbo.chat_messages WHERE group_id=@id",
-        polls: "dbo.polls WHERE group_id=@id",
-        leaderElection: "dbo.polls WHERE group_id=@id AND kind='Leader'",
-        topics:
-          "dbo.project_groups WHERE id=@id AND (EXISTS(SELECT 1 FROM dbo.topic_selections WHERE group_id=@id) OR EXISTS(SELECT 1 FROM dbo.polls WHERE group_id=@id AND kind='Topic') OR EXISTS(SELECT 1 FROM dbo.topics WHERE proposed_by_group=@id))",
-        tasks:
-          "dbo.project_groups WHERE id=@id AND (EXISTS(SELECT 1 FROM dbo.tasks WHERE group_id=@id) OR EXISTS(SELECT 1 FROM dbo.polls WHERE group_id=@id AND kind='Work'))",
-        reports: "dbo.group_milestones WHERE group_id=@id",
-        surveys: "dbo.surveys WHERE group_id=@id",
-        expert: "dbo.evaluation_requests WHERE group_id=@id",
-      };
-      for (const key of Object.keys(used))
-        if (g.activities[key] && !p.activities[key])
-          ensure(
-            !(await db.one(
-              "SELECT TOP(1) 1 AS used FROM " + used[key],
-              { id },
-              tx,
-            )),
-            409,
-            "ACTIVITY_HAS_DATA",
-            "Hoạt động đã có dữ liệu, không thể tắt.",
-          );
+      validateConfiguration(p.minMembers, p.maxMembers);
       const n = await groupSize(db, g, tx);
       ensure(
         (p.maxMembers == null || n <= p.maxMembers) &&
@@ -431,12 +360,11 @@ export function groupWorkflowRoutes(db) {
         "Sĩ số hiện tại không phù hợp cấu hình mới.",
       );
       await db.exec(
-        "UPDATE dbo.project_groups SET min_members=@min,max_members=@max,activities_json=@activities,version=version+1 WHERE id=@id",
+        "UPDATE dbo.project_groups SET min_members=@min,max_members=@max,version=version+1 WHERE id=@id",
         {
           id,
           min: p.minMembers,
           max: p.maxMembers,
-          activities: JSON.stringify(p.activities),
         },
         tx,
       );
@@ -449,7 +377,7 @@ export function groupWorkflowRoutes(db) {
     await courseAccess(db, req.user, id);
     res.set("Cache-Control", "private, no-store").json({
       items: await db.rows(
-        "SELECT g.id,g.name,g.description,g.group_kind AS kind,g.status,g.min_members AS minMembers,g.max_members AS maxMembers,(SELECT COUNT(*) FROM dbo.group_members m WHERE m.group_id=g.id AND m.active=1) AS memberCount FROM dbo.project_groups g WHERE g.course_id=@id AND g.status<>'Archived' AND g.group_kind IN ('Project','Collaboration') ORDER BY g.name",
+        "SELECT g.id,g.name,g.description,g.status,g.min_members AS minMembers,g.max_members AS maxMembers,(SELECT COUNT(*) FROM dbo.group_members m WHERE m.group_id=g.id AND m.active=1) AS memberCount FROM dbo.project_groups g WHERE g.course_id=@id AND g.status<>'Archived' ORDER BY g.name",
         { id },
       ),
     });
@@ -463,7 +391,7 @@ export function groupWorkflowRoutes(db) {
     let requestId;
     await db.transaction(async (tx) => {
       const g = await db.one(
-        "SELECT id,course_id AS courseId,group_kind AS kind,status,max_members AS maxMembers FROM dbo.project_groups WITH(UPDLOCK,HOLDLOCK) WHERE id=@id",
+        "SELECT id,course_id AS courseId,status,max_members AS maxMembers FROM dbo.project_groups WITH(UPDLOCK,HOLDLOCK) WHERE id=@id",
         { id },
         tx,
       );
@@ -530,7 +458,7 @@ export function groupWorkflowRoutes(db) {
         "REQUEST_CLOSED",
         "Yêu cầu không còn chờ duyệt.",
       );
-      if (p.accept) await addStudentMember(db, g, q.user_id, tx, req.user.id);
+      if (p.accept) await addGroupMember(db, g, q.user_id, tx, req.user.id);
       await db.exec(
         "UPDATE dbo.group_join_requests SET status=@status,reviewed_by=@user,reviewed_at=SYSUTCDATETIME() WHERE id=@requestId",
         {

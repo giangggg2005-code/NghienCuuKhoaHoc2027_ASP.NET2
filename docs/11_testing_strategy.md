@@ -4,7 +4,7 @@
 
 > **Phân cấp mới 26/11/2026:** Học phần là danh mục độc lập; mỗi lớp học phần thuộc một học phần và một học kỳ. Ghi danh/nhóm/nhiệm vụ/điểm theo lớp; các ID courses cũ được giữ làm ID lớp. [Mô hình, quyền, schema 022 và API/UI hiện hành](51_subjects_course_classes_and_semesters.md) thay cách gộp học phần và lớp ở nội dung lịch sử phía dưới.
 
-> **Cập nhật 26/11/2026:** Nhóm thống nhất trong học phần, nhiều tư cách thành viên; giảng viên duyệt thành lập trước, bầu trưởng nhóm tùy chọn sau. Cấu hình sĩ số/hoạt động theo loại nhóm, riêng Project giữ 3–5 suất sinh viên và một suất hiệu lực mỗi học phần. [Yêu cầu, trạng thái, quyền, schema 021 và API hiện hành](46_course_group_hierarchy.md) thay các quy tắc bầu trước duyệt/một nhóm cho mọi loại ở baseline cũ phía dưới.
+> **Cập nhật 27/11/2026:** Chỉ một mô hình nhóm trong lớp học phần; tên/mô tả thể hiện mục đích, mọi nhóm dùng cùng chức năng và cách mời thành viên, không giới hạn membership theo loại. [Hợp đồng hiện hành và kiểm chứng](57_untyped_group_model.md) thay quy tắc Project/Class/Council/Collaboration cũ.
 
 > Cập nhật 23/11/2026: [43 — giao diện nộp bài, bản soạn, lịch sử và quyền](43_assignment_submission_workspaces.md) là bổ sung hiện hành cho bài giảng viên và nhiệm vụ nhóm.
 

@@ -4,7 +4,6 @@ import {
   api,
   type Course,
   type Group,
-  type GroupKind,
   type GroupActivities,
 } from "../adapters/platform";
 import { Button, Card } from "../ui";
@@ -16,15 +15,8 @@ import {
   Load,
   text,
   useData,
-  values,
   when,
 } from "./shared";
-export const GROUP_KINDS: Record<GroupKind, string> = {
-  Project: "Nhóm đề tài",
-  Class: "Nhóm lớp",
-  Council: "Ban cán sự",
-  Collaboration: "Nhóm cộng tác",
-};
 export const ACTIVITY_LABELS: Record<keyof GroupActivities, string> = {
   chat: "Thảo luận & thông báo",
   polls: "Bình chọn",
@@ -35,25 +27,12 @@ export const ACTIVITY_LABELS: Record<keyof GroupActivities, string> = {
   surveys: "Khảo sát",
   expert: "Góp ý chuyên gia",
 };
-const defaults = (kind: GroupKind) =>
-  Object.fromEntries(
-    Object.keys(ACTIVITY_LABELS).map((k) => [
-      k,
-      kind === "Project" || ["chat", "polls", "tasks"].includes(k),
-    ]),
-  ) as GroupActivities;
 const capacity = (f: HTMLFormElement, k: string) =>
   text(f, k) ? Number(text(f, k)) : null;
 function ConfigurationFields({
-  kind,
-  activities,
-  setActivities,
-  min = kind === "Project" ? 3 : null,
-  max = kind === "Project" ? 5 : null,
+  min = null,
+  max = null,
 }: {
-  kind: GroupKind;
-  activities: GroupActivities;
-  setActivities: (v: GroupActivities) => void;
   min?: number | null;
   max?: number | null;
 }) {
@@ -62,70 +41,31 @@ function ConfigurationFields({
       <div className="live-grid">
         <Field
           label="Sĩ số tối thiểu"
-          hint={
-            kind === "Project"
-              ? "Từ 3 sinh viên"
-              : "Để trống nếu không giới hạn"
-          }
+          hint="Để trống nếu nhóm không yêu cầu sĩ số tối thiểu"
         >
           <input
             name="minMembers"
             aria-label="Sĩ số tối thiểu"
             type="number"
-            min={kind === "Project" ? 3 : 1}
-            max={kind === "Project" ? 5 : 1000}
-            required={kind === "Project"}
+            min={1}
+            max={1000}
             defaultValue={min ?? ""}
           />
         </Field>
         <Field
           label="Sĩ số tối đa"
-          hint={
-            kind === "Project"
-              ? "Tối đa 5 sinh viên, không tính giảng viên"
-              : "Để trống nếu không giới hạn"
-          }
+          hint="Để trống nếu nhóm không giới hạn số thành viên"
         >
           <input
             name="maxMembers"
             aria-label="Sĩ số tối đa"
             type="number"
-            min={kind === "Project" ? 3 : 1}
-            max={kind === "Project" ? 5 : 1000}
-            required={kind === "Project"}
+            min={1}
+            max={1000}
             defaultValue={max ?? ""}
           />
         </Field>
       </div>
-      <fieldset>
-        <legend>Hoạt động áp dụng</legend>
-        <div className="live-grid">
-          {Object.entries(ACTIVITY_LABELS).map(([k, label]) => (
-            <label className="live-check" key={k}>
-              <input
-                type="checkbox"
-                checked={activities[k as keyof GroupActivities]}
-                onChange={(e) => {
-                  const a = { ...activities, [k]: e.target.checked };
-                  if (
-                    e.target.checked &&
-                    (k === "topics" || k === "leaderElection")
-                  )
-                    a.polls = true;
-                  if (e.target.checked && k === "reports") a.tasks = true;
-                  if (!e.target.checked && k === "polls") {
-                    a.topics = false;
-                    a.leaderElection = false;
-                  }
-                  if (!e.target.checked && k === "tasks") a.reports = false;
-                  setActivities(a);
-                }}
-              />
-              {label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
     </>
   );
 }
@@ -139,14 +79,7 @@ export function CreateGroup({
   teacher: boolean;
 }) {
   const [course, setCourse] = useState(courseId),
-    [kind, setKind] = useState<GroupKind>("Project"),
-    [activities, setActivities] = useState(defaults("Project")),
     navigate = useNavigate();
-  const roster = useData<{ students: { id: string; name: string }[] }>(
-    teacher && course && kind === "Project"
-      ? "/academic/classes/" + course
-      : null,
-  );
   return (
     <Card title="Thành lập nhóm trong lớp học phần">
       <ActionForm
@@ -156,11 +89,8 @@ export function CreateGroup({
             courseId: course,
             name: text(f, "name"),
             description: text(f, "description"),
-            kind,
             minMembers: capacity(f, "minMembers"),
             maxMembers: capacity(f, "maxMembers"),
-            activities,
-            memberIds: values(f, "memberIds"),
           });
           navigate("/lam-viec/nhom/" + g.id);
         }}
@@ -180,25 +110,6 @@ export function CreateGroup({
             ))}
           </select>
         </Field>
-        <Field label="Loại nhóm">
-          <select
-            aria-label="Loại nhóm"
-            value={kind}
-            onChange={(e) => {
-              const k = e.target.value as GroupKind;
-              setKind(k);
-              setActivities(defaults(k));
-            }}
-          >
-            {Object.entries(GROUP_KINDS)
-              .filter(([k]) => teacher || !["Class", "Council"].includes(k))
-              .map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-          </select>
-        </Field>
         <Field label="Tên nhóm">
           <input
             name="name"
@@ -215,39 +126,16 @@ export function CreateGroup({
             maxLength={2000}
           />
         </Field>
-        <ConfigurationFields
-          key={kind}
-          kind={kind}
-          activities={activities}
-          setActivities={setActivities}
-        />
-        {teacher && kind === "Project" && (
-          <Load state={roster}>
-            {(d) => (
-              <fieldset key={course}>
-                <legend>Sinh viên trong nhóm (3–5 người)</legend>
-                {d.students.map((m) => (
-                  <label key={m.id} className="live-check">
-                    <input type="checkbox" name="memberIds" value={m.id} />
-                    {m.name}
-                  </label>
-                ))}
-              </fieldset>
-            )}
-          </Load>
-        )}
-        {["Class", "Council"].includes(kind) && (
-          <p className="live-note">
-            {kind === "Class"
-              ? "Thành viên tự đồng bộ theo ghi danh lớp học phần, gồm sinh viên và giảng viên."
-              : "Thành viên tự đồng bộ từ giảng viên và trưởng các nhóm đề tài đã được duyệt."}
-          </p>
-        )}
+        <ConfigurationFields />
+        <p className="live-note">
+          Hệ thống không phân loại nhóm. Hãy đặt tên rõ ràng để thành viên nhận
+          biết mục đích; mọi nhóm đều có cùng chức năng và cách mời thành viên.
+        </p>
         {!teacher && (
           <p className="live-note">
             Bạn là trưởng nhóm tạm thời để mời thành viên và gửi duyệt. Sau khi
-            giảng viên duyệt, nhóm có thể giữ trưởng nhóm hoặc mở bầu cử nếu đã
-            bật hoạt động này.
+            giảng viên duyệt, nhóm có thể giữ trưởng nhóm hiện tại hoặc mở bình
+            chọn nếu cần bầu lại.
           </p>
         )}
       </ActionForm>
@@ -261,16 +149,10 @@ export function GroupConfiguration({
   group: Group;
   reload: () => void;
 }) {
-  const [open, setOpen] = useState(false),
-    [activities, setActivities] = useState(g.activities);
+  const [open, setOpen] = useState(false);
   return (
-    <Card title="Cấu hình nhóm" meta={GROUP_KINDS[g.kind]}>
-      <p>
-        {Object.entries(ACTIVITY_LABELS)
-          .filter(([k]) => g.activities[k as keyof GroupActivities])
-          .map(([, v]) => v)
-          .join(" · ") || "Chưa bật hoạt động"}
-      </p>
+    <Card title="Cấu hình nhóm" meta="Cùng một cơ chế cho mọi nhóm">
+      <p>{Object.values(ACTIVITY_LABELS).join(" · ")}</p>
       {(g.isTeacher ||
         (g.isLeader &&
           g.status === "Draft" &&
@@ -279,12 +161,11 @@ export function GroupConfiguration({
           <Button
             variant="secondary"
             onClick={() => {
-              setActivities(g.activities);
               setOpen((v) => !v);
             }}
             aria-expanded={open}
           >
-            {open ? "Đóng cấu hình" : "Thiết lập sĩ số & hoạt động"}
+            {open ? "Đóng cấu hình" : "Thiết lập sĩ số"}
           </Button>
           {open && (
             <ActionForm
@@ -294,7 +175,6 @@ export function GroupConfiguration({
                   version: g.version,
                   minMembers: capacity(f, "minMembers"),
                   maxMembers: capacity(f, "maxMembers"),
-                  activities,
                 })
               }
               onDone={() => {
@@ -302,16 +182,10 @@ export function GroupConfiguration({
                 reload();
               }}
             >
-              <ConfigurationFields
-                kind={g.kind}
-                activities={activities}
-                setActivities={setActivities}
-                min={g.minMembers}
-                max={g.maxMembers}
-              />
+              <ConfigurationFields min={g.minMembers} max={g.maxMembers} />
               <p className="live-note">
-                Hoạt động đã có dữ liệu được giữ lại. Không thể giảm sĩ số tối
-                đa thấp hơn số thành viên hiện tại.
+                Không thể giảm sĩ số tối đa thấp hơn số thành viên hiện tại. Bộ
+                chức năng dùng chung của nhóm không thay đổi tại đây.
               </p>
             </ActionForm>
           )}
@@ -466,10 +340,10 @@ export function JoinRequests({
 }
 export function BrowseGroups({ courseId }: { courseId: string }) {
   const state = useData<{
-    items: Pick<
+    items: (Pick<
       Group,
-      "id" | "name" | "kind" | "status" | "description" | "maxMembers"
-    >[];
+      "id" | "name" | "status" | "description" | "maxMembers"
+    > & { memberCount: number })[];
   }>(courseId ? "/academic/classes/" + courseId + "/available-groups" : null);
   if (!courseId)
     return (
@@ -485,7 +359,7 @@ export function BrowseGroups({ courseId }: { courseId: string }) {
             <ul className="live-list">
               {d.items.map((g) => (
                 <li key={g.id}>
-                  <strong>{g.name}</strong> · {GROUP_KINDS[g.kind]}
+                  <strong>{g.name}</strong> · {g.memberCount} thành viên
                   <p>{g.description}</p>
                   <Command
                     label="Xin tham gia"

@@ -307,7 +307,7 @@ export function gradeRoutes(db) {
           1000000000n,
         );
       const members = await db.rows(
-        "SELECT user_id FROM dbo.group_members WHERE group_id=@id AND project_seat=1 AND (active=1 OR course_end_member=1)",
+        "SELECT m.user_id FROM dbo.group_members m WHERE m.group_id=@id AND (m.active=1 OR m.course_end_member=1) AND EXISTS(SELECT 1 FROM dbo.enrollments e WHERE e.course_id=m.course_id AND e.user_id=m.user_id AND e.role='student')",
         { id: groupId },
         tx,
       );

@@ -1,4 +1,3 @@
-import { GROUP_KINDS } from "./group-configuration";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, NavLink, useParams } from "react-router-dom";
 import {
@@ -225,7 +224,7 @@ export function GroupMessenger() {
                     <Empty>
                       {search
                         ? "Không có nhóm phù hợp."
-                        : "Bạn chưa tham gia nhóm dự án nào."}
+                        : "Bạn chưa tham gia nhóm nào."}
                     </Empty>
                   )}
                   {data.total > data.pageSize && (
@@ -268,11 +267,7 @@ export function GroupMessenger() {
                           {group.members.length} thành viên ·{" "}
                           {group.status === "Archived"
                             ? "Nhóm lưu trữ"
-                            : [
-                                GROUP_KINDS[group.kind],
-                                group.courseCode,
-                                group.semesterName,
-                              ]
+                            : [group.courseCode, group.semesterName]
                                 .filter(Boolean)
                                 .join(" · ")}
                         </span>
@@ -359,7 +354,7 @@ export function GroupMessenger() {
                 việc.
               </p>
               <LinkButton to="/lam-viec/nhom" variant="secondary">
-                Xem nhóm dự án
+                Xem các nhóm
               </LinkButton>
             </div>
           )}

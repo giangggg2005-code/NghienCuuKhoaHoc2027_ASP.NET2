@@ -1,14 +1,9 @@
 import {
   groupWorkflowRoutes,
-  addStudentMember,
+  addGroupMember,
   transferDraftLeader,
 } from "./workflow.js";
-import {
-  syncCourseGroups,
-  checkMemberAddition,
-  groupSize,
-  parseActivities,
-} from "./configuration.js";
+import { checkMemberAddition, parseActivities } from "./configuration.js";
 import { courseInput, saveCourse } from "../academics/admin.js";
 import { Router } from "express";
 import { z } from "zod";
@@ -91,10 +86,9 @@ export function groupRoutes(db) {
     res.status(201).json({ ok: true });
   });
   r.get("/groups", async (req, res) => {
-    await syncCourseGroups(db, undefined, req.user.id);
     const p = paging(req.query);
     const items = await db.rows(
-      "SELECT DISTINCT g.id,g.course_id AS courseId,c.code AS courseCode,g.name,g.description,g.status,g.version,g.group_kind AS kind,g.min_members AS minMembers,g.max_members AS maxMembers,g.approval_state AS approvalState,g.leader_state AS leaderState,g.activities_json AS activitiesJson,CAST(CASE WHEN m.is_leader=1 AND m.active=1 THEN 1 ELSE 0 END AS bit) AS isLeader FROM dbo.project_groups g JOIN dbo.courses c ON c.id=g.course_id LEFT JOIN dbo.group_members m ON m.group_id=g.id AND m.user_id=@userId LEFT JOIN dbo.enrollments e ON e.course_id=g.course_id AND e.user_id=@userId AND e.role='lecturer' AND e.active=1 WHERE ((@student=1 AND (g.group_kind<>'Project' OR m.project_seat=1) AND m.user_id IS NOT NULL AND (m.active=1 OR (g.status='Archived' AND m.course_end_member=1)) AND EXISTS(SELECT 1 FROM dbo.enrollments se WHERE se.course_id=g.course_id AND se.user_id=@userId AND se.role='student' AND se.active=1)) OR (@lecturer=1 AND e.user_id IS NOT NULL)) ORDER BY g.name OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
+      "SELECT DISTINCT g.id,g.course_id AS courseId,c.code AS courseCode,g.name,g.description,g.status,g.version,g.min_members AS minMembers,g.max_members AS maxMembers,g.approval_state AS approvalState,g.leader_state AS leaderState,CAST(CASE WHEN m.is_leader=1 AND m.active=1 THEN 1 ELSE 0 END AS bit) AS isLeader FROM dbo.project_groups g JOIN dbo.courses c ON c.id=g.course_id LEFT JOIN dbo.group_members m ON m.group_id=g.id AND m.user_id=@userId LEFT JOIN dbo.enrollments e ON e.course_id=g.course_id AND e.user_id=@userId AND e.role='lecturer' AND e.active=1 WHERE ((@student=1 AND m.user_id IS NOT NULL AND (m.active=1 OR (g.status='Archived' AND m.course_end_member=1)) AND EXISTS(SELECT 1 FROM dbo.enrollments se WHERE se.course_id=g.course_id AND se.user_id=@userId AND se.role='student' AND se.active=1)) OR (@lecturer=1 AND e.user_id IS NOT NULL)) ORDER BY g.name OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
       {
         userId: req.user.id,
         student: req.user.roles.includes("student"),
@@ -102,10 +96,7 @@ export function groupRoutes(db) {
         ...p,
       },
     );
-    for (const g of items) {
-      g.activities = parseActivities(g.activitiesJson);
-      delete g.activitiesJson;
-    }
+    for (const g of items) g.activities = parseActivities();
     res.json({ items, ...p });
   });
   r.get("/group-invitations", async (req, res) =>
@@ -127,7 +118,7 @@ export function groupRoutes(db) {
     await db.transaction(async (tx) => {
       // Lock the group before recruitment records, as join review and invitations do.
       const target = await db.one(
-        "SELECT id,course_id AS courseId,status,group_kind AS kind,max_members AS maxMembers FROM dbo.project_groups WITH(UPDLOCK,HOLDLOCK) WHERE id=@groupId",
+        "SELECT id,course_id AS courseId,status,max_members AS maxMembers FROM dbo.project_groups WITH(UPDLOCK,HOLDLOCK) WHERE id=@groupId",
         { groupId: identity.group_id },
         tx,
       );
@@ -148,12 +139,6 @@ export function groupRoutes(db) {
       );
       if (action === "accept") {
         ensure(
-          req.user.roles.includes("student"),
-          403,
-          "STUDENT_REQUIRED",
-          "Cần vai trò sinh viên.",
-        );
-        ensure(
           await db.one(
             "SELECT id FROM dbo.courses WHERE id=@id AND active=1 AND deleted_at IS NULL AND (ends_at IS NULL OR ends_at>SYSUTCDATETIME())",
             { id: target.courseId },
@@ -163,7 +148,7 @@ export function groupRoutes(db) {
           "COURSE_CLOSED",
           "Lớp học phần đã khóa hoặc kết thúc.",
         );
-        await addStudentMember(db, target, req.user.id, tx, invite.invited_by);
+        await addGroupMember(db, target, req.user.id, tx, invite.invited_by);
       }
       await db.exec(
         "UPDATE dbo.group_invitations SET status=@status WHERE id=@id",
@@ -251,7 +236,7 @@ export function groupRoutes(db) {
         tx,
       );
       const user = await db.one(
-        "SELECT u.id FROM dbo.users u JOIN dbo.enrollments e ON e.user_id=u.id AND e.course_id=@courseId AND e.role='student' AND e.active=1 WHERE u.normalized_email=@email AND u.active=1",
+        "SELECT u.id FROM dbo.users u JOIN dbo.enrollments e ON e.user_id=u.id AND e.course_id=@courseId AND e.role IN ('student','lecturer') AND e.active=1 WHERE u.normalized_email=@email AND u.active=1",
         { courseId: group.courseId, email: input.email.trim().toLowerCase() },
         tx,
       );
@@ -259,7 +244,7 @@ export function groupRoutes(db) {
         user,
         422,
         "INVITEE_UNAVAILABLE",
-        "Không có sinh viên hợp lệ với email này trong lớp học phần.",
+        "Không có thành viên hợp lệ với email này trong lớp học phần.",
       );
       await checkMemberAddition(db, group, user.id, tx);
       await db.exec(
@@ -275,7 +260,7 @@ export function groupRoutes(db) {
         )),
         409,
         "INVITATION_PENDING",
-        "Sinh viên đã có lời mời đang chờ phản hồi; lời mời có hiệu lực trong 3 ngày.",
+        "Thành viên đã có lời mời đang chờ phản hồi; lời mời có hiệu lực trong 3 ngày.",
       );
       await db.exec(
         "INSERT dbo.group_invitations(id,group_id,user_id,invited_by,expires_at) VALUES(@inviteId,@id,@userId,@actor,DATEADD(day,3,SYSUTCDATETIME()))",
@@ -309,12 +294,6 @@ export function groupRoutes(db) {
         403,
         "FORBIDDEN",
         "Bạn không được xóa thành viên này.",
-      );
-      ensure(
-        !["Class", "Council"].includes(group.kind),
-        409,
-        "MANAGED_MEMBERSHIP",
-        "Thành viên nhóm lớp/ban cán sự được đồng bộ tự động.",
       );
       const lifecycle = await db.one(
         "SELECT ends_at,SYSUTCDATETIME() AS now FROM dbo.courses WHERE id=@id",

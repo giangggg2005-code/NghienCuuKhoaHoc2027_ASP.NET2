@@ -33,7 +33,6 @@ import {
   GroupApproval,
   JoinRequests,
   BrowseGroups,
-  GROUP_KINDS,
 } from "./group-configuration";
 export function Groups() {
   const [params] = useSearchParams(),
@@ -68,18 +67,6 @@ export function Groups() {
       ],
     },
     {
-      key: "kind",
-      label: "Loại nhóm",
-      type: "select",
-      options: [
-        { value: "", label: "Tất cả loại nhóm" },
-        ...Object.entries(GROUP_KINDS).map(([value, label]) => ({
-          value,
-          label,
-        })),
-      ],
-    },
-    {
       key: "status",
       label: "Trạng thái nhóm",
       type: "select",
@@ -95,7 +82,6 @@ export function Groups() {
     groups.data?.items.filter(
       (g) =>
         (!filter.courseId || g.courseId === filter.courseId) &&
-        (!filter.kind || g.kind === filter.kind) &&
         (!filter.status || g.status === filter.status) &&
         (!filter.search ||
           (g.name + " " + g.courseCode + " " + g.description)
@@ -173,10 +159,9 @@ export function Groups() {
                 <Card
                   key={g.id}
                   title={<Link to={"/lam-viec/nhom/" + g.id}>{g.name}</Link>}
-                  meta={GROUP_KINDS[g.kind]}
+                  meta={g.courseCode}
                 >
                   <State value={g.status} />
-                  <p>{g.courseCode}</p>
                   <p>{g.description}</p>
                   <LinkButton to={"/lam-viec/nhom/" + g.id}>Mở nhóm</LinkButton>
                 </Card>
@@ -204,7 +189,7 @@ export function CreateGroupPage() {
     <>
       <PageHeader
         title="Tạo nhóm trong lớp học phần"
-        subtitle="Khởi tạo nhóm, chọn hoạt động và mời thành viên trước khi gửi giảng viên xét duyệt."
+        subtitle="Đặt tên theo mục đích, thiết lập sĩ số và mời thành viên trước khi gửi giảng viên xét duyệt."
         actions={
           <LinkButton variant="secondary" to="/lam-viec/nhom">
             Về danh sách nhóm
@@ -262,9 +247,7 @@ export function GroupWorkspace() {
           </LinkButton>
           <PageHeader
             title={g.name}
-            subtitle={[g.courseCode, GROUP_KINDS[g.kind], g.description]
-              .filter(Boolean)
-              .join(" · ")}
+            subtitle={[g.courseCode, g.description].filter(Boolean).join(" · ")}
             status={<State value={g.status} />}
           />
           <nav className="live-tabs" aria-label="Khu vực nhóm">
@@ -332,8 +315,7 @@ export function GroupWorkspace() {
 function Members({ group: g, reload }: { group: Group; reload: () => void }) {
   const user = useLiveUser(),
     navigate = useNavigate(),
-    [edit, setEdit] = useState(false),
-    managed = ["Class", "Council"].includes(g.kind);
+    [edit, setEdit] = useState(false);
   return (
     <>
       <GroupApproval group={g} reload={reload} />
@@ -342,7 +324,7 @@ function Members({ group: g, reload }: { group: Group; reload: () => void }) {
         group={g}
         reload={reload}
       />
-      {(g.isLeader || g.isTeacher) && !managed && (
+      {(g.isLeader || g.isTeacher) && (
         <JoinRequests group={g} reload={reload} />
       )}
       <Card
@@ -350,17 +332,9 @@ function Members({ group: g, reload }: { group: Group; reload: () => void }) {
         meta={
           g.maxMembers == null
             ? "Không giới hạn sĩ số"
-            : "Giới hạn " +
-              g.maxMembers +
-              (g.kind === "Project" ? " sinh viên" : " người")
+            : "Giới hạn " + g.maxMembers + " thành viên"
         }
       >
-        {managed && (
-          <p className="live-note">
-            Thành viên được đồng bộ theo lớp học phần và vai trò trưởng nhóm đề
-            tài.
-          </p>
-        )}
         <ul className="live-list">
           {g.members.map((m) => (
             <li key={m.id}>
@@ -370,8 +344,7 @@ function Members({ group: g, reload }: { group: Group; reload: () => void }) {
                   ? "· Trưởng nhóm tạm thời"
                   : "· Trưởng nhóm"
                 : ""}
-              {!managed &&
-                !m.isLeader &&
+              {!m.isLeader &&
                 ((g.status === "Draft" && (g.isLeader || m.id === user.id)) ||
                   (g.status === "Archived" && m.id === user.id)) && (
                   <Command
@@ -389,8 +362,8 @@ function Members({ group: g, reload }: { group: Group; reload: () => void }) {
           ))}
         </ul>
       </Card>
-      {g.isLeader && !managed && g.status !== "Archived" && (
-        <Card title="Mời sinh viên cùng lớp học phần">
+      {g.isLeader && g.status !== "Archived" && (
+        <Card title="Mời thành viên cùng lớp học phần">
           <ActionForm
             submit="Gửi lời mời"
             onSubmit={(f) =>
@@ -400,10 +373,10 @@ function Members({ group: g, reload }: { group: Group; reload: () => void }) {
             }
             onDone={reload}
           >
-            <Field label="Email sinh viên">
+            <Field label="Email thành viên">
               <input
                 name="email"
-                aria-label="Email sinh viên"
+                aria-label="Email thành viên"
                 type="email"
                 required
               />
@@ -412,7 +385,6 @@ function Members({ group: g, reload }: { group: Group; reload: () => void }) {
         </Card>
       )}
       {g.isLeader &&
-        !managed &&
         g.status === "Draft" &&
         g.members.some((m) => !m.isLeader) && (
           <Card title="Bàn giao trưởng nhóm tạm thời">

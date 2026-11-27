@@ -484,9 +484,9 @@ function RequestEditor({
           </div>
         </div>
         <div className="request-editor__grid">
-          <Field label="Nhóm dự án nhận góp ý">
+          <Field label="Nhóm nhận góp ý">
             <select
-              aria-label="Nhóm dự án nhận góp ý"
+              aria-label="Nhóm nhận góp ý"
               name="groupId"
               defaultValue={initial?.groupId ?? ""}
             >

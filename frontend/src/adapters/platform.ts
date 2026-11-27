@@ -44,7 +44,6 @@ export interface Course extends Named {
   semesterName?: string;
   code: string;
 }
-export type GroupKind = "Project" | "Class" | "Council" | "Collaboration";
 export type GroupActivities = Record<
   | "chat"
   | "polls"
@@ -60,7 +59,6 @@ export interface Group extends Named {
   classId?: string;
   semesterName?: string;
   version: number;
-  kind: GroupKind;
   minMembers: number | null;
   maxMembers: number | null;
   activities: GroupActivities;

@@ -2,9 +2,7 @@ export interface CourseFlowGroup {
   id: string;
   name: string;
   status: string;
-  kind?: string;
   leaderState?: string;
-  activitiesJson?: string;
   electedAt: string | null;
   topicName: string | null;
   topicStatus: string | null;
@@ -17,11 +15,7 @@ export function courseFlowGroups(
 ) {
   if (section === "groups") return groups;
   if (section === "approvals")
-    return groups.filter(
-      (g) =>
-        g.status !== "Draft" &&
-        (!g.activitiesJson || JSON.parse(g.activitiesJson).topics),
-    );
+    return groups.filter((g) => g.status !== "Draft");
   return groups.filter(
     (g) => g.status !== "Draft" && g.topicStatus === "Approved",
   );

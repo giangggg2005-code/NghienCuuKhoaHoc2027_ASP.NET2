@@ -1,4 +1,3 @@
-import { syncCourseGroups } from "../groups/configuration.js";
 import { Router } from "express";
 import { z } from "zod";
 import { randomUUID } from "node:crypto";
@@ -71,14 +70,13 @@ export function academicRoutes(db) {
   r.get("/academic/courses/:id", async (req, res) => {
     const id = uuid.parse(req.params.id),
       c = await courseAccess(db, req.user, id);
-    await syncCourseGroups(db, id, req.user.id);
     const groups = await db.rows(
-      "SELECT g.id,g.name,g.status,g.elected_at AS electedAt,g.group_kind AS kind,g.approval_state AS approvalState,g.leader_state AS leaderState,g.activities_json AS activitiesJson,t.name AS topicName,s.status AS topicStatus,(SELECT COUNT(*) FROM dbo.tasks x WHERE x.group_id=g.id AND x.status NOT IN ('Draft','Cancelled')) AS taskCount,(SELECT COUNT(*) FROM dbo.tasks x WHERE x.group_id=g.id AND x.status='Completed') AS completedTasks FROM dbo.project_groups g LEFT JOIN dbo.topic_selections s ON s.group_id=g.id LEFT JOIN dbo.topics t ON t.id=s.topic_id WHERE g.course_id=@id AND (@teacher=1 OR EXISTS(SELECT 1 FROM dbo.group_members m WHERE m.group_id=g.id AND m.user_id=@userId AND (m.active=1 OR (g.status='Archived' AND m.course_end_member=1)))) ORDER BY g.name",
+      "SELECT g.id,g.name,g.status,g.elected_at AS electedAt,g.approval_state AS approvalState,g.leader_state AS leaderState,t.name AS topicName,s.status AS topicStatus,(SELECT COUNT(*) FROM dbo.tasks x WHERE x.group_id=g.id AND x.status NOT IN ('Draft','Cancelled')) AS taskCount,(SELECT COUNT(*) FROM dbo.tasks x WHERE x.group_id=g.id AND x.status='Completed') AS completedTasks FROM dbo.project_groups g LEFT JOIN dbo.topic_selections s ON s.group_id=g.id LEFT JOIN dbo.topics t ON t.id=s.topic_id WHERE g.course_id=@id AND (@teacher=1 OR EXISTS(SELECT 1 FROM dbo.group_members m WHERE m.group_id=g.id AND m.user_id=@userId AND (m.active=1 OR (g.status='Archived' AND m.course_end_member=1)))) ORDER BY g.name",
       { id, teacher: c.isTeacher, userId: req.user.id },
     );
     const students = c.isTeacher
       ? await db.rows(
-          "SELECT u.id,u.display_name AS name,u.email,g.name AS groupName FROM dbo.enrollments e JOIN dbo.users u ON u.id=e.user_id LEFT JOIN dbo.group_members m ON m.course_id=e.course_id AND m.user_id=e.user_id AND m.active=1 AND m.group_kind='Project' AND m.project_seat=1 LEFT JOIN dbo.project_groups g ON g.id=m.group_id WHERE e.course_id=@id AND e.role='student' AND e.active=1 ORDER BY u.display_name",
+          "SELECT u.id,u.display_name AS name,u.email,(SELECT STRING_AGG(g.name,N', ') FROM dbo.group_members m JOIN dbo.project_groups g ON g.id=m.group_id WHERE m.course_id=e.course_id AND m.user_id=e.user_id AND m.active=1) AS groupName FROM dbo.enrollments e JOIN dbo.users u ON u.id=e.user_id WHERE e.course_id=@id AND e.role='student' AND e.active=1 ORDER BY u.display_name",
           { id },
         )
       : [];

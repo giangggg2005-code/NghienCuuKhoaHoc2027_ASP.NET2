@@ -1,5 +1,7 @@
 # 22 — Bối cảnh dự án và cách chọn skill
 
+**Nhóm không phân loại 27/11/2026:** Chỉ một mô hình nhóm; tên/mô tả thể hiện mục đích, mọi nhóm có cùng chức năng và luồng mời thành viên, một người có thể tham gia nhiều nhóm. Cột loại cũ chỉ để tương thích và không điều khiển nghiệp vụ. [Quy tắc, API và kiểm chứng](57_untyped_group_model.md).
+
 **Yêu cầu góp ý 27/11/2026:** Danh sách dạng hồ sơ, trang chi tiết hai cột, phản hồi chính thức và biểu mẫu theo từng khối; API trả đủ tên/phạm vi, dữ liệu khởi tạo dùng tình huống Project Design cụ thể. [Bố cục, quyền và kiểm chứng](56_expert_feedback_request_interface.md).
 
 **Phóng to lịch nhiệm vụ 27/11/2026:** Lịch tuần có chế độ toàn cửa sổ, bảy ngày chia đều trên desktop, thẻ nhiệm vụ mật độ cao và khôi phục bằng Escape. [Hành vi và kiểm chứng](55_expanded_task_calendar.md).

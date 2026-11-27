@@ -1,23 +1,17 @@
-import {
-  parseActivities,
-  requireActivity,
-  syncManagedGroup,
-} from "./configuration.js";
+import { parseActivities, requireActivity } from "./configuration.js";
 import { ensure } from "../lib/errors.js";
 export async function groupAccess(db, user, id, options = {}, tx) {
   const group = await db.one(
-    "SELECT id,course_id AS courseId,course_id AS classId,(SELECT c.code FROM dbo.courses c WHERE c.id=project_groups.course_id) AS courseCode,(SELECT s.name FROM dbo.courses c JOIN dbo.semesters s ON s.id=c.semester_id WHERE c.id=project_groups.course_id) AS semesterName,name,description,status,version,created_by AS createdBy,elected_at AS electedAt,approved_at AS approvedAt,group_kind AS kind,min_members AS minMembers,max_members AS maxMembers,activities_json AS activitiesJson,approval_state AS approvalState,review_note AS reviewNote,leader_state AS leaderState FROM dbo.project_groups " +
+    "SELECT id,course_id AS courseId,course_id AS classId,(SELECT c.code FROM dbo.courses c WHERE c.id=project_groups.course_id) AS courseCode,(SELECT s.name FROM dbo.courses c JOIN dbo.semesters s ON s.id=c.semester_id WHERE c.id=project_groups.course_id) AS semesterName,name,description,status,version,created_by AS createdBy,elected_at AS electedAt,approved_at AS approvedAt,min_members AS minMembers,max_members AS maxMembers,approval_state AS approvalState,review_note AS reviewNote,leader_state AS leaderState FROM dbo.project_groups " +
       (tx ? "WITH(UPDLOCK,HOLDLOCK) " : "") +
       "WHERE id=@id",
     { id },
     tx,
   );
   ensure(group, 404, "NOT_FOUND", "Không tìm thấy nhóm.");
-  group.activities = parseActivities(group.activitiesJson);
-  delete group.activitiesJson;
-  await syncManagedGroup(db, group, tx);
+  group.activities = parseActivities();
   const member = await db.one(
-    "SELECT is_leader AS isLeader,project_seat AS projectSeat,active,course_end_member AS courseEndMember FROM dbo.group_members WHERE group_id=@id AND user_id=@userId",
+    "SELECT is_leader AS isLeader,active,course_end_member AS courseEndMember FROM dbo.group_members WHERE group_id=@id AND user_id=@userId",
     { id, userId: user.id },
     tx,
   );
@@ -39,12 +33,8 @@ export async function groupAccess(db, user, id, options = {}, tx) {
   const isMember =
     validMembership &&
     Boolean(
-      (studentEnrollment &&
-        user.roles.includes("student") &&
-        (group.kind !== "Project" || member?.projectSeat)) ||
-        (teacher &&
-          user.roles.includes("lecturer") &&
-          (group.kind !== "Project" || !member?.projectSeat)),
+      (studentEnrollment && user.roles.includes("student")) ||
+        (teacher && user.roles.includes("lecturer")),
     );
   ensure(
     isMember ||
@@ -95,10 +85,6 @@ export async function groupAccess(db, user, id, options = {}, tx) {
     ...group,
     isLeader: Boolean(isMember && member?.isLeader && member?.active),
     isMember,
-    isTeacher: Boolean(
-      teacher &&
-        user.roles.includes("lecturer") &&
-        (group.kind !== "Project" || !member?.projectSeat),
-    ),
+    isTeacher: Boolean(teacher && user.roles.includes("lecturer")),
   };
 }

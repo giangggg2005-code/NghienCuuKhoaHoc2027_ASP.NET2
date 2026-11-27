@@ -791,7 +791,7 @@ function CourseForm({
                       <dd>{c.enrolledCount} tài khoản</dd>
                     </div>
                     <div>
-                      <dt>Nhóm dự án</dt>
+                      <dt>Nhóm</dt>
                       <dd>{c.groupCount}</dd>
                     </div>
                   </>

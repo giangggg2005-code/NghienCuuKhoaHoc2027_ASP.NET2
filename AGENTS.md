@@ -123,7 +123,7 @@ Danh sách dưới lịch mặc định học phần ghi danh mới nhất, đ�
 
 ## Khung chat rộng — 26/11/2026
 
-Trang tin nhắn tràn chiều rộng phần nội dung; danh sách hội thoại co giãn, panel thông tin/tìm kiếm nằm cạnh hoặc nổi theo container 1100px. Sidebar thu gọn và mobile không che ô soạn tin. Không thay API/quyền hoặc loại nhóm. [Bố cục và kiểm chứng](docs/48_wide_group_messenger_layout.md).
+Trang tin nhắn tràn chiều rộng phần nội dung; danh sách hội thoại co giãn, panel thông tin/tìm kiếm nằm cạnh hoặc nổi theo container 1100px. Sidebar thu gọn và mobile không che ô soạn tin. Không thay API/quyền hoặc mô hình nhóm thống nhất. [Bố cục và kiểm chứng](docs/48_wide_group_messenger_layout.md).
 
 ## Điều hướng một hàng — 26/11/2026
 
@@ -135,7 +135,7 @@ Workspace bốn role có khoảng cách/card/heading đồng nhất, welcome T�
 
 ## Nhóm thống nhất — 26/11/2026
 
-Yêu cầu mới thay thứ tự bầu trước duyệt: Draft gom thành viên → giảng viên duyệt → giữ hoặc bầu trưởng nhóm sau Active. Xem [46](docs/46_course_group_hierarchy.md). Cùng model Project/Class/Council/Collaboration; nhiều membership theo nhóm, unique chỉ suất sinh viên Project/học phần, 3–5 chỉ Project. Class/Council do giảng viên tạo và đồng bộ từ ghi danh/trưởng Project; chat teacher cần membership thực, Socket kiểm lại recipient. Tám activity flags kiểm UI/API/service, không tắt khi có dữ liệu. Không lấy thành viên giảng viên làm suất sinh viên hoặc bảng điểm; chấm điểm/đóng góp chỉ Project. Migration 021 bổ sung, không sửa migration cũ. Chỉ đổi nhãn Dev qua CLI exact-value theo yêu cầu; giữ email, mật khẩu, lịch sử và cờ bảo vệ SMTP.
+Quy tắc 27/11 thay phần theo loại cũ: đọc [57](docs/57_untyped_group_model.md). Chỉ một model nhóm; không hiển thị/nhận biết nghiệp vụ bằng Project/Class/Council/Collaboration. Tên/mô tả là cách phân biệt; tất cả nhóm có cùng chức năng, lời mời/yêu cầu tham gia và một người được ở nhiều nhóm. Không tự đồng bộ thành viên từ tên “lớp/ban cán sự”, không giới hạn 3–5 hay một nhóm dựa trên loại. Giữ cột schema 021 làm tương thích, không dùng để cấp quyền hoặc viết lại hàng loạt Dev. Draft sinh viên tạo → giảng viên duyệt → giữ hoặc bầu trưởng nhóm sau Active; teacher-created vẫn theo quyền hiện hành.
 
 ## Học phần và lớp — 26/11/2026
 

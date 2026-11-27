@@ -126,8 +126,8 @@ export function AcademicGroupPage() {
                   topic: g.activities.topics,
                   reports: g.activities.reports,
                   opinions: g.activities.surveys || g.activities.expert,
-                  contributions: g.kind === "Project" && g.activities.reports,
-                  grades: g.kind === "Project" && g.activities.reports,
+                  contributions: g.activities.reports,
+                  grades: g.activities.reports,
                 })[section.id as "plan"],
             )}
           />

@@ -762,7 +762,7 @@ async function taskAction(client, id, name, note = "") {
     version: current.version,
   });
 }
-test("project groups enforce enrollment, one membership per course, leader rights and 3–5 active members", async () => {
+test("groups enforce enrollment, leader rights and configured capacity", async () => {
   const date = (days) => new Date(Date.now() + days * 86400000).toISOString();
   const semester = await admin.request(
     "POST",
@@ -813,18 +813,11 @@ test("project groups enforce enrollment, one membership per course, leader right
   const group = await student.request("POST", "/api/v1/groups", {
     courseId,
     name: "Nhóm thật trong DB Test " + runId,
+    minMembers: 3,
+    maxMembers: 5,
   });
   assert.equal(group.status, 201, JSON.stringify(group.data));
   groupId = group.data.id;
-  assert.equal(
-    (
-      await student.request("POST", "/api/v1/groups", {
-        courseId,
-        name: "Nhóm thứ hai",
-      })
-    ).status,
-    409,
-  );
   assert.equal(
     (
       await expert.request(

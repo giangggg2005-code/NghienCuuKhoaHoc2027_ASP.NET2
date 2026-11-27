@@ -1,5 +1,7 @@
 # Màn hình tạo nhóm trong lớp học phần — 27/11/2026
 
+> **Thay đổi 27/11/2026:** Form không còn chọn loại hoặc bật/tắt hoạt động. Người tạo đặt tên theo mục đích, mọi nhóm dùng cùng bộ chức năng và thành viên tham gia bằng lời mời/yêu cầu. [Hợp đồng hiện hành](57_untyped_group_model.md) thay các bước theo loại ở phần lịch sử bên dưới.
+
 ## Phạm vi
 
 Sinh viên và giảng viên có màn hình tạo nhóm riêng tại đường dẫn theo vai trò:
