@@ -81,6 +81,47 @@
   margin: 5vh auto;
   padding: 20px;
 }
+.live-auth-portal {
+  max-width: 680px;
+  gap: 16px;
+}
+.live-auth-portal__heading {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px;
+  border: 1px solid var(--pd-border);
+  border-radius: 18px;
+  background: var(--pd-surface);
+}
+.live-auth-portal__heading .pd-page-head {
+  margin: 0;
+}
+.live-auth-portal > .pd-btn {
+  align-self: flex-start;
+  max-width: 100%;
+  height: auto;
+  min-height: 40px;
+  white-space: normal;
+  text-align: left;
+}
+.live-auth-portal__eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--pd-primary);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.live-auth-portal--admin .live-auth-portal__heading {
+  border-color: var(--pd-primary-line);
+  background: var(--pd-final);
+  color: var(--pd-on-primary);
+}
+.live-auth-portal--admin .live-auth-portal__heading .pd-lead,
+.live-auth-portal--admin .live-auth-portal__eyebrow {
+  color: var(--pd-on-hero);
+}
 .live-list {
   list-style: none;
   padding: 0;
@@ -241,6 +282,10 @@
 @media (max-width: 600px) {
   .live-auth {
     margin: 12px auto;
+  }
+  .live-auth-portal__heading {
+    align-items: flex-start;
+    padding: 18px;
   }
   .live-question {
     padding: 14px;

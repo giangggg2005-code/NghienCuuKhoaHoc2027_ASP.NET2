@@ -1,4 +1,6 @@
 export const WEB_BASE = "/project-design";
+export const USER_LOGIN_PATH = WEB_BASE + "/cong-khai/dang-nhap";
+export const ADMIN_LOGIN_PATH = WEB_BASE + "/cong-khai/dang-nhap-quan-tri";
 export const ROLE_SLUGS = {
   student: "sinh-vien",
   lecturer: "giang-vien",
@@ -161,6 +163,12 @@ export function isAppPath(value) {
       u.pathname.startsWith("/khao-sat-cong-khai/"))
   );
 }
+export function loginPathForRole(role, returnTo) {
+  const path = role === "admin" ? ADMIN_LOGIN_PATH : USER_LOGIN_PATH,
+    params = new URLSearchParams();
+  if (returnTo && isAppPath(returnTo)) params.set("returnTo", returnTo);
+  return join(path, params);
+}
 export function allowedRoles(path) {
   if (
     path === "/lam-viec" ||
@@ -243,8 +251,19 @@ export function fromWebPath(value) {
         role: null,
         canonical: true,
       };
-    if (sub === "dang-nhap" || sub === "dang-ky") {
-      params.set("auth", sub === "dang-ky" ? "register" : "login");
+    if (
+      sub === "dang-nhap" ||
+      sub === "dang-ky" ||
+      sub === "dang-nhap-quan-tri"
+    ) {
+      params.set(
+        "auth",
+        sub === "dang-ky"
+          ? "register"
+          : sub === "dang-nhap-quan-tri"
+            ? "admin"
+            : "login",
+      );
       return {
         pathname: "/lam-viec",
         search: "?" + params,
@@ -390,17 +409,30 @@ export function toWebPath(value, { role, roles = [] } = {}) {
   if (path !== "/lam-viec" && !path.startsWith("/lam-viec/"))
     return join(path, params, hash);
   if (params.has("auth")) {
-    const auth = params.get("auth") === "register" ? "dang-ky" : "dang-nhap";
+    const auth =
+      params.get("auth") === "register"
+        ? "dang-ky"
+        : params.get("auth") === "admin"
+          ? "dang-nhap-quan-tri"
+          : "dang-nhap";
     params.delete("auth");
     return join(WEB_BASE + "/cong-khai/" + auth, params, hash);
   }
   if (!role && !roles.length) {
     const supplied = params.get("returnTo"),
-      target = join(path, params, hash);
+      target = join(path, params, hash),
+      loginRole =
+        allowedRoles(path).length === 1 && allowedRoles(path)[0] === "admin"
+          ? "admin"
+          : null;
     params = new URLSearchParams();
     if (supplied && isAppPath(supplied)) params.set("returnTo", supplied);
     else if (path !== "/lam-viec") params.set("returnTo", target);
-    return join(WEB_BASE + "/cong-khai/dang-nhap", params, hash);
+    return join(
+      loginRole === "admin" ? ADMIN_LOGIN_PATH : USER_LOGIN_PATH,
+      params,
+      hash,
+    );
   }
   const selected = explicitRole ?? pickRole(path, roles, role),
     base = WEB_BASE + "/" + ROLE_SLUGS[selected];

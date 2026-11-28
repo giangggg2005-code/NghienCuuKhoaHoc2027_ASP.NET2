@@ -1,5 +1,7 @@
 # 22 — Bối cảnh dự án và cách chọn skill
 
+**Hai cổng đăng nhập 27/11/2026:** Cổng mặc định dành cho sinh viên/giảng viên/chuyên gia; cổng quản trị chỉ nhận admin. Truy cập URL workspace khi chưa có phiên sẽ chuyển đúng cổng theo vai trò và giữ `returnTo` cùng phạm vi. [Hợp đồng, bảo mật và kiểm chứng](58_separate_login_portals.md).
+
 **Nhóm không phân loại 27/11/2026:** Chỉ một mô hình nhóm; tên/mô tả thể hiện mục đích, mọi nhóm có cùng chức năng và luồng mời thành viên, một người có thể tham gia nhiều nhóm. Cột loại cũ chỉ để tương thích và không điều khiển nghiệp vụ. [Quy tắc, API và kiểm chứng](57_untyped_group_model.md).
 
 **Yêu cầu góp ý 27/11/2026:** Danh sách dạng hồ sơ, trang chi tiết hai cột, phản hồi chính thức và biểu mẫu theo từng khối; API trả đủ tên/phạm vi, dữ liệu khởi tạo dùng tình huống Project Design cụ thể. [Bố cục, quyền và kiểm chứng](56_expert_feedback_request_interface.md).

@@ -9,7 +9,7 @@ import { createApp } from "../../src/app.js";
 const config = readConfig(),
   password = "Abc!12";
 let db, server, base, manifest, student, leader, admin, realtime;
-async function login(key) {
+async function login(key, portal, expectedStatus = 200) {
   const a = manifest.accounts.find((x) => x.key === key),
     s = { cookie: "", csrf: "", user: a };
   s.request = async (method, path, body, role) => {
@@ -35,11 +35,11 @@ async function login(key) {
     return { status: r.status, data };
   };
   await s.request("GET", "/auth/csrf");
-  assert.equal(
-    (await s.request("POST", "/auth/login", { email: a.email, password }))
-      .status,
-    200,
-  );
+  const body = { email: a.email, password };
+  if (portal) body.portal = portal;
+  const response = await s.request("POST", "/auth/login", body);
+  assert.equal(response.status, expectedStatus);
+  s.loginResponse = response;
   return s;
 }
 before(async () => {
@@ -72,6 +72,16 @@ after(async () => {
 });
 
 let teacher;
+test("user and admin login portals enforce their own account audiences", async () => {
+  assert.equal((await login("student", "user")).loginResponse.status, 200);
+  assert.equal((await login("admin", "admin")).loginResponse.status, 200);
+  const studentAtAdmin = await login("student", "admin", 403),
+    adminAtUser = await login("admin", "user", 403);
+  assert.equal(studentAtAdmin.loginResponse.status, 403);
+  assert.equal(adminAtUser.loginResponse.status, 403);
+  assert.equal((await studentAtAdmin.request("GET", "/auth/me")).status, 401);
+  assert.equal((await adminAtUser.request("GET", "/auth/me")).status, 401);
+});
 test("the selected URL role narrows API scope and cannot grant an unassigned role", async () => {
   teacher = await login("lecturer");
   assert.equal(

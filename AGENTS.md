@@ -148,3 +148,7 @@ Quy tắc 27/11 thay phần theo loại cũ: đọc [57](docs/57_untyped_group_m
 ## Yêu cầu góp ý chuyên gia — 27/11/2026
 
 Đọc [56](docs/56_expert_feedback_request_interface.md). Danh sách hiển thị như hồ sơ có người gửi/nhận, lĩnh vực, hình thức, hạn và phạm vi lớp/nhóm; chi tiết tách nội dung, xử lý, phản hồi, lịch và lịch sử. API chi tiết phải trả tên người gửi/chuyên gia/lĩnh vực, không để frontend suy đoán. Dữ liệu khởi tạo dùng tình huống Project Design cụ thể nhưng không tự ghi đè Dev; giữ quyền P057/P077–P084 và phản hồi chính thức bất biến.
+
+## Hai cổng đăng nhập — 27/11/2026
+
+Đọc [58](docs/58_separate_login_portals.md). `/cong-khai/dang-nhap` chỉ dành cho tài khoản có role student/lecturer/expert; `/cong-khai/dang-nhap-quan-tri` chỉ dành cho tài khoản có role admin. Frontend gửi `portal`, backend kiểm role sau khi xác thực mật khẩu và trước khi tạo session. URL chưa xác thực chọn cổng theo role trên path; `returnTo` chỉ được dùng khi an toàn và cùng nhóm vai trò của cổng. API client cũ không gửi `portal` được giữ tương thích nhưng UI thật luôn gửi.

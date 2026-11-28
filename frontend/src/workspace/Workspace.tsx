@@ -19,12 +19,15 @@ import {
 import { PasswordGate } from "./account-security";
 import { PRIVACY_VERSION } from "../../../shared/privacy-policy.js";
 import {
+  USER_LOGIN_PATH,
   WEB_BASE,
   allowedRoles,
   fromWebPath,
   isAppPath,
+  loginPathForRole,
   toWebPath,
   roleHome,
+  type WebRole,
 } from "../../../shared/navigation.js";
 import {
   NotificationCenter as Notifications,
@@ -133,8 +136,7 @@ export function Workspace() {
     if (!session.data) {
       setWebRoles([]);
       if (parsed?.role) {
-        const query = new URLSearchParams({ returnTo: physical });
-        replaceWebUrl(WEB_BASE + "/cong-khai/dang-nhap?" + query);
+        replaceWebUrl(loginPathForRole(parsed.role, physical));
       } else if (!parsed?.canonical || window.location.pathname === WEB_BASE) {
         replaceWebUrl(toWebPath(physical, { roles: [] }));
       }
@@ -173,11 +175,11 @@ export function Workspace() {
             ? routeRole
             : current.roles[0];
         if (selected) navigate(roleHome(selected));
-        else navigate(WEB_BASE + "/cong-khai/dang-nhap");
+        else navigate(USER_LOGIN_PATH);
       } catch {
         setWebRoles([]);
         session.reload();
-        navigate(WEB_BASE + "/cong-khai/dang-nhap");
+        navigate(loginPathForRole(routeRole));
       }
     };
     window.addEventListener("account:updated", changed);
@@ -192,10 +194,11 @@ export function Workspace() {
   if (!session.data)
     return (
       <Auth
-        onLogin={() => {
-          session.reload();
+        onLogin={(user, portal) => {
+          setWebRoles(user.roles);
+          session.replaceData(user);
           const next = new URLSearchParams(location.search).get("returnTo");
-          if (next && isAppPath(next)) navigate(next);
+          replaceWebUrl(loginDestination(user, portal, next));
         }}
         error={session.error}
       />
@@ -209,7 +212,7 @@ export function Workspace() {
         onLogout={() => {
           setWebRoles([]);
           session.replaceData(null);
-          navigate(WEB_BASE + "/cong-khai/dang-nhap");
+          navigate(loginPathForRole(routeRole));
         }}
       />
     );
@@ -394,7 +397,7 @@ export function Workspace() {
                   setWebRoles([]);
                   session.replaceData(null);
                   session.reload();
-                  navigate(WEB_BASE + "/cong-khai/dang-nhap");
+                  navigate(loginPathForRole(routeRole));
                 }}
                 confirm="Kết thúc phiên làm việc trên trình duyệt này?"
               />
@@ -492,20 +495,91 @@ export function Workspace() {
     </UserContext.Provider>
   );
 }
-function Auth({ onLogin, error }: { onLogin: () => void; error: string }) {
+function loginDestination(
+  user: LiveUser,
+  portal: "user" | "admin",
+  requested: string | null,
+) {
+  const roles = user.roles as WebRole[];
+  const candidates: WebRole[] =
+    portal === "admin"
+      ? roles.filter((role) => role === "admin")
+      : roles.filter((role) => role !== "admin");
+  const fallback = candidates[0];
+  if (requested && isAppPath(requested)) {
+    const parsed = fromWebPath(requested),
+      hasAuthMode = parsed
+        ? new URLSearchParams(parsed.search).has("auth")
+        : false,
+      requestedRole =
+        parsed?.role ??
+        candidates.find((role) =>
+          parsed ? allowedRoles(parsed.pathname).includes(role) : false,
+        );
+    if (
+      parsed &&
+      !hasAuthMode &&
+      requestedRole &&
+      candidates.includes(requestedRole)
+    )
+      return toWebPath(requested, { roles, role: requestedRole });
+  }
+  return fallback
+    ? roleHome(fallback)
+    : loginPathForRole(portal === "admin" ? "admin" : null);
+}
+function Auth({
+  onLogin,
+  error,
+}: {
+  onLogin: (user: LiveUser, portal: "user" | "admin") => void;
+  error: string;
+}) {
   const location = useLocation(),
     navigate = useNavigate(),
     params = new URLSearchParams(location.search),
-    register = params.get("auth") === "register";
+    mode = params.get("auth"),
+    register = mode === "register",
+    adminPortal = mode === "admin",
+    portal = adminPortal ? "admin" : "user";
   return (
-    <main className="live-auth live-stack">
-      <PageHeader
-        title="Project Design UEF"
-        subtitle="Khảo sát, góp ý chuyên gia và cộng tác cùng nhóm."
-      />
-      <Card title={register ? "Tạo tài khoản sinh viên" : "Đăng nhập"}>
+    <main
+      className={
+        "live-auth live-auth-portal live-stack" +
+        (adminPortal ? " live-auth-portal--admin" : "")
+      }
+    >
+      <div className="live-auth-portal__heading">
+        <BrandMark size={64} />
+        <div>
+          <span className="live-auth-portal__eyebrow">UEF Project Design</span>
+          <PageHeader
+            title={
+              adminPortal
+                ? "Đăng nhập quản trị"
+                : register
+                  ? "Đăng ký tài khoản sinh viên"
+                  : "Đăng nhập Project Design"
+            }
+            subtitle={
+              adminPortal
+                ? "Cổng riêng dành cho quản trị viên hệ thống."
+                : "Dành cho sinh viên, giảng viên và chuyên gia."
+            }
+          />
+        </div>
+      </div>
+      <Card
+        title={
+          register
+            ? "Thông tin đăng ký"
+            : adminPortal
+              ? "Tài khoản quản trị"
+              : "Tài khoản người dùng"
+        }
+      >
         <ActionForm
-          key={String(register)}
+          key={mode ?? "login"}
           submit={register ? "Tạo tài khoản" : "Đăng nhập"}
           onSubmit={async (f) => {
             const authenticated = await api<{ user: LiveUser }>(
@@ -514,6 +588,7 @@ function Auth({ onLogin, error }: { onLogin: () => void; error: string }) {
               {
                 email: text(f, "email"),
                 password: String(new FormData(f).get("password") ?? ""),
+                ...(!register ? { portal } : {}),
                 ...(register
                   ? {
                       name: text(f, "name"),
@@ -526,7 +601,7 @@ function Auth({ onLogin, error }: { onLogin: () => void; error: string }) {
             );
             setWebRoles(authenticated.user.roles);
             resetCsrf();
-            onLogin();
+            onLogin(authenticated.user, portal);
           }}
         >
           {register && (
@@ -580,22 +655,37 @@ function Auth({ onLogin, error }: { onLogin: () => void; error: string }) {
             </label>
           )}
         </ActionForm>
-        <Button
-          variant="ghost"
-          onClick={() => {
-            params.set("auth", register ? "login" : "register");
-            navigate("/lam-viec?" + params);
-          }}
-        >
-          {register
-            ? "Đã có tài khoản? Đăng nhập"
-            : "Chưa có tài khoản? Đăng ký"}
-        </Button>
+        {!adminPortal && (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              params.set("auth", register ? "login" : "register");
+              navigate("/lam-viec?" + params);
+            }}
+          >
+            {register
+              ? "Đã có tài khoản? Đăng nhập"
+              : "Chưa có tài khoản? Đăng ký"}
+          </Button>
+        )}
       </Card>
       {error && !error.includes("đăng nhập") && (
         <p className="live-subtle">{error}</p>
       )}
       {!register && <Link to="/quen-mat-khau">Quên mật khẩu?</Link>}
+      {!register && (
+        <Button
+          variant="ghost"
+          onClick={() => {
+            params.set("auth", adminPortal ? "login" : "admin");
+            navigate("/lam-viec?" + params);
+          }}
+        >
+          {adminPortal
+            ? "Đăng nhập dành cho sinh viên, giảng viên và chuyên gia"
+            : "Đăng nhập dành cho quản trị viên"}
+        </Button>
+      )}
       <Link to="/chinh-sach-bao-mat">Chính sách bảo mật</Link>
     </main>
   );

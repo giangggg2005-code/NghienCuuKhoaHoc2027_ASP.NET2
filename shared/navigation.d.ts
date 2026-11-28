@@ -1,5 +1,7 @@
 export type WebRole = "student" | "lecturer" | "expert" | "admin";
 export const WEB_BASE: string;
+export const USER_LOGIN_PATH: string;
+export const ADMIN_LOGIN_PATH: string;
 export const ROLE_SLUGS: Record<WebRole, string>;
 export const ROLE_LABELS: Record<WebRole, string>;
 export interface WebLocation {
@@ -23,5 +25,9 @@ export function pickRole(
   preferred?: WebRole | null,
 ): WebRole;
 export function isAppPath(value: string): boolean;
+export function loginPathForRole(
+  role?: WebRole | null,
+  returnTo?: string | null,
+): string;
 export function roleHome(role: WebRole): string;
 export function publicSurveyPath(slug: string): string;

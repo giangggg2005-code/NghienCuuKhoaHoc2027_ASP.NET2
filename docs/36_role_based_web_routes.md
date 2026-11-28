@@ -1,5 +1,7 @@
 # 36 — Đường dẫn website theo vai trò và màn hình
 
+**Cập nhật hai cổng đăng nhập 27/11/2026:** Cổng người dùng dành cho sinh viên, giảng viên, chuyên gia; cổng quản trị chỉ nhận tài khoản có role admin. URL workspace chưa xác thực tự chọn đúng cổng theo vai trò trên đường dẫn. [Hợp đồng và kiểm chứng](58_separate_login_portals.md).
+
 **Cập nhật bảo mật/tài khoản 21/11/2026:** Chính sách theo đề tài, 28 tài khoản mẫu theo Word, khôi phục mật khẩu tạm ngẫu nhiên và SMTP thử nghiệm; schema đến 013. [Nguồn, luồng, API và kiểm chứng](37_privacy_accounts_and_password_recovery.md).
 
 Ngày 21/11/2026. [IMPLEMENTED] Theo yêu cầu chủ dự án: đường dẫn gồm tên website / vai trò / màn chính / màn con nếu có. Giữ ReactJS/Vite frontend, Node.js/Express backend, SQL Server và bốn vai trò hiện có. Nguồn nghiệp vụ vẫn là [30](30_role_workflows_implementation.md) và [31](31_user_functional_requirements_source.md).
@@ -37,7 +39,8 @@ Các mục trong bảng chỉ mở nội dung/thao tác khi API cho phép. Ví d
 
 Phần công khai dùng nhánh cong-khai, đây là phạm vi truy cập, không phải role SQL:
 
-- /project-design/cong-khai/dang-nhap và /dang-ky.
+- /project-design/cong-khai/dang-nhap và /dang-ky: sinh viên, giảng viên, chuyên gia.
+- /project-design/cong-khai/dang-nhap-quan-tri: cổng riêng của quản trị viên.
 - /project-design/cong-khai/khao-sat/:slug: URL chia sẻ, nội dung và clipboard dùng cùng đường dẫn.
 - /project-design/cong-khai/thu-vien/...: gallery có nhãn demo, không tạo phiên hoặc quyền thật.
 - /project-design là điểm vào, chuyển tới đăng nhập hoặc tổng quan vai trò đã được cấp.
@@ -52,7 +55,7 @@ Ví dụ local: http://127.0.0.1:5173/project-design/sinh-vien/nhiem-vu. Chưa c
 
 ModuleSections dùng studySection/courseSection/groupSection/taskSection/requestSection; quản trị dùng tab/adminSection/group. Bộ chuyển đổi đưa mục đang xem vào path, còn query giữ điều kiện lọc, sắp xếp, phân trang và returnTo. Mục trong canonical path có ưu tiên hơn query selector mâu thuẫn. Đóng/mở bộ lọc không tạo thêm route.
 
-Một tài khoản nhiều role có bộ chọn vai trò thực đã được cấp. Chuyển vai trò có xác nhận lưu bản nháp; remount phần workspace theo role để bỏ dữ liệu và kết nối của vai trò cũ. Quay lại trình duyệt khôi phục role từ URL. Người chưa đăng nhập mở màn con được đưa tới đăng nhập với returnTo an toàn. Đăng xuất chủ động về URL đăng nhập sạch, tránh giữ màn của tài khoản trước.
+Một tài khoản nhiều role có bộ chọn vai trò thực đã được cấp. Chuyển vai trò có xác nhận lưu bản nháp; remount phần workspace theo role để bỏ dữ liệu và kết nối của vai trò cũ. Quay lại trình duyệt khôi phục role từ URL. Người chưa đăng nhập mở màn sinh viên/giảng viên/chuyên gia được đưa tới cổng người dùng; mở màn quản trị được đưa tới cổng quản trị, cùng `returnTo` an toàn. Đăng xuất chủ động về cổng tương ứng, tránh giữ màn của tài khoản trước.
 
 ## Phạm vi quyền, thông báo và thư
 

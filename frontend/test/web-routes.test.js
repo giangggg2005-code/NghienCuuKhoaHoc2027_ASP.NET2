@@ -5,6 +5,9 @@ import {
   fromWebPath,
   isAppPath,
   allowedRoles,
+  ADMIN_LOGIN_PATH,
+  USER_LOGIN_PATH,
+  loginPathForRole,
   roleHome,
 } from "../../shared/navigation.js";
 test("every real role has a named site and overview URL", () => {
@@ -102,6 +105,12 @@ test("legacy public surveys, gallery and login remain separate from authenticate
     toWebPath("/lam-viec?auth=register"),
     "/project-design/cong-khai/dang-ky",
   );
+  assert.equal(toWebPath("/lam-viec?auth=login"), USER_LOGIN_PATH);
+  assert.equal(toWebPath("/lam-viec?auth=admin"), ADMIN_LOGIN_PATH);
+  assert.equal(
+    new URLSearchParams(fromWebPath(ADMIN_LOGIN_PATH).search).get("auth"),
+    "admin",
+  );
   const deep = "/project-design/sinh-vien/nhiem-vu/t/lich-su";
   const login =
     "/project-design/cong-khai/dang-nhap?returnTo=" + encodeURIComponent(deep);
@@ -127,6 +136,28 @@ test("legacy public surveys, gallery and login remain separate from authenticate
       toWebPath("/lam-viec?returnTo=" + encodeURIComponent(next)).split("?")[1],
     ).get("returnTo"),
     next,
+  );
+});
+test("unauthenticated role URLs select the matching login portal", () => {
+  const student = "/project-design/sinh-vien/nhiem-vu",
+    lecturer = "/project-design/giang-vien/hoc-vu/hoc-phan-cua-toi",
+    expert = "/project-design/chuyen-gia/yeu-cau-gop-y",
+    admin =
+      "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/sinh-vien";
+  for (const target of [student, lecturer, expert])
+    assert.equal(
+      loginPathForRole(fromWebPath(target).role, target),
+      USER_LOGIN_PATH + "?returnTo=" + encodeURIComponent(target),
+    );
+  assert.equal(
+    loginPathForRole(fromWebPath(admin).role, admin),
+    ADMIN_LOGIN_PATH + "?returnTo=" + encodeURIComponent(admin),
+  );
+  const internalAdmin = toWebPath("/lam-viec/quan-tri");
+  assert.ok(internalAdmin.startsWith(ADMIN_LOGIN_PATH + "?returnTo="));
+  assert.equal(
+    new URLSearchParams(internalAdmin.split("?")[1]).get("returnTo"),
+    "/lam-viec/quan-tri",
   );
 });
 test("unsafe return targets and unknown roles cannot become authorized routes", () => {

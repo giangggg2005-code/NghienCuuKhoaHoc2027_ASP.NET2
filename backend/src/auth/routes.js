@@ -19,6 +19,9 @@ const account = z.object({
     .transform((v) => v.trim().toLowerCase()),
   password: z.string().min(1).max(128),
 });
+const loginAccount = account
+  .extend({ portal: z.enum(["user", "admin"]).optional() })
+  .strict();
 const registration = account
   .extend({
     name: z.string().trim().min(2).max(120),
@@ -93,7 +96,7 @@ export function authRoutes(db, config) {
     res.status(201).json({ user: await getUser(db, id), csrfToken: token });
   });
   router.post("/login", rateLimit({ limit: 30 }), csrf, async (req, res) => {
-    const input = account.strict().parse(req.body);
+    const input = loginAccount.parse(req.body);
     const user = await db.one(
       "SELECT id,password_hash,active,credential_version FROM dbo.users WHERE normalized_email=@email",
       { email: input.email },
@@ -112,12 +115,27 @@ export function authRoutes(db, config) {
       "INVALID_CREDENTIALS",
       "Email hoặc mật khẩu không đúng.",
     );
+    const signedIn = await getUser(db, user.id);
+    if (input.portal === "admin")
+      ensure(
+        signedIn.roles.includes("admin"),
+        403,
+        "LOGIN_PORTAL_MISMATCH",
+        "Tài khoản này không có quyền đăng nhập cổng quản trị.",
+      );
+    if (input.portal === "user")
+      ensure(
+        signedIn.roles.some((role) => role !== "admin"),
+        403,
+        "LOGIN_PORTAL_MISMATCH",
+        "Tài khoản này không sử dụng cổng đăng nhập dành cho người học và chuyên môn.",
+      );
     await regenerate(req);
     req.session.userId = user.id;
     req.session.credentialVersion = user.credential_version;
     const token = sessionToken(req);
     await save(req);
-    res.json({ user: await getUser(db, user.id), csrfToken: token });
+    res.json({ user: signedIn, csrfToken: token });
   });
   router.post("/logout", csrf, (req, res, next) =>
     req.session.destroy((error) => {
