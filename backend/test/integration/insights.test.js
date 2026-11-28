@@ -434,6 +434,50 @@ test("overview rejects invalid ranges, extra scope parameters and unauthorized r
   assert.equal((await session.request("GET", "/overview/reports")).status, 403);
 });
 
+test("admin monitoring reports real aggregates without private content", async () => {
+  const response = await admin.request(
+    "GET",
+    "/admin/monitoring?days=30&pageSize=5",
+  );
+  assert.equal(response.status, 200, JSON.stringify(response.data));
+  const data = response.data;
+  assert.equal(data.system.api, "Healthy");
+  assert.equal(data.system.database, "Healthy");
+  assert.ok(data.summary.accountsTotal >= manifest.accounts.length);
+  assert.ok(data.summary.classesTotal >= 1);
+  assert.ok(data.summary.groupsTotal >= 1);
+  assert.ok(Array.isArray(data.roleCounts));
+  assert.ok(Array.isArray(data.taskStates));
+  assert.ok(Array.isArray(data.activityTrend));
+  assert.ok(data.activity.length <= 5);
+  assert.equal(data.activityPage.pageSize, 5);
+  const serialized = JSON.stringify(data);
+  for (const forbidden of [
+    "detailJson",
+    "detail_json",
+    "answersJson",
+    "passwordHash",
+    "sessionJson",
+    "survey_answers",
+  ])
+    assert.ok(!serialized.includes(forbidden), forbidden);
+  assert.equal(
+    (await student.request("GET", "/admin/monitoring")).status,
+    403,
+  );
+  for (const invalid of [
+    "days=1",
+    "days=30&category=private-chat",
+    "days=30&pageSize=51",
+    "days=30&userId=" + student.user.id,
+  ])
+    assert.equal(
+      (await admin.request("GET", "/admin/monitoring?" + invalid)).status,
+      422,
+      invalid,
+    );
+});
+
 test("course workflow groups and task summaries remain inside the authorized course", async () => {
   const teacher = await login("lecturer");
   teacher.role = "lecturer";

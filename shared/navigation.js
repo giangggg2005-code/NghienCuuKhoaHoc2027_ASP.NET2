@@ -36,6 +36,7 @@ const MAIN = {
   "thong-bao": "thong-bao",
   "quan-tri": "quan-tri-he-thong",
   "quan-tri-hoc-vu": "quan-tri-hoc-vu",
+  "giam-sat": "giam-sat-va-bao-cao",
 };
 const ACADEMIC = {
   semesters: "hoc-ky",
@@ -181,7 +182,8 @@ export function allowedRoles(path) {
     /^\/lam-viec\/(?:ho-so-du-an|canh-bao-tien-do|bai-nop)(?:\/|$)/.test(path)
   )
     return ["student", "lecturer"];
-  if (/^\/lam-viec\/quan-tri(?:-hoc-vu)?(?:\/|$)/.test(path)) return ["admin"];
+  if (/^\/lam-viec\/(?:quan-tri(?:-hoc-vu)?|giam-sat)(?:\/|$)/.test(path))
+    return ["admin"];
   if (/^\/lam-viec\/ho-so(?:\/|$)/.test(path)) return ["expert"];
   if (/^\/lam-viec\/tin-nhan(?:\/|$)/.test(path))
     return ["student", "lecturer"];

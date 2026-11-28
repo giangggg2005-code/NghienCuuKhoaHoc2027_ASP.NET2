@@ -80,6 +80,7 @@ import "../styles/work-center.css";
 import { TaskDetail, MyTasks } from "./tasks";
 import { PollDetail } from "./polls";
 import { Administration } from "./admin";
+import { AdminMonitoring } from "./admin-monitoring";
 import { GroupMessenger } from "./messenger";
 import "../styles/messenger.css";
 import "../styles/workspace.css";
@@ -297,6 +298,11 @@ export function Workspace() {
         icon: "shield",
         href: "/lam-viec/quan-tri",
       },
+      {
+        label: "Giám sát & báo cáo",
+        icon: "chart",
+        href: "/lam-viec/giam-sat",
+      },
     ]);
   const shortcuts = headerShortcuts(routeRole);
   nav.push(
@@ -461,6 +467,16 @@ export function Workspace() {
             />
             <Route path="binh-chon/:id" element={<PollDetail />} />
             <Route path="thong-bao" element={<Notifications />} />
+            <Route
+              path="giam-sat"
+              element={
+                user.roles.includes("admin") ? (
+                  <AdminMonitoring />
+                ) : (
+                  <Empty>Bạn chưa có quyền quản trị.</Empty>
+                )
+              }
+            />
             <Route
               path="quan-tri/tai-khoan/:id"
               element={

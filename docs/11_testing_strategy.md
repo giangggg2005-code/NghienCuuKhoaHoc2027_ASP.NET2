@@ -168,6 +168,8 @@ Severity: Critical = truy cập trái phép/lộ điểm hoặc mất dữ liệ
 
 [IMPLEMENTED] Bộ lọc thu gọn, biểu đồ theo dữ liệu/phân quyền, quản lý tài khoản theo ba nhóm; Nhân sự là admin hiện có. Hợp đồng API, quyền riêng tư, ngoại lệ và bằng chứng thực thi: [32 — Hoàn thiện giao diện và tham khảo Shopping](32_ui_refinement_from_shopping_reference.md).
 
+> **Cập nhật 28/11/2026 — giám sát quản trị:** Kiểm thử tích hợp xác nhận API monitoring chỉ cho admin, số liệu lấy từ SQL, bộ lọc bị giới hạn, role khác nhận `403`, và phản hồi không chứa audit detail, session JSON, mật khẩu, câu trả lời khảo sát hay nội dung riêng tư. Kiểm thử URL xác nhận đường dẫn canonical chỉ thuộc vai trò admin. Xem [59](59_admin_monitoring_and_reports.md).
+
 ## Hộp thông báo 23/11/2026
 
 Kiểm tra detail của người nhận so với tài khoản khác/ID thiếu; giữ timestamp khi đọc lại; CSRF và payload không hợp lệ; read-all theo cutoff không đọc thông báo mới hoặc của người khác. Kiểm tra bốn role, chuông/đổi trang/Escape, nội dung đã chọn sau lọc chưa đọc, bộ lọc ẩn/hiện, URL tải lại và mobile. [Hợp đồng và kết quả](44_notification_inbox_and_preview.md).

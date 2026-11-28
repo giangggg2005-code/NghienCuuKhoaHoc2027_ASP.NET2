@@ -383,6 +383,8 @@ Public response chỉ nhận accepted/message, không trả responseId. Khảo s
 
 [IMPLEMENTED] Bộ lọc thu gọn, biểu đồ theo dữ liệu/phân quyền, quản lý tài khoản theo ba nhóm; Nhân sự là admin hiện có. Hợp đồng API, quyền riêng tư, ngoại lệ và bằng chứng thực thi: [32 — Hoàn thiện giao diện và tham khảo Shopping](32_ui_refinement_from_shopping_reference.md).
 
+> **Cập nhật 28/11/2026 — API giám sát:** `GET /api/v1/admin/monitoring` nhận `days=7|30|90`, `category`, `search`, `page`, `pageSize`; chỉ admin, `private, no-store`, aggregate + audit redacted. Giao diện canonical: `/project-design/quan-tri-vien/giam-sat-va-bao-cao`. Xem [59](59_admin_monitoring_and_reports.md).
+
 ## Hộp thông báo 23/11/2026
 
 Hợp đồng đang triển khai: GET /api/v1/notifications thêm readThrough; GET /api/v1/notifications/:id chỉ người nhận; POST /api/v1/notifications/read-all nhận through và trả updated, giới hạn người gọi và mốc tải danh sách. GET không đánh dấu đã đọc. POST /:id/read giữ idempotent và CSRF. [Đầy đủ](44_notification_inbox_and_preview.md). Không thay schema hoặc kênh email.

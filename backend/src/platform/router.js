@@ -8,6 +8,7 @@ import { progressAlertRoutes } from "../collaboration/progress-alerts.js";
 import { mailSettingsRoutes } from "../notifications/routes.js";
 import { roleContext } from "../auth/role-context.js";
 import { accountAdminRoutes } from "./accounts.js";
+import { monitoringRoutes } from "./monitoring.js";
 import { contributionAdjustmentRoutes } from "../academics/adjustments.js";
 import { academicDashboardRoutes } from "../academics/dashboard.js";
 import { expertExtraRoutes } from "../experts/video.js";
@@ -69,5 +70,6 @@ export function platformRouter(db, config) {
   router.use(progressAlertRoutes(db));
   router.use(inboxRoutes(db));
   router.use(accountAdminRoutes(db));
+  router.use(monitoringRoutes(db));
   return router;
 }

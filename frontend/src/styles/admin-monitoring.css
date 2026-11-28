@@ -1,0 +1,24 @@
+.monitoring-stack { display: grid; gap: var(--pd-s-6); }
+.monitoring-asof {
+  justify-self: end; color: var(--pd-ink-3); font-size: var(--pd-fs-sm);
+  padding: var(--pd-s-2) var(--pd-s-3); border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-pill); background: var(--pd-surface);
+}
+.monitoring-kpis { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.monitoring-charts { align-items: stretch; }
+.monitoring-charts > * { min-height: 390px; }
+.monitoring-status-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--pd-s-3);
+}
+.monitoring-status-grid > div {
+  display: grid; gap: var(--pd-s-1); padding: var(--pd-s-3);
+  border: 1px solid var(--pd-border); border-radius: var(--pd-r-md);
+  background: var(--pd-surface-2);
+}
+.monitoring-status-grid span { color: var(--pd-ink-3); font-size: var(--pd-fs-sm); }
+.monitoring-email { display: block; color: var(--pd-ink-3); margin-top: 2px; }
+@media (max-width: 720px) {
+  .monitoring-asof { justify-self: stretch; text-align: center; }
+  .monitoring-charts > * { min-height: auto; }
+}

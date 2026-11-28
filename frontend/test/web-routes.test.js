@@ -71,6 +71,11 @@ test("main and subsidiary screens encode section selectors as path segments", ()
       "admin",
       "/project-design/quan-tri-vien/quan-tri-hoc-vu/lop-hoc-phan/abc/sua",
     ],
+    [
+      "/lam-viec/giam-sat",
+      "admin",
+      "/project-design/quan-tri-vien/giam-sat-va-bao-cao",
+    ],
   ];
   for (const [path, role, expected] of cases) {
     const canonical = toWebPath(path, { role, roles: [role] });
@@ -171,6 +176,7 @@ test("unsafe return targets and unknown roles cannot become authorized routes", 
     assert.equal(isAppPath(target), false, target);
   assert.equal(fromWebPath("/project-design/super-admin/tong-quan"), null);
   assert.ok(!allowedRoles("/lam-viec/quan-tri").includes("student"));
+  assert.deepEqual(allowedRoles("/lam-viec/giam-sat"), ["admin"]);
   const admin = "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky";
   assert.equal(
     toWebPath(admin, { roles: ["student"] }),
