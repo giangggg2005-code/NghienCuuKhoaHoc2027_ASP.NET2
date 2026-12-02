@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../adapters/platform";
-import { Button, Card, CountUp, Icon } from "../ui";
+import { Button, Card, CountUp, Icon, SectionHeading } from "../ui";
 import type { IconName } from "../ui/Icon";
 import { ChartPanel } from "./analytics";
 import { Load, useData, when } from "./shared";
@@ -88,25 +88,23 @@ export function OverviewReports() {
       className="overview-reports analytics-section"
       aria-label="Báo cáo thống kê tổng quan"
     >
-      <div className="section-heading">
-        <div>
-          <span className="section-kicker">Báo cáo thống kê</span>
-          <h2>Hoạt động theo thời gian</h2>
-          <p>
-            Chọn chỉ số để phân tích xu hướng và đối chiếu với kỳ trước cùng độ
-            dài.
-          </p>
-        </div>
-        <Button
-          variant="secondary"
-          size="sm"
-          icon="refresh"
-          disabled={state.loading}
-          onClick={state.reload}
-        >
-          Cập nhật số liệu
-        </Button>
-      </div>
+      <SectionHeading
+        accent
+        kicker="Báo cáo thống kê"
+        title="Hoạt động theo thời gian"
+        description="Chọn chỉ số để phân tích xu hướng và đối chiếu với kỳ trước cùng độ dài."
+        action={
+          <Button
+            variant="secondary"
+            size="sm"
+            icon="refresh"
+            disabled={state.loading}
+            onClick={state.reload}
+          >
+            Cập nhật số liệu
+          </Button>
+        }
+      />
       <div className="overview-report-toolbar">
         <label>
           Khoảng thống kê

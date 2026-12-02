@@ -1,11 +1,14 @@
 import { lazy, Suspense, type ReactNode } from "react";
-import { PrivacyPage } from "./workspace/privacy";
-import { ForgotPassword, ResetPassword } from "./workspace/account-security";
+import {
+  ForgotPassword,
+  PrivacyPage,
+  ResetPassword,
+} from "./features/accounts";
 const Workspace = lazy(() =>
   import("./workspace/Workspace").then((m) => ({ default: m.Workspace })),
 );
 const PublicSurvey = lazy(() =>
-  import("./workspace/surveys").then((m) => ({ default: m.PublicSurvey })),
+  import("./features/surveys").then((m) => ({ default: m.PublicSurvey })),
 );
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { adapter } from "./adapters";

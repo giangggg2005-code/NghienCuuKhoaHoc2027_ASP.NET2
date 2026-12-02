@@ -1,5 +1,12 @@
 # 09. Cấu trúc codebase
 
+> **Hiện hành 03/12/2026:** Frontend bắt đầu chuyển sang feature-first qua
+> `src/features/` và contract facade `src/contracts/`; `workspace/` còn là
+> composition/compatibility trong quá trình tách dần. Backend giữ modular
+> monolith theo nghiệp vụ, đồng thời tách middleware và task/poll assignment.
+> `npm run check:architecture` kiểm vòng import. Xem
+> [63 — Đối chiếu Slide Web và tái cấu trúc module](63_slide_web_reference_and_modular_refactor.md).
+
 > **Phân cấp mới 26/11/2026:** Học phần là danh mục độc lập; mỗi lớp học phần thuộc một học phần và một học kỳ. Ghi danh/nhóm/nhiệm vụ/điểm theo lớp; các ID courses cũ được giữ làm ID lớp. [Mô hình, quyền, schema 022 và API/UI hiện hành](51_subjects_course_classes_and_semesters.md) thay cách gộp học phần và lớp ở nội dung lịch sử phía dưới.
 
 > Cập nhật 23/11/2026: [43 — giao diện nộp bài, bản soạn, lịch sử và quyền](43_assignment_submission_workspaces.md) là bổ sung hiện hành cho bài giảng viên và nhiệm vụ nhóm.

@@ -201,6 +201,31 @@ export function PageHeader({
   );
 }
 
+export function SectionHeading({
+  kicker,
+  title,
+  description,
+  action,
+  accent = false,
+}: {
+  kicker?: ReactNode;
+  title: ReactNode;
+  description?: ReactNode;
+  action?: ReactNode;
+  accent?: boolean;
+}) {
+  return (
+    <div className={"section-heading" + (accent ? " section-heading--accent" : "")}>
+      <div className="section-heading__content">
+        {kicker && <span className="section-kicker">{kicker}</span>}
+        <h2>{title}</h2>
+        {description && <p>{description}</p>}
+      </div>
+      {action && <div className="section-heading__action">{action}</div>}
+    </div>
+  );
+}
+
 export function KpiCard({
   label,
   value,

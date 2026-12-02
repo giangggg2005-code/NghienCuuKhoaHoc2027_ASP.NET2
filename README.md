@@ -1,5 +1,12 @@
 # Project Design UEF
 
+> **Tái cấu trúc theo Slide Web 03/12/2026:** Đã đọc 15 PDF và toàn bộ code
+> MotoShop trong gói tham khảo, chuyển thể pattern MVC/DI/repository/input model,
+> validation, middleware, REST/AJAX và layout sang ReactJS + Node.js. Frontend có
+> `features/` và `contracts/`; backend tách request context, CORS, task service
+> và poll-task assignment; `check:architecture` chặn vòng import. Không đổi
+> nghiệp vụ, route, API, SQL Server hoặc quyền. [Đối chiếu và bằng chứng](docs/63_slide_web_reference_and_modular_refactor.md).
+
 > **Giao diện sinh động 30/11/2026:** Bộ lọc tích hợp (Tất cả / Khoảng / Từ khoá), biểu đồ vẽ dần, số đếm tăng, bảng xếp hạng Top-3, đồng hồ đếm ngược hạn, toast và nút lên đầu trang. Mọi chuyển động tôn trọng `prefers-reduced-motion`. [Nguồn tham chiếu, triển khai và kiểm chứng](docs/61_dynamic_ui_and_integrated_filters.md).
 
 > **Ghi danh Admin 29/11/2026:** Trung tâm ghi danh có ba cách: thêm từng tài khoản, nhập/đối chiếu danh sách XLSX–DOCX–CSV–TXT rồi xác nhận, hoặc duyệt yêu cầu từ sinh viên/giảng viên. Tất cả dùng chung quy tắc lớp, học kỳ và tiên quyết. [Luồng, API, ngoại lệ và kiểm chứng](docs/60_admin_enrollment_three_methods.md).

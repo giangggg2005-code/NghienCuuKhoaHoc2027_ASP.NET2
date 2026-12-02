@@ -48,6 +48,7 @@ test("unimplemented identity returns ProblemDetails without mock user data", asy
   const problem = await response.json();
   assert.equal(problem.status, 404);
   assert.match(problem.traceId, /^[a-f0-9-]{36}$/);
+  assert.equal(response.headers.get("x-request-id"), problem.traceId);
   assert.equal(problem.stackTrace, undefined);
 });
 test("malformed JSON never echoes submitted values or parser exceptions", async () => {

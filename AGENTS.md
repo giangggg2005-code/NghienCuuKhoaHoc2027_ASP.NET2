@@ -164,3 +164,13 @@ Quy tắc 27/11 thay phần theo loại cũ: đọc [57](docs/57_untyped_group_m
 ## Quản lý nhóm chat kiểu Zalo — 30/11/2026
 
 Đọc [62](docs/62_zalo_group_chat_management.md); schema 024. Bảng tin nhóm (Tất cả/Tin ghim/Ghi chú/Bình chọn), quản lý nhóm do trưởng nhóm tick, ghim hội thoại theo tài khoản, đổi tên/đổi ảnh đại diện nhóm, xoá lịch sử trò chuyện (ẩn tin, không xoá dữ liệu học thuật). Bỏ ghim bình chọn phải mất ghi chú của mục đó và đẩy ghi chú của mục đang ghim kế tiếp lên. Hai quyền `membersCanManagePolls`/`membersCanEditInfo` tuỳ chọn trong lược đồ để client cũ không nhận 422; không gửi kèm thì giữ giá trị đang lưu.
+
+## Tái cấu trúc theo Slide Web — 03/12/2026
+
+Đọc [63](docs/63_slide_web_reference_and_modular_refactor.md). Gói tham khảo là
+ASP.NET/Razor không có license tái sử dụng; chỉ chuyển thể pattern sang React/Node,
+không copy code/asset và không đổi stack. Frontend mới đi qua feature/contract
+facade; workspace giữ compatibility khi tách dần. Backend task service và
+poll-task assignment đã tách khỏi vòng phụ thuộc. Giữ route/API/ACL/SQL/migration
+và nghiệp vụ hiện hành. Mọi thay đổi cấu trúc phải chạy `check:architecture`
+cùng build/test/MCP; không tạo vòng import hoặc nối workspace thật với mock.

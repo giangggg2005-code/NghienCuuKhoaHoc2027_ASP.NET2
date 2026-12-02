@@ -79,6 +79,23 @@
   gap: 12px;
   margin: 6px 0 0;
 }
+.section-heading__content {
+  min-width: 0;
+}
+.section-heading--accent .section-kicker::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 3px;
+  margin-top: 7px;
+  border-radius: var(--pd-r-pill);
+  background: var(--pd-danger);
+}
+.section-heading__action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .section-heading h2 {
   font-size: 19px;
   line-height: 1.5;
