@@ -17,7 +17,7 @@ import {
   type FileItem,
   type Page,
 } from "../adapters/platform";
-import { Button, Card, Chip, Icon, LinkButton, PageHeader } from "../ui";
+import { Button, Card, Chip, Countdown, Icon, LinkButton, PageHeader } from "../ui";
 import "../styles/expert-requests.css";
 import {
   ActionForm,
@@ -896,7 +896,10 @@ export function Requests() {
                             }
                           >
                             <dt>Hạn phản hồi</dt>
-                            <dd>{requestDate(e.dueAt)}</dd>
+                            <dd>
+                              {requestDate(e.dueAt)}{" "}
+                              <Countdown dueAt={e.dueAt} compact />
+                            </dd>
                           </div>
                           <div>
                             <dt>Ngày gửi</dt>
@@ -1008,7 +1011,9 @@ function RequestBody({
           </div>
           <div className={"request-deadline" + requestDeadlineClass(r)}>
             <dt>Hạn phản hồi</dt>
-            <dd>{requestDate(r.dueAt)}</dd>
+            <dd>
+              {requestDate(r.dueAt)} <Countdown dueAt={r.dueAt} compact />
+            </dd>
           </div>
         </dl>
       </section>
@@ -1123,7 +1128,8 @@ function RequestBody({
                       <div>
                         <dt>Hạn phản hồi</dt>
                         <dd className={requestDeadlineClass(r).trim()}>
-                          {requestDate(r.dueAt)}
+                          {requestDate(r.dueAt)}{" "}
+                          <Countdown dueAt={r.dueAt} compact />
                         </dd>
                       </div>
                       {context && (

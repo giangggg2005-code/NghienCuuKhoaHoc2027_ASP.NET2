@@ -202,6 +202,13 @@ export async function attachmentAccess(db, user, id) {
         { id: row.targetId, fileId: id, userId: user.id },
       ),
     );
+  if (row.targetType === "group-avatar")
+    allowed = Boolean(
+      await db.one(
+        "SELECT g.id FROM dbo.project_groups g JOIN dbo.group_members m ON m.group_id=g.id AND m.user_id=@userId AND m.active=1 JOIN dbo.enrollments e ON e.course_id=g.course_id AND e.user_id=@userId AND e.role='student' AND e.active=1 WHERE g.id=@id AND g.avatar_id=@fileId",
+        { id: row.targetId, fileId: id, userId: user.id },
+      ),
+    );
   if (row.targetType === "avatar")
     allowed = Boolean(
       await db.one(

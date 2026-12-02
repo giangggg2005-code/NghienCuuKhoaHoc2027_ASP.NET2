@@ -6,6 +6,7 @@ import {
   HBarList,
   LineChart,
   StackedBar,
+  usePrefersReducedMotion,
 } from "../ui";
 import {
   CHART_COLORS,
@@ -50,7 +51,8 @@ export function DonutChart({
   const parts = donutData(data),
     total = parts.reduce((s, d) => s + d.value, 0),
     radius = pie ? 40 : 64,
-    c = 2 * Math.PI * radius;
+    c = 2 * Math.PI * radius,
+    reduced = usePrefersReducedMotion();
   let offset = 0;
   return (
     <div className="analytics-donut">
@@ -62,8 +64,9 @@ export function DonutChart({
           ": " +
           parts.map((d) => d.label + " " + d.value + " " + unit).join(", ")
         }
+        className={reduced ? undefined : "pd-donut-in"}
       >
-        {parts.map((d) => {
+        {parts.map((d, index) => {
           const length = total ? (d.value / total) * c : 0,
             start = offset;
           offset += length;
@@ -79,6 +82,7 @@ export function DonutChart({
               strokeDasharray={length + " " + (c - length)}
               strokeDashoffset={-start}
               transform="rotate(-90 100 100)"
+              style={{ ["--pd-grow-delay" as string]: index * 80 + "ms" }}
             >
               <title>
                 {d.label +

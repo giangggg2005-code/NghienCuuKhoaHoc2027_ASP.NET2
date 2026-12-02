@@ -193,3 +193,6 @@ Workspace chỉ một header trên cùng: tìm kiếm, tin nhắn, chuông và m
 ## Bố cục theo mẫu Smart Home — 26/11/2026
 
 Workspace bốn role có khoảng cách/card/heading đồng nhất, welcome Tổng quan, điểm nhấn tím nhẹ, icon và BrandMark SVG riêng. Giữ Be Vietnam Pro, màu trạng thái, một header, chat rộng và nghiệp vụ/API hiện hành. [Đối chiếu nguồn, triển khai và kiểm chứng](50_smart_home_visual_reference.md).
+# Bổ sung kiểm thử nhập và duyệt ghi danh — 29/11/2026
+
+Kiểm thử phải bao phủ parser CSV/XLSX/DOCX, từ chối định dạng cũ/hỏng/quá giới hạn, Admin-only, đối chiếu email/MSSV chính xác, trùng dòng, tài khoản thiếu/khóa/sai vai trò/đã ghi danh, điều kiện tiên quyết, trùng học phần–học kỳ, thay đổi trạng thái giữa preview và commit, idempotency, audit không chứa nội dung tệp và bố cục desktop/mobile. Ma trận hiện hành tại [60](60_admin_enrollment_three_methods.md).

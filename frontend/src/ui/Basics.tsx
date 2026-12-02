@@ -6,6 +6,7 @@ import type {
 import { Link } from "react-router-dom";
 import type { StatusMeta, Tone } from "../domain/status";
 import { Icon, type IconName } from "./Icon";
+import { CountUp } from "./Motion";
 
 export type ButtonVariant =
   | "primary"
@@ -217,6 +218,7 @@ export function KpiCard({
   tone?: Tone;
   to?: string;
 }) {
+  const numeric = typeof value === "number";
   const body = (
     <>
       <span
@@ -228,7 +230,9 @@ export function KpiCard({
       </span>
       <span className="pd-kpi__text">
         <span className="pd-kpi__label">{label}</span>
-        <span className="pd-kpi__value">{value}</span>
+        <span className="pd-kpi__value">
+          {numeric ? <CountUp value={value as number} /> : value}
+        </span>
         {sub && (
           <span
             className={`pd-kpi__sub${subTone ? ` pd-kpi__sub--${subTone}` : ""}`}
@@ -240,11 +244,11 @@ export function KpiCard({
     </>
   );
   return to ? (
-    <Link to={to} className="pd-kpi">
+    <Link to={to} className="pd-kpi pd-hover-glow">
       {body}
     </Link>
   ) : (
-    <div className="pd-kpi">{body}</div>
+    <div className="pd-kpi pd-hover-glow">{body}</div>
   );
 }
 

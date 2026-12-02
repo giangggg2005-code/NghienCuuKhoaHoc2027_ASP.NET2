@@ -27,6 +27,7 @@ import {
 } from "./shared";
 import { useLiveUser } from "./session";
 import { POLL_LABELS } from "./poll-composer";
+import { ZaloPollCard } from "./zalo-poll-card";
 import {
   MessageText,
   type ChatBoardData,
@@ -529,11 +530,12 @@ export function ChatBoard({
             )}
           {polls.length ? (
             polls.map((p) => (
-              <ChatPollCard
+              <ZaloPollCard
                 key={p.id}
                 id={p.id}
                 revision={revision}
                 group={group}
+                variant="board"
               />
             ))
           ) : (

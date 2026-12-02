@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, type MyTask } from "../adapters/platform";
-import { Button, Card, Icon, LinkButton } from "../ui";
+import { Button, Card, CountUp, Icon, LinkButton } from "../ui";
 import { Load, Empty, Field, ToolsPanel, useData, when } from "./shared";
 import { ChartPanel } from "./analytics";
 import { TaskChecklist } from "./task-checklist";
@@ -119,18 +119,24 @@ export function WorkCenter() {
                       <Link
                         key={c.label}
                         to={"/lam-viec/nhiem-vu?filter=" + c.filter}
+                        className="pd-hover-lift"
                       >
                         <Icon name={c.icon} />
                         <span>
                           {c.label}
-                          <strong>{c.value}</strong>
+                          <strong>
+                            <CountUp value={c.value} />
+                          </strong>
                         </span>
                       </Link>
                     ))}
-                    <Link to="/lam-viec/tin-nhan">
+                    <Link to="/lam-viec/tin-nhan" className="pd-hover-lift">
                       <Icon name="bell" />
                       <span>
-                        Nhắc hẹn nhóm hôm nay<strong>{d.reminders}</strong>
+                        Nhắc hẹn nhóm hôm nay
+                        <strong>
+                          <CountUp value={d.reminders} />
+                        </strong>
                       </span>
                     </Link>
                   </div>

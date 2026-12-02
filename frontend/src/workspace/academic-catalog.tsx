@@ -68,8 +68,15 @@ function useCatalog(fields: FilterField[], tab: "semesters" | "courses") {
     page = listPage(params.get("page"));
   const parsed = Number(params.get("pageSize") ?? 20),
     pageSize = [10, 20, 50, 100].includes(parsed) ? parsed : 20;
+  // Bộ lọc tích hợp có khoá chi tiết riêng (min/max) ngoài khoá chế độ.
+  const extraKeys = fields.flatMap((f) =>
+    f.combo ? [f.combo.keywordKey, f.combo.minKey, f.combo.maxKey] : [],
+  );
   const filter: FilterValues = Object.fromEntries(
-    fields.map((f) => [f.key, params.get(f.key) ?? f.defaultValue ?? ""]),
+    [
+      ...fields.map((f) => [f.key, params.get(f.key) ?? f.defaultValue ?? ""]),
+      ...extraKeys.map((k) => [k, params.get(k ?? "") ?? ""]),
+    ].filter(([k]) => k) as [string, string][],
   );
   const change = (v: FilterValues, p = 1, size = pageSize) =>
     setParams(
@@ -123,7 +130,21 @@ export function SemesterCatalog() {
       .sort()
       .reverse();
   const fields: FilterField[] = [
-    { key: "search", label: "Tìm tên học kỳ hoặc năm học", type: "search" },
+    {
+      key: "searchMode",
+      label: "Tìm học kỳ",
+      type: "select",
+      defaultValue: "all",
+      combo: {
+        modes: [
+          { value: "all", label: "Tất cả" },
+          { value: "keyword", label: "Từ khoá" },
+        ],
+        keywordKey: "search",
+        keywordLabel: "Tên học kỳ hoặc năm học",
+        queryKey: null,
+      },
+    },
     {
       key: "schoolYear",
       label: "Năm học",
@@ -146,22 +167,28 @@ export function SemesterCatalog() {
     },
     ...ranges,
     {
-      key: "minCourses",
-      label: "Số lớp học phần từ",
-      type: "number",
+      key: "courseCountMode",
+      label: "Số lớp học phần",
+      type: "select",
+      defaultValue: "all",
       advanced: true,
-      min: 0,
-      max: 100000,
-      step: 1,
-    },
-    {
-      key: "maxCourses",
-      label: "Số lớp học phần đến",
-      type: "number",
-      advanced: true,
-      min: 0,
-      max: 100000,
-      step: 1,
+      combo: {
+        modes: [
+          { value: "all", label: "Tất cả" },
+          { value: "range", label: "Khoảng" },
+        ],
+        minKey: "minCourses",
+        maxKey: "maxCourses",
+        minLabel: "Số lớp học phần từ",
+        maxLabel: "Số lớp học phần đến",
+        min: 0,
+        max: 100000,
+        step: 1,
+      },
+      options: [
+        { value: "all", label: "Tất cả" },
+        { value: "range", label: "Khoảng" },
+      ],
     },
     {
       key: "sort",
@@ -181,7 +208,7 @@ export function SemesterCatalog() {
     data = useData<CatalogList<SemesterRecord>>(
       "/academic/admin/catalog/semesters" +
         query({
-          ...listingQuery(state.filter),
+          ...listingQuery(state.filter, fields),
           page: state.page,
           pageSize: state.pageSize,
         }),
@@ -391,7 +418,21 @@ export function CourseCatalog() {
         })),
       ],
     },
-    { key: "search", label: "Tìm mã hoặc tên lớp học phần", type: "search" },
+    {
+      key: "searchMode",
+      label: "Tìm lớp học phần",
+      type: "select",
+      defaultValue: "all",
+      combo: {
+        modes: [
+          { value: "all", label: "Tất cả" },
+          { value: "keyword", label: "Từ khoá" },
+        ],
+        keywordKey: "search",
+        keywordLabel: "Mã hoặc tên lớp học phần",
+        queryKey: null,
+      },
+    },
     {
       key: "semesterId",
       label: "Học kỳ",
@@ -472,22 +513,28 @@ export function CourseCatalog() {
       ]),
     },
     {
-      key: "minStudents",
-      label: "Số sinh viên từ",
-      type: "number",
+      key: "studentCountMode",
+      label: "Số sinh viên",
+      type: "select",
+      defaultValue: "all",
       advanced: true,
-      min: 0,
-      max: 100000,
-      step: 1,
-    },
-    {
-      key: "maxStudents",
-      label: "Số sinh viên đến",
-      type: "number",
-      advanced: true,
-      min: 0,
-      max: 100000,
-      step: 1,
+      combo: {
+        modes: [
+          { value: "all", label: "Tất cả" },
+          { value: "range", label: "Khoảng" },
+        ],
+        minKey: "minStudents",
+        maxKey: "maxStudents",
+        minLabel: "Số sinh viên từ",
+        maxLabel: "Số sinh viên đến",
+        min: 0,
+        max: 100000,
+        step: 1,
+      },
+      options: [
+        { value: "all", label: "Tất cả" },
+        { value: "range", label: "Khoảng" },
+      ],
     },
     {
       key: "visibility",
@@ -522,7 +569,7 @@ export function CourseCatalog() {
     data = useData<CatalogList<CourseRecord>>(
       "/academic/admin/catalog/classes" +
         query({
-          ...listingQuery(state.filter),
+          ...listingQuery(state.filter, fields),
           page: state.page,
           pageSize: state.pageSize,
         }),

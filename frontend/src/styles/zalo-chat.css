@@ -1,0 +1,916 @@
+
+/* ------------------------------------------------------------------ */
+/* Nhóm chat theo ảnh tham khảo Zalo — bình chọn hai chỗ, ghim có điều */
+/* kiện, thông tin nhóm gọn và các chức năng thêm ẩn trong details.   */
+/* Mọi màu/độ dài đều dùng token --pd-*, không mã hex cứng.           */
+/* ------------------------------------------------------------------ */
+.zalo-chat-polls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px 0;
+  flex-shrink: 0;
+}
+.zalo-poll-card {
+  position: relative;
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+  background: var(--pd-surface);
+  padding: 10px 12px;
+  box-shadow: var(--pd-shadow-soft);
+  animation: zalo-poll-in 0.24s ease-out both;
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+.zalo-poll-card:hover,
+.zalo-poll-card:focus-within {
+  box-shadow: var(--pd-shadow);
+  transform: translateY(-1px);
+}
+.zalo-poll-card--pinned {
+  border-color: var(--pd-primary);
+  background: var(--pd-primary-soft);
+}
+.zalo-poll-card--board {
+  margin-bottom: 10px;
+  padding: 12px;
+}
+.zalo-poll-card--loading {
+  min-height: 72px;
+  background: var(--pd-surface-2);
+}
+.zalo-poll-card__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.zalo-poll-card__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--pd-primary-soft);
+  color: var(--pd-primary);
+}
+.zalo-poll-card__heading {
+  flex: 1;
+  min-width: 0;
+}
+.zalo-poll-card__heading > strong {
+  display: block;
+  font-size: 11px;
+  color: var(--pd-primary);
+  font-weight: 600;
+}
+.zalo-poll-card__heading h4 {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.zalo-poll-card__pin-note {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 7px 0 0 41px;
+  font-size: 11px;
+  color: var(--pd-primary);
+}
+.zalo-poll-card__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0 0 41px;
+}
+.zalo-poll-card__status {
+  font-size: 11px;
+  color: var(--pd-ink-3);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zalo-poll-card__view {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  color: var(--pd-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.zalo-poll-card__view:hover {
+  text-decoration: underline;
+}
+.zalo-popover-anchor {
+  position: relative;
+  flex: 0 0 auto;
+}
+.zalo-popover {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  width: 240px;
+  max-width: calc(100vw - 32px);
+  background: var(--pd-surface);
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+  box-shadow: var(--pd-shadow);
+  padding: 6px;
+  animation: zalo-pop-in 0.16s ease-out both;
+}
+.zalo-popover__title {
+  padding: 6px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pd-ink-3);
+}
+.zalo-popover button,
+.zalo-popover a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--pd-ink);
+  font-size: 12px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.zalo-popover button:hover,
+.zalo-popover a:hover {
+  background: var(--pd-surface-2);
+}
+.zalo-popover__danger {
+  color: var(--pd-danger);
+}
+.zalo-popover__note {
+  margin: 6px 8px 4px;
+  font-size: 10px;
+  color: var(--pd-ink-3);
+  line-height: 1.5;
+}
+.zalo-poll-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.zalo-poll-detail__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--pd-border);
+}
+.zalo-poll-detail__head > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.zalo-poll-detail__head h3 {
+  margin: 8px 0 5px;
+  font-size: 19px;
+  line-height: 1.4;
+}
+.zalo-poll-detail__head p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--pd-ink-3);
+}
+.zalo-poll-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin: 0;
+}
+.zalo-poll-meta dt {
+  font-size: 10px;
+  color: var(--pd-ink-3);
+  margin-bottom: 3px;
+}
+.zalo-poll-meta dd {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.zalo-poll-warn {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--pd-warning-soft, var(--pd-surface-2));
+  font-size: 12px;
+  line-height: 1.5;
+}
+.zalo-poll-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.zalo-poll-options legend {
+  margin-bottom: 8px;
+}
+.zalo-poll-options label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--pd-border);
+  border-radius: 10px;
+  background: var(--pd-surface-2);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.zalo-poll-options label:hover {
+  border-color: var(--pd-primary);
+}
+.zalo-poll-results h4 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+.zalo-poll-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--pd-primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.zalo-poll-link:hover {
+  text-decoration: underline;
+}
+.zalo-pin-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.zalo-pin-dialog__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.zalo-pin-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--pd-primary-soft);
+  color: var(--pd-primary);
+}
+.zalo-pin-dialog__head h3 {
+  margin: 0 0 3px;
+  font-size: 15px;
+}
+.zalo-pin-dialog__head p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--pd-ink-3);
+}
+.zalo-pin-note textarea {
+  min-height: 80px;
+}
+.zalo-poll-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--pd-danger-soft, var(--pd-surface-2));
+  border: 1px solid var(--pd-danger);
+  color: var(--pd-danger);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.zalo-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.zalo-group-info {
+  padding: 0;
+}
+.zalo-group-info > .chat-panel-head {
+  padding: 14px 16px 0;
+  margin-bottom: 0;
+}
+.zalo-info-hero {
+  text-align: center;
+  padding: 16px 16px 18px;
+  border-bottom: 1px solid var(--pd-border);
+}
+.zalo-info-avatars {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.zalo-info-hero h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.zalo-info-hero p {
+  margin: 0 0 14px;
+  font-size: 11px;
+  color: var(--pd-ink-3);
+}
+.zalo-info-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.zalo-info-shortcuts > * {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--pd-surface-2);
+  color: var(--pd-ink);
+  font-size: 11px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.zalo-info-shortcuts > *:hover {
+  background: var(--pd-primary-soft);
+  transform: translateY(-2px);
+}
+.zalo-info-section {
+  border-bottom: 1px solid var(--pd-border);
+  padding: 0 16px;
+}
+.zalo-info-section > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 0;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.zalo-info-section > summary::-webkit-details-marker {
+  display: none;
+}
+.zalo-info-section > summary svg:last-child {
+  margin-left: auto;
+  transition: transform 0.18s ease;
+}
+.zalo-info-section[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.zalo-info-members {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 12px;
+}
+.zalo-info-members li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 0;
+  font-size: 12px;
+}
+.zalo-info-row,
+.zalo-info-manage > a,
+.zalo-info-manage > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 0;
+  border: 0;
+  background: none;
+  color: var(--pd-ink);
+  font-size: 12px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.zalo-info-resource-tabs {
+  display: flex;
+  gap: 4px;
+  padding-bottom: 8px;
+}
+.zalo-info-resource-tabs button {
+  flex: 1;
+  padding: 6px 4px;
+  border: 1px solid var(--pd-border);
+  border-radius: 8px;
+  background: var(--pd-surface);
+  font-size: 11px;
+  cursor: pointer;
+}
+.zalo-info-resource-tabs button[aria-selected="true"] {
+  background: var(--pd-primary-soft);
+  border-color: var(--pd-primary);
+  color: var(--pd-primary);
+}
+.zalo-info-resources {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 8px;
+  font-size: 12px;
+}
+.zalo-info-resources li {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--pd-border);
+  overflow-wrap: anywhere;
+}
+.zalo-info-resources small {
+  display: block;
+  font-size: 10px;
+  color: var(--pd-ink-3);
+}
+.zalo-info-manage {
+  padding-bottom: 14px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Tên nhóm kèm bút chì, ảnh đại diện bấm được và vùng nguy hiểm      */
+/* ------------------------------------------------------------------ */
+.zalo-info-avatars {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 999px;
+  transition: transform 0.18s ease;
+}
+.zalo-info-avatars:hover {
+  transform: scale(1.03);
+}
+.zalo-info-avatars:focus-visible {
+  outline: 2px solid var(--pd-primary);
+  outline-offset: 3px;
+}
+.zalo-info-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.zalo-info-name > button {
+  padding: 4px;
+  border-radius: 8px;
+}
+.zalo-info-danger {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0 16px;
+}
+.zalo-info-danger__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--pd-danger);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.zalo-info-danger__item:hover {
+  background: var(--pd-danger-soft);
+}
+
+/* ------------------------------------------------------------------ */
+/* Khung đổi tên nhóm                                                  */
+/* ------------------------------------------------------------------ */
+.zalo-rename-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.zalo-rename-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--pd-ink-2);
+}
+
+/* ------------------------------------------------------------------ */
+/* Khung quản lý nhóm                                                  */
+/* ------------------------------------------------------------------ */
+.zalo-manage {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.zalo-manage__notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--pd-surface-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+.zalo-manage__block h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pd-ink-2);
+}
+.zalo-manage__toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+.zalo-manage__toggle > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.zalo-manage__toggle strong {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.zalo-manage__toggle small {
+  font-size: 11px;
+  color: var(--pd-ink-3);
+  line-height: 1.5;
+}
+
+/* ------------------------------------------------------------------ */
+/* Thiết lập bảo mật                                                   */
+/* ------------------------------------------------------------------ */
+.zalo-security {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.zalo-security__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.zalo-security__list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 0;
+  color: var(--pd-ink-3);
+}
+.zalo-security__list li > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.zalo-security__list strong {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--pd-ink-2);
+}
+.zalo-security__list small {
+  font-size: 11px;
+}
+.zalo-danger-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--pd-border);
+}
+
+/* ------------------------------------------------------------------ */
+/* Khung thông tin nhóm giữa màn hình                                 */
+/* ------------------------------------------------------------------ */
+.zalo-profile-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.zalo-profile-modal__hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0 4px;
+}
+.zalo-profile-modal__avatar {
+  position: relative;
+}
+.zalo-profile-modal__camera {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--pd-primary);
+  color: var(--pd-on-primary);
+  cursor: pointer;
+  transition: transform 0.16s ease;
+}
+.zalo-profile-modal__camera:hover {
+  transform: scale(1.08);
+}
+.zalo-profile-modal__camera input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.zalo-profile-modal__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.zalo-profile-modal__name h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.zalo-profile-modal__section h4 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pd-ink-3);
+  letter-spacing: 0.03em;
+}
+.zalo-profile-modal__members {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.zalo-profile-modal__members li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.zalo-profile-modal__members span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.zalo-profile-modal__media {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.zalo-profile-modal__media li {
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--pd-surface-2);
+}
+.zalo-profile-modal__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.zalo-profile-modal__more {
+  display: grid;
+  place-items: center;
+  color: var(--pd-primary);
+  background: var(--pd-primary-soft);
+}
+.zalo-profile-modal__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--pd-border);
+}
+.zalo-profile-modal__actions button,
+.zalo-profile-modal__actions a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background 0.15s ease;
+}
+.zalo-profile-modal__actions button:hover,
+.zalo-profile-modal__actions a:hover {
+  background: var(--pd-surface-2);
+}
+.zalo-profile-modal__leave {
+  color: var(--pd-danger) !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Khung Bảng tin nhóm (Ghi chú, ghim, bình chọn)                       */
+/* ------------------------------------------------------------------ */
+.zalo-board-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.zalo-board-modal__tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--pd-border);
+  overflow-x: auto;
+}
+.zalo-board-modal__tab {
+  flex: 0 0 auto;
+  padding: 9px 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--pd-ink-3);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.zalo-board-modal__tab:hover {
+  color: var(--pd-ink);
+}
+.zalo-board-modal__tab--active {
+  color: var(--pd-primary);
+  border-bottom-color: var(--pd-primary);
+}
+.zalo-board-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 120px;
+}
+.zalo-board-modal__item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--pd-border);
+  border-radius: 12px;
+  background: var(--pd-surface);
+  animation: zalo-poll-in 0.2s ease-out both;
+}
+.zalo-board-modal__item-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--pd-primary);
+  font-size: 12px;
+}
+.zalo-board-modal__item p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.zalo-board-modal__item small {
+  font-size: 11px;
+  color: var(--pd-ink-3);
+}
+.zalo-board-modal__item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.zalo-board-modal__composer {
+  padding: 12px;
+  border: 1px dashed var(--pd-border);
+  border-radius: 12px;
+  background: var(--pd-surface-2);
+}
+.zalo-board-modal__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--pd-border);
+}
+
+/* ------------------------------------------------------------------ */
+/* Biểu tượng ghim trên danh sách hội thoại                            */
+/* ------------------------------------------------------------------ */
+.live-conversation--pinned {
+  background: var(--pd-primary-soft);
+}
+.live-conversation__pin {
+  display: inline-flex;
+  align-items: center;
+  color: var(--pd-primary);
+}
+.live-messenger__avatar {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.16s ease;
+}
+.live-messenger__avatar:hover {
+  transform: scale(1.05);
+}
+.chat-group-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+@keyframes zalo-poll-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes zalo-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (max-width: 750px) {
+  .zalo-chat-polls {
+    padding-inline: 8px;
+  }
+  .zalo-poll-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .zalo-popover {
+    right: -8px;
+  }
+  .zalo-profile-modal__media {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .zalo-board-modal__tab {
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+  .zalo-info-shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zalo-poll-card,
+  .zalo-poll-card:hover,
+  .zalo-poll-card:focus-within,
+  .zalo-info-shortcuts > *,
+  .zalo-popover,
+  .zalo-info-avatars,
+  .zalo-info-avatars:hover,
+  .zalo-profile-modal__camera,
+  .zalo-profile-modal__camera:hover,
+  .zalo-messenger__avatar,
+  .zalo-messenger__avatar:hover,
+  .zalo-board-modal__item,
+  .zalo-info-section > summary svg:last-child {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

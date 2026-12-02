@@ -1,0 +1,348 @@
+.enrollment-page {
+  display: grid;
+  gap: var(--pd-s-6);
+  min-width: 0;
+}
+
+.enrollment-course-card {
+  overflow: hidden;
+}
+
+.enrollment-course-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.15fr) minmax(260px, 0.85fr);
+  gap: var(--pd-s-5);
+  align-items: end;
+}
+
+.enrollment-course-grid .pd-field,
+.enrollment-course-grid select {
+  width: 100%;
+  min-width: 0;
+}
+
+.enrollment-course-summary {
+  display: grid;
+  gap: var(--pd-s-1);
+  min-height: 76px;
+  padding: var(--pd-s-4);
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-md);
+  background: var(--pd-surface-2);
+}
+
+.enrollment-course-summary span {
+  color: var(--pd-ink-3);
+}
+
+.enrollment-method-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--pd-s-4);
+  margin: var(--pd-s-4) 0;
+}
+
+.enrollment-method-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--pd-s-3);
+  align-items: start;
+  min-height: 118px;
+  padding: var(--pd-s-4);
+  color: var(--pd-ink-1);
+  text-align: left;
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-lg);
+  background: var(--pd-surface-1);
+  cursor: pointer;
+  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.enrollment-method-card:hover,
+.enrollment-method-card:focus-visible {
+  border-color: var(--pd-primary);
+  box-shadow: var(--pd-shadow-pop);
+  transform: translateY(-2px);
+}
+
+.enrollment-method-card.is-active {
+  border-color: var(--pd-primary);
+  background: var(--pd-primary-soft);
+  box-shadow: inset 0 0 0 1px var(--pd-primary);
+}
+
+.enrollment-method-card__icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  color: var(--pd-primary);
+  border-radius: var(--pd-r-md);
+  background: var(--pd-surface-1);
+}
+
+.enrollment-method-card strong,
+.enrollment-method-card small {
+  display: block;
+}
+
+.enrollment-method-card small {
+  margin-top: var(--pd-s-2);
+  color: var(--pd-ink-3);
+  font-size: var(--pd-fs-sm);
+  line-height: 1.5;
+}
+
+.enrollment-workspace-card {
+  min-width: 0;
+}
+
+.enrollment-form-layout,
+.enrollment-upload-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(250px, 0.5fr);
+  gap: var(--pd-s-5);
+  align-items: start;
+}
+
+.enrollment-form-main {
+  display: grid;
+  gap: var(--pd-s-4);
+  min-width: 0;
+}
+
+.enrollment-inline-fields {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.4fr) minmax(260px, 1fr);
+  gap: var(--pd-s-4);
+}
+
+.enrollment-inline-fields .pd-field,
+.enrollment-inline-fields input,
+.enrollment-inline-fields select {
+  width: 100%;
+  min-width: 0;
+}
+
+.enrollment-guidance,
+.enrollment-upload-options {
+  padding: var(--pd-s-5);
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-lg);
+  background: var(--pd-surface-2);
+}
+
+.enrollment-guidance > svg {
+  color: var(--pd-primary);
+}
+
+.enrollment-guidance h3 {
+  margin: var(--pd-s-3) 0 var(--pd-s-2);
+}
+
+.enrollment-guidance p,
+.enrollment-upload-options p {
+  color: var(--pd-ink-3);
+}
+
+.enrollment-upload-box {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--pd-s-4);
+  align-items: center;
+  min-height: 176px;
+  padding: var(--pd-s-5);
+  color: var(--pd-primary);
+  border: 1px dashed var(--pd-primary);
+  border-radius: var(--pd-r-lg);
+  background: var(--pd-primary-soft);
+}
+
+.enrollment-upload-box p {
+  margin: var(--pd-s-1) 0 0;
+  color: var(--pd-ink-3);
+}
+
+.enrollment-upload-box input {
+  grid-column: 1 / -1;
+  width: 100%;
+  color: var(--pd-ink-1);
+}
+
+.enrollment-upload-options {
+  display: grid;
+  gap: var(--pd-s-3);
+}
+
+.enrollment-preview {
+  display: grid;
+  gap: var(--pd-s-4);
+  margin-top: var(--pd-s-6);
+  padding-top: var(--pd-s-5);
+  border-top: 1px solid var(--pd-border);
+}
+
+.enrollment-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(120px, 1fr));
+  gap: var(--pd-s-3);
+}
+
+.enrollment-summary-grid > div {
+  display: grid;
+  gap: var(--pd-s-1);
+  padding: var(--pd-s-4);
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-md);
+  background: var(--pd-surface-2);
+}
+
+.enrollment-summary-grid strong {
+  color: var(--pd-primary);
+  font-size: var(--pd-fs-xl);
+}
+
+.enrollment-summary-grid span {
+  color: var(--pd-ink-3);
+  font-size: var(--pd-fs-sm);
+}
+
+.enrollment-preview-table {
+  min-width: 980px;
+}
+
+.enrollment-confirm-bar,
+.enrollment-commit-result {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--pd-s-4);
+  align-items: center;
+  padding: var(--pd-s-4);
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-md);
+  background: var(--pd-surface-2);
+}
+
+.enrollment-confirm-bar span {
+  display: block;
+  margin-top: var(--pd-s-1);
+  color: var(--pd-ink-3);
+}
+
+.enrollment-commit-result {
+  justify-content: flex-start;
+  color: var(--pd-success);
+  border-color: var(--pd-success);
+}
+
+.enrollment-commit-result p {
+  margin: var(--pd-s-1) 0 0;
+  color: var(--pd-ink-2);
+}
+
+.enrollment-request-list {
+  display: grid;
+  gap: var(--pd-s-4);
+}
+
+.enrollment-request-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--pd-s-4);
+  align-items: start;
+  padding: var(--pd-s-4);
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-lg);
+  background: var(--pd-surface-1);
+}
+
+.enrollment-request-card__main {
+  display: grid;
+  gap: var(--pd-s-4);
+  min-width: 0;
+}
+
+.enrollment-request-card__identity {
+  display: flex;
+  gap: var(--pd-s-3);
+  align-items: center;
+}
+
+.enrollment-request-card__identity h3,
+.enrollment-request-card__identity p {
+  margin: 0;
+}
+
+.enrollment-request-card__identity p {
+  margin-top: var(--pd-s-1);
+  color: var(--pd-ink-3);
+}
+
+.enrollment-request-card__avatar {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  color: var(--pd-primary);
+  font-weight: 700;
+  border-radius: 50%;
+  background: var(--pd-primary-soft);
+}
+
+.enrollment-request-card__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pd-s-3) var(--pd-s-5);
+  margin: 0;
+}
+
+.enrollment-request-card__facts div {
+  min-width: 0;
+}
+
+.enrollment-request-card__facts dt {
+  color: var(--pd-ink-3);
+  font-size: var(--pd-fs-sm);
+}
+
+.enrollment-request-card__facts dd {
+  margin: var(--pd-s-1) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.enrollment-request-card > .live-tools {
+  min-width: 220px;
+}
+
+@media (max-width: 1000px) {
+  .enrollment-method-grid,
+  .enrollment-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .enrollment-form-layout,
+  .enrollment-upload-grid,
+  .enrollment-request-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .enrollment-request-card > .live-tools {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 680px) {
+  .enrollment-course-grid,
+  .enrollment-method-grid,
+  .enrollment-summary-grid,
+  .enrollment-inline-fields,
+  .enrollment-request-card__facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .enrollment-method-card {
+    min-height: auto;
+  }
+  .enrollment-confirm-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}

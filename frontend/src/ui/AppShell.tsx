@@ -12,6 +12,7 @@ import type { Tone } from "../domain/status";
 import { Avatar } from "./Avatar";
 import { Icon, type IconName } from "./Icon";
 import { DemoBadge } from "./Feedback";
+import { BackToTop } from "./BackToTop";
 import "../styles/shell.css";
 
 export interface NavItem {
@@ -701,6 +702,7 @@ export function AppShell({
         >
           {children}
         </main>
+        <BackToTop />
       </div>
     </div>
   );

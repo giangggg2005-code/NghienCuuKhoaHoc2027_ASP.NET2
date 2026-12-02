@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, fileUrl, type FileItem } from "../adapters/platform";
-import { Button, Card, Chip, Icon, LinkButton, PageHeader } from "../ui";
+import { Button, Card, Chip, Countdown, Icon, LinkButton, PageHeader } from "../ui";
 import {
   ActionForm,
   Command,
@@ -231,6 +231,9 @@ function SubmissionPage({
           icon="clock"
         >
           Hạn nộp: {when(d.assignment.dueAt)}
+        </Chip>
+        <Chip tone="info" icon="clock">
+          <Countdown dueAt={d.assignment.dueAt} prefix="Còn" />
         </Chip>
       </div>
       <Card

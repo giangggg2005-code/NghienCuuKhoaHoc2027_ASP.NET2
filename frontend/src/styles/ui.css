@@ -408,10 +408,13 @@ a.pd-list-row:hover, button.pd-list-row:hover { background: var(--pd-surface-2);
 .pd-level {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 60px;
   padding: 6px; border-radius: 14px; border: 1px solid var(--pd-border-strong); background: var(--pd-surface); cursor: pointer; text-align: center;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s, border-color 0.16s, background 0.16s, color 0.16s;
 }
+.pd-level:hover { transform: translateY(-2px); box-shadow: var(--pd-shadow-pop); border-color: var(--pd-primary); }
 .pd-level b { font-size: 18px; }
 .pd-level span { font-size: 12px; line-height: 1.25; }
 .pd-level[data-selected="true"] { background: var(--pd-primary); border-color: var(--pd-primary); color: #fff; }
+.pd-level[data-selected="true"] b { animation: pd-chip-pop 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
 .pd-level:focus-within { outline: 3px solid var(--pd-focus); outline-offset: 2px; }
 
 /* ---------- Bảng ---------- */

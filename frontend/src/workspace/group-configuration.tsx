@@ -6,7 +6,7 @@ import {
   type Group,
   type GroupActivities,
 } from "../adapters/platform";
-import { Button, Card } from "../ui";
+import { Button, Card, ToastStack, useToasts } from "../ui";
 import {
   ActionForm,
   Command,
@@ -201,6 +201,7 @@ export function GroupApproval({
   group: Group;
   reload: () => void;
 }) {
+  const notify = useToasts();
   return (
     <Card
       title="Thành lập & điều hành"
@@ -231,7 +232,10 @@ export function GroupApproval({
             label="Gửi giảng viên duyệt nhóm"
             variant="primary"
             run={() => api("/groups/" + g.id + "/submit-approval", "POST")}
-            onDone={reload}
+            onDone={() => {
+              reload();
+              notify.push("Đã gửi yêu cầu giảng viên duyệt nhóm.", "success");
+            }}
           />
         )}
       {g.isTeacher && g.status === "Draft" && (
@@ -245,7 +249,10 @@ export function GroupApproval({
                 version: g.version,
               })
             }
-            onDone={reload}
+            onDone={() => {
+              reload();
+              notify.push("Đã duyệt nhóm chính thức.", "success");
+            }}
           />
           <details>
             <summary>Yêu cầu bổ sung</summary>
@@ -273,6 +280,7 @@ export function GroupApproval({
           </details>
         </>
       )}
+      <ToastStack items={notify.toasts} onDismiss={notify.dismiss} />
     </Card>
   );
 }
@@ -292,6 +300,7 @@ export function JoinRequests({
       createdAt: string;
     }[];
   }>("/groups/" + g.id + "/join-requests");
+  const notify = useToasts();
   return (
     <Card title="Yêu cầu tham gia">
       <Load state={state}>
@@ -323,6 +332,12 @@ export function JoinRequests({
                         onDone={() => {
                           state.reload();
                           reload();
+                          notify.push(
+                            accept
+                              ? "Đã chấp nhận yêu cầu của " + q.name + "."
+                              : "Đã từ chối yêu cầu của " + q.name + ".",
+                            accept ? "success" : "neutral",
+                          );
                         }}
                       />
                     ))}
@@ -335,6 +350,7 @@ export function JoinRequests({
           </>
         )}
       </Load>
+      <ToastStack items={notify.toasts} onDismiss={notify.dismiss} />
     </Card>
   );
 }
@@ -345,6 +361,7 @@ export function BrowseGroups({ courseId }: { courseId: string }) {
       "id" | "name" | "status" | "description" | "maxMembers"
     > & { memberCount: number })[];
   }>(courseId ? "/academic/classes/" + courseId + "/available-groups" : null);
+  const notify = useToasts();
   if (!courseId)
     return (
       <Empty>
@@ -366,6 +383,12 @@ export function BrowseGroups({ courseId }: { courseId: string }) {
                     run={() =>
                       api("/groups/" + g.id + "/join-requests", "POST", {})
                     }
+                    onDone={() =>
+                      notify.push(
+                        "Đã gửi yêu cầu tham gia nhóm " + g.name + ".",
+                        "success",
+                      )
+                    }
                   />
                 </li>
               ))}
@@ -375,6 +398,7 @@ export function BrowseGroups({ courseId }: { courseId: string }) {
           )
         }
       </Load>
+      <ToastStack items={notify.toasts} onDismiss={notify.dismiss} />
     </Card>
   );
 }

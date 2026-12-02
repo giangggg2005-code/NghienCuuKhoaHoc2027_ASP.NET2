@@ -83,6 +83,7 @@ import { Administration } from "./admin";
 import { AdminMonitoring } from "./admin-monitoring";
 import { GroupMessenger } from "./messenger";
 import "../styles/messenger.css";
+import "../styles/zalo-chat.css";
 import "../styles/workspace.css";
 import "../styles/workspace-layout.css";
 import "../styles/workspace-modules.css";

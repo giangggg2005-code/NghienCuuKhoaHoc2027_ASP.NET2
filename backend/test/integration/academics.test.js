@@ -88,6 +88,20 @@ async function ok(who, method, path, body, status = 200) {
   assert.equal(r.status, status, JSON.stringify(r.data));
   return r.data;
 }
+async function previewRoster(who, path, content, name = "danh-sach.csv") {
+  const form = new FormData();
+  form.append("role", "student");
+  form.append("file", new Blob([content], { type: "text/csv" }), name);
+  const response = await fetch(base + "/api/v1" + path, {
+    method: "POST",
+    headers: {
+      Cookie: who.cookie,
+      "X-CSRF-Token": who.csrf,
+    },
+    body: form,
+  });
+  return { status: response.status, data: await response.json() };
+}
 async function enroll(actor, role = "student") {
   await ok(
     admin,
@@ -319,6 +333,72 @@ test("bulk enrollment reports missing accounts and enrollment requests require a
     approve: true,
   });
   await ok(newUser, "GET", "/academic/courses/" + courseId);
+});
+test("admin previews a roster file, confirms exact matches and keeps exceptions out", async () => {
+  const applicant = await client("file-import");
+  await db.exec("DELETE dbo.user_roles WHERE user_id=@id AND role='student'", {
+    id: expert.user.id,
+  });
+  await db.exec("UPDATE dbo.users SET active=0 WHERE id=@id", {
+    id: students[6].user.id,
+  });
+  const missing = "not-found-" + run + "@example.invalid";
+  const path =
+    "/academic/admin/classes/" + courseId + "/enrollment-import/preview";
+  const content = [
+    "Email",
+    applicant.user.email,
+    applicant.user.email,
+    students[0].user.email,
+    expert.user.email,
+    students[6].user.email,
+    missing,
+    "broken@email",
+  ].join("\n");
+  assert.equal(
+    (await previewRoster(applicant, path, content)).status,
+    403,
+  );
+  const preview = await previewRoster(admin, path, content);
+  await db.exec("INSERT dbo.user_roles(user_id,role) VALUES(@id,'student')", {
+    id: expert.user.id,
+  });
+  await db.exec("UPDATE dbo.users SET active=1 WHERE id=@id", {
+    id: students[6].user.id,
+  });
+  assert.equal(preview.status, 200, JSON.stringify(preview.data));
+  assert.equal(preview.data.summary.ready, 1);
+  assert.equal(preview.data.summary.duplicate, 1);
+  assert.equal(preview.data.summary.alreadyEnrolled, 1);
+  assert.equal(preview.data.summary.wrongRole, 1);
+  assert.equal(preview.data.summary.inactive, 1);
+  assert.equal(preview.data.summary.missing, 1);
+  assert.equal(preview.data.summary.invalid, 1);
+  assert.equal(preview.data.course.code.startsWith("ACA-"), true);
+  const ready = preview.data.items.filter((x) => x.status === "ready");
+  assert.deepEqual(ready.map((x) => x.email), [applicant.user.email]);
+  const committed = await ok(
+    admin,
+    "POST",
+    "/academic/admin/classes/" + courseId + "/enrollment-import/commit",
+    { role: "student", userIds: ready.map((x) => x.userId) },
+  );
+  assert.deepEqual(committed.enrolled.map((x) => x.email), [applicant.user.email]);
+  await ok(applicant, "GET", "/academic/courses/" + courseId);
+  assert.ok(
+    await db.one(
+      "SELECT course_id FROM dbo.enrollments WHERE course_id=@courseId AND user_id=@userId AND role='student' AND active=1",
+      { courseId, userId: applicant.user.id },
+    ),
+  );
+  const repeated = await ok(
+    admin,
+    "POST",
+    "/academic/admin/classes/" + courseId + "/enrollment-import/commit",
+    { role: "student", userIds: ready.map((x) => x.userId) },
+  );
+  assert.equal(repeated.alreadyEnrolled.length, 1);
+  assert.equal(repeated.enrolled.length, 0);
 });
 test("Draft groups allow chat but forbid Work polls/tasks; invitations last three days", async () => {
   g1 = (

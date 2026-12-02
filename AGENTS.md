@@ -152,3 +152,15 @@ Quy tắc 27/11 thay phần theo loại cũ: đọc [57](docs/57_untyped_group_m
 ## Hai cổng đăng nhập — 27/11/2026
 
 Đọc [58](docs/58_separate_login_portals.md). `/cong-khai/dang-nhap` chỉ dành cho tài khoản có role student/lecturer/expert; `/cong-khai/dang-nhap-quan-tri` chỉ dành cho tài khoản có role admin. Frontend gửi `portal`, backend kiểm role sau khi xác thực mật khẩu và trước khi tạo session. URL chưa xác thực chọn cổng theo role trên path; `returnTo` chỉ được dùng khi an toàn và cùng nhóm vai trò của cổng. API client cũ không gửi `portal` được giữ tương thích nhưng UI thật luôn gửi.
+
+## Ghi danh theo ba phương thức — 29/11/2026
+
+Đọc [60](docs/60_admin_enrollment_three_methods.md). Admin có ghi danh đơn, nhập XLSX/DOCX/CSV/TXT qua preview → commit và duyệt yêu cầu student/lecturer. Parser chỉ đối chiếu email/MSSV chính xác, không tự đoán mờ hoặc gửi danh sách ra AI ngoài. Tệp chỉ ở bộ nhớ, 5 MB/1.000 dòng, không lưu nội dung vào audit. Mọi commit phải kiểm lại role/tài khoản/lớp, tiên quyết và khóa sinh viên–học phần–học kỳ; preview không cấp quyền và không thay cho transaction cuối.
+
+## Giao diện sinh động và bộ lọc tích hợp — 30/11/2026
+
+Đọc [61](docs/61_dynamic_ui_and_integrated_filters.md). Chuyển động dùng token `--pd-*`, không đưa hex từ dự án tham chiếu vào component; mọi chuyển động tắt hoàn toàn khi `prefers-reduced-motion: reduce`. Bộ lọc combo (Tất cả/Khoảng/Từ khoá) giữ nguyên hợp đồng query; khoá chỉ-frontend không gửi lên API; lọc vẫn chạy trên máy chủ trước khi phân trang. Không sinh số liệu giả cho đếm số, podium, thanh tăng trưởng hay đếm ngược.
+
+## Quản lý nhóm chat kiểu Zalo — 30/11/2026
+
+Đọc [62](docs/62_zalo_group_chat_management.md); schema 024. Bảng tin nhóm (Tất cả/Tin ghim/Ghi chú/Bình chọn), quản lý nhóm do trưởng nhóm tick, ghim hội thoại theo tài khoản, đổi tên/đổi ảnh đại diện nhóm, xoá lịch sử trò chuyện (ẩn tin, không xoá dữ liệu học thuật). Bỏ ghim bình chọn phải mất ghi chú của mục đó và đẩy ghi chú của mục đang ghim kế tiếp lên. Hai quyền `membersCanManagePolls`/`membersCanEditInfo` tuỳ chọn trong lược đồ để client cũ không nhận 422; không gửi kèm thì giữ giá trị đang lưu.

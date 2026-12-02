@@ -39,7 +39,7 @@ export function chatRoutes(db) {
     const where =
       " WHERE (m.active=1 OR (g.status='Archived' AND m.course_end_member=1)) AND (g.name LIKE @search OR c.code LIKE @search) ";
     const latest =
-      " LEFT JOIN dbo.chat_preferences pref ON pref.group_id=g.id AND pref.user_id=@userId OUTER APPLY(SELECT TOP(1) CASE WHEN cm.recalled_at IS NULL THEN cm.body ELSE N'Tin nhắn đã thu hồi' END AS body,cm.created_at AS createdAt,u.display_name AS senderName,f.original_name AS fileName FROM dbo.chat_messages cm JOIN dbo.users u ON u.id=cm.sender_id LEFT JOIN dbo.attachments f ON f.id=cm.attachment_id WHERE cm.group_id=g.id ORDER BY cm.id DESC) latest ";
+      " LEFT JOIN dbo.chat_preferences pref ON pref.group_id=g.id AND pref.user_id=@userId OUTER APPLY(SELECT TOP(1) CASE WHEN cm.recalled_at IS NULL THEN cm.body ELSE N'Tin nhắn đã thu hồi' END AS body,cm.created_at AS createdAt,u.display_name AS senderName,f.original_name AS fileName FROM dbo.chat_messages cm JOIN dbo.users u ON u.id=cm.sender_id LEFT JOIN dbo.attachments f ON f.id=cm.attachment_id WHERE cm.group_id=g.id AND cm.cleared_at IS NULL ORDER BY cm.id DESC) latest ";
     const items = await db.rows(
       "SELECT g.id,g.name,g.status,c.code AS courseCode,(SELECT COUNT(*) FROM dbo.group_members member WHERE member.group_id=g.id AND member.active=1) AS memberCount,pref.muted,pref.pinned,latest.body AS lastMessage,latest.fileName AS lastFileName,latest.senderName AS lastSenderName,latest.createdAt AS lastAt,(SELECT COUNT(*) FROM dbo.chat_messages unread WHERE unread.group_id=g.id AND unread.sender_id<>@userId AND unread.id>COALESCE((SELECT cr.last_message_id FROM dbo.chat_message_reads cr WHERE cr.group_id=g.id AND cr.user_id=@userId),0)) AS unreadCount" +
         scope +
@@ -65,7 +65,7 @@ export function chatRoutes(db) {
     const descending = !after;
     const items = await db.rows(
       select +
-        "WHERE m.group_id=@id AND (@before IS NULL OR m.id<@before) AND (@after IS NULL OR m.id>@after) ORDER BY m.id " +
+        "WHERE m.group_id=@id AND m.cleared_at IS NULL AND (@before IS NULL OR m.id<@before) AND (@after IS NULL OR m.id>@after) ORDER BY m.id " +
         (descending ? "DESC" : "ASC") +
         " OFFSET 0 ROWS FETCH NEXT @limit ROWS ONLY",
       { id, before, after, limit },
@@ -214,7 +214,7 @@ export function chatRoutes(db) {
       "Ngày bắt đầu phải trước ngày kết thúc.",
     );
     const where =
-      "m.group_id=@id AND m.recalled_at IS NULL AND m.body LIKE @search AND (@senderId IS NULL OR m.sender_id=@senderId) AND (@from IS NULL OR m.created_at>=@from) AND (@to IS NULL OR m.created_at<=@to)";
+      "m.group_id=@id AND m.recalled_at IS NULL AND m.cleared_at IS NULL AND m.body LIKE @search AND (@senderId IS NULL OR m.sender_id=@senderId) AND (@from IS NULL OR m.created_at>=@from) AND (@to IS NULL OR m.created_at<=@to)";
     const params = { id, search, senderId, from, to, ...p };
     const items = await db.rows(
       select +

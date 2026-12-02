@@ -44,6 +44,8 @@ const semesterQuery = listingInput({
   phase: z.enum(["upcoming", "ongoing", "ended"]).optional(),
   usage: z.enum(["used", "empty"]).optional(),
   range: z.enum(["overlap", "start", "end"]).default("overlap"),
+  /** Chế độ của bộ lọc tích hợp "số lớp học phần": all = bỏ lọc, range = dùng minCourses/maxCourses. */
+  courseCountMode: z.enum(["all", "range"]).default("all"),
   minCourses: bounded.optional(),
   maxCourses: bounded.optional(),
   sort: z
@@ -71,6 +73,8 @@ const courseQuery = listingInput({
   allowLate: z.enum(["yes", "no"]).optional(),
   peerGrades: z.enum(["yes", "no"]).optional(),
   range: z.enum(["overlap", "start", "end", "final-due"]).default("overlap"),
+  /** Chế độ của bộ lọc tích hợp "số sinh viên": all = bỏ lọc, range = dùng minStudents/maxStudents. */
+  studentCountMode: z.enum(["all", "range"]).default("all"),
   minStudents: bounded.optional(),
   maxStudents: bounded.optional(),
   sort: z
@@ -201,8 +205,8 @@ export function academicCatalogRoutes(db) {
         year: q.schoolYear || null,
         phase: q.phase || null,
         usage: q.usage || null,
-        min: q.minCourses ?? null,
-        max: q.maxCourses ?? null,
+        min: q.courseCountMode === "range" ? (q.minCourses ?? null) : null,
+        max: q.courseCountMode === "range" ? (q.maxCourses ?? null) : null,
         from: q.from || null,
         to: q.to || null,
       };
@@ -262,8 +266,8 @@ export function academicCatalogRoutes(db) {
         enrollment: q.enrollment || null,
         allowLate: q.allowLate ? q.allowLate === "yes" : null,
         peerGrades: q.peerGrades ? q.peerGrades === "yes" : null,
-        min: q.minStudents ?? null,
-        max: q.maxStudents ?? null,
+        min: q.studentCountMode === "range" ? (q.minStudents ?? null) : null,
+        max: q.studentCountMode === "range" ? (q.maxStudents ?? null) : null,
         from: q.from || null,
         to: q.to || null,
       };

@@ -9,7 +9,15 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import { api, type Course, type Group } from "../adapters/platform";
-import { Button, Card, LinkButton, PageHeader } from "../ui";
+import {
+  Button,
+  Card,
+  LinkButton,
+  PageHeader,
+  Reveal,
+  ToastStack,
+  useToasts,
+} from "../ui";
 import {
   ActionForm,
   Command,
@@ -92,6 +100,7 @@ export function Groups() {
     groups.reload();
     invites.reload();
   };
+  const notify = useToasts();
   return (
     <>
       <PageHeader
@@ -131,7 +140,15 @@ export function Groups() {
                               "POST",
                             )
                           }
-                          onDone={reload}
+                          onDone={() => {
+                            reload();
+                            notify.push(
+                              action === "accept"
+                                ? "Đã tham gia nhóm " + i.name + "."
+                                : "Đã từ chối lời mời của nhóm " + i.name + ".",
+                              action === "accept" ? "success" : "neutral",
+                            );
+                          }}
                         />
                       ))}
                     </div>
@@ -155,16 +172,18 @@ export function Groups() {
         {() =>
           visible.length ? (
             <div className="live-grid">
-              {visible.map((g) => (
-                <Card
-                  key={g.id}
-                  title={<Link to={"/lam-viec/nhom/" + g.id}>{g.name}</Link>}
-                  meta={g.courseCode}
-                >
-                  <State value={g.status} />
-                  <p>{g.description}</p>
-                  <LinkButton to={"/lam-viec/nhom/" + g.id}>Mở nhóm</LinkButton>
-                </Card>
+              {visible.map((g, index) => (
+                <Reveal key={g.id} delay={index * 60}>
+                  <Card
+                    title={<Link to={"/lam-viec/nhom/" + g.id}>{g.name}</Link>}
+                    meta={g.courseCode}
+                    className="pd-hover-lift"
+                  >
+                    <State value={g.status} />
+                    <p>{g.description}</p>
+                    <LinkButton to={"/lam-viec/nhom/" + g.id}>Mở nhóm</LinkButton>
+                  </Card>
+                </Reveal>
               ))}
             </div>
           ) : (
@@ -177,6 +196,7 @@ export function Groups() {
       {user.roles.includes("student") && (
         <BrowseGroups courseId={filter.courseId || ""} />
       )}
+      <ToastStack items={notify.toasts} onDismiss={notify.dismiss} />
     </>
   );
 }
@@ -315,6 +335,7 @@ export function GroupWorkspace() {
 function Members({ group: g, reload }: { group: Group; reload: () => void }) {
   const user = useLiveUser(),
     navigate = useNavigate(),
+    notify = useToasts(),
     [edit, setEdit] = useState(false);
   return (
     <>
@@ -353,9 +374,16 @@ function Members({ group: g, reload }: { group: Group; reload: () => void }) {
                     run={() =>
                       api("/groups/" + g.id + "/members/" + m.id, "DELETE")
                     }
-                    onDone={() =>
-                      m.id === user.id ? navigate("/lam-viec/nhom") : reload()
-                    }
+                    onDone={() => {
+                      notify.push(
+                        m.id === user.id
+                          ? "Bạn đã rời nhóm."
+                          : "Đã xóa " + m.name + " khỏi nhóm.",
+                        "neutral",
+                      );
+                      if (m.id === user.id) navigate("/lam-viec/nhom");
+                      else reload();
+                    }}
                   />
                 )}
             </li>
@@ -371,7 +399,10 @@ function Members({ group: g, reload }: { group: Group; reload: () => void }) {
                 email: text(f, "email"),
               })
             }
-            onDone={reload}
+            onDone={() => {
+              reload();
+              notify.push("Đã gửi lời mời tham gia nhóm.", "success");
+            }}
           >
             <Field label="Email thành viên">
               <input
@@ -404,8 +435,7 @@ function Members({ group: g, reload }: { group: Group; reload: () => void }) {
               }
               onDone={reload}
             >
-              <Field label="Thành viên nhận bàn giao">
-                <select
+              <Field label="Thành viên nhận bàn giao">                <select
                   name="memberId"
                   aria-label="Thành viên nhận bàn giao"
                   required
@@ -465,6 +495,7 @@ function Members({ group: g, reload }: { group: Group; reload: () => void }) {
           )}
         </Card>
       )}
+      <ToastStack items={notify.toasts} onDismiss={notify.dismiss} />
     </>
   );
 }

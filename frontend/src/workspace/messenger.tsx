@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, NavLink, useParams } from "react-router-dom";
 import {
   api,
+  fileUrl,
   query,
   type Conversation,
   type Group,
@@ -39,6 +40,11 @@ export function GroupMessenger() {
   const infoButton = useRef<HTMLButtonElement>(null),
     searchButton = useRef<HTMLButtonElement>(null),
     expandButton = useRef<HTMLButtonElement>(null);
+  const chatActions = useRef<{
+    openProfile: () => void;
+    openRename: () => void;
+    canRename: boolean;
+  } | null>(null);
   const path = "/chat-groups" + query({ search, page });
   const conversations = useData<Page<Conversation>>(path),
     selected = useData<Group>(id ? "/groups/" + id : null);
@@ -175,13 +181,25 @@ export function GroupMessenger() {
                         {data.items.map((g) => (
                           <li key={g.id}>
                             <NavLink
-                              className="live-conversation"
+                              className={
+                                "live-conversation" +
+                                (g.pinned ? " live-conversation--pinned" : "")
+                              }
                               to={"/lam-viec/tin-nhan/" + g.id}
                             >
                               <Avatar initials={initials(g.name)} size={44} />
                               <span className="live-conversation__text">
                                 <span className="live-conversation__title">
                                   <strong>{g.name}</strong>
+                                  {g.pinned && (
+                                    <span
+                                      className="live-conversation__pin"
+                                      title="Cuộc trò chuyện đã ghim"
+                                      aria-label="Cuộc trò chuyện đã ghim"
+                                    >
+                                      <Icon name="pin" size={15} />
+                                    </span>
+                                  )}
                                   {g.lastAt && (
                                     <time dateTime={g.lastAt}>
                                       {recent(g.lastAt)}
@@ -189,7 +207,6 @@ export function GroupMessenger() {
                                   )}
                                 </span>
                                 <small>
-                                  {g.pinned ? "Ghim · " : ""}
                                   {g.muted ? "Tắt nhắc · " : ""}
                                   {g.courseCode} · {g.memberCount} thành viên
                                 </small>
@@ -260,9 +277,37 @@ export function GroupMessenger() {
                       >
                         <Icon name="arrowRight" />
                       </Link>
-                      <Avatar initials={initials(group.name)} size={44} />
+                      <button
+                        type="button"
+                        className="live-messenger__avatar"
+                        onClick={() => chatActions.current?.openProfile()}
+                        aria-label="Mở thông tin nhóm"
+                        title="Mở thông tin nhóm"
+                      >
+                        <Avatar
+                          initials={initials(group.name)}
+                          size={44}
+                          src={
+                            group.avatarId
+                              ? fileUrl(group.avatarId, true)
+                              : undefined
+                          }
+                        />
+                      </button>
                       <div className="chat-group-heading">
-                        <h2>{group.name}</h2>
+                        <h2>
+                          {group.name}
+                          {chatActions.current?.canRename && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              icon="edit"
+                              aria-label="Đổi tên nhóm"
+                              title="Đổi tên nhóm"
+                              onClick={() => chatActions.current?.openRename()}
+                            />
+                          )}
+                        </h2>
                         <span>
                           {group.members.length} thành viên ·{" "}
                           {group.status === "Archived"
@@ -335,6 +380,9 @@ export function GroupMessenger() {
                       onCloseSearch={() => {
                         setSearchOpen(false);
                         searchButton.current?.focus();
+                      }}
+                      onRegisterActions={(actions) => {
+                        chatActions.current = actions;
                       }}
                     />
                   </>

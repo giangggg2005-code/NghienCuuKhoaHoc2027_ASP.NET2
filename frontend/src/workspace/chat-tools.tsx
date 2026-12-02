@@ -5,6 +5,8 @@ export interface ChatSettings {
   membersCanSend: boolean;
   membersCanPin: boolean;
   membersCanNote: boolean;
+  membersCanManagePolls: boolean;
+  membersCanEditInfo: boolean;
   version: number;
   isLeader: boolean;
   writable: boolean;
@@ -16,6 +18,7 @@ export interface ChatNote {
   body: string;
   authorId: string;
   authorName: string;
+  pollId?: string | null;
   remindAt: string | null;
   notifiedAt: string | null;
   createdAt: string;

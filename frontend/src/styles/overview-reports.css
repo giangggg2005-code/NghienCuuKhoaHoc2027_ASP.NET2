@@ -27,6 +27,17 @@
 .overview-report-toolbar > button {
   margin-left: auto;
 }
+.overview-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--pd-r-pill);
+  background: var(--pd-success-tint);
+  color: var(--pd-success-ink);
+  font-size: var(--pd-fs-xs);
+  font-weight: 700;
+}
 .overview-asof {
   font-size: 12px;
   color: var(--pd-ink-3);
@@ -84,7 +95,6 @@
 }
 .overview-animated-chart .pd-colchart__bar {
   transform-origin: bottom;
-  animation: overview-grow 0.45s ease-out;
 }
 .overview-day {
   display: flex;

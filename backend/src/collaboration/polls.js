@@ -92,6 +92,7 @@ async function pollView(db, user, id) {
     closesAt: poll.closes_at,
     multiple: poll.multiple,
     pinned: poll.pinned,
+    pinNote: poll.pin_note ?? "",
     allowAddOptions: poll.allow_add_options,
     hideResultsUntilVote: poll.hide_results_until_vote,
     anonymousVoters: poll.anonymous_voters,
@@ -523,7 +524,13 @@ export function pollRoutes(db) {
   });
   r.put("/polls/:id/pin", async (req, res) => {
     const id = uuid.parse(req.params.id),
-      { pinned } = z.object({ pinned: z.boolean() }).strict().parse(req.body),
+      { pinned, note } = z
+        .object({
+          pinned: z.boolean(),
+          note: z.string().trim().max(500).optional(),
+        })
+        .strict()
+        .parse(req.body),
       { poll } = await pollAccess(db, req.user, id);
     await db.transaction(async (tx) => {
       await groupAccess(
@@ -546,13 +553,47 @@ export function pollRoutes(db) {
           "PIN_LIMIT",
           "Tối đa 10 bình chọn ghim.",
         );
+      const text = (note ?? "").trim();
       await db.exec(
-        "UPDATE dbo.polls SET pinned=@pinned,version=version+1 WHERE id=@id",
-        { id, pinned },
+        "UPDATE dbo.polls SET pinned=@pinned,pin_note=@pinNote,version=version+1 WHERE id=@id",
+        { id, pinned, pinNote: pinned ? text || null : null },
         tx,
       );
+      // Ghi chú ghim đi kèm bình chọn được lưu như ghi chú của nhóm để mọi
+      // thành viên thấy cùng nội dung; bỏ ghim thì ghi chú biến mất và bình
+      // chọn ghim kế tiếp trong hàng đợi được đẩy lên đầu.
+      if (pinned) {
+        await db.exec(
+          "UPDATE dbo.chat_notes SET cancelled_at=SYSUTCDATETIME(),version=version+1 WHERE group_id=@groupId AND poll_id=@id AND cancelled_at IS NULL",
+          { groupId: poll.group_id, id },
+          tx,
+        );
+        if (text) {
+          const noteId = randomUUID();
+          await db.exec(
+            "INSERT dbo.chat_notes(id,group_id,author_id,client_id,title,body,poll_id,command_hash) VALUES(@id,@groupId,@userId,@clientId,@title,@body,@pollId,@digest)",
+            {
+              id: noteId,
+              groupId: poll.group_id,
+              userId: req.user.id,
+              clientId: randomUUID(),
+              title: poll.title,
+              body: text,
+              pollId: id,
+              digest: commandHash({ pollId: id, body: text }),
+            },
+            tx,
+          );
+        }
+      } else
+        await db.exec(
+          "UPDATE dbo.chat_notes SET cancelled_at=SYSUTCDATETIME(),version=version+1 WHERE group_id=@groupId AND poll_id=@id AND cancelled_at IS NULL",
+          { groupId: poll.group_id, id },
+          tx,
+        );
     });
     req.app.locals.events?.group(poll.group_id, "poll:changed", { id });
+    req.app.locals.events?.group(poll.group_id, "chat:board", { groupId: poll.group_id });
     res.json({ ok: true });
   });
   r.post("/polls/:id/vote", async (req, res) => {

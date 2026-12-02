@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { query } from "../adapters/platform";
-import { Button, Card, KpiCard, PageHeader, SegmentedTabs } from "../ui";
+import { Button, Card, KpiCard, PageHeader, Podium, SegmentedTabs } from "../ui";
 import { ChartPanel } from "./analytics";
 import { FilterPanel, type FilterField } from "./filters";
 import { Load, Pager, useData, when } from "./shared";
@@ -298,6 +298,20 @@ export function AdminMonitoring() {
                     <ChartPanel title="Trạng thái nhiệm vụ" unit="nhiệm vụ" data={countData(data.taskStates, "status")} kinds={["donut", "bar", "column"]} />
                     <ChartPanel title="Trạng thái thành lập nhóm" unit="nhóm" data={countData(data.groupStates, "status")} kinds={["donut", "bar", "column"]} />
                   </div>
+                  <Card title="Hành động thường gặp" icon="award" meta={`${data.days} ngày gần nhất`}>
+                    <Podium
+                      ariaLabel="Ba hành động thường gặp nhất trong kỳ"
+                      items={countData(data.topActions, "action").map((c) => ({
+                        label: c.label,
+                        value: c.value,
+                        unit: "lượt",
+                      }))}
+                    />
+                    <p className="section-note">
+                      Xếp hạng theo số lượt ghi nhận trong kỳ; không suy ra nguyên nhân
+                      hay đánh giá hiệu quả của từng người thực hiện.
+                    </p>
+                  </Card>
                 </>
               )}
               {section === "operations" && (
@@ -316,7 +330,6 @@ export function AdminMonitoring() {
                     <ChartPanel title="Vòng đời khảo sát" unit="khảo sát" data={countData(data.surveyStates, "status")} kinds={["donut", "bar", "column"]} footer="Chỉ tổng hợp số lượng; không đọc câu trả lời khảo sát ẩn danh." />
                     <ChartPanel title="Yêu cầu góp ý chuyên gia" unit="yêu cầu" data={countData(data.expertStates, "status")} kinds={["bar", "column", "donut"]} footer="Không hiển thị nội dung góp ý hoặc nội dung phỏng vấn." />
                     <ChartPanel title="Tình trạng gửi email" unit="email" data={countData(data.mailStates, "status")} kinds={["donut", "bar", "column"]} />
-                    <ChartPanel title="Hành động thường gặp" subtitle={`${data.days} ngày gần nhất`} unit="lượt" data={countData(data.topActions, "action")} kinds={["bar", "column"]} />
                   </div>
                   <Card title="Kênh email và thông báo" icon="bell">
                     <div className="monitoring-status-grid">

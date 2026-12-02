@@ -1,5 +1,9 @@
 # Project Design UEF
 
+> **Giao diện sinh động 30/11/2026:** Bộ lọc tích hợp (Tất cả / Khoảng / Từ khoá), biểu đồ vẽ dần, số đếm tăng, bảng xếp hạng Top-3, đồng hồ đếm ngược hạn, toast và nút lên đầu trang. Mọi chuyển động tôn trọng `prefers-reduced-motion`. [Nguồn tham chiếu, triển khai và kiểm chứng](docs/61_dynamic_ui_and_integrated_filters.md).
+
+> **Ghi danh Admin 29/11/2026:** Trung tâm ghi danh có ba cách: thêm từng tài khoản, nhập/đối chiếu danh sách XLSX–DOCX–CSV–TXT rồi xác nhận, hoặc duyệt yêu cầu từ sinh viên/giảng viên. Tất cả dùng chung quy tắc lớp, học kỳ và tiên quyết. [Luồng, API, ngoại lệ và kiểm chứng](docs/60_admin_enrollment_three_methods.md).
+
 > **Học kỳ và ghi danh 27/11/2026:** Hỗ trợ học kỳ 1/2, các kỳ nhỏ A/B và học kỳ hè; chặn sinh viên học hai lớp cùng học phần trong cùng kỳ, cho phép kỳ khác; admin cấu hình học phần tiên quyết và ngưỡng điểm đã công bố. [Quy tắc, schema 023 và kiểm chứng](docs/53_term_prerequisites_and_enrollment_rules.md).
 
 > **Chat gọn 27/11/2026:** Header, toolbar, cụm tin và ô soạn được thu gọn để hiển thị nhiều tin nhắn hơn; thao tác vẫn truy cập bằng chuột, bàn phím và cảm ứng. [Chi tiết](docs/48_wide_group_messenger_layout.md).

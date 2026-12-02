@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../adapters/platform";
-import { Button, Card, Icon } from "../ui";
+import { Button, Card, CountUp, Icon } from "../ui";
 import type { IconName } from "../ui/Icon";
 import { ChartPanel } from "./analytics";
 import { Load, useData, when } from "./shared";
@@ -131,6 +131,12 @@ export function OverviewReports() {
           />
           Tự cập nhật mỗi phút
         </label>
+        {auto && (
+          <span className="overview-live" role="status">
+            <span className="pd-live-dot" aria-hidden="true" />
+            Đang theo dõi trực tiếp
+          </span>
+        )}
         <Button
           variant="secondary"
           size="sm"
@@ -192,7 +198,9 @@ export function OverviewReports() {
                       </span>
                       <span>{s.label}</span>
                     </span>
-                    <strong>{s.total.toLocaleString("vi-VN")}</strong>
+                    <strong>
+                      <CountUp value={s.total} />
+                    </strong>
                     <span>
                       {s.unit} trong {d.days} ngày
                     </span>

@@ -48,6 +48,10 @@ export function chatBoardRoutes(db) {
           membersCanSend: z.boolean(),
           membersCanPin: z.boolean(),
           membersCanNote: z.boolean(),
+          // Quyền mở rộng kiểu Zalo: client cũ chỉ gửi 3 quyền gốc vẫn được
+          // chấp nhận, các quyền không gửi kèm giữ nguyên giá trị đang lưu.
+          membersCanManagePolls: z.boolean().optional(),
+          membersCanEditInfo: z.boolean().optional(),
           version: z.number().int().nonnegative(),
         })
         .strict()
@@ -66,19 +70,28 @@ export function chatBoardRoutes(db) {
         "VERSION_CONFLICT",
         "Cài đặt vừa thay đổi. Tải lại rồi thử lại.",
       );
+      const settings = {
+        membersCanSend: input.membersCanSend,
+        membersCanPin: input.membersCanPin,
+        membersCanNote: input.membersCanNote,
+        membersCanManagePolls:
+          input.membersCanManagePolls ?? group.settings.membersCanManagePolls,
+        membersCanEditInfo:
+          input.membersCanEditInfo ?? group.settings.membersCanEditInfo,
+      };
       if (input.version)
         await db.exec(
-          "UPDATE dbo.chat_settings SET members_can_send=@membersCanSend,members_can_pin=@membersCanPin,members_can_note=@membersCanNote,version=version+1 WHERE group_id=@id",
-          { id, ...input },
+          "UPDATE dbo.chat_settings SET members_can_send=@membersCanSend,members_can_pin=@membersCanPin,members_can_note=@membersCanNote,members_can_manage_polls=@membersCanManagePolls,members_can_edit_info=@membersCanEditInfo,version=version+1 WHERE group_id=@id",
+          { id, ...settings },
           tx,
         );
       else
         await db.exec(
-          "INSERT dbo.chat_settings(group_id,members_can_send,members_can_pin,members_can_note) VALUES(@id,@membersCanSend,@membersCanPin,@membersCanNote)",
-          { id, ...input },
+          "INSERT dbo.chat_settings(group_id,members_can_send,members_can_pin,members_can_note,members_can_manage_polls,members_can_edit_info) VALUES(@id,@membersCanSend,@membersCanPin,@membersCanNote,@membersCanManagePolls,@membersCanEditInfo)",
+          { id, ...settings },
           tx,
         );
-      await audit(db, tx, req.user.id, "chat.settings", "group", id, input);
+      await audit(db, tx, req.user.id, "chat.settings", "group", id, settings);
     });
     changed(req, id);
     res.json({ ok: true });
@@ -104,11 +117,11 @@ export function chatBoardRoutes(db) {
     await chatAccess(db, req.user, id);
     const pins = await db.rows(
       messageSelect +
-        "JOIN dbo.chat_pins pin ON pin.message_id=m.id WHERE m.group_id=@id AND m.recalled_at IS NULL ORDER BY pin.created_at DESC",
+        "JOIN dbo.chat_pins pin ON pin.message_id=m.id WHERE m.group_id=@id AND m.recalled_at IS NULL AND m.cleared_at IS NULL ORDER BY pin.created_at DESC",
       { id },
     );
     const notes = await db.rows(
-      "SELECT n.id,n.title,n.body,n.author_id AS authorId,u.display_name AS authorName,n.remind_at AS remindAt,n.notified_at AS notifiedAt,n.created_at AS createdAt,n.version FROM dbo.chat_notes n JOIN dbo.users u ON u.id=n.author_id WHERE n.group_id=@id AND n.cancelled_at IS NULL ORDER BY n.created_at DESC OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY",
+      "SELECT n.id,n.title,n.body,n.author_id AS authorId,u.display_name AS authorName,n.poll_id AS pollId,n.remind_at AS remindAt,n.notified_at AS notifiedAt,n.created_at AS createdAt,n.version FROM dbo.chat_notes n JOIN dbo.users u ON u.id=n.author_id WHERE n.group_id=@id AND n.cancelled_at IS NULL ORDER BY n.created_at DESC OFFSET 0 ROWS FETCH NEXT 100 ROWS ONLY",
       { id },
     );
     const receipts = await db.rows(

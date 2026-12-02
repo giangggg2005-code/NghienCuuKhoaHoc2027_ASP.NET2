@@ -4,6 +4,7 @@
  * có aria-label tóm tắt số liệu; hover có title; số liệu trong demo phải đến từ adapter.
  */
 import { Link } from "react-router-dom";
+import { usePrefersReducedMotion } from "./Motion";
 
 export interface Segment {
   label: string;
@@ -22,7 +23,8 @@ export function StackedBar({
   legend?: "grid" | "inline" | "none";
   unit?: string;
 }) {
-  const visible = segments.filter((s) => s.value > 0);
+  const visible = segments.filter((s) => s.value > 0),
+    reduced = usePrefersReducedMotion();
   return (
     <div className="pd-stack" style={{ ["--pd-gap" as string]: "16px" }}>
       <div
@@ -30,11 +32,16 @@ export function StackedBar({
         role="img"
         aria-label={`${ariaLabel}: ${segments.map((s) => `${s.label} ${s.value}`).join(", ")}`}
       >
-        {visible.map((s) => (
+        {visible.map((s, index) => (
           <span
             key={s.label}
             title={`${s.label}: ${s.value}${unit ? ` ${unit}` : ""}`}
-            style={{ flex: `${s.value} 1 0`, background: s.color }}
+            className={reduced ? "" : "pd-grow-x"}
+            style={{
+              flex: `${s.value} 1 0`,
+              background: s.color,
+              ["--pd-grow-delay" as string]: index * 60 + "ms",
+            }}
           />
         ))}
       </div>
@@ -83,7 +90,8 @@ export function ColumnChart({
   unit?: string;
   max?: number;
 }) {
-  const top = max ?? niceMax(Math.max(...data.map((d) => d.value), 1));
+  const top = max ?? niceMax(Math.max(...data.map((d) => d.value), 1)),
+    reduced = usePrefersReducedMotion();
   return (
     <div>
       <div
@@ -91,7 +99,7 @@ export function ColumnChart({
         role="img"
         aria-label={`${ariaLabel}: ${data.map((d) => `${d.label} ${d.value}`).join(", ")}`}
       >
-        {data.map((d) => (
+        {data.map((d, index) => (
           <div
             key={d.label}
             className="pd-colchart__col"
@@ -99,12 +107,13 @@ export function ColumnChart({
           >
             <span className="pd-colchart__value">{d.value}</span>
             <span
-              className="pd-colchart__bar"
+              className={"pd-colchart__bar" + (reduced ? "" : " pd-grow-y")}
               style={{
                 height: `${Math.round((d.value / top) * 100)}%`,
                 background: d.partial
                   ? "var(--pd-chart-current)"
                   : "var(--pd-chart-series)",
+                ["--pd-grow-delay" as string]: index * 70 + "ms",
               }}
             />
           </div>
@@ -136,10 +145,11 @@ export function HBarList({
   color?: string;
   max?: number;
 }) {
-  const top = max ?? Math.max(...items.map((i) => i.total ?? i.value), 1);
+  const top = max ?? Math.max(...items.map((i) => i.total ?? i.value), 1),
+    reduced = usePrefersReducedMotion();
   return (
     <ul className="pd-hbars">
-      {items.map((i) => {
+      {items.map((i, index) => {
         const base = i.total ?? top;
         const pct = Math.round((i.value / base) * 100);
         const text =
@@ -161,8 +171,12 @@ export function HBarList({
             )}
             <span className="pd-hbar__track" role="img" aria-label={text}>
               <span
-                className="pd-hbar__fill"
-                style={{ width: `${pct}%`, background: color }}
+                className={"pd-hbar__fill" + (reduced ? "" : " pd-grow-x")}
+                style={{
+                  width: `${pct}%`,
+                  background: color,
+                  ["--pd-grow-delay" as string]: index * 70 + "ms",
+                }}
               />
             </span>
             <span className="pd-hbar__value">
@@ -197,10 +211,11 @@ export function LineChart({
     return <p role="status">Chưa có dữ liệu để vẽ biểu đồ.</p>;
   const W = 600;
   const H = 200;
-  const top = Math.max(
+  const top = max ?? Math.max(
     1,
-    max ?? Math.max(...yTicks, ...points.map((p) => p.value)) * 1.1,
-  );
+    Math.max(...yTicks, ...points.map((p) => p.value)) * 1.1,
+  ),
+    reduced = usePrefersReducedMotion();
   const x = (i: number) =>
     W * (0.02 + (0.96 * i) / Math.max(points.length - 1, 1));
   const y = (v: number) => H - (H * v) / top;
@@ -252,6 +267,8 @@ export function LineChart({
             strokeLinejoin="round"
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
+            className={reduced ? undefined : "pd-draw"}
+            style={{ ["--pd-draw-length" as string]: W * 1.2 }}
           />
         </svg>
         {yTicks.map((t) => (
@@ -326,9 +343,10 @@ export function ProgressRing({
   size?: number;
   onDark?: boolean;
 }) {
-  const r = 42;
-  const c = 2 * Math.PI * r;
-  const dash = total > 0 ? (c * value) / total : 0;
+  const r = 42,
+    c = 2 * Math.PI * r,
+    dash = total > 0 ? (c * value) / total : 0,
+    reduced = usePrefersReducedMotion();
   return (
     <svg
       width={size}
@@ -355,6 +373,8 @@ export function ProgressRing({
         strokeLinecap="round"
         strokeDasharray={`${dash.toFixed(1)} ${c.toFixed(1)}`}
         transform="rotate(-90 50 50)"
+        className={reduced ? undefined : "pd-sweep"}
+        style={{ ["--pd-sweep-length" as string]: c.toFixed(1) }}
       />
       <text
         x="50"
@@ -435,6 +455,7 @@ export function ProgressBar({
   total: number;
   label: string;
 }) {
+  const reduced = usePrefersReducedMotion();
   return (
     <div
       className="pd-progress"
@@ -444,7 +465,10 @@ export function ProgressBar({
       aria-valuemax={total}
       aria-label={label}
     >
-      <span style={{ width: `${total ? (value / total) * 100 : 0}%` }} />
+      <span
+        className={reduced ? undefined : "pd-grow-x"}
+        style={{ width: `${total ? (value / total) * 100 : 0}%` }}
+      />
     </div>
   );
 }

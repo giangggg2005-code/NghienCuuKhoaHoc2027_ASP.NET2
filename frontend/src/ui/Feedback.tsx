@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { Tone } from "../domain/status";
 import { Button } from "./Basics";
 import { Icon, type IconName } from "./Icon";
@@ -39,6 +39,67 @@ export function Toast({ children }: { children: ReactNode }) {
       {children}
     </div>
   );
+}
+
+/**
+ * Ngăn thông báo tạm thời: xếp chồng từ dưới lên, tự đóng sau `duration`.
+ * Dùng cho nhiều thông báo cùng lúc (ý tưởng từ dự án Shopping).
+ */
+export function ToastStack({
+  items,
+  onDismiss,
+}: {
+  items: { id: string; message: ReactNode; tone?: Tone }[];
+  onDismiss?: (id: string) => void;
+}) {
+  if (!items.length) return null;
+  return (
+    <div className="pd-toast-stack" aria-live="polite">
+      {items.map((item) => (
+        <div
+          key={item.id}
+          className={`pd-toast pd-toast--${item.tone ?? "neutral"}`}
+          role="status"
+        >
+          <Icon name="check" size={18} strokeWidth={2.4} />
+          <span className="pd-toast__text">{item.message}</span>
+          {onDismiss && (
+            <button
+              type="button"
+              className="pd-toast__close"
+              aria-label="Đóng thông báo"
+              onClick={() => onDismiss(item.id)}
+            >
+              <Icon name="x" size={14} />
+            </button>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Hook quản lý danh sách thông báo tạm thời với hẹn giờ tự đóng. */
+export function useToasts(duration = 3500) {
+  const [toasts, setToasts] = useState<
+    { id: string; message: ReactNode; tone?: Tone }[]
+  >([]);
+  useEffect(() => {
+    if (!toasts.length) return;
+    const timer = setTimeout(
+      () => setToasts((list) => list.slice(1)),
+      duration,
+    );
+    return () => clearTimeout(timer);
+  }, [toasts, duration]);
+  const push = (message: ReactNode, tone?: Tone) =>
+    setToasts((list) => [
+      ...list,
+      { id: String(Date.now()) + Math.random().toString(36).slice(2), message, tone },
+    ]);
+  const dismiss = (id: string) =>
+    setToasts((list) => list.filter((t) => t.id !== id));
+  return { toasts, push, dismiss };
 }
 
 export function EmptyState({ icon = "file", tone = "info", title, children, action }: { icon?: IconName; tone?: Tone; title: string; children?: ReactNode; action?: ReactNode }) {

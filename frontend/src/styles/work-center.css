@@ -205,6 +205,28 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+@media (max-width: 640px) {
+  /* Dai ngan cuon co snap (lay y tu duan Rap Chieu Phim) tren man hinh hep. */
+  .work-reminder-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 6px;
+  }
+  .work-reminder-grid > a {
+    flex: 0 0 78%;
+    scroll-snap-align: start;
+  }
+  .work-reminder-grid::-webkit-scrollbar {
+    height: 8px;
+  }
+  .work-reminder-grid::-webkit-scrollbar-thumb {
+    background: var(--pd-border-strong);
+    border-radius: 999px;
+  }
+}
 @media (max-width: 750px) {
   .work-dashboard-grid {
     grid-template-columns: minmax(0, 1fr);

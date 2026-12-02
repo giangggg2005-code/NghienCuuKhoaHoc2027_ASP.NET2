@@ -396,3 +396,6 @@ OverviewReports dùng GET /api/v1/overview/reports?days=7|30|90 theo role đang 
 ## Việc của tôi theo học phần — 26/11/2026
 
 Danh sách dưới lịch mặc định học phần ghi danh mới nhất, đổi bằng dropdown; courseId áp dụng trước paging và cả thống kê. GET /my-tasks/courses trả danh mục/defaultCourseId, GET /my-tasks nhận courseId UUID tùy chọn. Lịch và consumer không truyền courseId giữ hợp đồng trước. Không seed Dev hoặc đổi schema. [Yêu cầu, API, quyền và kiểm chứng](47_my_tasks_course_filter.md).
+# Bổ sung hợp đồng ghi danh Admin — 29/11/2026
+
+Ngoài ghi danh đơn và duyệt yêu cầu hiện có, Admin dùng `POST /academic/admin/classes/:id/enrollment-import/preview` (multipart `file`, `role`) để đối chiếu không ghi dữ liệu và `POST /academic/admin/classes/:id/enrollment-import/commit` (`userIds`, `role`) để kiểm lại rồi ghi. Response preview trả metadata lớp/tệp, `summary` và từng dòng với trạng thái `ready|alreadyEnrolled|missing|wrongRole|blocked|inactive|duplicate|ambiguous|invalid`. Xem đầy đủ tại [60](60_admin_enrollment_three_methods.md).

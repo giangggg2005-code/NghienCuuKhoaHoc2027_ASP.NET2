@@ -57,6 +57,7 @@ export type GroupActivities = Record<
 >;
 export interface Group extends Named {
   classId?: string;
+  avatarId?: string | null;
   semesterName?: string;
   version: number;
   minMembers: number | null;
@@ -279,6 +280,7 @@ export interface Poll {
   id: string;
   kind: "Work" | "Leader" | "Topic" | "General";
   pinned: boolean;
+  pinNote?: string;
   allowAddOptions: boolean;
   hideResultsUntilVote: boolean;
   anonymousVoters: boolean;

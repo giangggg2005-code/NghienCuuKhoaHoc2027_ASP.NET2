@@ -28,6 +28,15 @@ import {
   when,
 } from "./shared";
 import { ChatBoard } from "./chat-board";
+import { ZaloPollCard } from "./zalo-poll-card";
+import { GroupInfoPanel } from "./group-info-panel";
+import { GroupBoardModal } from "./group-board-modal";
+import {
+  GroupManageDialog,
+  GroupProfileModal,
+  GroupRenameDialog,
+  GroupSecurityDialog,
+} from "./group-dialogs";
 import {
   ChatDialog,
   MessageText,
@@ -36,7 +45,7 @@ import {
   type ChatBoardData,
   type ChatSettings,
 } from "./chat-tools";
-import { PollComposer, POLL_LABELS } from "./poll-composer";
+import { PollComposer } from "./poll-composer";
 import { Command } from "./shared";
 import { useLiveUser } from "./session";
 interface Messages {
@@ -66,6 +75,7 @@ export function Chat({
   infoVisible,
   onCloseInfo,
   onGroupRefresh,
+  onRegisterActions,
 }: {
   infoVisible?: boolean;
   onCloseInfo?: () => void;
@@ -75,9 +85,20 @@ export function Chat({
   group: Group;
   compact?: boolean;
   onActivity?: () => void;
+  /**
+   * Đăng ký các thao tác trên đầu hội thoại (mở khung thông tin nhóm, đổi
+   * tên nhóm) để phần đầu trang của trang tin nhắn dùng lại đúng dữ liệu
+   * và quyền của khung chat.
+   */
+  onRegisterActions?: (actions: {
+    openProfile: () => void;
+    openRename: () => void;
+    canRename: boolean;
+  }) => void;
 }) {
   const [showSearch, setShowSearch] = useState(false),
     [showBoard, setShowBoard] = useState(false),
+    [infoMode, setInfoMode] = useState<"group" | "board">("group"),
     [boardTab, setBoardTab] = useState<"overview" | "polls" | "pins">(
       "overview",
     );
@@ -86,6 +107,14 @@ export function Chat({
     [polls, setPolls] = useState<Poll[]>([]),
     [boardRevision, setBoardRevision] = useState(0),
     [creatingPoll, setCreatingPoll] = useState(false);
+  const [dialog, setDialog] = useState<
+    | "none"
+    | "rename"
+    | "manage"
+    | "security"
+    | "profile"
+    | "board"
+  >("none");
   const [reply, setReply] = useState<Message | null>(null),
     [editing, setEditing] = useState<Message | null>(null),
     [editBody, setEditBody] = useState(""),
@@ -187,6 +216,14 @@ export function Chat({
       ? "/groups/" + group.id + "/messages/search" + searchQuery
       : null,
   );
+  // Danh sách ảnh/video đã chia sẻ, dùng cho khung thông tin nhóm giữa màn
+  // hình (mục Ảnh/Video theo mẫu Zalo).
+  const media = useData<Page<Message>>(
+    "/groups/" + group.id + "/chat-resources" + query({ kind: "media", page: 1 }),
+  );
+  const mediaItems = (media.data?.items ?? [])
+    .filter((m) => m.attachmentId)
+    .map((m) => ({ id: m.attachmentId!, name: m.fileName || "Tệp đính kèm" }));
   useEffect(() => {
     let active = true;
     let close = () => {};
@@ -409,12 +446,38 @@ export function Chat({
   }
   const searchShown = searchVisible ?? showSearch;
   const boardShown = infoVisible ?? showBoard;
-  const featuredPoll =
-    polls.find((p) => p.pinned) || polls.find((p) => p.status === "Open");
   const writable = settings?.writable ?? false,
     canSend = writable && !!(settings?.isLeader || settings?.membersCanSend);
+  const canRename = Boolean(settings?.isLeader && settings.writable);
+  useEffect(() => {
+    if (infoVisible) openGroupInfo();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [infoVisible]);
+  useEffect(() => {
+    if (!onRegisterActions) return;
+    onRegisterActions({
+      openProfile: () => setDialog("profile"),
+      openRename: () => setDialog("rename"),
+      canRename,
+    });
+  }, [onRegisterActions, canRename]);
   function openBoard(tab: "overview" | "polls" | "pins") {
     setBoardTab(tab);
+    setInfoMode("board");
+    setShowBoard(true);
+    refreshBoard();
+  }
+  /**
+   * Khung "Ghi chú, ghim, bình chọn" dạng Zalo: hộp thoại riêng thay vì
+   * bảng tin dạng cột bên, mở từ nút bảng tin nhóm và mục trong khung thông
+   * tin nhóm.
+   */
+  function openBoardModal() {
+    setDialog("board");
+    refreshBoard();
+  }
+  function openGroupInfo() {
+    setInfoMode("group");
     setShowBoard(true);
     refreshBoard();
   }
@@ -485,18 +548,27 @@ export function Chat({
             variant="ghost"
             size="sm"
             icon="book"
-            aria-expanded={boardShown}
+            aria-expanded={boardShown && infoMode === "board"}
             onClick={() => {
-              setShowBoard((v) => !v);
-              setBoardTab("overview");
+              if (boardShown && infoMode === "board") closeBoard();
+              else openBoard("overview");
             }}
           >
             Bảng tin
           </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon="flag"
+            aria-expanded={dialog === "board"}
+            onClick={() => setDialog(dialog === "board" ? "none" : "board")}
+          >
+            Ghi chú, ghim, bình chọn
+          </Button>
           {writable &&
-            settings?.isLeader &&
             group.status === "Active" &&
-            group.activities.polls && (
+            group.activities.polls &&
+            (settings?.isLeader || settings?.membersCanManagePolls) && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -538,24 +610,42 @@ export function Chat({
             >
               {board.pins[0].body || board.pins[0].fileName || "Tin ghim"}
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => openBoard("pins")}>
+            <Button variant="ghost" size="sm" onClick={() => setDialog("board")}>
               {board.pins.length} ghim
             </Button>
+            {writable &&
+              (settings?.isLeader || settings?.membersCanPin) && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon="x"
+                  aria-label="Bỏ ghim tin nhắn đang hiện"
+                  title="Bỏ ghim tin nhắn đang hiện"
+                  onClick={() =>
+                    void api(
+                      "/groups/" +
+                        group.id +
+                        "/messages/" +
+                        board.pins[0].id +
+                        "/pin",
+                      "PUT",
+                      { pinned: false },
+                    ).then(refreshBoard)
+                  }
+                />
+              )}
           </div>
         )}
-        {featuredPoll && (
-          <div className="chat-pinned-bar chat-poll-banner">
-            <span>
-              <strong>{POLL_LABELS[featuredPoll.kind]}</strong> ·{" "}
-              {featuredPoll.title}
-            </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => openBoard("polls")}
-            >
-              Xem & bỏ phiếu
-            </Button>
+        {polls.length > 0 && (
+          <div className="zalo-chat-polls" aria-label="Bình chọn trong hội thoại">
+            {polls.map((p) => (
+              <ZaloPollCard
+                key={p.id}
+                id={p.id}
+                revision={boardRevision}
+                group={group}
+              />
+            ))}
           </div>
         )}
         <div
@@ -1033,21 +1123,35 @@ export function Chat({
           </p>
         )}
       </section>
-      {boardShown && !searchShown && (
-        <ChatBoard
-          key={boardTab}
-          initialTab={boardTab}
-          group={group}
-          settings={settings}
-          data={board}
-          polls={polls}
-          revision={boardRevision}
-          onRefresh={refreshBoard}
-          onContext={(id) => void context(id)}
-          onCreatePoll={() => setCreatingPoll(true)}
-          onClose={closeBoard}
-        />
-      )}
+      {boardShown &&
+        !searchShown &&
+        (infoVisible !== undefined || infoMode === "group" ? (
+          <GroupInfoPanel
+            group={group}
+            settings={settings}
+            onClose={closeBoard}
+            onOpenBoard={openBoardModal}
+            onSettingsChange={refreshBoard}
+            onRename={() => setDialog("rename")}
+            onManage={() => setDialog("manage")}
+            onSecurity={() => setDialog("security")}
+            onOpenProfile={() => setDialog("profile")}
+          />
+        ) : (
+          <ChatBoard
+            key={boardTab}
+            initialTab={boardTab}
+            group={group}
+            settings={settings}
+            data={board}
+            polls={polls}
+            revision={boardRevision}
+            onRefresh={refreshBoard}
+            onContext={(id) => void context(id)}
+            onCreatePoll={() => setCreatingPoll(true)}
+            onClose={closeBoard}
+          />
+        ))}
       {creatingPoll && (
         <ChatDialog
           title="Tạo bình chọn"
@@ -1064,6 +1168,67 @@ export function Chat({
             }}
           />
         </ChatDialog>
+      )}
+      {dialog === "board" && (
+        <GroupBoardModal
+          group={group}
+          settings={settings}
+          data={board}
+          polls={polls}
+          revision={boardRevision}
+          onClose={() => setDialog("none")}
+          onRefresh={refreshBoard}
+          onContext={(id) => {
+            setDialog("none");
+            void context(id);
+          }}
+          onCreatePoll={() => {
+            setDialog("none");
+            setCreatingPoll(true);
+          }}
+        />
+      )}
+      {dialog === "rename" && (
+        <GroupRenameDialog
+          group={group}
+          onClose={() => setDialog("none")}
+          onRenamed={() => {
+            refreshBoard();
+            groupRefreshRef.current?.();
+          }}
+        />
+      )}
+      {dialog === "manage" && settings && (
+        <GroupManageDialog
+          group={group}
+          settings={settings}
+          onClose={() => setDialog("none")}
+          onChanged={refreshBoard}
+        />
+      )}
+      {dialog === "security" && (
+        <GroupSecurityDialog
+          group={group}
+          settings={settings}
+          onClose={() => setDialog("none")}
+          onChanged={refreshBoard}
+          onLeft={() => groupRefreshRef.current?.()}
+        />
+      )}
+      {dialog === "profile" && (
+        <GroupProfileModal
+          group={group}
+          settings={settings}
+          media={mediaItems}
+          onClose={() => setDialog("none")}
+          onRename={() => setDialog("rename")}
+          onManage={() => setDialog("manage")}
+          onSecurity={() => setDialog("security")}
+          onChanged={() => {
+            refreshBoard();
+            groupRefreshRef.current?.();
+          }}
+        />
       )}
       {editing && (
         <ChatDialog title="Chỉnh sửa tin nhắn" onClose={() => setEditing(null)}>

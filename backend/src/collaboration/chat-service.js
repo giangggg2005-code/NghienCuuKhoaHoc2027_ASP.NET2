@@ -10,6 +10,7 @@ export const messageId = z.coerce
 export const messageSelect = `SELECT m.id,m.group_id AS groupId,m.sender_id AS senderId,u.display_name AS senderName,
  (SELECT p.avatar_id FROM dbo.user_profiles p WHERE p.user_id=u.id) AS senderAvatarId,
  m.body,m.attachment_id AS attachmentId,m.created_at AS createdAt,m.edited_at AS editedAt,m.recalled_at AS recalledAt,m.version,
+ m.cleared_at AS clearedAt,
  m.reply_to_id AS replyToId,q.sender_id AS replySenderId,qu.display_name AS replySenderName,
  CASE WHEN q.recalled_at IS NULL THEN q.body ELSE N'Tin nhắn đã thu hồi' END AS replyBody,
  f.original_name AS fileName,f.mime AS fileMime
@@ -67,7 +68,7 @@ export async function chatAccess(
     tx,
   );
   const saved = await db.one(
-    "SELECT members_can_send AS membersCanSend,members_can_pin AS membersCanPin,members_can_note AS membersCanNote,version FROM dbo.chat_settings WHERE group_id=@id",
+    "SELECT members_can_send AS membersCanSend,members_can_pin AS membersCanPin,members_can_note AS membersCanNote,members_can_manage_polls AS membersCanManagePolls,members_can_edit_info AS membersCanEditInfo,version FROM dbo.chat_settings WHERE group_id=@id",
     { id },
     tx,
   );
@@ -75,6 +76,8 @@ export async function chatAccess(
     membersCanSend: true,
     membersCanPin: true,
     membersCanNote: true,
+    membersCanManagePolls: true,
+    membersCanEditInfo: false,
     version: 0,
   };
   if (write && capability)
@@ -95,6 +98,13 @@ export async function getMessage(db, userId, groupId, id, tx) {
   ensure(item, 404, "NOT_FOUND", "Không tìm thấy tin nhắn.");
   return (await enrichMessages(db, userId, [item], tx))[0];
 }
+/**
+ * Tin đã bị trưởng nhóm xoá lịch sử vẫn còn trong bảng để giữ dữ liệu học
+ * thuật, nhưng không hiện với thành viên nữa. Mọi truy vấn hiển thị cho
+ * thành viên đều phải thêm điều kiện này.
+ */
+export const clearedFilter = "m.cleared_at IS NULL";
+
 export async function dueChatReminders(db) {
   const due = await db.rows(
     "SELECT TOP(100) id,group_id FROM dbo.chat_notes WHERE remind_at<=SYSUTCDATETIME() AND notified_at IS NULL AND cancelled_at IS NULL ORDER BY remind_at",

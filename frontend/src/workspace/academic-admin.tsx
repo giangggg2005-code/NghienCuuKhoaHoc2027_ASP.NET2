@@ -11,18 +11,25 @@ import { SemesterEditor, CourseEditor } from "./academic-catalog-editor";
 import { SemesterDetails, CourseDetails } from "./academic-catalog-details";
 import { Routes, Route, useSearchParams } from "react-router-dom";
 import "../styles/academic-catalog.css";
+import "../styles/enrollment-admin.css";
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { api } from "../adapters/platform";
-import { Button, Card, PageHeader } from "../ui";
+import {
+  api,
+  query,
+  type LiveUser,
+  type Page,
+} from "../adapters/platform";
+import { Button, Card, Chip, Icon, PageHeader, SegmentedTabs, ToastStack, useToasts } from "../ui";
 import {
   ActionForm,
+  Command,
   ToolsPanel,
   Field,
   Load,
   Empty,
   text,
   useData,
+  when,
 } from "./shared";
 import { Input, Area } from "./academic-fields";
 import type { AcademicCourse, Rubric } from "./academic-types";
@@ -89,213 +96,536 @@ function AcademicAdminHome() {
     </>
   );
 }
+type EnrollmentMethod = "single" | "file" | "requests";
+type EnrollmentRole = "student" | "lecturer";
+type ImportStatus =
+  | "ready"
+  | "alreadyEnrolled"
+  | "missing"
+  | "wrongRole"
+  | "blocked"
+  | "inactive"
+  | "duplicate"
+  | "ambiguous"
+  | "invalid";
+interface ImportPreview {
+  role: EnrollmentRole;
+  course: {
+    id: string;
+    code: string;
+    name: string;
+    subjectCode: string;
+    subjectName: string;
+    semesterName: string;
+  };
+  file: { name: string; size: number; format: string };
+  warnings: string[];
+  summary: Record<ImportStatus, number>;
+  items: {
+    source: string;
+    input: string;
+    matchBy: string;
+    status: ImportStatus;
+    message: string;
+    userId?: string;
+    name?: string;
+    email?: string;
+    institutionCode?: string;
+  }[];
+}
+interface ImportCommitResult {
+  enrolled: { userId: string; name: string; email: string }[];
+  alreadyEnrolled: { userId: string; email: string }[];
+  wrongRole: { userId: string; email: string }[];
+  blocked: { userId: string; email: string; message: string }[];
+}
+interface EnrollmentRequest {
+  id: string;
+  name: string;
+  email: string;
+  courseCode: string;
+  courseName: string;
+  subjectName: string;
+  semesterName: string;
+  role: EnrollmentRole;
+  createdAt: string;
+}
+const importStatus: Record<
+  ImportStatus,
+  { label: string; tone: "success" | "info" | "warning" | "danger" | "neutral" }
+> = {
+  ready: { label: "Đủ điều kiện", tone: "success" },
+  alreadyEnrolled: { label: "Đã ghi danh", tone: "info" },
+  missing: { label: "Không tìm thấy", tone: "danger" },
+  wrongRole: { label: "Sai vai trò", tone: "warning" },
+  blocked: { label: "Chưa đủ điều kiện", tone: "danger" },
+  inactive: { label: "Tài khoản bị khóa", tone: "danger" },
+  duplicate: { label: "Trùng trong tệp", tone: "neutral" },
+  ambiguous: { label: "Cần đối chiếu", tone: "warning" },
+  invalid: { label: "Sai định dạng", tone: "danger" },
+};
+
+function EnrollmentRequestCard({
+  request,
+  onDone,
+}: {
+  request: EnrollmentRequest;
+  onDone: () => void;
+}) {
+  const [decision, setDecision] = useState<"approve" | "reject">("approve");
+  return (
+    <article className="enrollment-request-card">
+      <div className="enrollment-request-card__main">
+        <div className="enrollment-request-card__identity">
+          <span className="enrollment-request-card__avatar" aria-hidden="true">
+            {request.name.slice(0, 1).toUpperCase()}
+          </span>
+          <div>
+            <h3>{request.name}</h3>
+            <p>{request.email}</p>
+          </div>
+        </div>
+        <dl className="enrollment-request-card__facts">
+          <div><dt>Lớp học phần</dt><dd>{request.courseCode} · {request.courseName}</dd></div>
+          <div><dt>Học phần</dt><dd>{request.subjectName}</dd></div>
+          <div><dt>Học kỳ</dt><dd>{request.semesterName}</dd></div>
+          <div><dt>Vai trò</dt><dd>{request.role === "student" ? "Sinh viên" : "Giảng viên"}</dd></div>
+          <div><dt>Gửi lúc</dt><dd>{when(request.createdAt)}</dd></div>
+        </dl>
+      </div>
+      <ToolsPanel label="Xem xét yêu cầu ghi danh">
+        <ActionForm
+          submit={decision === "approve" ? "Duyệt ghi danh" : "Từ chối yêu cầu"}
+          confirm={
+            decision === "approve"
+              ? "Duyệt tài khoản này vào lớp học phần? Hệ thống sẽ kiểm tra lại điều kiện tiên quyết và trùng lớp."
+              : "Từ chối yêu cầu này và gửi lý do cho người yêu cầu?"
+          }
+          onSubmit={(form) =>
+            api("/academic/admin/enrollment-requests/" + request.id, "POST", {
+              approve: decision === "approve",
+              note: text(form, "note"),
+            })
+          }
+          onDone={onDone}
+        >
+          <Field label="Quyết định">
+            <select
+              aria-label="Quyết định ghi danh"
+              value={decision}
+              onChange={(event) => setDecision(event.target.value as "approve" | "reject")}
+            >
+              <option value="approve">Duyệt ghi danh</option>
+              <option value="reject">Từ chối yêu cầu</option>
+            </select>
+          </Field>
+          <Area
+            name="note"
+            label={decision === "approve" ? "Ghi chú nội bộ hoặc phản hồi" : "Lý do từ chối"}
+            required={decision === "reject"}
+            maxLength={2000}
+          />
+        </ActionForm>
+      </ToolsPanel>
+    </article>
+  );
+}
+
 function Enrollment() {
   const courses = useData<{ items: AcademicCourse[] }>(
       "/academic/admin/classes",
     ),
-    requests = useData<{
-      items: {
-        id: string;
-        name: string;
-        email: string;
-        courseName: string;
-        role: string;
-      }[];
-    }>("/academic/admin/enrollment-requests"),
-    [selected, setSelected] = useState(""),
-    [result, setResult] = useState<{
-      enrolled: string[];
-      missing: string[];
-      wrongRole: string[];
-      blocked: { email: string; code: string; message: string }[];
-    } | null>(null),
-    [emails, setEmails] = useState(""),
-    [fileError, setFileError] = useState("");
+    requests = useData<{ items: EnrollmentRequest[] }>(
+      "/academic/admin/enrollment-requests",
+    ),
+    [method, setMethod] = useState<EnrollmentMethod>("single"),
+    [courseId, setCourseId] = useState(""),
+    [singleRole, setSingleRole] = useState<EnrollmentRole>("student"),
+    [accountSearch, setAccountSearch] = useState(""),
+    [selectedUser, setSelectedUser] = useState(""),
+    [importRole, setImportRole] = useState<EnrollmentRole>("student"),
+    [rosterFile, setRosterFile] = useState<File | null>(null),
+    [preview, setPreview] = useState<ImportPreview | null>(null),
+    [previewBusy, setPreviewBusy] = useState(false),
+    [previewError, setPreviewError] = useState(""),
+    [commitResult, setCommitResult] = useState<ImportCommitResult | null>(
+      null,
+    ),
+    notify = useToasts();
+  const users = useData<Page<LiveUser & { active: boolean }>>(
+    method === "single" && courseId
+      ? "/admin/users" +
+          query({
+            search: accountSearch,
+            role: singleRole,
+            status: "active",
+            page: 1,
+            pageSize: 50,
+          })
+      : null,
+  );
+  const selectedCourse = courses.data?.items.find((course) => course.id === courseId);
+  const readyIds = preview?.items
+    .filter((item) => item.status === "ready" && item.userId)
+    .map((item) => item.userId!) ?? [];
+
+  async function analyzeRoster() {
+    if (!courseId || !rosterFile) return;
+    setPreviewBusy(true);
+    setPreviewError("");
+    setPreview(null);
+    setCommitResult(null);
+    try {
+      const body = new FormData();
+      body.append("role", importRole);
+      body.append("file", rosterFile);
+      setPreview(
+        await api<ImportPreview>(
+          "/academic/admin/classes/" + courseId + "/enrollment-import/preview",
+          "POST",
+          body,
+        ),
+      );
+    } catch (error) {
+      setPreviewError((error as Error).message);
+    } finally {
+      setPreviewBusy(false);
+    }
+  }
+
   return (
-    <>
-      <Card title="Ghi danh hàng loạt">
-        <p>
-          <Link to="/lam-viec/quan-tri">
-            Tìm tài khoản và ghi danh từng người
-          </Link>
-        </p>
-        <ToolsPanel label="Mở ghi danh danh sách email">
-          <ActionForm
-            submit="Ghi danh danh sách email"
-            onSubmit={async (f) => {
-              const data = await api<{
-                enrolled: string[];
-                missing: string[];
-                wrongRole: string[];
-                blocked: { email: string; code: string; message: string }[];
-              }>(
-                "/academic/admin/classes/" + selected + "/enroll-bulk",
-                "POST",
-                {
-                  emails: emails
-                    .split(/[,;\s]+/)
-                    .map((x) => x.replaceAll('"', "").trim())
-                    .filter(Boolean),
-                  role: text(f, "role"),
-                },
-              );
-              setResult(data);
-            }}
-          >
-            <Field label="Lớp học phần ghi danh">
-              <select
-                aria-label="Lớp học phần ghi danh"
-                value={selected}
-                onChange={(e) => setSelected(e.target.value)}
-                required
-              >
-                <option value="">Chọn lớp học phần</option>
-                {courses.data?.items.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.code} · {x.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Vai trò ghi danh hàng loạt">
-              <select aria-label="Vai trò ghi danh hàng loạt" name="role">
-                <option value="student">Sinh viên</option>
-                <option value="lecturer">Giảng viên</option>
-              </select>
-            </Field>
-            <Field label="Danh sách email">
-              <textarea
-                aria-label="Danh sách email"
-                required
-                value={emails}
-                onChange={(e) => setEmails(e.target.value)}
-              />
-            </Field>
-            <Field label="Đọc danh sách từ tệp CSV hoặc TXT">
-              <input
-                aria-label="Đọc danh sách từ tệp CSV hoặc TXT"
-                type="file"
-                accept=".csv,.txt"
-                onChange={async (e) => {
-                  const file = e.target.files?.[0];
-                  if (!file) return;
-                  if (file.size > 50_000_000) {
-                    setFileError("Tệp không được quá 50 MB.");
-                    return;
-                  }
-                  setEmails(
-                    (await file.text())
-                      .replace(/^\uFEFF/, "")
-                      .replace(/^email[\r\n,;]/i, ""),
-                  );
-                  setFileError("");
-                }}
-              />
-            </Field>
-            {fileError && <p role="alert">{fileError}</p>}
-          </ActionForm>
-        </ToolsPanel>
-        {result && (
-          <div role="status">
-            <p>Đã ghi danh: {result.enrolled.length}</p>
-            <p>
-              Chưa đăng ký tài khoản: {result.missing.join(", ") || "Không có"}
-            </p>
-            <p>
-              Chưa có vai trò phù hợp:{" "}
-              {result.wrongRole.join(", ") || "Không có"}
-            </p>
-            <p>
-              Không đủ điều kiện ghi danh: {result.blocked.length || "Không có"}
-            </p>
-            {result.blocked.length > 0 && (
-              <ul>
-                {result.blocked.map((item) => (
-                  <li key={item.email + item.code}>
-                    <strong>{item.email}</strong>: {item.message}
-                  </li>
-                ))}
-              </ul>
+    <div className="enrollment-page">
+      <Card className="enrollment-course-card" title="Phạm vi ghi danh" icon="book">
+        <div className="enrollment-course-grid">
+          <Field label="Lớp học phần">
+            <select
+              aria-label="Lớp học phần cần ghi danh"
+              value={courseId}
+              onChange={(event) => {
+                setCourseId(event.target.value);
+                setSelectedUser("");
+                setPreview(null);
+                setCommitResult(null);
+              }}
+            >
+              <option value="">Chọn lớp học phần</option>
+              {courses.data?.items.map((course) => (
+                <option key={course.id} value={course.id}>
+                  {course.code} · {course.subjectName ?? course.name} · {course.semesterName ?? "Chưa có học kỳ"}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <div className="enrollment-course-summary" aria-live="polite">
+            {selectedCourse ? (
+              <>
+                <strong>{selectedCourse.code} · {selectedCourse.name}</strong>
+                <span>{selectedCourse.subjectName ?? "Học phần chưa đặt tên"}</span>
+                <span>{selectedCourse.semesterName ?? "Chưa xác định học kỳ"}</span>
+              </>
+            ) : (
+              <span>Chọn lớp trước khi thêm tài khoản hoặc nhập danh sách.</span>
             )}
           </div>
-        )}
+        </div>
       </Card>
-      <Load state={requests}>
-        {(d) => (
-          <LocalCollection
-            items={d.items}
-            label="Tìm kiếm & lọc yêu cầu ghi danh"
-            fields={[
-              {
-                key: "search",
-                label: "Tìm tài khoản hoặc lớp học phần ghi danh",
-                type: "search",
-              },
-              {
-                key: "role",
-                label: "Vai trò xin ghi danh",
-                type: "select",
-                options: [
-                  { value: "", label: "Tất cả" },
-                  { value: "student", label: "Sinh viên" },
-                  { value: "lecturer", label: "Giảng viên" },
-                ],
-              },
-            ]}
-            select={(rows, f) =>
-              rows.filter(
-                (r) =>
-                  matchesText(f.search, r.name, r.email, r.courseName) &&
-                  (!f.role || r.role === f.role),
-              )
-            }
-          >
-            {(rows) => (
-              <Card title="Yêu cầu xin ghi danh">
-                {rows.length ? (
-                  <ul className="live-list">
-                    {rows.map((x) => (
-                      <li key={x.id}>
-                        <p>
-                          {x.name} · {x.email} · {x.courseName} · {x.role}
-                        </p>
-                        <ActionForm
-                          submit="Xử lý yêu cầu ghi danh"
-                          onSubmit={(f) =>
-                            api(
-                              "/academic/admin/enrollment-requests/" + x.id,
+
+      <section aria-labelledby="enrollment-methods-title">
+        <div className="section-heading">
+          <div>
+            <span className="section-kicker">Ba phương thức</span>
+            <h2 id="enrollment-methods-title">Chọn cách xử lý phù hợp</h2>
+            <p>Mỗi phương thức dùng cùng quy tắc trùng lớp, học kỳ và học phần tiên quyết.</p>
+          </div>
+        </div>
+        <div className="enrollment-method-grid">
+          {[
+            { value: "single", icon: "users", title: "Thêm từng tài khoản", description: "Tìm đúng sinh viên hoặc giảng viên rồi ghi danh trực tiếp." },
+            { value: "file", icon: "upload", title: "Nhập danh sách", description: "Đối chiếu XLSX, DOCX, CSV hoặc TXT trước khi xác nhận." },
+            { value: "requests", icon: "inbox", title: "Duyệt yêu cầu", description: "Xem xét yêu cầu do sinh viên hoặc giảng viên gửi lên." },
+          ].map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              className={`enrollment-method-card${method === item.value ? " is-active" : ""}`}
+              aria-pressed={method === item.value}
+              onClick={() => setMethod(item.value as EnrollmentMethod)}
+            >
+              <span className="enrollment-method-card__icon"><Icon name={item.icon as "users" | "upload" | "inbox"} /></span>
+              <span><strong>{item.title}</strong><small>{item.description}</small></span>
+            </button>
+          ))}
+        </div>
+        <SegmentedTabs
+          label="Phương thức ghi danh"
+          value={method}
+          onChange={setMethod}
+          options={[
+            { value: "single", label: "Từng tài khoản" },
+            { value: "file", label: "Nhập từ tệp" },
+            { value: "requests", label: "Yêu cầu chờ duyệt", count: requests.data?.items.length },
+          ]}
+        />
+      </section>
+
+      {method === "single" && (
+        <Card title="Ghi danh từng tài khoản" icon="users" className="enrollment-workspace-card">
+          {!courseId ? (
+            <Empty>Hãy chọn lớp học phần ở phía trên để bắt đầu.</Empty>
+          ) : (
+            <div className="enrollment-form-layout">
+              <div className="enrollment-form-main">
+                <div className="enrollment-inline-fields">
+                  <Field label="Vai trò trong lớp">
+                    <select
+                      aria-label="Vai trò ghi danh từng tài khoản"
+                      value={singleRole}
+                      onChange={(event) => {
+                        setSingleRole(event.target.value as EnrollmentRole);
+                        setSelectedUser("");
+                      }}
+                    >
+                      <option value="student">Sinh viên</option>
+                      <option value="lecturer">Giảng viên</option>
+                    </select>
+                  </Field>
+                  <Field label="Tìm tên hoặc email">
+                    <input
+                      aria-label="Tìm tài khoản để ghi danh"
+                      value={accountSearch}
+                      placeholder="Nhập tên hoặc email"
+                      onChange={(event) => {
+                        setAccountSearch(event.target.value);
+                        setSelectedUser("");
+                      }}
+                    />
+                  </Field>
+                </div>
+                <ActionForm
+                  submit="Ghi danh tài khoản"
+                  disabled={!selectedUser}
+                  confirm="Ghi danh tài khoản đã chọn? Hệ thống sẽ kiểm tra lại toàn bộ điều kiện trước khi lưu."
+                  onSubmit={() =>
+                    api("/admin/courses/" + courseId + "/enrollments", "POST", {
+                      userId: selectedUser,
+                      role: singleRole,
+                    })
+                  }
+                  onDone={() => {
+                    setSelectedUser("");
+                    users.reload();
+                    notify.push(
+                      "Đã ghi danh tài khoản vào lớp học phần.",
+                      "success",
+                    );
+                  }}
+                >
+                  <Field label="Tài khoản phù hợp">
+                    <select
+                      aria-label="Tài khoản phù hợp để ghi danh"
+                      value={selectedUser}
+                      onChange={(event) => setSelectedUser(event.target.value)}
+                      required
+                    >
+                      <option value="">Chọn tài khoản</option>
+                      {users.data?.items.map((user) => (
+                        <option key={user.id} value={user.id}>
+                          {user.name} · {user.email}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </ActionForm>
+              </div>
+              <aside className="enrollment-guidance">
+                <Icon name="shield" />
+                <h3>Kiểm tra trước khi lưu</h3>
+                <p>Tài khoản phải đang hoạt động, có đúng vai trò và đáp ứng điều kiện học phần.</p>
+                <p>Ghi danh trùng lớp sẽ không tạo thêm bản ghi.</p>
+              </aside>
+            </div>
+          )}
+        </Card>
+      )}
+
+      {method === "file" && (
+        <Card title="Nhập và đối chiếu danh sách" icon="upload" className="enrollment-workspace-card">
+          {!courseId ? (
+            <Empty>Hãy chọn lớp học phần ở phía trên trước khi tải tệp.</Empty>
+          ) : (
+            <>
+              <div className="enrollment-upload-grid">
+                <div className="enrollment-upload-box">
+                  <Icon name="upload" size={28} />
+                  <div><strong>Chọn danh sách tài khoản</strong><p>XLSX, DOCX, CSV hoặc TXT · tối đa 5 MB · tối đa 1.000 dòng</p></div>
+                  <input
+                    aria-label="Tệp danh sách ghi danh"
+                    type="file"
+                    accept=".xlsx,.docx,.csv,.txt"
+                    onChange={(event) => {
+                      setRosterFile(event.target.files?.[0] ?? null);
+                      setPreview(null);
+                      setCommitResult(null);
+                      setPreviewError("");
+                    }}
+                  />
+                </div>
+                <div className="enrollment-upload-options">
+                  <Field label="Vai trò áp dụng cho danh sách">
+                    <select
+                      aria-label="Vai trò cho danh sách nhập"
+                      value={importRole}
+                      onChange={(event) => {
+                        setImportRole(event.target.value as EnrollmentRole);
+                        setPreview(null);
+                        setCommitResult(null);
+                      }}
+                    >
+                      <option value="student">Sinh viên</option>
+                      <option value="lecturer">Giảng viên</option>
+                    </select>
+                  </Field>
+                  <p>Hệ thống nhận diện cột Email, MSSV hoặc Mã tài khoản. Chỉ kết quả khớp chính xác mới được đề xuất ghi danh.</p>
+                  <Button icon="search" disabled={!rosterFile || previewBusy} onClick={() => void analyzeRoster()}>
+                    {previewBusy ? "Đang đối chiếu…" : "Đối chiếu danh sách"}
+                  </Button>
+                </div>
+              </div>
+              {previewError && <p className="live-error" role="alert">{previewError}</p>}
+              {preview && (
+                <section className="enrollment-preview" aria-labelledby="enrollment-preview-title">
+                  <div className="section-heading">
+                    <div>
+                      <span className="section-kicker">Kết quả đối chiếu</span>
+                      <h3 id="enrollment-preview-title">{preview.file.name}</h3>
+                      <p>{preview.file.format} · {(preview.file.size / 1024).toFixed(1)} KB · chưa ghi dữ liệu vào lớp</p>
+                    </div>
+                  </div>
+                  <div className="enrollment-summary-grid">
+                    <div><strong>{preview.summary.ready}</strong><span>Đủ điều kiện</span></div>
+                    <div><strong>{preview.summary.alreadyEnrolled}</strong><span>Đã ghi danh</span></div>
+                    <div><strong>{preview.summary.missing}</strong><span>Không tìm thấy</span></div>
+                    <div><strong>{preview.summary.blocked + preview.summary.wrongRole + preview.summary.inactive + preview.summary.ambiguous}</strong><span>Cần xử lý</span></div>
+                  </div>
+                  {preview.warnings.map((warning) => <p className="live-warning" key={warning}>{warning}</p>)}
+                  <div className="catalog-table-scroll">
+                    <table className="catalog-table enrollment-preview-table">
+                      <thead><tr><th scope="col">Dòng nguồn</th><th scope="col">Dữ liệu nhận diện</th><th scope="col">Tài khoản khớp</th><th scope="col">Kết quả</th><th scope="col">Giải thích</th></tr></thead>
+                      <tbody>
+                        {preview.items.map((item, index) => (
+                          <tr key={`${item.source}-${item.input}-${index}`}>
+                            <td>{item.source}</td>
+                            <td><strong>{item.input}</strong></td>
+                            <td>{item.name ? <><strong>{item.name}</strong><span className="catalog-subtext">{item.email}</span></> : "—"}</td>
+                            <td><Chip tone={importStatus[item.status].tone}>{importStatus[item.status].label}</Chip></td>
+                            <td>{item.message}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {!commitResult && readyIds.length > 0 && (
+                    <div className="enrollment-confirm-bar">
+                      <div><strong>{readyIds.length} tài khoản sẵn sàng</strong><span>Các dòng lỗi, trùng hoặc bị chặn sẽ không được ghi danh.</span></div>
+                      <Command
+                        label={`Xác nhận ghi danh ${readyIds.length} tài khoản`}
+                        variant="primary"
+                        confirm={`Ghi danh ${readyIds.length} tài khoản đủ điều kiện vào ${preview.course.code}? Hệ thống sẽ kiểm tra lại trước khi lưu.`}
+                        run={async () => {
+                          const result =
+                            await api<ImportCommitResult>(
+                              "/academic/admin/classes/" +
+                                courseId +
+                                "/enrollment-import/commit",
                               "POST",
-                              {
-                                approve: text(f, "decision") === "approve",
-                                note: text(f, "note"),
-                              },
-                            )
-                          }
-                          onDone={requests.reload}
-                        >
-                          <Field label="Quyết định ghi danh">
-                            <select
-                              aria-label="Quyết định ghi danh"
-                              name="decision"
-                            >
-                              <option value="approve">Duyệt</option>
-                              <option value="reject">Từ chối</option>
-                            </select>
-                          </Field>
-                          <Area name="note" label="Phản hồi ghi danh" />
-                        </ActionForm>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <Empty>Không có yêu cầu chờ duyệt.</Empty>
-                )}
-              </Card>
-            )}
-          </LocalCollection>
-        )}
-      </Load>
-    </>
+                              { role: preview.role, userIds: readyIds },
+                            );
+                          setCommitResult(result);
+                          notify.push(
+                            "Đã ghi danh " +
+                              result.enrolled.length +
+                              " tài khoản từ danh sách.",
+                            "success",
+                          );
+                          return result;
+                        }}
+                      />
+                    </div>
+                  )}
+                  {commitResult && (
+                    <div className="enrollment-commit-result" role="status">
+                      <Icon name="check" />
+                      <div>
+                        <strong>Đã hoàn tất ghi danh {commitResult.enrolled.length} tài khoản.</strong>
+                        <p>{commitResult.alreadyEnrolled.length} tài khoản đã có trong lớp; {commitResult.blocked.length + commitResult.wrongRole.length} tài khoản thay đổi điều kiện và không được ghi danh.</p>
+                      </div>
+                    </div>
+                  )}
+                </section>
+              )}
+            </>
+          )}
+        </Card>
+      )}
+
+      {method === "requests" && (
+        <Load state={requests}>
+          {(data) => (
+            <LocalCollection
+              items={data.items}
+              label="Tìm kiếm & lọc yêu cầu ghi danh"
+              fields={[
+                { key: "search", label: "Tìm người yêu cầu, email, học phần hoặc lớp", type: "search" },
+                {
+                  key: "role",
+                  label: "Vai trò xin ghi danh",
+                  type: "select",
+                  options: [
+                    { value: "", label: "Tất cả vai trò" },
+                    { value: "student", label: "Sinh viên" },
+                    { value: "lecturer", label: "Giảng viên" },
+                  ],
+                },
+              ]}
+              select={(rows, filter) =>
+                rows.filter(
+                  (request) =>
+                    matchesText(
+                      filter.search,
+                      request.name,
+                      request.email,
+                      request.courseCode,
+                      request.courseName,
+                      request.subjectName,
+                      request.semesterName,
+                    ) && (!filter.role || request.role === filter.role),
+                )
+              }
+            >
+              {(rows) => (
+                <Card
+                  title="Yêu cầu ghi danh chờ xử lý"
+                  icon="inbox"
+                  meta={`${rows.length} yêu cầu phù hợp`}
+                  className="enrollment-workspace-card"
+                >
+                  {rows.length ? (
+                    <div className="enrollment-request-list">
+                      {rows.map((request) => (
+                        <EnrollmentRequestCard key={request.id} request={request} onDone={requests.reload} />
+                      ))}
+                    </div>
+                  ) : (
+                    <Empty>Không có yêu cầu chờ duyệt phù hợp.</Empty>
+                  )}
+                </Card>
+              )}
+            </LocalCollection>
+          )}
+        </Load>
+      )}
+      <ToastStack items={notify.toasts} onDismiss={notify.dismiss} />
+    </div>
   );
 }
 function Rubrics() {
