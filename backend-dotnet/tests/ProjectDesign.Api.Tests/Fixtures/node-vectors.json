@@ -1,0 +1,3579 @@
+{
+ "generatedFrom": "shared/navigation.js, backend/src/lib/passwords.js, cookie-signature, zod 4.6.7",
+ "navigation": [
+  {
+   "path": "/lam-viec",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer",
+    "expert",
+    "admin"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap",
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/giang-vien/tong-quan",
+    "/project-design/chuyen-gia/tong-quan",
+    "/project-design/quan-tri-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "expert",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec"
+   ]
+  },
+  {
+   "path": "/lam-viec/",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap",
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/giang-vien/tong-quan",
+    "/project-design/chuyen-gia/tong-quan",
+    "/project-design/quan-tri-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2F",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2F"
+   ]
+  },
+  {
+   "path": "/lam-viec/thong-bao",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer",
+    "expert",
+    "admin"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/thong-bao",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fthong-bao",
+    "/project-design/sinh-vien/thong-bao",
+    "/project-design/giang-vien/thong-bao",
+    "/project-design/chuyen-gia/thong-bao",
+    "/project-design/quan-tri-vien/thong-bao",
+    "/project-design/sinh-vien/thong-bao",
+    "/project-design/sinh-vien/thong-bao"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "expert",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fthong-bao",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fthong-bao"
+   ]
+  },
+  {
+   "path": "/lam-viec/hoc-vu",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/hoc-vu",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fhoc-vu",
+    "/project-design/sinh-vien/hoc-vu/hoc-phan-cua-toi",
+    "/project-design/giang-vien/hoc-vu/hoc-phan-cua-toi",
+    "/project-design/sinh-vien/hoc-vu/hoc-phan-cua-toi",
+    "/project-design/quan-tri-vien/hoc-vu/hoc-phan-cua-toi",
+    "/project-design/sinh-vien/hoc-vu/hoc-phan-cua-toi",
+    "/project-design/sinh-vien/hoc-vu/hoc-phan-cua-toi"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fhoc-vu",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fhoc-vu"
+   ]
+  },
+  {
+   "path": "/lam-viec/hoc-vu?studySection=enrollment",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/hoc-vu",
+    "search": "?studySection=enrollment",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fhoc-vu%3FstudySection%3Denrollment",
+    "/project-design/sinh-vien/hoc-vu/xin-ghi-danh",
+    "/project-design/giang-vien/hoc-vu/xin-ghi-danh",
+    "/project-design/sinh-vien/hoc-vu/xin-ghi-danh",
+    "/project-design/quan-tri-vien/hoc-vu/xin-ghi-danh",
+    "/project-design/sinh-vien/hoc-vu/xin-ghi-danh",
+    "/project-design/sinh-vien/hoc-vu/xin-ghi-danh"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fhoc-vu%3FstudySection%3Denrollment",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fhoc-vu%3FstudySection%3Denrollment"
+   ]
+  },
+  {
+   "path": "/lam-viec/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fhoc-vu%2Flop-hoc-phan%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/tong-quan",
+    "/project-design/giang-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/tong-quan",
+    "/project-design/sinh-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/tong-quan",
+    "/project-design/quan-tri-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/tong-quan",
+    "/project-design/sinh-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/tong-quan",
+    "/project-design/sinh-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/tong-quan"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fhoc-vu%2Flop-hoc-phan%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fhoc-vu%2Flop-hoc-phan%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ]
+  },
+  {
+   "path": "/lam-viec/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b?courseSection=groups",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "?courseSection=groups",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fhoc-vu%2Flop-hoc-phan%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%3FcourseSection%3Dgroups",
+    "/project-design/sinh-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/nhom-va-bau-truong-nhom",
+    "/project-design/giang-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/nhom-va-bau-truong-nhom",
+    "/project-design/sinh-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/nhom-va-bau-truong-nhom",
+    "/project-design/quan-tri-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/nhom-va-bau-truong-nhom",
+    "/project-design/sinh-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/nhom-va-bau-truong-nhom",
+    "/project-design/sinh-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/nhom-va-bau-truong-nhom"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fhoc-vu%2Flop-hoc-phan%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%3FcourseSection%3Dgroups",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fhoc-vu%2Flop-hoc-phan%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%3FcourseSection%3Dgroups"
+   ]
+  },
+  {
+   "path": "/lam-viec/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b?groupSection=grades",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "?groupSection=grades",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fhoc-vu%2Fnhom%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%3FgroupSection%3Dgrades",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/diem",
+    "/project-design/giang-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/diem",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/diem",
+    "/project-design/quan-tri-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/diem",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/diem",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/diem"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fhoc-vu%2Fnhom%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%3FgroupSection%3Dgrades",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fhoc-vu%2Fnhom%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%3FgroupSection%3Dgrades"
+   ]
+  },
+  {
+   "path": "/lam-viec/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b?groupSection=unknown&keep=a+b&z=%C3%A9",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "?groupSection=unknown&keep=a+b&z=%C3%A9",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fhoc-vu%2Fnhom%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%3FgroupSection%3Dunknown%26keep%3Da%2Bb%26z%3D%25C3%25A9",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/ke-hoach?keep=a+b&z=%C3%A9",
+    "/project-design/giang-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/ke-hoach?keep=a+b&z=%C3%A9",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/ke-hoach?keep=a+b&z=%C3%A9",
+    "/project-design/quan-tri-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/ke-hoach?keep=a+b&z=%C3%A9",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/ke-hoach?keep=a+b&z=%C3%A9",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/ke-hoach?keep=a+b&z=%C3%A9"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fhoc-vu%2Fnhom%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%3FgroupSection%3Dunknown%26keep%3Da%2Bb%26z%3D%25C3%25A9",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fhoc-vu%2Fnhom%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%3FgroupSection%3Dunknown%26keep%3Da%2Bb%26z%3D%25C3%25A9"
+   ]
+  },
+  {
+   "path": "/lam-viec/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b?taskSection=comments#c1",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "?taskSection=comments",
+    "hash": "#c1",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fnhiem-vu%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%3FtaskSection%3Dcomments%23c1#c1",
+    "/project-design/sinh-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/trao-doi#c1",
+    "/project-design/giang-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/trao-doi#c1",
+    "/project-design/sinh-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/trao-doi#c1",
+    "/project-design/quan-tri-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/trao-doi#c1",
+    "/project-design/sinh-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/trao-doi#c1",
+    "/project-design/sinh-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/trao-doi#c1"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fnhiem-vu%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%3FtaskSection%3Dcomments%23c1",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fnhiem-vu%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%3FtaskSection%3Dcomments%23c1"
+   ]
+  },
+  {
+   "path": "/lam-viec/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fnhiem-vu%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/noi-dung",
+    "/project-design/giang-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/noi-dung",
+    "/project-design/sinh-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/noi-dung",
+    "/project-design/quan-tri-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/noi-dung",
+    "/project-design/sinh-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/noi-dung",
+    "/project-design/sinh-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/noi-dung"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fnhiem-vu%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%2F",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fnhiem-vu%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%2F"
+   ]
+  },
+  {
+   "path": "/lam-viec/nhiem-vu",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/nhiem-vu",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fnhiem-vu",
+    "/project-design/sinh-vien/nhiem-vu",
+    "/project-design/giang-vien/nhiem-vu",
+    "/project-design/sinh-vien/nhiem-vu",
+    "/project-design/quan-tri-vien/nhiem-vu",
+    "/project-design/sinh-vien/nhiem-vu",
+    "/project-design/sinh-vien/nhiem-vu"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fnhiem-vu",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fnhiem-vu"
+   ]
+  },
+  {
+   "path": "/lam-viec/yeu-cau/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b?requestSection=response",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer",
+    "expert"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/yeu-cau/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "?requestSection=response",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fyeu-cau%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%3FrequestSection%3Dresponse",
+    "/project-design/sinh-vien/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/phan-hoi",
+    "/project-design/giang-vien/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/phan-hoi",
+    "/project-design/chuyen-gia/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/phan-hoi",
+    "/project-design/quan-tri-vien/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/phan-hoi",
+    "/project-design/sinh-vien/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/phan-hoi",
+    "/project-design/sinh-vien/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/phan-hoi"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "expert",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fyeu-cau%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%3FrequestSection%3Dresponse",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fyeu-cau%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%3FrequestSection%3Dresponse"
+   ]
+  },
+  {
+   "path": "/lam-viec/yeu-cau/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer",
+    "expert"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/yeu-cau/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fyeu-cau%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/noi-dung",
+    "/project-design/giang-vien/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/noi-dung",
+    "/project-design/chuyen-gia/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/noi-dung",
+    "/project-design/quan-tri-vien/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/noi-dung",
+    "/project-design/sinh-vien/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/noi-dung",
+    "/project-design/sinh-vien/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/noi-dung"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "expert",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fyeu-cau%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fyeu-cau%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ]
+  },
+  {
+   "path": "/lam-viec/quan-tri",
+   "isAppPath": true,
+   "allowedRoles": [
+    "admin"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/quan-tri",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fquan-tri",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/sinh-vien",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/sinh-vien",
+    "/project-design/sinh-vien/quan-tri-he-thong/tai-khoan/sinh-vien",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/sinh-vien",
+    "/project-design/sinh-vien/quan-tri-he-thong/tai-khoan/sinh-vien",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/sinh-vien"
+   ],
+   "pickRole": [
+    "admin",
+    "admin",
+    "admin",
+    "student",
+    "admin",
+    "student",
+    "admin"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fquan-tri",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fquan-tri"
+   ]
+  },
+  {
+   "path": "/lam-viec/quan-tri?adminSection=accounts&group=staff",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/quan-tri",
+    "search": "?adminSection=accounts&group=staff",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fquan-tri%3FadminSection%3Daccounts%26group%3Dstaff",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/nhan-su",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/nhan-su",
+    "/project-design/sinh-vien/quan-tri-he-thong/tai-khoan/nhan-su",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/nhan-su",
+    "/project-design/sinh-vien/quan-tri-he-thong/tai-khoan/nhan-su",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/nhan-su"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fquan-tri%3FadminSection%3Daccounts%26group%3Dstaff",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fquan-tri%3FadminSection%3Daccounts%26group%3Dstaff"
+   ]
+  },
+  {
+   "path": "/lam-viec/quan-tri?adminSection=categories",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/quan-tri",
+    "search": "?adminSection=categories",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fquan-tri%3FadminSection%3Dcategories",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/linh-vuc",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/linh-vuc",
+    "/project-design/sinh-vien/quan-tri-he-thong/linh-vuc",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/linh-vuc",
+    "/project-design/sinh-vien/quan-tri-he-thong/linh-vuc",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/linh-vuc"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fquan-tri%3FadminSection%3Dcategories",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fquan-tri%3FadminSection%3Dcategories"
+   ]
+  },
+  {
+   "path": "/lam-viec/quan-tri?adminSection=enrollment&group=all",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/quan-tri",
+    "search": "?adminSection=enrollment&group=all",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fquan-tri%3FadminSection%3Denrollment%26group%3Dall",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/ghi-danh?group=all",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/ghi-danh?group=all",
+    "/project-design/sinh-vien/quan-tri-he-thong/ghi-danh?group=all",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/ghi-danh?group=all",
+    "/project-design/sinh-vien/quan-tri-he-thong/ghi-danh?group=all",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/ghi-danh?group=all"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fquan-tri%3FadminSection%3Denrollment%26group%3Dall",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fquan-tri%3FadminSection%3Denrollment%26group%3Dall"
+   ]
+  },
+  {
+   "path": "/lam-viec/quan-tri/tai-khoan/abc?adminSection=accounts",
+   "isAppPath": true,
+   "allowedRoles": [
+    "admin"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/quan-tri/tai-khoan/abc",
+    "search": "?adminSection=accounts",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fquan-tri%2Ftai-khoan%2Fabc%3FadminSection%3Daccounts",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/abc",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/abc",
+    "/project-design/sinh-vien/quan-tri-he-thong/tai-khoan/abc",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/abc",
+    "/project-design/sinh-vien/quan-tri-he-thong/tai-khoan/abc",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/abc"
+   ],
+   "pickRole": [
+    "admin",
+    "admin",
+    "admin",
+    "student",
+    "admin",
+    "student",
+    "admin"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fquan-tri%2Ftai-khoan%2Fabc%3FadminSection%3Daccounts",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fquan-tri%2Ftai-khoan%2Fabc%3FadminSection%3Daccounts"
+   ]
+  },
+  {
+   "path": "/lam-viec/quan-tri-hoc-vu?tab=courses",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/quan-tri-hoc-vu",
+    "search": "?tab=courses",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fquan-tri-hoc-vu%3Ftab%3Dcourses",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/lop-hoc-phan",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/lop-hoc-phan",
+    "/project-design/sinh-vien/quan-tri-hoc-vu/lop-hoc-phan",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/lop-hoc-phan",
+    "/project-design/sinh-vien/quan-tri-hoc-vu/lop-hoc-phan",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/lop-hoc-phan"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fquan-tri-hoc-vu%3Ftab%3Dcourses",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fquan-tri-hoc-vu%3Ftab%3Dcourses"
+   ]
+  },
+  {
+   "path": "/lam-viec/quan-tri-hoc-vu",
+   "isAppPath": true,
+   "allowedRoles": [
+    "admin"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/quan-tri-hoc-vu",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fquan-tri-hoc-vu",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky",
+    "/project-design/sinh-vien/quan-tri-hoc-vu/hoc-ky",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky",
+    "/project-design/sinh-vien/quan-tri-hoc-vu/hoc-ky",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky"
+   ],
+   "pickRole": [
+    "admin",
+    "admin",
+    "admin",
+    "student",
+    "admin",
+    "student",
+    "admin"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fquan-tri-hoc-vu",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fquan-tri-hoc-vu"
+   ]
+  },
+  {
+   "path": "/lam-viec/quan-tri-hoc-vu/hoc-ky/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b?tab=semesters",
+   "isAppPath": true,
+   "allowedRoles": [
+    "admin"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/quan-tri-hoc-vu/hoc-ky/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "?tab=semesters",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fquan-tri-hoc-vu%2Fhoc-ky%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%3Ftab%3Dsemesters",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/quan-tri-hoc-vu/hoc-ky/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/quan-tri-hoc-vu/hoc-ky/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ],
+   "pickRole": [
+    "admin",
+    "admin",
+    "admin",
+    "student",
+    "admin",
+    "student",
+    "admin"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fquan-tri-hoc-vu%2Fhoc-ky%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%3Ftab%3Dsemesters",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fquan-tri-hoc-vu%2Fhoc-ky%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%3Ftab%3Dsemesters"
+   ]
+  },
+  {
+   "path": "/lam-viec/binh-chon/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/binh-chon/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fbinh-chon%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/nhom/binh-chon/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/giang-vien/nhom/binh-chon/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/nhom/binh-chon/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/nhom/binh-chon/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/nhom/binh-chon/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/nhom/binh-chon/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fbinh-chon%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fbinh-chon%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ]
+  },
+  {
+   "path": "/lam-viec/khao-sat",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/khao-sat",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fkhao-sat",
+    "/project-design/sinh-vien/khao-sat",
+    "/project-design/giang-vien/khao-sat",
+    "/project-design/sinh-vien/khao-sat",
+    "/project-design/quan-tri-vien/khao-sat",
+    "/project-design/sinh-vien/khao-sat",
+    "/project-design/sinh-vien/khao-sat"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fkhao-sat",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fkhao-sat"
+   ]
+  },
+  {
+   "path": "/lam-viec/khao-sat/moi",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/khao-sat/moi",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fkhao-sat%2Fmoi",
+    "/project-design/sinh-vien/khao-sat/moi",
+    "/project-design/giang-vien/khao-sat/moi",
+    "/project-design/sinh-vien/khao-sat/moi",
+    "/project-design/quan-tri-vien/khao-sat/moi",
+    "/project-design/sinh-vien/khao-sat/moi",
+    "/project-design/sinh-vien/khao-sat/moi"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fkhao-sat%2Fmoi",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fkhao-sat%2Fmoi"
+   ]
+  },
+  {
+   "path": "/lam-viec/khao-sat/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/khao-sat/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fkhao-sat%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/khao-sat/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/giang-vien/khao-sat/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/khao-sat/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/khao-sat/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/khao-sat/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/khao-sat/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fkhao-sat%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fkhao-sat%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ]
+  },
+  {
+   "path": "/lam-viec/khao-sat/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/sua",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/khao-sat/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/sua",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fkhao-sat%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%2Fsua",
+    "/project-design/sinh-vien/khao-sat/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/sua",
+    "/project-design/giang-vien/khao-sat/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/sua",
+    "/project-design/sinh-vien/khao-sat/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/sua",
+    "/project-design/quan-tri-vien/khao-sat/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/sua",
+    "/project-design/sinh-vien/khao-sat/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/sua",
+    "/project-design/sinh-vien/khao-sat/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/sua"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fkhao-sat%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%2Fsua",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fkhao-sat%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%2Fsua"
+   ]
+  },
+  {
+   "path": "/lam-viec/chuyen-gia",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer",
+    "expert"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/chuyen-gia",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fchuyen-gia",
+    "/project-design/sinh-vien/danh-ba-chuyen-gia",
+    "/project-design/giang-vien/danh-ba-chuyen-gia",
+    "/project-design/chuyen-gia/danh-ba-chuyen-gia",
+    "/project-design/quan-tri-vien/danh-ba-chuyen-gia",
+    "/project-design/sinh-vien/danh-ba-chuyen-gia",
+    "/project-design/sinh-vien/danh-ba-chuyen-gia"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "expert",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fchuyen-gia",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fchuyen-gia"
+   ]
+  },
+  {
+   "path": "/lam-viec/ho-so",
+   "isAppPath": true,
+   "allowedRoles": [
+    "expert"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/ho-so",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fho-so",
+    "/project-design/chuyen-gia/ho-so-chuyen-gia",
+    "/project-design/giang-vien/ho-so-chuyen-gia",
+    "/project-design/chuyen-gia/ho-so-chuyen-gia",
+    "/project-design/quan-tri-vien/ho-so-chuyen-gia",
+    "/project-design/sinh-vien/ho-so-chuyen-gia",
+    "/project-design/chuyen-gia/ho-so-chuyen-gia"
+   ],
+   "pickRole": [
+    "expert",
+    "expert",
+    "lecturer",
+    "expert",
+    "admin",
+    "student",
+    "expert"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fho-so",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fho-so"
+   ]
+  },
+  {
+   "path": "/lam-viec/tin-nhan?group=3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/tin-nhan",
+    "search": "?group=3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Ftin-nhan%3Fgroup%3D3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/tin-nhan?group=3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/giang-vien/tin-nhan?group=3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/tin-nhan?group=3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/tin-nhan?group=3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/tin-nhan?group=3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/tin-nhan?group=3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Ftin-nhan%3Fgroup%3D3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Ftin-nhan%3Fgroup%3D3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ]
+  },
+  {
+   "path": "/lam-viec/giam-sat",
+   "isAppPath": true,
+   "allowedRoles": [
+    "admin"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/giam-sat",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fgiam-sat",
+    "/project-design/quan-tri-vien/giam-sat-va-bao-cao",
+    "/project-design/quan-tri-vien/giam-sat-va-bao-cao",
+    "/project-design/sinh-vien/giam-sat-va-bao-cao",
+    "/project-design/quan-tri-vien/giam-sat-va-bao-cao",
+    "/project-design/sinh-vien/giam-sat-va-bao-cao",
+    "/project-design/quan-tri-vien/giam-sat-va-bao-cao"
+   ],
+   "pickRole": [
+    "admin",
+    "admin",
+    "admin",
+    "student",
+    "admin",
+    "student",
+    "admin"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fgiam-sat",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fgiam-sat"
+   ]
+  },
+  {
+   "path": "/lam-viec/bai-nop/giang-vien/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/bai-nop/giang-vien/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fbai-nop%2Fgiang-vien%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/bai-nop/giang-vien/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/giang-vien/bai-nop/giang-vien/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/bai-nop/giang-vien/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/bai-nop/giang-vien/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/bai-nop/giang-vien/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/bai-nop/giang-vien/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fbai-nop%2Fgiang-vien%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fbai-nop%2Fgiang-vien%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ]
+  },
+  {
+   "path": "/lam-viec/canh-bao-tien-do",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/canh-bao-tien-do",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fcanh-bao-tien-do",
+    "/project-design/sinh-vien/canh-bao-tien-do",
+    "/project-design/giang-vien/canh-bao-tien-do",
+    "/project-design/sinh-vien/canh-bao-tien-do",
+    "/project-design/quan-tri-vien/canh-bao-tien-do",
+    "/project-design/sinh-vien/canh-bao-tien-do",
+    "/project-design/sinh-vien/canh-bao-tien-do"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fcanh-bao-tien-do",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fcanh-bao-tien-do"
+   ]
+  },
+  {
+   "path": "/lam-viec/tai-khoan",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer",
+    "expert",
+    "admin"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/tai-khoan",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Ftai-khoan",
+    "/project-design/sinh-vien/tai-khoan-ca-nhan",
+    "/project-design/giang-vien/tai-khoan-ca-nhan",
+    "/project-design/chuyen-gia/tai-khoan-ca-nhan",
+    "/project-design/quan-tri-vien/tai-khoan-ca-nhan",
+    "/project-design/sinh-vien/tai-khoan-ca-nhan",
+    "/project-design/sinh-vien/tai-khoan-ca-nhan"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "expert",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Ftai-khoan",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Ftai-khoan"
+   ]
+  },
+  {
+   "path": "/lam-viec/tep-ca-nhan",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer",
+    "expert",
+    "admin"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/tep-ca-nhan",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Ftep-ca-nhan",
+    "/project-design/sinh-vien/tep-ca-nhan",
+    "/project-design/giang-vien/tep-ca-nhan",
+    "/project-design/chuyen-gia/tep-ca-nhan",
+    "/project-design/quan-tri-vien/tep-ca-nhan",
+    "/project-design/sinh-vien/tep-ca-nhan",
+    "/project-design/sinh-vien/tep-ca-nhan"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "expert",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Ftep-ca-nhan",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Ftep-ca-nhan"
+   ]
+  },
+  {
+   "path": "/lam-viec/ho-so-du-an",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/ho-so-du-an",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fho-so-du-an",
+    "/project-design/sinh-vien/ho-so-du-an",
+    "/project-design/giang-vien/ho-so-du-an",
+    "/project-design/sinh-vien/ho-so-du-an",
+    "/project-design/quan-tri-vien/ho-so-du-an",
+    "/project-design/sinh-vien/ho-so-du-an",
+    "/project-design/sinh-vien/ho-so-du-an"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fho-so-du-an",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fho-so-du-an"
+   ]
+  },
+  {
+   "path": "/lam-viec/huong-dan",
+   "isAppPath": true,
+   "allowedRoles": [
+    "student",
+    "lecturer",
+    "expert",
+    "admin"
+   ],
+   "fromWebPath": {
+    "pathname": "/lam-viec/huong-dan",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fhuong-dan",
+    "/project-design/sinh-vien/huong-dan",
+    "/project-design/giang-vien/huong-dan",
+    "/project-design/chuyen-gia/huong-dan",
+    "/project-design/quan-tri-vien/huong-dan",
+    "/project-design/sinh-vien/huong-dan",
+    "/project-design/sinh-vien/huong-dan"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "expert",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fhuong-dan",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fhuong-dan"
+   ]
+  },
+  {
+   "path": "/lam-viec/khong-ro/abc",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/khong-ro/abc",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fkhong-ro%2Fabc",
+    "/project-design/sinh-vien/khong-ro/abc",
+    "/project-design/giang-vien/khong-ro/abc",
+    "/project-design/sinh-vien/khong-ro/abc",
+    "/project-design/quan-tri-vien/khong-ro/abc",
+    "/project-design/sinh-vien/khong-ro/abc",
+    "/project-design/sinh-vien/khong-ro/abc"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fkhong-ro%2Fabc",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fkhong-ro%2Fabc"
+   ]
+  },
+  {
+   "path": "/lam-viec?auth=register",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec",
+    "search": "?auth=register",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-ky",
+    "/project-design/cong-khai/dang-ky",
+    "/project-design/cong-khai/dang-ky",
+    "/project-design/cong-khai/dang-ky",
+    "/project-design/cong-khai/dang-ky",
+    "/project-design/cong-khai/dang-ky",
+    "/project-design/cong-khai/dang-ky"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%3Fauth%3Dregister",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%3Fauth%3Dregister"
+   ]
+  },
+  {
+   "path": "/lam-viec?auth=admin&x=1",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec",
+    "search": "?auth=admin&x=1",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?x=1",
+    "/project-design/cong-khai/dang-nhap-quan-tri?x=1",
+    "/project-design/cong-khai/dang-nhap-quan-tri?x=1",
+    "/project-design/cong-khai/dang-nhap-quan-tri?x=1",
+    "/project-design/cong-khai/dang-nhap-quan-tri?x=1",
+    "/project-design/cong-khai/dang-nhap-quan-tri?x=1",
+    "/project-design/cong-khai/dang-nhap-quan-tri?x=1"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%3Fauth%3Dadmin%26x%3D1",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%3Fauth%3Dadmin%26x%3D1"
+   ]
+  },
+  {
+   "path": "/lam-viec?auth=login",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec",
+    "search": "?auth=login",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap",
+    "/project-design/cong-khai/dang-nhap",
+    "/project-design/cong-khai/dang-nhap",
+    "/project-design/cong-khai/dang-nhap",
+    "/project-design/cong-khai/dang-nhap",
+    "/project-design/cong-khai/dang-nhap",
+    "/project-design/cong-khai/dang-nhap"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%3Fauth%3Dlogin",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%3Fauth%3Dlogin"
+   ]
+  },
+  {
+   "path": "/",
+   "isAppPath": false,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design",
+    "/project-design",
+    "/project-design",
+    "/project-design",
+    "/project-design",
+    "/project-design",
+    "/project-design"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap"
+   ]
+  },
+  {
+   "path": "/chinh-sach-bao-mat",
+   "isAppPath": false,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/chinh-sach-bao-mat",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/chinh-sach-bao-mat",
+    "/project-design/cong-khai/chinh-sach-bao-mat",
+    "/project-design/cong-khai/chinh-sach-bao-mat",
+    "/project-design/cong-khai/chinh-sach-bao-mat",
+    "/project-design/cong-khai/chinh-sach-bao-mat",
+    "/project-design/cong-khai/chinh-sach-bao-mat",
+    "/project-design/cong-khai/chinh-sach-bao-mat"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap"
+   ]
+  },
+  {
+   "path": "/quen-mat-khau?email=a%40b.c",
+   "isAppPath": false,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/quen-mat-khau",
+    "search": "?email=a%40b.c",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/quen-mat-khau?email=a%40b.c",
+    "/project-design/cong-khai/quen-mat-khau?email=a%40b.c",
+    "/project-design/cong-khai/quen-mat-khau?email=a%40b.c",
+    "/project-design/cong-khai/quen-mat-khau?email=a%40b.c",
+    "/project-design/cong-khai/quen-mat-khau?email=a%40b.c",
+    "/project-design/cong-khai/quen-mat-khau?email=a%40b.c",
+    "/project-design/cong-khai/quen-mat-khau?email=a%40b.c"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap"
+   ]
+  },
+  {
+   "path": "/dat-lai-mat-khau#token=abc",
+   "isAppPath": false,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/dat-lai-mat-khau",
+    "search": "",
+    "hash": "#token=abc",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dat-lai-mat-khau#token=abc",
+    "/project-design/cong-khai/dat-lai-mat-khau#token=abc",
+    "/project-design/cong-khai/dat-lai-mat-khau#token=abc",
+    "/project-design/cong-khai/dat-lai-mat-khau#token=abc",
+    "/project-design/cong-khai/dat-lai-mat-khau#token=abc",
+    "/project-design/cong-khai/dat-lai-mat-khau#token=abc",
+    "/project-design/cong-khai/dat-lai-mat-khau#token=abc"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap"
+   ]
+  },
+  {
+   "path": "/thu-vien-giao-dien",
+   "isAppPath": false,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/thu-vien-giao-dien",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/thu-vien",
+    "/project-design/cong-khai/thu-vien",
+    "/project-design/cong-khai/thu-vien",
+    "/project-design/cong-khai/thu-vien",
+    "/project-design/cong-khai/thu-vien",
+    "/project-design/cong-khai/thu-vien",
+    "/project-design/cong-khai/thu-vien"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap"
+   ]
+  },
+  {
+   "path": "/sinh-vien/nhom",
+   "isAppPath": false,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/sinh-vien/nhom",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/thu-vien/sinh-vien/nhom",
+    "/project-design/cong-khai/thu-vien/sinh-vien/nhom",
+    "/project-design/cong-khai/thu-vien/sinh-vien/nhom",
+    "/project-design/cong-khai/thu-vien/sinh-vien/nhom",
+    "/project-design/cong-khai/thu-vien/sinh-vien/nhom",
+    "/project-design/cong-khai/thu-vien/sinh-vien/nhom",
+    "/project-design/cong-khai/thu-vien/sinh-vien/nhom"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap"
+   ]
+  },
+  {
+   "path": "/cham",
+   "isAppPath": false,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/cham",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/thu-vien/nguoi-cham/danh-gia",
+    "/project-design/cong-khai/thu-vien/nguoi-cham/danh-gia",
+    "/project-design/cong-khai/thu-vien/nguoi-cham/danh-gia",
+    "/project-design/cong-khai/thu-vien/nguoi-cham/danh-gia",
+    "/project-design/cong-khai/thu-vien/nguoi-cham/danh-gia",
+    "/project-design/cong-khai/thu-vien/nguoi-cham/danh-gia",
+    "/project-design/cong-khai/thu-vien/nguoi-cham/danh-gia"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap"
+   ]
+  },
+  {
+   "path": "/khao-sat-cong-khai/abc-123",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/khao-sat-cong-khai/abc-123",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/khao-sat/abc-123",
+    "/project-design/cong-khai/khao-sat/abc-123",
+    "/project-design/cong-khai/khao-sat/abc-123",
+    "/project-design/cong-khai/khao-sat/abc-123",
+    "/project-design/cong-khai/khao-sat/abc-123",
+    "/project-design/cong-khai/khao-sat/abc-123",
+    "/project-design/cong-khai/khao-sat/abc-123"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fkhao-sat-cong-khai%2Fabc-123",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fkhao-sat-cong-khai%2Fabc-123"
+   ]
+  },
+  {
+   "path": "/other/path?x=1 2&y=é#h ä",
+   "isAppPath": false,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/other/path",
+    "search": "?x=1%202&y=%C3%A9",
+    "hash": "#h%20%C3%A4",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/other/path?x=1+2&y=%C3%A9#h%20%C3%A4",
+    "/other/path?x=1+2&y=%C3%A9#h%20%C3%A4",
+    "/other/path?x=1+2&y=%C3%A9#h%20%C3%A4",
+    "/other/path?x=1+2&y=%C3%A9#h%20%C3%A4",
+    "/other/path?x=1+2&y=%C3%A9#h%20%C3%A4",
+    "/other/path?x=1+2&y=%C3%A9#h%20%C3%A4",
+    "/other/path?x=1+2&y=%C3%A9#h%20%C3%A4"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap"
+   ]
+  },
+  {
+   "path": "//evil",
+   "isAppPath": false,
+   "allowedRoles": [],
+   "fromWebPath": null,
+   "toWebPath": [
+    "//evil",
+    "//evil",
+    "//evil",
+    "//evil",
+    "//evil",
+    "//evil",
+    "//evil"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap"
+   ]
+  },
+  {
+   "path": "/a\\b",
+   "isAppPath": false,
+   "allowedRoles": [],
+   "fromWebPath": null,
+   "toWebPath": [
+    "/a\\b",
+    "/a\\b",
+    "/a\\b",
+    "/a\\b",
+    "/a\\b",
+    "/a\\b",
+    "/a\\b"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap"
+   ]
+  },
+  {
+   "path": "/lam-viec/../x",
+   "isAppPath": false,
+   "allowedRoles": [],
+   "fromWebPath": null,
+   "toWebPath": [
+    "/lam-viec/../x",
+    "/lam-viec/../x",
+    "/lam-viec/../x",
+    "/lam-viec/../x",
+    "/lam-viec/../x",
+    "/lam-viec/../x",
+    "/lam-viec/../x"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap"
+   ]
+  },
+  {
+   "path": "/lam-viec/%2e%2e/x",
+   "isAppPath": false,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/x",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/x",
+    "/x",
+    "/x",
+    "/x",
+    "/x",
+    "/x",
+    "/x"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap"
+   ]
+  },
+  {
+   "path": "/lam-viec/%2Fx",
+   "isAppPath": false,
+   "allowedRoles": [],
+   "fromWebPath": null,
+   "toWebPath": [
+    "/lam-viec/%2Fx",
+    "/lam-viec/%2Fx",
+    "/lam-viec/%2Fx",
+    "/lam-viec/%2Fx",
+    "/lam-viec/%2Fx",
+    "/lam-viec/%2Fx",
+    "/lam-viec/%2Fx"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap"
+   ]
+  },
+  {
+   "path": "relative",
+   "isAppPath": false,
+   "allowedRoles": [],
+   "fromWebPath": null,
+   "toWebPath": [
+    "relative",
+    "relative",
+    "relative",
+    "relative",
+    "relative",
+    "relative",
+    "relative"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap"
+   ]
+  },
+  {
+   "path": "",
+   "isAppPath": false,
+   "allowedRoles": [],
+   "fromWebPath": null,
+   "toWebPath": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap"
+   ]
+  },
+  {
+   "path": "/lam-viec/thong-bao?returnTo=/lam-viec/hoc-vu",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/thong-bao",
+    "search": "?returnTo=/lam-viec/hoc-vu",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fhoc-vu",
+    "/project-design/sinh-vien/thong-bao?returnTo=%2Flam-viec%2Fhoc-vu",
+    "/project-design/giang-vien/thong-bao?returnTo=%2Flam-viec%2Fhoc-vu",
+    "/project-design/chuyen-gia/thong-bao?returnTo=%2Flam-viec%2Fhoc-vu",
+    "/project-design/quan-tri-vien/thong-bao?returnTo=%2Flam-viec%2Fhoc-vu",
+    "/project-design/sinh-vien/thong-bao?returnTo=%2Flam-viec%2Fhoc-vu",
+    "/project-design/sinh-vien/thong-bao?returnTo=%2Flam-viec%2Fhoc-vu"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fthong-bao%3FreturnTo%3D%2Flam-viec%2Fhoc-vu",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fthong-bao%3FreturnTo%3D%2Flam-viec%2Fhoc-vu"
+   ]
+  },
+  {
+   "path": "/lam-viec/hoc-vu?returnTo=https://evil",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/hoc-vu",
+    "search": "?returnTo=https://evil",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fhoc-vu%3FreturnTo%3Dhttps%253A%252F%252Fevil",
+    "/project-design/sinh-vien/hoc-vu/hoc-phan-cua-toi?returnTo=https%3A%2F%2Fevil",
+    "/project-design/giang-vien/hoc-vu/hoc-phan-cua-toi?returnTo=https%3A%2F%2Fevil",
+    "/project-design/sinh-vien/hoc-vu/hoc-phan-cua-toi?returnTo=https%3A%2F%2Fevil",
+    "/project-design/quan-tri-vien/hoc-vu/hoc-phan-cua-toi?returnTo=https%3A%2F%2Fevil",
+    "/project-design/sinh-vien/hoc-vu/hoc-phan-cua-toi?returnTo=https%3A%2F%2Fevil",
+    "/project-design/sinh-vien/hoc-vu/hoc-phan-cua-toi?returnTo=https%3A%2F%2Fevil"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fhoc-vu%3FreturnTo%3Dhttps%3A%2F%2Fevil",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fhoc-vu%3FreturnTo%3Dhttps%3A%2F%2Fevil"
+   ]
+  },
+  {
+   "path": "/lam-viec/hoc-vu?returnTo=%2Flam-viec%2Fthong-bao&a=1",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/hoc-vu",
+    "search": "?returnTo=%2Flam-viec%2Fthong-bao&a=1",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fthong-bao",
+    "/project-design/sinh-vien/hoc-vu/hoc-phan-cua-toi?returnTo=%2Flam-viec%2Fthong-bao&a=1",
+    "/project-design/giang-vien/hoc-vu/hoc-phan-cua-toi?returnTo=%2Flam-viec%2Fthong-bao&a=1",
+    "/project-design/sinh-vien/hoc-vu/hoc-phan-cua-toi?returnTo=%2Flam-viec%2Fthong-bao&a=1",
+    "/project-design/quan-tri-vien/hoc-vu/hoc-phan-cua-toi?returnTo=%2Flam-viec%2Fthong-bao&a=1",
+    "/project-design/sinh-vien/hoc-vu/hoc-phan-cua-toi?returnTo=%2Flam-viec%2Fthong-bao&a=1",
+    "/project-design/sinh-vien/hoc-vu/hoc-phan-cua-toi?returnTo=%2Flam-viec%2Fthong-bao&a=1"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fhoc-vu%3FreturnTo%3D%252Flam-viec%252Fthong-bao%26a%3D1",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fhoc-vu%3FreturnTo%3D%252Flam-viec%252Fthong-bao%26a%3D1"
+   ]
+  },
+  {
+   "path": "/lam-viec/thong-bao?q=a%20b+c&q=2&empty=&flag",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/thong-bao",
+    "search": "?q=a%20b+c&q=2&empty=&flag",
+    "hash": "",
+    "role": null,
+    "canonical": false
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fthong-bao%3Fq%3Da%2Bb%2Bc%26q%3D2%26empty%3D%26flag%3D",
+    "/project-design/sinh-vien/thong-bao?q=a+b+c&q=2&empty=&flag=",
+    "/project-design/giang-vien/thong-bao?q=a+b+c&q=2&empty=&flag=",
+    "/project-design/chuyen-gia/thong-bao?q=a+b+c&q=2&empty=&flag=",
+    "/project-design/quan-tri-vien/thong-bao?q=a+b+c&q=2&empty=&flag=",
+    "/project-design/sinh-vien/thong-bao?q=a+b+c&q=2&empty=&flag=",
+    "/project-design/sinh-vien/thong-bao?q=a+b+c&q=2&empty=&flag="
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Flam-viec%2Fthong-bao%3Fq%3Da%2520b%2Bc%26q%3D2%26empty%3D%26flag",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fthong-bao%3Fq%3Da%2520b%2Bc%26q%3D2%26empty%3D%26flag"
+   ]
+  },
+  {
+   "path": "/project-design",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap",
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/giang-vien/tong-quan",
+    "/project-design/chuyen-gia/tong-quan",
+    "/project-design/quan-tri-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design"
+   ]
+  },
+  {
+   "path": "/project-design/",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap",
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/giang-vien/tong-quan",
+    "/project-design/chuyen-gia/tong-quan",
+    "/project-design/quan-tri-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2F",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2F"
+   ]
+  },
+  {
+   "path": "/project-design/sinh-vien/tong-quan",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec",
+    "search": "",
+    "hash": "",
+    "role": "student",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fsinh-vien%2Ftong-quan",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fsinh-vien%2Ftong-quan"
+   ]
+  },
+  {
+   "path": "/project-design/sinh-vien",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec",
+    "search": "",
+    "hash": "",
+    "role": "student",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan",
+    "/project-design/sinh-vien/tong-quan"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fsinh-vien",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fsinh-vien"
+   ]
+  },
+  {
+   "path": "/project-design/giang-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/nhom-va-bau-truong-nhom",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "?courseSection=groups",
+    "hash": "",
+    "role": "lecturer",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/giang-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/nhom-va-bau-truong-nhom",
+    "/project-design/giang-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/nhom-va-bau-truong-nhom",
+    "/project-design/giang-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/nhom-va-bau-truong-nhom",
+    "/project-design/giang-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/nhom-va-bau-truong-nhom",
+    "/project-design/giang-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/nhom-va-bau-truong-nhom",
+    "/project-design/giang-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/nhom-va-bau-truong-nhom",
+    "/project-design/giang-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/nhom-va-bau-truong-nhom"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fgiang-vien%2Fhoc-vu%2Flop-hoc-phan%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%2Fnhom-va-bau-truong-nhom",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fgiang-vien%2Fhoc-vu%2Flop-hoc-phan%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%2Fnhom-va-bau-truong-nhom"
+   ]
+  },
+  {
+   "path": "/project-design/sinh-vien/hoc-vu/hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/de-tai",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "?courseSection=topics",
+    "hash": "",
+    "role": "student",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/sinh-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/de-tai",
+    "/project-design/sinh-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/de-tai",
+    "/project-design/sinh-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/de-tai",
+    "/project-design/sinh-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/de-tai",
+    "/project-design/sinh-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/de-tai",
+    "/project-design/sinh-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/de-tai",
+    "/project-design/sinh-vien/hoc-vu/lop-hoc-phan/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/de-tai"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fsinh-vien%2Fhoc-vu%2Fhoc-phan%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%2Fde-tai",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fsinh-vien%2Fhoc-vu%2Fhoc-phan%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%2Fde-tai"
+   ]
+  },
+  {
+   "path": "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/diem",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "?groupSection=grades",
+    "hash": "",
+    "role": "student",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/diem",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/diem",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/diem",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/diem",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/diem",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/diem",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/diem"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fsinh-vien%2Fhoc-vu%2Fnhom%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%2Fdiem",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fsinh-vien%2Fhoc-vu%2Fnhom%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%2Fdiem"
+   ]
+  },
+  {
+   "path": "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "",
+    "hash": "",
+    "role": "student",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/ke-hoach",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/ke-hoach",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/ke-hoach",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/ke-hoach",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/ke-hoach",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/ke-hoach",
+    "/project-design/sinh-vien/hoc-vu/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/ke-hoach"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fsinh-vien%2Fhoc-vu%2Fnhom%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fsinh-vien%2Fhoc-vu%2Fnhom%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ]
+  },
+  {
+   "path": "/project-design/sinh-vien/hoc-vu/xin-ghi-danh",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/hoc-vu",
+    "search": "?studySection=enrollment",
+    "hash": "",
+    "role": "student",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/sinh-vien/hoc-vu/xin-ghi-danh",
+    "/project-design/sinh-vien/hoc-vu/xin-ghi-danh",
+    "/project-design/sinh-vien/hoc-vu/xin-ghi-danh",
+    "/project-design/sinh-vien/hoc-vu/xin-ghi-danh",
+    "/project-design/sinh-vien/hoc-vu/xin-ghi-danh",
+    "/project-design/sinh-vien/hoc-vu/xin-ghi-danh",
+    "/project-design/sinh-vien/hoc-vu/xin-ghi-danh"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fsinh-vien%2Fhoc-vu%2Fxin-ghi-danh",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fsinh-vien%2Fhoc-vu%2Fxin-ghi-danh"
+   ]
+  },
+  {
+   "path": "/project-design/quan-tri-vien/quan-tri-he-thong",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/quan-tri",
+    "search": "?adminSection=accounts",
+    "hash": "",
+    "role": "admin",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/sinh-vien",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/sinh-vien",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/sinh-vien",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/sinh-vien",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/sinh-vien",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/sinh-vien",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/sinh-vien"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fquan-tri-he-thong",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fquan-tri-he-thong"
+   ]
+  },
+  {
+   "path": "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/nhan-su",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/quan-tri",
+    "search": "?adminSection=accounts&group=staff",
+    "hash": "",
+    "role": "admin",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/nhan-su",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/nhan-su",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/nhan-su",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/nhan-su",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/nhan-su",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/nhan-su",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/nhan-su"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fquan-tri-he-thong%2Ftai-khoan%2Fnhan-su",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fquan-tri-he-thong%2Ftai-khoan%2Fnhan-su"
+   ]
+  },
+  {
+   "path": "/project-design/quan-tri-vien/quan-tri-he-thong/linh-vuc",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/quan-tri",
+    "search": "?adminSection=categories",
+    "hash": "",
+    "role": "admin",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/quan-tri-vien/quan-tri-he-thong/linh-vuc",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/linh-vuc",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/linh-vuc",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/linh-vuc",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/linh-vuc",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/linh-vuc",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/linh-vuc"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fquan-tri-he-thong%2Flinh-vuc",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fquan-tri-he-thong%2Flinh-vuc"
+   ]
+  },
+  {
+   "path": "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/xyz",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/quan-tri/tai-khoan/xyz",
+    "search": "",
+    "hash": "",
+    "role": "admin",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/xyz",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/xyz",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/xyz",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/xyz",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/xyz",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/xyz",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/tai-khoan/xyz"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fquan-tri-he-thong%2Ftai-khoan%2Fxyz",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fquan-tri-he-thong%2Ftai-khoan%2Fxyz"
+   ]
+  },
+  {
+   "path": "/project-design/quan-tri-vien/quan-tri-he-thong/khong-co",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": null,
+   "toWebPath": [
+    "/project-design/quan-tri-vien/quan-tri-he-thong/khong-co",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/khong-co",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/khong-co",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/khong-co",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/khong-co",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/khong-co",
+    "/project-design/quan-tri-vien/quan-tri-he-thong/khong-co"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fquan-tri-he-thong%2Fkhong-co",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fquan-tri-he-thong%2Fkhong-co"
+   ]
+  },
+  {
+   "path": "/project-design/quan-tri-vien/quan-tri-hoc-vu",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/quan-tri-hoc-vu",
+    "search": "?tab=semesters",
+    "hash": "",
+    "role": "admin",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fquan-tri-hoc-vu",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fquan-tri-hoc-vu"
+   ]
+  },
+  {
+   "path": "/project-design/quan-tri-vien/quan-tri-hoc-vu/lop-hoc-phan",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/quan-tri-hoc-vu",
+    "search": "?tab=courses",
+    "hash": "",
+    "role": "admin",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/lop-hoc-phan",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/lop-hoc-phan",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/lop-hoc-phan",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/lop-hoc-phan",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/lop-hoc-phan",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/lop-hoc-phan",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/lop-hoc-phan"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fquan-tri-hoc-vu%2Flop-hoc-phan",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fquan-tri-hoc-vu%2Flop-hoc-phan"
+   ]
+  },
+  {
+   "path": "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/quan-tri-hoc-vu/hoc-ky/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "?tab=semesters",
+    "hash": "",
+    "role": "admin",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/hoc-ky/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fquan-tri-hoc-vu%2Fhoc-ky%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fquan-tri-hoc-vu%2Fhoc-ky%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ]
+  },
+  {
+   "path": "/project-design/quan-tri-vien/quan-tri-hoc-vu/abc/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": null,
+   "toWebPath": [
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/abc/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/abc/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/abc/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/abc/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/abc/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/abc/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/quan-tri-vien/quan-tri-hoc-vu/abc/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fquan-tri-hoc-vu%2Fabc%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fquan-tri-hoc-vu%2Fabc%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ]
+  },
+  {
+   "path": "/project-design/quan-tri-vien/giam-sat-va-bao-cao",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/giam-sat",
+    "search": "",
+    "hash": "",
+    "role": "admin",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/quan-tri-vien/giam-sat-va-bao-cao",
+    "/project-design/quan-tri-vien/giam-sat-va-bao-cao",
+    "/project-design/quan-tri-vien/giam-sat-va-bao-cao",
+    "/project-design/quan-tri-vien/giam-sat-va-bao-cao",
+    "/project-design/quan-tri-vien/giam-sat-va-bao-cao",
+    "/project-design/quan-tri-vien/giam-sat-va-bao-cao",
+    "/project-design/quan-tri-vien/giam-sat-va-bao-cao"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fgiam-sat-va-bao-cao",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fquan-tri-vien%2Fgiam-sat-va-bao-cao"
+   ]
+  },
+  {
+   "path": "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fthong-bao",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec",
+    "search": "?returnTo=%2Flam-viec%2Fthong-bao&auth=login",
+    "hash": "",
+    "role": null,
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fthong-bao",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fthong-bao",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fthong-bao",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fthong-bao",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fthong-bao",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fthong-bao",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Flam-viec%2Fthong-bao"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fcong-khai%2Fdang-nhap%3FreturnTo%3D%252Flam-viec%252Fthong-bao",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fcong-khai%2Fdang-nhap%3FreturnTo%3D%252Flam-viec%252Fthong-bao"
+   ]
+  },
+  {
+   "path": "/project-design/cong-khai/dang-ky",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec",
+    "search": "?auth=register",
+    "hash": "",
+    "role": null,
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-ky",
+    "/project-design/cong-khai/dang-ky",
+    "/project-design/cong-khai/dang-ky",
+    "/project-design/cong-khai/dang-ky",
+    "/project-design/cong-khai/dang-ky",
+    "/project-design/cong-khai/dang-ky",
+    "/project-design/cong-khai/dang-ky"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fcong-khai%2Fdang-ky",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fcong-khai%2Fdang-ky"
+   ]
+  },
+  {
+   "path": "/project-design/cong-khai/dang-nhap-quan-tri",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec",
+    "search": "?auth=admin",
+    "hash": "",
+    "role": null,
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap-quan-tri"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fcong-khai%2Fdang-nhap-quan-tri",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fcong-khai%2Fdang-nhap-quan-tri"
+   ]
+  },
+  {
+   "path": "/project-design/cong-khai/khao-sat/slug-1",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/khao-sat-cong-khai/slug-1",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/khao-sat/slug-1",
+    "/project-design/cong-khai/khao-sat/slug-1",
+    "/project-design/cong-khai/khao-sat/slug-1",
+    "/project-design/cong-khai/khao-sat/slug-1",
+    "/project-design/cong-khai/khao-sat/slug-1",
+    "/project-design/cong-khai/khao-sat/slug-1",
+    "/project-design/cong-khai/khao-sat/slug-1"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fcong-khai%2Fkhao-sat%2Fslug-1",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fcong-khai%2Fkhao-sat%2Fslug-1"
+   ]
+  },
+  {
+   "path": "/project-design/cong-khai/thu-vien",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/thu-vien-giao-dien",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/thu-vien",
+    "/project-design/cong-khai/thu-vien",
+    "/project-design/cong-khai/thu-vien",
+    "/project-design/cong-khai/thu-vien",
+    "/project-design/cong-khai/thu-vien",
+    "/project-design/cong-khai/thu-vien",
+    "/project-design/cong-khai/thu-vien"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fcong-khai%2Fthu-vien",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fcong-khai%2Fthu-vien"
+   ]
+  },
+  {
+   "path": "/project-design/cong-khai/thu-vien/sinh-vien/nhom",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/sinh-vien/nhom",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/thu-vien/sinh-vien/nhom",
+    "/project-design/cong-khai/thu-vien/sinh-vien/nhom",
+    "/project-design/cong-khai/thu-vien/sinh-vien/nhom",
+    "/project-design/cong-khai/thu-vien/sinh-vien/nhom",
+    "/project-design/cong-khai/thu-vien/sinh-vien/nhom",
+    "/project-design/cong-khai/thu-vien/sinh-vien/nhom",
+    "/project-design/cong-khai/thu-vien/sinh-vien/nhom"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fcong-khai%2Fthu-vien%2Fsinh-vien%2Fnhom",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fcong-khai%2Fthu-vien%2Fsinh-vien%2Fnhom"
+   ]
+  },
+  {
+   "path": "/project-design/cong-khai/chinh-sach-bao-mat",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/chinh-sach-bao-mat",
+    "search": "",
+    "hash": "",
+    "role": null,
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/cong-khai/chinh-sach-bao-mat",
+    "/project-design/cong-khai/chinh-sach-bao-mat",
+    "/project-design/cong-khai/chinh-sach-bao-mat",
+    "/project-design/cong-khai/chinh-sach-bao-mat",
+    "/project-design/cong-khai/chinh-sach-bao-mat",
+    "/project-design/cong-khai/chinh-sach-bao-mat",
+    "/project-design/cong-khai/chinh-sach-bao-mat"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fcong-khai%2Fchinh-sach-bao-mat",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fcong-khai%2Fchinh-sach-bao-mat"
+   ]
+  },
+  {
+   "path": "/project-design/cong-khai/unknown",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": null,
+   "toWebPath": [
+    "/project-design/cong-khai/unknown",
+    "/project-design/cong-khai/unknown",
+    "/project-design/cong-khai/unknown",
+    "/project-design/cong-khai/unknown",
+    "/project-design/cong-khai/unknown",
+    "/project-design/cong-khai/unknown",
+    "/project-design/cong-khai/unknown"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fcong-khai%2Funknown",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fcong-khai%2Funknown"
+   ]
+  },
+  {
+   "path": "/project-design/khong-ro/abc",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": null,
+   "toWebPath": [
+    "/project-design/khong-ro/abc",
+    "/project-design/khong-ro/abc",
+    "/project-design/khong-ro/abc",
+    "/project-design/khong-ro/abc",
+    "/project-design/khong-ro/abc",
+    "/project-design/khong-ro/abc",
+    "/project-design/khong-ro/abc"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fkhong-ro%2Fabc",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fkhong-ro%2Fabc"
+   ]
+  },
+  {
+   "path": "/project-design/sinh-vien/nhom/binh-chon/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/binh-chon/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "",
+    "hash": "",
+    "role": "student",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/sinh-vien/nhom/binh-chon/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/nhom/binh-chon/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/nhom/binh-chon/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/nhom/binh-chon/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/nhom/binh-chon/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/nhom/binh-chon/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/nhom/binh-chon/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fsinh-vien%2Fnhom%2Fbinh-chon%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fsinh-vien%2Fnhom%2Fbinh-chon%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ]
+  },
+  {
+   "path": "/project-design/chuyen-gia/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/phan-hoi",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/yeu-cau/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "?requestSection=response",
+    "hash": "",
+    "role": "expert",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/chuyen-gia/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/phan-hoi",
+    "/project-design/chuyen-gia/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/phan-hoi",
+    "/project-design/chuyen-gia/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/phan-hoi",
+    "/project-design/chuyen-gia/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/phan-hoi",
+    "/project-design/chuyen-gia/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/phan-hoi",
+    "/project-design/chuyen-gia/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/phan-hoi",
+    "/project-design/chuyen-gia/yeu-cau-gop-y/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/phan-hoi"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fchuyen-gia%2Fyeu-cau-gop-y%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%2Fphan-hoi",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fchuyen-gia%2Fyeu-cau-gop-y%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%2Fphan-hoi"
+   ]
+  },
+  {
+   "path": "/project-design/sinh-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/trao-doi?x=1#h",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "?x=1&taskSection=comments",
+    "hash": "#h",
+    "role": "student",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/sinh-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/trao-doi?x=1#h",
+    "/project-design/sinh-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/trao-doi?x=1#h",
+    "/project-design/sinh-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/trao-doi?x=1#h",
+    "/project-design/sinh-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/trao-doi?x=1#h",
+    "/project-design/sinh-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/trao-doi?x=1#h",
+    "/project-design/sinh-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/trao-doi?x=1#h",
+    "/project-design/sinh-vien/nhiem-vu/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b/trao-doi?x=1#h"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fsinh-vien%2Fnhiem-vu%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%2Ftrao-doi%3Fx%3D1%23h",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fsinh-vien%2Fnhiem-vu%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b%2Ftrao-doi%3Fx%3D1%23h"
+   ]
+  },
+  {
+   "path": "/project-design/sinh-vien/tong-quan/extra",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": null,
+   "toWebPath": [
+    "/project-design/sinh-vien/tong-quan/extra",
+    "/project-design/sinh-vien/tong-quan/extra",
+    "/project-design/sinh-vien/tong-quan/extra",
+    "/project-design/sinh-vien/tong-quan/extra",
+    "/project-design/sinh-vien/tong-quan/extra",
+    "/project-design/sinh-vien/tong-quan/extra",
+    "/project-design/sinh-vien/tong-quan/extra"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fsinh-vien%2Ftong-quan%2Fextra",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fsinh-vien%2Ftong-quan%2Fextra"
+   ]
+  },
+  {
+   "path": "/project-design/sinh-vien/khong-co",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": null,
+   "toWebPath": [
+    "/project-design/sinh-vien/khong-co",
+    "/project-design/sinh-vien/khong-co",
+    "/project-design/sinh-vien/khong-co",
+    "/project-design/sinh-vien/khong-co",
+    "/project-design/sinh-vien/khong-co",
+    "/project-design/sinh-vien/khong-co",
+    "/project-design/sinh-vien/khong-co"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fsinh-vien%2Fkhong-co",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fsinh-vien%2Fkhong-co"
+   ]
+  },
+  {
+   "path": "/project-design/giang-vien/tin-nhan?group=3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/tin-nhan",
+    "search": "?group=3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "hash": "",
+    "role": "lecturer",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/giang-vien/tin-nhan?group=3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/giang-vien/tin-nhan?group=3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/giang-vien/tin-nhan?group=3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/giang-vien/tin-nhan?group=3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/giang-vien/tin-nhan?group=3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/giang-vien/tin-nhan?group=3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/giang-vien/tin-nhan?group=3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fgiang-vien%2Ftin-nhan%3Fgroup%3D3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fgiang-vien%2Ftin-nhan%3Fgroup%3D3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ]
+  },
+  {
+   "path": "/project-design/sinh-vien/bai-nop/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/bai-nop/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "search": "",
+    "hash": "",
+    "role": "student",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/sinh-vien/bai-nop/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/bai-nop/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/bai-nop/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/bai-nop/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/bai-nop/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/bai-nop/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/sinh-vien/bai-nop/nhom/3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fsinh-vien%2Fbai-nop%2Fnhom%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fsinh-vien%2Fbai-nop%2Fnhom%2F3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b"
+   ]
+  },
+  {
+   "path": "/project-design/chuyen-gia/ho-so-chuyen-gia",
+   "isAppPath": true,
+   "allowedRoles": [],
+   "fromWebPath": {
+    "pathname": "/lam-viec/ho-so",
+    "search": "",
+    "hash": "",
+    "role": "expert",
+    "canonical": true
+   },
+   "toWebPath": [
+    "/project-design/chuyen-gia/ho-so-chuyen-gia",
+    "/project-design/chuyen-gia/ho-so-chuyen-gia",
+    "/project-design/chuyen-gia/ho-so-chuyen-gia",
+    "/project-design/chuyen-gia/ho-so-chuyen-gia",
+    "/project-design/chuyen-gia/ho-so-chuyen-gia",
+    "/project-design/chuyen-gia/ho-so-chuyen-gia",
+    "/project-design/chuyen-gia/ho-so-chuyen-gia"
+   ],
+   "pickRole": [
+    "student",
+    "student",
+    "lecturer",
+    "student",
+    "admin",
+    "student",
+    "student"
+   ],
+   "loginPath": [
+    "/project-design/cong-khai/dang-nhap-quan-tri?returnTo=%2Fproject-design%2Fchuyen-gia%2Fho-so-chuyen-gia",
+    "/project-design/cong-khai/dang-nhap?returnTo=%2Fproject-design%2Fchuyen-gia%2Fho-so-chuyen-gia"
+   ]
+  }
+ ],
+ "cookieSignature": {
+  "secret": "fixture-session-secret-0123456789abcdef",
+  "items": [
+   {
+    "sid": "abc",
+    "signed": "abc.LahcpZablJ98nv0J7MNrKZEb4hdZAMhY59ENS7bkNLw"
+   },
+   {
+    "sid": "Zm9vYmFyLWJhel9xdXgtMTIzNDU2Nzg5MA",
+    "signed": "Zm9vYmFyLWJhel9xdXgtMTIzNDU2Nzg5MA.+YLNBKtKjEdmBQ8O5h8U8Fc4QqjlW0i1zAK78XBiJSc"
+   },
+   {
+    "sid": "a-b_c.d+e/f",
+    "signed": "a-b_c.d+e/f.MvjYSJN/J3WyB1V8KB4ObCCADJVTk5F2zGkhLCbKlZ8"
+   }
+  ]
+ },
+ "scrypt": {
+  "salt": "00112233445566778899aabbccddeeff",
+  "items": [
+   {
+    "password": "Abc@123",
+    "key": "33fc254b264ced65a00db1c15a65575fe61711c150474be1744adaadc8dac48a4720a4cfce1920fc4edb6feaeb6221bfb6177b129c04f8950d2b9924ae4c7203"
+   },
+   {
+    "password": "Mật khẩu!1",
+    "key": "8433242c7cb173649e39d92e04251b4d228f1fdab475e8b5fbd65f904dfed6c047e0e931840294fa81a1c0ecd0c62a06aaab3f8b0361da42c0625427906d004d"
+   },
+   {
+    "password": "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP!a",
+    "key": "c1c1cd1b780d667bee5e89915343be2cf681a3dd6b09b84bee662156635f68a2267617472de28716b44a529e19b4b5776d803036a50cfffb033ddefc8b805f02"
+   }
+  ],
+  "encoded": {
+   "password": "Abc@123",
+   "hash": "scrypt$32768$8$1$029f68fc78c5ff1fa94c300831214b4e$845ada2b92eadf9108a4808c708f7e39b873153c516e2cb9f308079b5bf623156f3145d290228fc67e1490d1701a264c9d9b2d5358552c9af2f637aed33e3b5b"
+  }
+ },
+ "hashKey": [
+  {
+   "value": "",
+   "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "value": "abc",
+   "hash": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  },
+  {
+   "value": "Xin chào",
+   "hash": "117ae605a3a02bf47978fba60ef2bf4a08a73eb34b0124d9a1a088c8cab6d9de"
+  }
+ ],
+ "hkdf": {
+  "secret": "fixture-session-secret-0123456789abcdef",
+  "recovery": "efc0723dd7fcaa1f7b2f30902dc088afb94559508fe4d68344d593af02156576",
+  "sealed": {
+   "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "value": "fSKGo8olTRIp00iV.2RQ_dVKKOlSTxRq-Huu08A.hXp_vdE0A3uez1TTIjb2DSFnop-Rw_dO2q1svke48VL2wzLpjPUBx7wsVY1yceWJ8audexuvvhfIFf90yOfe_g"
+  }
+ },
+ "zod": {
+  "email": [
+   {
+    "value": "a@b.co",
+    "ok": true
+   },
+   {
+    "value": "A.B+c@x-y.example.org",
+    "ok": true
+   },
+   {
+    "value": "a@b",
+    "ok": false
+   },
+   {
+    "value": "a b@c.de",
+    "ok": false
+   },
+   {
+    "value": ".a@b.co",
+    "ok": false
+   },
+   {
+    "value": "a..b@c.de",
+    "ok": false
+   },
+   {
+    "value": "a@-b.co",
+    "ok": false
+   },
+   {
+    "value": "é@b.co",
+    "ok": false
+   },
+   {
+    "value": "a@b.c",
+    "ok": false
+   },
+   {
+    "value": "a'b@c.io",
+    "ok": true
+   },
+   {
+    "value": "a@b.co\n",
+    "ok": false
+   }
+  ],
+  "uuid": [
+   {
+    "value": "3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b",
+    "ok": true
+   },
+   {
+    "value": "3F2B8C1E-9A4D-4E6F-8B7A-1C2D3E4F5A6B",
+    "ok": true
+   },
+   {
+    "value": "00000000-0000-0000-0000-000000000000",
+    "ok": true
+   },
+   {
+    "value": "3f2b8c1e-9a4d-0e6f-8b7a-1c2d3e4f5a6b",
+    "ok": false
+   },
+   {
+    "value": "3f2b8c1e-9a4d-4e6f-7b7a-1c2d3e4f5a6b",
+    "ok": false
+   },
+   {
+    "value": "not-a-uuid",
+    "ok": false
+   },
+   {
+    "value": "3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b\n",
+    "ok": false
+   },
+   {
+    "value": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+    "ok": true
+   }
+  ],
+  "datetime": [
+   {
+    "value": "2026-12-04T10:00:00Z",
+    "ok": true
+   },
+   {
+    "value": "2026-12-04T10:00:00.123+07:00",
+    "ok": true
+   },
+   {
+    "value": "2026-12-04T10:00:00",
+    "ok": false
+   },
+   {
+    "value": "2026-02-30T10:00:00Z",
+    "ok": false
+   },
+   {
+    "value": "2024-02-29T23:59:59-05:30",
+    "ok": true
+   },
+   {
+    "value": "2026-12-04 10:00:00Z",
+    "ok": false
+   },
+   {
+    "value": "2026-12-04T10:00Z",
+    "ok": false
+   },
+   {
+    "value": "2026-12-04T24:00:00Z",
+    "ok": false
+   }
+  ],
+  "coerceNumber": [
+   {
+    "value": "",
+    "ok": false,
+    "data": null
+   },
+   {
+    "value": " 12 ",
+    "ok": true,
+    "data": 12
+   },
+   {
+    "value": "abc",
+    "ok": false,
+    "data": null
+   },
+   {
+    "value": "1e3",
+    "ok": false,
+    "data": null
+   },
+   {
+    "value": "0x10",
+    "ok": true,
+    "data": 16
+   },
+   {
+    "value": "-5",
+    "ok": false,
+    "data": null
+   },
+   {
+    "value": "1.5",
+    "ok": false,
+    "data": null
+   },
+   {
+    "value": null,
+    "ok": false,
+    "data": null
+   },
+   {
+    "value": true,
+    "ok": true,
+    "data": 1
+   },
+   {
+    "value": "Infinity",
+    "ok": false,
+    "data": null
+   },
+   {
+    "value": "12px",
+    "ok": false,
+    "data": null
+   },
+   {
+    "value": [],
+    "ok": false,
+    "data": null
+   },
+   {
+    "value": [
+     "7"
+    ],
+    "ok": true,
+    "data": 7
+   },
+   {
+    "value": "0",
+    "ok": false,
+    "data": null
+   }
+  ]
+ },
+ "json": {
+  "date": "{\"at\":\"2026-12-04T03:05:09.007Z\"}",
+  "numbers": "[1,1.5,0.30000000000000004,1e+21,1e-7,0,123456789012]"
+ }
+}
