@@ -29,7 +29,7 @@ public static partial class ExpertService
             {
                 isTeacher = (await GroupAccess.Check(db, user, row.Str("groupId")!, new GroupAccessOptions(), tx)).Truthy("isTeacher");
             }
-            catch (AppError) { }
+            catch { /* JS `catch {}`: any failure leaves isTeacher false. */ }
         }
         Errors.Ensure(isOwner || isExpert || isTeacher, 404, "NOT_FOUND", "Không tìm thấy yêu cầu.");
         row["isStudent"] = isStudent;

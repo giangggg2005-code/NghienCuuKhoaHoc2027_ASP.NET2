@@ -68,6 +68,7 @@ if (database is not null)
     app.Lifetime.ApplicationStopping.Register(() => realtime.Io.Close().GetAwaiter().GetResult());
 }
 app.Use(RequestPipeline.JsonBody);
+app.Use(RequestPipeline.HeadAsGet);
 if (database is not null)
 {
     var sessions = app.Services.GetRequiredService<SessionManager>();

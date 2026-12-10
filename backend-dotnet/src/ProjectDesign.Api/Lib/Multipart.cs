@@ -26,6 +26,12 @@ public static class Multipart
     /// Returns the uploaded file, or null when the request is not multipart or carries no file (req.file undefined).
     /// Throws <see cref="UploadLimitError"/> exactly where multer reports a LIMIT_* error.
     /// </summary>
+    /// <summary>busboy: lowercase "type/subtype" without parameters; "text/plain" when the part has no valid type.</summary>
+    private static string MimeOf(string? header) =>
+        MediaTypeHeaderValue.TryParse(header, out var media) && media.MediaType.HasValue && media.MediaType.Value!.Contains('/')
+            ? media.MediaType.Value!.ToLowerInvariant()
+            : "text/plain";
+
     public static async Task<UploadedFile?> Single(HttpContext ctx, string field, long fileSize, int files = 1, int fields = int.MaxValue)
     {
         if (!MediaTypeHeaderValue.TryParse(ctx.Request.ContentType, out var media) ||
@@ -78,7 +84,7 @@ public static class Multipart
                 ? disposition.FileNameStar.Value!
                 // multer/busboy default (defParamCharset latin1): each UTF-8 byte of the name becomes one char.
                 : Encoding.Latin1.GetString(Encoding.UTF8.GetBytes(HeaderUtilities.RemoveQuotes(disposition.FileName).Value ?? ""));
-            file = new UploadedFile(name, fileName, section.ContentType ?? "application/octet-stream", buffer.ToArray());
+            file = new UploadedFile(name, fileName, MimeOf(section.ContentType), buffer.ToArray());
         }
         if (failure is not null) throw new UploadLimitError(failure);
         ctx.SetBody(body);

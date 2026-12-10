@@ -109,6 +109,15 @@ public static class AuthRoutes
         router.MapGet("/me", (HttpContext ctx) => Http.Json(ctx.CurrentUser()))
             .Use(Gates.Authenticated(db, allowPasswordChange: true));
 
-        // PORT-PENDING(auth/profile.js): GET/PATCH /profile are added with Profile.cs.
+        router.MapGet("/profile", async (HttpContext ctx) =>
+        {
+            ctx.CacheControl("no-store");
+            return Http.Json(await Profile.PersonalProfile(db, ctx.CurrentUser().Id));
+        }).Use(Gates.Authenticated(db));
+
+        router.MapPatch("/profile", async (HttpContext ctx) =>
+            Http.Json(await Profile.UpdatePersonalProfile(
+                db, ctx.CurrentUser().Id, Profile.ProfileInput.ParseObj(ctx.Body()))))
+            .Use(Gates.Authenticated(db), Gates.Csrf);
     }
 }

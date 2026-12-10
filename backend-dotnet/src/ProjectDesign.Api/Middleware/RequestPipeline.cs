@@ -96,4 +96,22 @@ public static class RequestPipeline
         var media = contentType.Split(';')[0].Trim();
         return media.Equals("application/json", StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>
+    /// Express answers HEAD with the matching GET handler and no body. Minimal APIs map GET only, so a HEAD request
+    /// is routed as GET and its body is discarded (headers, including Content-Length when set, are kept).
+    /// </summary>
+    public static async Task HeadAsGet(HttpContext ctx, RequestDelegate next)
+    {
+        if (!HttpMethods.IsHead(ctx.Request.Method)) { await next(ctx); return; }
+        ctx.Request.Method = HttpMethods.Get;
+        var original = ctx.Response.Body;
+        ctx.Response.Body = Stream.Null;
+        try { await next(ctx); }
+        finally
+        {
+            ctx.Response.Body = original;
+            ctx.Request.Method = HttpMethods.Head;
+        }
+    }
 }

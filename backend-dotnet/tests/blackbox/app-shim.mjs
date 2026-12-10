@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import { EventEmitter } from "node:events";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { bridgeToken } from "./bridge.mjs";
 
 const assembly =
   process.env.PD_DOTNET_DLL ||
@@ -25,6 +26,7 @@ function environment(config, host, port) {
     DB_NAME: "ProjectDesign2027_Test",
     STORAGE_ROOT: config.storageRoot ?? "",
     WEBRTC_ICE_SERVERS: config.iceServers?.length ? JSON.stringify(config.iceServers) : "",
+    PD_TEST_BRIDGE_TOKEN: bridgeToken,
   };
 }
 
@@ -49,6 +51,7 @@ export function createApp(config) {
         if (match && !server.listening) {
           address = { address: match[1], family: "IPv4", port: Number(match[2]) };
           server.listening = true;
+          globalThis.__pdDotnetBase = "http://127.0.0.1:" + address.port;
           callback?.();
           server.emit("listening");
         }

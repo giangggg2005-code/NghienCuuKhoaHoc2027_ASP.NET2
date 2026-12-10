@@ -1,5 +1,7 @@
 using ProjectDesign.Api.Auth;
 using ProjectDesign.Api.Db;
+using ProjectDesign.Api.Experts;
+using ProjectDesign.Api.Files;
 using ProjectDesign.Api.Groups;
 using ProjectDesign.Api.Lib;
 using ProjectDesign.Api.Middleware;
@@ -21,7 +23,18 @@ public static class PlatformRouter
 
         var secured = router.MapGroup("").Use(
             Gates.Authenticated(db), RoleContext.Apply, Gates.Csrf, GroupActivities.Gate(db), AdminAreas);
-        // PORT-PENDING: module route registrations, in the order of platform/router.js.
+        // Module registrations in the order of platform/router.js. PORT-PENDING entries are not ported yet.
+        // PORT-PENDING: subjects, mail settings, academic admin, academic, topics, reports, grades, dashboard
+        OverviewReports.OverviewReportRoutes(secured, db);
+        // PORT-PENDING: contribution adjustments, groups
+        FileRoutes.Map(secured, db, config);
+        // PORT-PENDING: surveys
+        ExpertVideo.ExpertExtraRoutes(secured, db, config);
+        ExpertProfiles.ExpertProfileRoutes(secured, db);
+        ExpertRequests.ExpertRequestRoutes(secured, db);
+        // PORT-PENDING: chat board, group profile, chat, polls, tasks, submissions, work center, progress alerts, inbox
+        Accounts.AccountAdminRoutes(secured, db);
+        Monitoring.MonitoringRoutes(secured, db);
 
         // Express runs the gate chain before it reports an unknown route; keep that for unmatched paths.
         secured.Map("/{**rest}", (HttpContext ctx) => ProblemDetails.Result(404, "Not Found"));
