@@ -70,7 +70,7 @@ function Body({ d }: { d: AdminDashboardData }) {
               </li>
             ))}
           </ul>
-          <p className="pd-muted pd-small" style={{ margin: "6px 12px 8px" }}>Trưởng nhóm không phải vai trò hệ thống, được xác định theo từng nhóm.</p>
+          <p className="pd-muted pd-small" style={{ margin: "6px 12px 8px" }}>Trưởng nhóm xác định theo từng nhóm.</p>
         </Card>
 
         <Card title="Thiết lập cần hoàn tất" titleId="thiet-lap" action={<strong>{ready} / {d.setup.length}</strong>}>

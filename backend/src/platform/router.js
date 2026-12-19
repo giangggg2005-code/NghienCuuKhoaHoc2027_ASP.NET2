@@ -27,6 +27,7 @@ import { taskRoutes } from "../collaboration/tasks.js";
 import { expertProfileRoutes } from "../experts/profiles.js";
 import { expertRequestRoutes } from "../experts/requests.js";
 import { fileRoutes } from "../files/routes.js";
+import { assistantRoutes } from "../ai/assistant.js";
 import { surveyRoutes, publicSurveyRoutes } from "../surveys/routes.js";
 import { groupRoutes } from "../groups/routes.js";
 import { authRoutes } from "../auth/routes.js";
@@ -73,5 +74,6 @@ export function platformRouter(db, config) {
   router.use(inboxRoutes(db));
   router.use(accountAdminRoutes(db));
   router.use(monitoringRoutes(db));
+  router.use(assistantRoutes(db, config));
   return router;
 }

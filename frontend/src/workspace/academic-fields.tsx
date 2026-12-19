@@ -40,15 +40,17 @@ export function Area({
   initial,
   required = false,
   maxLength = 4000,
+  hint,
 }: {
   name: string;
   label: string;
   initial?: string;
   required?: boolean;
   maxLength?: number;
+  hint?: string;
 }) {
   return (
-    <Field label={label}>
+    <Field label={label} hint={hint}>
       <textarea
         aria-label={label}
         name={name}

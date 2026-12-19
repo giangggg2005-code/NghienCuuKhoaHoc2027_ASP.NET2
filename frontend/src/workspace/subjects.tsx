@@ -393,7 +393,7 @@ export function SubjectAdministration() {
     <>
       <PageHeader
         title="Quản lý học phần"
-        subtitle="Danh mục dùng chung qua nhiều lớp và nhiều học kỳ; học kỳ được gắn tại từng lớp."
+        subtitle="Dùng chung cho nhiều lớp."
         actions={
           <LinkButton to={adminBase + "/hoc-phan/moi"}>
             Thêm học phần
@@ -499,7 +499,7 @@ function SubjectForm({ initial: s }: { initial?: Subject }) {
     <>
       <PageHeader
         title={s ? "Sửa học phần" : "Thêm học phần"}
-        subtitle="Học phần không gắn cố định với học kỳ. Sau khi tạo, mở từng lớp và chọn học kỳ tương ứng."
+        subtitle="Gắn học kỳ khi tạo lớp."
       />
       <Card title="Thông tin học phần">
         <ActionForm

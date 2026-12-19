@@ -112,6 +112,9 @@ export function headerShortcuts(role: string): NavItem[] {
           },
         ]
       : []),
+    ...(["student", "lecturer", "expert"].includes(role)
+      ? [{ label: "Trợ lý AI", icon: "message" as const, href: "/lam-viec/tro-ly-ai", section: "Trợ giúp" }]
+      : []),
     ...(role === "admin"
       ? [
           {

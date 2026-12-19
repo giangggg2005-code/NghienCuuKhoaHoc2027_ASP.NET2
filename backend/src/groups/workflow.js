@@ -46,7 +46,15 @@ export async function approveGroup(db, user, id, tx, { version } = {}) {
   await audit(db, tx, user.id, "group.approve", "group", id);
 }
 export async function addGroupMember(db, g, userId, tx, reviewedBy = userId) {
-  await checkMemberAddition(db, g, userId, tx);
+  // Khóa bản ghi nhóm để kiểm tra sĩ số và ghi thành viên là atomic:
+  // hai luồng duyệt yêu cầu xin vào và chấp nhận lời mời không vượt sĩ số.
+  const locked = await db.one(
+    "SELECT id,max_members AS maxMembers,min_members AS minMembers,group_kind AS groupKind FROM dbo.project_groups WITH(UPDLOCK,HOLDLOCK) WHERE id=@id",
+    { id: g.id },
+    tx,
+  );
+  ensure(locked, 404, "NOT_FOUND", "Không tìm thấy nhóm.");
+  await checkMemberAddition(db, { ...g, ...locked }, userId, tx);
   ensure(
     await db.one(
       "SELECT e.user_id FROM dbo.enrollments e JOIN dbo.users u ON u.id=e.user_id AND u.active=1 JOIN dbo.user_roles r ON r.user_id=e.user_id AND r.role=e.role WHERE e.course_id=@course AND e.user_id=@user AND e.role IN ('student','lecturer') AND e.active=1",
@@ -57,6 +65,9 @@ export async function addGroupMember(db, g, userId, tx, reviewedBy = userId) {
     "ENROLLMENT_REQUIRED",
     "Tài khoản không còn ghi danh hiệu lực trong lớp học phần.",
   );
+  // Quota suất sinh viên theo nhóm Project không được kiểm ở đây:
+  // theo nhóm thống nhất (docs/57) một tài khoản được ở nhiều nhóm cùng lớp.
+  // Cột project_seat chỉ còn là metadata tương thích.
   const p = { id: g.id, course: g.courseId, user: userId };
   if (
     await db.one(

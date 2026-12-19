@@ -27,9 +27,56 @@ export async function scannerPath() {
       await access(path);
       return path;
     } catch {}
-  }
-  return null;
+  }  return null;
 }
+/**
+ * Chạy máy quét tệp.
+ *
+ * Mặc định dùng MpCmdRun.exe của Windows Defender. Khi quản trị viên cấu
+ * hình FILE_SCANNER_PATH trỏ tới một chương trình Node (chỉ dùng cho môi
+ * trường dev khi Defender bị vô hiệu hóa), chạy chương trình đó với cùng
+ * tham số. Mọi lỗi đều khiến tệp bị từ chối.
+ */
+async function runScanner(scanner, path) {
+  const args = ["-Scan", "-ScanType", "3", "-File", path, "-DisableRemediation"];
+  if (scanner.endsWith(".js") || scanner.endsWith(".mjs"))
+    return run(process.execPath, [scanner, ...args], {
+      timeout: 60000,
+      windowsHide: true,
+      maxBuffer: 1024 * 1024,
+    });
+  return run(scanner, args, {
+    timeout: 60000,
+    windowsHide: true,
+    maxBuffer: 1024 * 1024,
+  });
+}
+
+/**
+ * Nhận diện định dạng tệp dựa trên chữ ký nhị phân.
+ * Chỉ PNG, JPEG, PDF và video webm/mp4 được phép lưu trữ.
+ */
+function detectType(bytes, mimetype) {
+  if (
+    bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+  )
+    return { type: "image/png", extension: ".png" };
+  if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255)
+    return { type: "image/jpeg", extension: ".jpg" };
+  if (bytes.subarray(0, 5).toString() === "%PDF-")
+    return { type: "application/pdf", extension: ".pdf" };
+  if (
+    bytes.subarray(0, 4).toString("latin1") === "ftyp" &&
+    bytes[4] === 0x69 &&
+    bytes[5] === 0x73 // isom/mp4
+  )
+    return { type: "video/mp4", extension: ".mp4" };
+  // EBML: WebM và Matroska đều dùng chữ ký 0x1A45DFA3.
+  if (bytes.length >= 4 && bytes.readUInt32BE(0) === 0x1a45dfa3)
+    return { type: "video/webm", extension: ".webm" };
+  return { type: null, extension: null, mimetype };
+}
+
 export async function uploadFile(db, config, user, file) {
   ensure(
     file && file.size > 0 && file.size <= 50_000_000,
@@ -38,33 +85,21 @@ export async function uploadFile(db, config, user, file) {
     "Tệp cần có dung lượng từ 1 byte đến 50 MB.",
   );
   const bytes = file.buffer;
-  const type = bytes
-    .subarray(0, 8)
-    .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
-    ? "image/png"
-    : bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255
-      ? "image/jpeg"
-      : bytes.subarray(0, 5).toString() === "%PDF-"
-        ? "application/pdf"
-        : null;
+  const detected = detectType(bytes, file.mimetype);
   ensure(
-    type && file.mimetype === type,
+    detected.type && file.mimetype === detected.type,
     422,
     "FILE_TYPE",
-    "Chỉ chấp nhận PNG, JPEG và PDF đúng định dạng.",
+    "Chỉ chấp nhận PNG, JPEG, PDF và video MP4 hoặc WebM đúng định dạng.",
   );
   const id = randomUUID(),
-    storageName =
-      id +
-      (type === "image/png" ? ".png" : type === "image/jpeg" ? ".jpg" : ".pdf");
+    storageName = id + detected.extension;
   const stem =
     basename(file.originalname)
       .replace(/[\x00-\x1f\x7f]/g, "")
       .replace(/\.[^.]*$/, "")
       .slice(0, 170) || "attachment";
-  const original =
-    stem +
-    (type === "image/png" ? ".png" : type === "image/jpeg" ? ".jpg" : ".pdf");
+  const original = stem + detected.extension;
   const directory = storageDirectory(config);
   await mkdir(directory, { recursive: true });
   const path = join(directory, storageName);
@@ -75,7 +110,7 @@ export async function uploadFile(db, config, user, file) {
       id,
       owner: user.id,
       name: original,
-      mime: type,
+      mime: detected.type,
       size: file.size,
       storage: storageName,
     },
@@ -89,11 +124,7 @@ export async function uploadFile(db, config, user, file) {
   );
   let clean = false;
   try {
-    await run(
-      scanner,
-      ["-Scan", "-ScanType", "3", "-File", path, "-DisableRemediation"],
-      { timeout: 60000, windowsHide: true, maxBuffer: 1024 * 1024 },
-    );
+    await runScanner(scanner, path);
     await access(path);
     clean = true;
   } catch {}
@@ -107,7 +138,13 @@ export async function uploadFile(db, config, user, file) {
     "FILE_REJECTED",
     "Tệp không vượt qua kiểm tra an toàn, hoặc máy quét không thể hoàn tất.",
   );
-  return { id, name: original, mime: type, size: file.size, status: "Clean" };
+  return {
+    id,
+    name: original,
+    mime: detected.type,
+    size: file.size,
+    status: "Clean",
+  };
 }
 export async function bindAttachment(db, userId, id, type, targetId, tx) {
   const row = await db.one(

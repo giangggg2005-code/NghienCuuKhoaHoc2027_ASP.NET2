@@ -166,8 +166,12 @@ export async function contributionSnapshot(
   );
   const allocations = new Map(members.map((x) => [x.id, 0n]));
   const completed = new Map(members.map((x) => [x.id, 0n]));
+  // Gom số người được giao mỗi nhiệm vụ trong một vòng duyệt để tránh O(n^2).
+  const assigneeCount = new Map();
+  for (const row of tasks)
+    assigneeCount.set(row.id, (assigneeCount.get(row.id) ?? 0) + 1);
   for (const row of tasks) {
-    const count = tasks.filter((x) => x.id === row.id).length;
+    const count = assigneeCount.get(row.id) ?? 1;
     const amount = roundDiv(
       decimal(row.workload) * SCALE,
       BigInt(count) * SCALE,

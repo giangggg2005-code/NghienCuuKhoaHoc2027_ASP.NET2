@@ -10,6 +10,10 @@
   gap: 8px;
   padding: 8px 12px 0;
   flex-shrink: 0;
+  /* Không để thẻ bình chọn inline chiếm hết khung chat: cuộn trong tối đa 40% chiều cao thread */
+  max-height: min(40vh, 320px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .zalo-poll-card {
   position: relative;

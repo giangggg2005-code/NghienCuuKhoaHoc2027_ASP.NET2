@@ -93,6 +93,8 @@ async function pollView(db, user, id) {
     multiple: poll.multiple,
     pinned: poll.pinned,
     pinNote: poll.pin_note ?? "",
+    pinNote: poll.pin_note ?? "",
+    pinNote: poll.pin_note ?? "",
     allowAddOptions: poll.allow_add_options,
     hideResultsUntilVote: poll.hide_results_until_vote,
     anonymousVoters: poll.anonymous_voters,

@@ -198,7 +198,7 @@ export function AcademicDashboard() {
                 <div className="analytics-grid">
                   <ChartPanel
                     title="Trạng thái tài khoản"
-                    subtitle="Toàn bộ tài khoản hệ thống"
+                    subtitle="Tất cả tài khoản"
                     unit="tài khoản"
                     data={[
                       {
@@ -216,7 +216,7 @@ export function AcademicDashboard() {
                   />
                   <ChartPanel
                     title="Tài khoản theo vai trò"
-                    subtitle="Một tài khoản có thể có nhiều vai trò"
+                    subtitle="Nhiều vai trò / tài khoản"
                     unit="tài khoản"
                     data={d.admin.roleCounts.map((r) => ({
                       label:
@@ -271,7 +271,7 @@ export function AcademicDashboard() {
                       />
                       <ChartPanel
                         title="Nhiệm vụ hoàn thành theo nhóm"
-                        subtitle="Số việc ở trạng thái hoàn thành; không phải điểm lớp học phần"
+                        subtitle="Việc đã hoàn thành"
                         data={d.groups.map((g) => ({
                           label: g.code + " · " + g.name,
                           value: g.tasks

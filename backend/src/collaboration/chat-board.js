@@ -171,10 +171,10 @@ export function chatBoardRoutes(db) {
           tx,
         );
         ensure(
-          count.total < 10,
+          count.total < 3,
           422,
           "PIN_LIMIT",
-          "Tối đa 10 tin ghim. Bỏ ghim một tin trước.",
+          "Tối đa 3 tin ghim. Bỏ ghim một tin trước.",
         );
         await db.exec(
           "INSERT dbo.chat_pins(message_id,group_id,pinned_by) VALUES(@mid,@id,@userId)",

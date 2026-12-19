@@ -186,7 +186,7 @@ export interface Evaluation {
   expertId: string;
   studentId: string;
   categoryId: string;
-  mode: "Questions" | "Written" | "Video";
+  mode: "Questions" | "Written" | "Video" | "VideoOffline";
   status: string;
   dueAt: string | null;
   createdAt?: string;

@@ -35,7 +35,7 @@ export function expertRequestRoutes(db) {
           "Cancelled",
         ])
         .optional(),
-      mode: z.enum(["Questions", "Written", "Video"]).optional(),
+      mode: z.enum(["Questions", "Written", "Video", "VideoOffline"]).optional(),
       categoryId: z.uuid().optional(),
       sort: z.enum(["newest", "oldest", "due-soon"]).default("newest"),
     }).parse(req.query);
@@ -193,6 +193,13 @@ export function expertRequestRoutes(db) {
           "REQUEST_STATE",
           "Không thể hủy yêu cầu này.",
         );
+        // Yêu cầu đã có phản hồi chính thức thì không hủy được: phản hồi bất biến.
+        ensure(
+          request.status !== "Completed",
+          409,
+          "REQUEST_STATE",
+          "Yêu cầu đã có phản hồi chính thức nên không thể hủy.",
+        );
         ensure(
           request.status === "Draft" || input.note.length >= 3,
           422,
@@ -222,10 +229,12 @@ export function expertRequestRoutes(db) {
           "Chỉ chuyên gia được giao xử lý yêu cầu này.",
         );
         const allowed = {
-          accept: ["Pending", "Submitted"],
+          // "NeedMoreInformation" được chấp nhận lại để không kẹt yêu cầu khi
+          // chuyên gia đã yêu cầu bổ sung thông tin.
+          accept: ["Pending", "Submitted", "NeedMoreInformation"],
           start: ["Accepted"],
           "need-info": ["Pending", "Accepted", "InProgress"],
-          reject: ["Pending", "Submitted"],
+          reject: ["Pending", "Submitted", "InProgress", "NeedMoreInformation"],
         }[input.action];
         ensure(
           allowed?.includes(request.status),

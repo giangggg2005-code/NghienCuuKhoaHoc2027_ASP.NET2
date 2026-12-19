@@ -112,7 +112,7 @@ export function PollComposer({
         </div>
         <Field
           label="Bạn muốn nhóm bình chọn việc gì?"
-          hint="Nhập nội dung để AI gợi ý loại bình chọn. Bạn kiểm tra trước khi đăng."
+          hint="AI chỉ gợi ý loại bình chọn."
         >
           <textarea
             aria-label="Bạn muốn nhóm bình chọn việc gì?"

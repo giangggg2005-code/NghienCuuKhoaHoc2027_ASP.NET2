@@ -158,7 +158,7 @@ function SemesterForm({
     <>
       <PageHeader
         title={s ? "Chỉnh sửa học kỳ" : "Thêm học kỳ"}
-        subtitle="Nhập thông tin nhận diện và khung thời gian của học kỳ."
+        subtitle="Thông tin học kỳ."
         actions={
           <Button variant="secondary" onClick={exit.leave}>
             Về danh sách học kỳ

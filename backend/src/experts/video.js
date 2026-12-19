@@ -1,7 +1,14 @@
 import { Router } from "express";
 import { z } from "zod";
+import multer from "multer";
 import { requestAccess, requestActivity } from "./service.js";
 import { ensure } from "../lib/errors.js";
+import { bindAttachment, uploadFile } from "../files/service.js";
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 50_000_000, files: 1, fields: 4 },
+});
 export async function videoAccess(db, user, id, { live = false } = {}) {
   const request = await requestAccess(db, user, id);
   ensure(
@@ -176,6 +183,13 @@ export function expertExtraRoutes(db, config) {
     });
     res.json({ ok: true });
   });
+  /**
+   * Lưu nội dung trao đổi của buổi phỏng vấn.
+   *
+   * Họp trực tuyến: chuyên gia lưu trong phiên ghi hình còn mở.
+   * Phỏng vấn trực tiếp: người gửi hoặc chuyên gia lưu trong lúc yêu cầu
+   * còn mở; không cần video_session vì không có lịch hẹn web.
+   */
   r.put("/evaluation-requests/:id/video/notes", async (req, res) => {
     const id = uuid.parse(req.params.id),
       p = z
@@ -188,6 +202,34 @@ export function expertExtraRoutes(db, config) {
         .parse(req.body);
     await db.transaction(async (tx) => {
       const q = await requestAccess(db, req.user, id, tx);
+      ensure(
+        q.isExpert || q.isStudent,
+        403,
+        "PARTICIPANT_REQUIRED",
+        "Chỉ người tham gia buổi phỏng vấn mới lưu được nội dung.",
+      );
+      if (q.mode === "VideoOffline") {
+        ensure(
+          !["Completed", "Cancelled", "Rejected"].includes(q.status),
+          409,
+          "REQUEST_STATE",
+          "Yêu cầu đã kết thúc, không thể sửa nội dung trao đổi.",
+        );
+        await db.exec(
+          "MERGE dbo.evaluation_transcripts WITH(HOLDLOCK) AS target USING(SELECT @id AS request_id) AS source ON target.request_id=source.request_id WHEN MATCHED THEN UPDATE SET questions=@questions,answers=@answers,summary=@summary,updated_by=@userId,updated_at=SYSUTCDATETIME() WHEN NOT MATCHED THEN INSERT(request_id,questions,answers,summary,updated_by) VALUES(@id,@questions,@answers,@summary,@userId);",
+          { id, userId: req.user.id, ...p },
+          tx,
+        );
+        await requestActivity(
+          db,
+          tx,
+          id,
+          req.user.id,
+          "OfflineNotesSaved",
+          "Lưu nội dung trao đổi phỏng vấn trực tiếp.",
+        );
+        return;
+      }
       ensure(
         q.isExpert,
         403,
@@ -240,5 +282,82 @@ export function expertExtraRoutes(db, config) {
     req.app.locals.events?.videoEnd(id);
     res.json({ ok: true });
   });
+
+  /**
+   * Tải lên video phỏng vấn trực tiếp (quay ngoại tuyến).
+   * Video là bắt buộc; file nội dung trao đổi là tuỳ chọn.
+   */
+  r.post(
+    "/evaluation-requests/:id/offline-recording",
+    upload.single("file"),
+    async (req, res) => {
+      const id = uuid.parse(req.params.id);
+      ensure(req.file, 422, "FILE_REQUIRED", "Cần tải lên tệp video.");
+      const kind = req.body?.kind === "offline-notes" ? "offline-notes" : "offline-video";
+      ensure(
+        kind === "offline-video" && req.file.mimetype.startsWith("video/"),
+        422,
+        "FILE_TYPE",
+        "Cần tải lên tệp video MP4 hoặc WebM.",
+      );
+      const uploaded = await uploadFile(db, config, req.user, req.file);
+      await db.transaction(async (tx) => {
+        const q = await requestAccess(db, req.user, id, tx);
+        ensure(
+          q.mode === "VideoOffline",
+          409,
+          "MODE_MISMATCH",
+          "Yêu cầu này không dùng hình thức phỏng vấn trực tiếp.",
+        );
+        ensure(
+          q.isStudent || q.isExpert,
+          403,
+          "PARTICIPANT_REQUIRED",
+          "Chỉ người tham gia buổi phỏng vấn mới tải lên được.",
+        );
+        ensure(
+          !["Cancelled", "Rejected"].includes(q.status),
+          409,
+          "REQUEST_STATE",
+          "Yêu cầu đã kết thúc.",
+        );
+        await bindAttachment(db, req.user.id, uploaded.id, "evaluation", id, tx);
+        await db.exec(
+          "DELETE FROM dbo.evaluation_recordings WHERE request_id=@id AND kind=@kind",
+          { id, kind },
+          tx,
+        );
+        await db.exec(
+          "INSERT dbo.evaluation_recordings(request_id,attachment_id,kind) VALUES(@id,@attachmentId,@kind)",
+          { id, attachmentId: uploaded.id, kind },
+          tx,
+        );
+        await requestActivity(
+          db,
+          tx,
+          id,
+          req.user.id,
+          kind === "offline-video" ? "OfflineVideoUploaded" : "OfflineNotesUploaded",
+          uploaded.name,
+        );
+      });
+      res.status(201).json({ ...uploaded, kind });
+    },
+  );
+
+  /** Danh sách tệp minh chứng của buổi phỏng vấn trực tiếp. */
+  r.get("/evaluation-requests/:id/offline-recording", async (req, res) => {
+    const id = uuid.parse(req.params.id);
+    await requestAccess(db, req.user, id);
+    const items = await db.rows(
+      "SELECT r.kind,r.attachment_id AS attachmentId,f.original_name AS name,f.mime,f.byte_size AS size,f.status FROM dbo.evaluation_recordings r JOIN dbo.attachments f ON f.id=r.attachment_id WHERE r.request_id=@id ORDER BY r.kind",
+      { id },
+    );
+    res.set("Cache-Control", "private, no-store").json({
+      items,
+      hasVideo: items.some((i) => i.kind === "offline-video"),
+    });
+  });
+
   return r;
 }

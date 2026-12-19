@@ -99,6 +99,7 @@ export function LecturerShell({ active, crumbs, children, role = "Giảng viên"
   const evaluatorOnly = !adapter.isDemo && !!viewer && !viewer.roles.includes("lecturer");
   return (
     <AppShell
+      visualRole="lecturer"
       nav={evaluatorOnly ? EVALUATOR_NAV : LECTURER_NAV}
       activeHref={active}
       user={shellUser(viewer, () => role, "success", role === "Người chấm" ? "evaluator" : "lecturer")}
@@ -116,6 +117,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const viewer = useViewer();
   return (
     <AppShell
+      visualRole="admin"
       nav={ADMIN_NAV}
       activeHref={ROUTES.admin}
       brandSubtitle="Quản trị hệ thống"

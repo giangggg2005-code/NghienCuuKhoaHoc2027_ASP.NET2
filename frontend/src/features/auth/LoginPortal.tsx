@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api, resetCsrf, type LiveUser } from "../../adapters/platform";
 import { setWebRoles } from "../../navigation/WebRouter";
 import { PRIVACY_VERSION } from "../../contracts/privacy-policy";
-import { BrandMark } from "../../ui/BrandMark";
+import { UniversityLogo } from "../../ui/WorkspaceIdentity";
 import { Button, Card, PageHeader } from "../../ui";
 import { ActionForm, Field, text } from "../../workspace/shared";
 
@@ -23,13 +23,14 @@ export function LoginPortal({
 
   return (
     <main
+      data-role={adminPortal ? "admin" : "student"}
       className={
         "live-auth live-auth-portal live-stack" +
         (adminPortal ? " live-auth-portal--admin" : "")
       }
     >
       <div className="live-auth-portal__heading">
-        <BrandMark size={64} />
+        <div className="pd-brand-pair"><UniversityLogo height={64} /></div>
         <div>
           <span className="live-auth-portal__eyebrow">UEF Project Design</span>
           <PageHeader
@@ -47,6 +48,25 @@ export function LoginPortal({
             }
           />
         </div>
+        <svg className="prism-auth-art" viewBox="0 0 280 180" fill="none" aria-hidden="true">
+          <path d="M45 120 140 24l95 96-95 44Z" fill="currentColor" opacity=".08" />
+          <path d="m140 24 95 96-95 44-95-44Z" stroke="currentColor" strokeWidth="2" />
+          <path d="M140 24v140M45 120h190M92 72l96 70M188 72l-96 70" stroke="currentColor" opacity=".25" />
+          <g className="prism-auth-art__secondary">
+            <circle cx="45" cy="120" r="14" fill="currentColor" />
+            <circle cx="235" cy="120" r="14" fill="currentColor" />
+            <path d="m40 120 4 4 7-8m179 4 4 4 7-8" stroke="var(--pd-on-primary)" strokeWidth="2" />
+          </g>
+          <circle cx="140" cy="24" r="16" fill="currentColor" />
+          <path d="M134 24h12m-6-6v12" stroke="var(--pd-on-primary)" strokeWidth="2" />
+          <g className="prism-auth-art__accent">
+            <circle cx="140" cy="164" r="10" fill="currentColor" />
+            <path d="m23 55 3 7 8 3-8 3-3 7-3-7-8-3 8-3Zm226-25 2 5 6 2-6 2-2 5-2-5-6-2 6-2Z" fill="currentColor" />
+          </g>
+        </svg>
+        <p className="prism-auth-copy">
+          Kết nối ý tưởng, cộng tác cùng nhóm và theo dõi từng bước của dự án học tập.
+        </p>
       </div>
       <Card
         title={
@@ -80,6 +100,7 @@ export function LoginPortal({
             );
             setWebRoles(authenticated.user.roles);
             resetCsrf();
+            try { sessionStorage.removeItem("pd.ai.greeted." + authenticated.user.id); } catch {}
             onLogin(authenticated.user, portal);
           }}
         >

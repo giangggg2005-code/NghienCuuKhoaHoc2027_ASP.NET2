@@ -34,6 +34,7 @@ const MAIN = {
   "canh-bao-tien-do": "canh-bao-tien-do",
   "huong-dan": "huong-dan",
   "thong-bao": "thong-bao",
+  "tro-ly-ai": "tro-ly-ai",
   "quan-tri": "quan-tri-he-thong",
   "quan-tri-hoc-vu": "quan-tri-hoc-vu",
   "giam-sat": "giam-sat-va-bao-cao",
@@ -194,7 +195,7 @@ export function allowedRoles(path) {
       : ["student", "lecturer"];
   if (/^\/lam-viec\/(?:hoc-vu|nhom|nhiem-vu|binh-chon)(?:\/|$)/.test(path))
     return ["student", "lecturer"];
-  if (/^\/lam-viec\/(?:chuyen-gia|yeu-cau)(?:\/|$)/.test(path))
+  if (/^\/lam-viec\/(?:chuyen-gia|yeu-cau|tro-ly-ai)(?:\/|$)/.test(path))
     return ["student", "lecturer", "expert"];
   return [];
 }

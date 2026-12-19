@@ -120,6 +120,243 @@ export async function seedDemo(
         )
           await insert(db, "user_profiles", record, tx);
       }
+      // Bổ sung dữ liệu mẫu AI (dock, giao diện chi tiết, Word, cảnh báo ghim)
+      // cho bộ mẫu đã tạo trước khi có các bảng này; chỉ chèn bản ghi còn thiếu.
+      const backfillTables = [
+        "project_groups",
+        "group_members",
+        "group_milestones",
+        "evaluation_requests",
+        "evaluation_transcripts",
+        "evaluation_responses",
+        "expert_ratings",
+        "expert_appointments",
+        "video_sessions",
+        "group_invitations",
+        "appeals",
+        "ai_documents",
+        "ai_session_alerts",
+        "ai_conversations",
+        "ai_messages",
+        "ai_notices",
+        "ai_assessments",
+        "tasks",
+        "task_assignees",
+        "task_comments",
+        "progress_alert_receipts",
+        "notifications",
+        "chat_messages",
+      ];
+      // Dọn tin chat mẫu cũ không còn trong kịch bản hiện tại (ví dụ bản
+      // lặp 10 tin trước đây) để Dev không sót đoạn chat cũ lẫn đoạn mới.
+      // Chỉ xoá theo client_id mẫu suy ra được và tin chưa bị tham chiếu.
+      const demoChatClientIds = new Set(
+        data.records
+          .filter((r) => r.table === "chat_messages")
+          .map((r) => r.record.client_id),
+      );
+      const staleChatKeys = [
+        ...Array.from({ length: 61 }, (_, i) => "chat-" + i),
+        ...Array.from({ length: 10 }, (_, i) => "chat-ready-" + i),
+        ...Array.from({ length: 10 }, (_, i) => "chat-future-" + i),
+      ];
+      for (const key of staleChatKeys) {
+        const clientId = demoId(key, namespace);
+        if (demoChatClientIds.has(clientId)) continue;
+        await db.exec(
+          "DELETE FROM dbo.chat_messages WHERE client_id=@client_id AND NOT EXISTS(SELECT 1 FROM dbo.chat_reactions r WHERE r.message_id=chat_messages.id) AND NOT EXISTS(SELECT 1 FROM dbo.chat_pins p WHERE p.message_id=chat_messages.id) AND NOT EXISTS(SELECT 1 FROM dbo.chat_mentions m WHERE m.message_id=chat_messages.id) AND NOT EXISTS(SELECT 1 FROM dbo.chat_messages child WHERE child.reply_to_id=chat_messages.id)",
+          { client_id: clientId },
+          tx,
+        );
+      }
+      // Ánh xạ hội thoại mẫu -> hội thoại thật đã có theo (user, scope):
+      // Dev cũ có thể đã tạo hội thoại rỗng khi mở dock; tin nhắn mẫu phải
+      // gắn vào hội thoại đó, không tạo hội thoại trùng.
+      const conversationOwners = new Map(
+        data.records
+          .filter((r) => r.table === "ai_conversations")
+          .map((r) => [r.record.id, r.record]),
+      );
+      const resolvedConversation = new Map();
+      for (const owner of conversationOwners.values()) {
+        const found = await db.one(
+          "SELECT id FROM dbo.ai_conversations WHERE user_id=@user_id AND scope=@scope",
+          owner,
+          tx,
+        );
+        resolvedConversation.set(owner.id, found?.id ?? owner.id);
+      }
+      for (const { table, record: rawRecord } of data.records.filter((r) =>
+        backfillTables.includes(r.table),
+      )) {
+        const record =
+          table === "ai_messages" && resolvedConversation.has(rawRecord.conversation_id)
+            ? { ...rawRecord, conversation_id: resolvedConversation.get(rawRecord.conversation_id) }
+            : rawRecord;
+        let exists = null;
+        if (table === "evaluation_transcripts") {
+          exists = await db.one(
+            "SELECT request_id FROM dbo.evaluation_transcripts WHERE request_id=@request_id",
+            record,
+            tx,
+          );
+        } else if (table === "ai_conversations") {
+          exists = await db.one(
+            "SELECT id FROM dbo.ai_conversations WHERE user_id=@user_id AND scope=@scope",
+            record,
+            tx,
+          );
+        } else if (table === "group_members") {
+          exists = await db.one(
+            "SELECT group_id FROM dbo.group_members WHERE group_id=@group_id AND user_id=@user_id",
+            record,
+            tx,
+          );
+        } else if (table === "task_assignees") {
+          exists = await db.one(
+            "SELECT task_id FROM dbo.task_assignees WHERE task_id=@task_id AND user_id=@user_id",
+            record,
+            tx,
+          );
+        } else if (table === "task_comments") {
+          exists = await db.one(
+            "SELECT id FROM dbo.task_comments WHERE task_id=@task_id AND user_id=@user_id AND body=@body",
+            record,
+            tx,
+          );
+        } else if (table === "progress_alert_receipts") {
+          exists = await db.one(
+            "SELECT task_id FROM dbo.progress_alert_receipts WHERE task_id=@task_id AND assignee_id=@assignee_id AND recipient_id=@recipient_id AND alert_day=@alert_day AND level=@level",
+            record,
+            tx,
+          );
+        } else if (table === "evaluation_responses") {
+          exists = await db.one(
+            "SELECT request_id FROM dbo.evaluation_responses WHERE request_id=@request_id",
+            record,
+            tx,
+          );
+        } else if (table === "expert_ratings") {
+          exists = await db.one(
+            "SELECT request_id FROM dbo.expert_ratings WHERE request_id=@request_id",
+            record,
+            tx,
+          );
+        } else if (table === "video_sessions") {
+          exists = await db.one(
+            "SELECT request_id FROM dbo.video_sessions WHERE request_id=@request_id",
+            record,
+            tx,
+          );
+        } else if (table === "chat_messages") {
+          exists = await db.one(
+            "SELECT id FROM dbo.chat_messages WHERE group_id=@group_id AND sender_id=@sender_id AND client_id=@client_id",
+            record,
+            tx,
+          );
+        } else if (record.id) {
+          exists = await db.one(
+            "SELECT id FROM dbo." + table + " WHERE id=@id",
+            record,
+            tx,
+          );
+        } else {
+          continue;
+        }
+        if (!exists) await insert(db, table, record, tx);
+        else if (table === "ai_messages" && record.id) {
+          await db.exec(
+            "UPDATE dbo.ai_messages SET author=@author, body=@body, kind=@kind, payload_json=@payload_json, created_at=@created_at WHERE id=@id",
+            record,
+            tx,
+          );
+        } else if (table === "ai_documents" && record.id) {
+          await db.exec(
+            "UPDATE dbo.ai_documents SET title=@title, file_name=@file_name, content_json=@content_json WHERE id=@id",
+            record,
+            tx,
+          );
+        } else if (table === "evaluation_transcripts") {
+          await db.exec(
+            "UPDATE dbo.evaluation_transcripts SET questions=@questions, answers=@answers, summary=@summary, updated_by=@updated_by, updated_at=@updated_at WHERE request_id=@request_id",
+            record,
+            tx,
+          );
+        } else if (table === "chat_messages") {
+          await db.exec(
+            "UPDATE dbo.chat_messages SET body=@body, created_at=@created_at WHERE group_id=@group_id AND sender_id=@sender_id AND client_id=@client_id AND cleared_at IS NULL AND recalled_at IS NULL",
+            record,
+            tx,
+          );
+        }
+      }
+      // Bổ sung bản điểm mẫu còn thiếu (đặc biệt bản đã công bố của nhóm trưởng nhóm)
+      // cho bộ mẫu Dev đã tạo trước; chỉ chèn khi chưa tồn tại.
+      for (const g of data.grades) {
+        const gradeId = demoId(g.key, namespace);
+        if (
+          await db.one("SELECT id FROM dbo.group_grades WHERE id=@id", {
+            id: gradeId,
+          }, tx)
+        )
+          continue;
+        const process = data.criteria.map((c, i) => ({
+          id: c.id,
+          score: g.process[i],
+        }));
+        const final = data.criteria.map((c, i) => ({
+          id: c.id,
+          score: g.final[i],
+        }));
+        const processScore = rubricScore(data.criteria, process),
+          finalScore = rubricScore(data.criteria, final);
+        const course = await db.one(
+          "SELECT c.process_weight,c.final_weight FROM dbo.courses c JOIN dbo.project_groups g ON g.course_id=c.id WHERE g.id=@id",
+          { id: g.groupId },
+          tx,
+        );
+        const score = roundDiv(
+          processScore * decimal(course.process_weight) +
+            finalScore * decimal(course.final_weight),
+          1000000000n,
+        );
+        await insert(
+          db,
+          "group_grades",
+          {
+            id: gradeId,
+            group_id: g.groupId,
+            version: g.version,
+            rubric_id: data.ids.rubric,
+            process_json: JSON.stringify(process),
+            final_json: JSON.stringify(final),
+            process_score: decimalText(processScore),
+            final_score: decimalText(finalScore),
+            group_score: decimalText(score),
+            contribution_id: demoId(g.contributionKey, namespace),
+            created_by: ids.lecturer,
+            published_at: g.published
+              ? new Date(now.getTime() - 31 * 86400000)
+              : null,
+            created_at: new Date(
+              now.getTime() - (g.published ? 32 : 1) * 86400000,
+            ),
+          },
+          tx,
+        );
+        for (const [i, userId] of data.currentMembers.entries())
+          await insert(
+            db,
+            "individual_grades",
+            {
+              grade_id: gradeId,
+              user_id: userId,
+              score: ["8.5", "8.0", "9.0", "8.7"][i],
+              note: "Điểm cá nhân mẫu do giảng viên nhập; không tính từ tỷ lệ đóng góp.",
+            },
+            tx,
+          );
+      }
       return { created: false };
     }
     for (const user of data.users) {

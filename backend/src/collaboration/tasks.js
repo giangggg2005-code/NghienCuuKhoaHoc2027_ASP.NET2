@@ -13,6 +13,7 @@ import {
 import { groupAccess } from "../groups/access.js";
 import { ensure } from "../lib/errors.js";
 import { paging, notify } from "../lib/repository.js";
+import { assistantNotice } from "../ai/notices.js";
 import { bindAttachment } from "../files/service.js";
 import {
   myTaskQuery,
@@ -146,11 +147,21 @@ export function taskRoutes(db) {
       "SELECT t.id,t.title,t.description,t.priority,t.status,t.due_at AS dueAt,t.version,t.decision_id AS decisionId,CASE WHEN t.due_at<SYSUTCDATETIME() AND t.status NOT IN ('Completed','Cancelled') THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END AS overdue FROM dbo.tasks t WHERE t.group_id=@id AND (t.status<>'Draft' OR @leader=1) ORDER BY t.due_at OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
       { id, leader: group.isLeader, ...p },
     );
-    for (const task of items)
-      task.assignees = await db.rows(
-        "SELECT a.user_id AS id,u.display_name AS name,a.progress,a.accepted_at AS acceptedAt,a.submitted_at AS submittedAt FROM dbo.task_assignees a JOIN dbo.users u ON u.id=a.user_id WHERE a.task_id=@id",
-        { id: task.id },
-      );
+    // Gom toàn bộ người được giao trong một truy vấn thay vì một truy vấn mỗi nhiệm vụ.
+    const assignees = await db.rows(
+      "SELECT a.task_id AS taskId,a.user_id AS id,u.display_name AS name,a.progress,a.accepted_at AS acceptedAt,a.submitted_at AS submittedAt FROM dbo.task_assignees a JOIN dbo.users u ON u.id=a.user_id WHERE a.task_id IN(SELECT id FROM dbo.tasks WHERE group_id=@id AND (status<>'Draft' OR @leader=1))",
+      { id, leader: group.isLeader },
+    );
+    const byTask = new Map();
+    for (const a of assignees) {
+      const list = byTask.get(a.taskId);
+      if (list) list.push(a);
+      else byTask.set(a.taskId, [a]);
+    }
+    for (const task of items) {
+      const list = byTask.get(task.id) ?? [];
+      task.assignees = list.map(({ taskId: _ignored, ...assignee }) => assignee);
+    }
     const count = await db.one(
       "SELECT COUNT(*) AS total FROM dbo.tasks WHERE group_id=@id AND (status<>'Draft' OR @leader=1)",
       { id, leader: group.isLeader },
@@ -551,6 +562,18 @@ export function taskRoutes(db) {
               "task.status",
               "Nhiệm vụ " + task.title + " đã được cập nhật",
               "/lam-viec/nhiem-vu/" + id,
+            );
+        // Thông báo nhỏ trên nhân vật trợ lý khi nhiệm vụ đã hoàn thành.
+        if (input.action === "complete")
+          for (const member of assignees)
+            await assistantNotice(
+              db,
+              tx,
+              member.user_id,
+              "task-completed",
+              "Nhiệm vụ đã hoàn thành: " + task.title,
+              "Trợ lý AI có thể rà soát báo cáo và gợi ý hướng làm tiếp theo.",
+              "/lam-viec/tro-ly-ai",
             );
       } else {
         ensure(

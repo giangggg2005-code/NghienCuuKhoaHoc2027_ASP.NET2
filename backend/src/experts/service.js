@@ -11,7 +11,7 @@ export const requestInput = z
     title: z.string().trim().min(2).max(200),
     description: z.string().trim().min(2).max(8000),
     objective: z.string().max(2000).default(""),
-    mode: z.enum(["Questions", "Written", "Video"]),
+    mode: z.enum(["Questions", "Written", "Video", "VideoOffline"]),
     dueAt: z.iso.datetime({ offset: true }).nullable().default(null),
     questions: z
       .array(

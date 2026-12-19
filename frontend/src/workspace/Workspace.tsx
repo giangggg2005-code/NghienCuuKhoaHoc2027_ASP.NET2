@@ -50,6 +50,10 @@ import {
   headerShortcuts,
 } from "./header-menu";
 import { PrivateFiles, ProjectRecords, HelpCenter } from "./header-panels";
+import { AiAssistant } from "./ai-assistant";
+import { AiWorkspace } from "./ai-workspace";
+import { AiCompanionProvider } from "../features/ai-interview";
+import { useAiWorkspaceActions } from "../features/ai-interview";
 import "../styles/workspace-header.css";
 import "../styles/progress-alerts.css";
 import {
@@ -130,6 +134,11 @@ export function Workspace() {
   const navigate = useNavigate(),
     location = useLocation();
   const routeRole = useWebRole();
+  const aiWorkspaceActions = useAiWorkspaceActions();
+  // Trang tin nhắn: bong bóng chủ động tắt để không che ô soạn tin (patch v4.1).
+  useEffect(() => {
+    aiWorkspaceActions.setChatRouteMinimized(location.pathname.startsWith("/lam-viec/tin-nhan"));
+  }, [aiWorkspaceActions, location.pathname]);
   useLayoutEffect(() => {
     if (session.loading) return;
     const physical =
@@ -348,7 +357,19 @@ export function Workspace() {
       .at(-1)?.href ?? "/lam-viec";
   return (
     <UserContext.Provider key={routeRole} value={user}>
+      <AiCompanionProvider>
       <AppShell
+        visualRole={routeRole}
+        visualModule={
+          /tro-ly-ai/.test(location.pathname) ? "ai" :
+          /tin-nhan|binh-chon/.test(location.pathname) ? "chat" :
+          /khao-sat/.test(location.pathname) ? "surveys" :
+          /chuyen-gia|yeu-cau|phong-hop|\/ho-so(?:\/|$)/.test(location.pathname) ? "experts" :
+          /hoc-vu|hoc-phan|lop-hoc|hoc-ky/.test(location.pathname) ? "academics" :
+          /nhom|nhiem-vu|bai-nop/.test(location.pathname) ? "groups" :
+          /quan-tri|giam-sat|gui-thu|tai-khoan/.test(location.pathname) ? "admin" :
+          "overview"
+        }
         nav={nav}
         className={
           "pd-shell--workspace" +
@@ -470,6 +491,7 @@ export function Workspace() {
             />
             <Route path="binh-chon/:id" element={<PollDetail />} />
             <Route path="thong-bao" element={<Notifications />} />
+            <Route path="tro-ly-ai" element={<AiWorkspace />} />
             <Route
               path="giam-sat"
               element={
@@ -510,7 +532,8 @@ export function Workspace() {
             />
           </Routes>
         </div>
-      </AppShell>
+        {routeRole !== "admin" && <AiAssistant embedded={location.pathname.startsWith("/lam-viec/tro-ly-ai")} />}      </AppShell>
+      </AiCompanionProvider>
     </UserContext.Provider>
   );
 }

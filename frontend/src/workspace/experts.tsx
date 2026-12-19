@@ -5,6 +5,7 @@ import { listingQuery, type FilterValues } from "./filter-utils";
 import { useRef } from "react";
 import type { Group } from "../adapters/platform";
 import { VideoInterview, ExpertRating } from "./video";
+import { OfflineInterview } from "./offline-interview";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
@@ -43,6 +44,7 @@ const modes = {
   Questions: "Trả lời câu hỏi",
   Written: "Góp ý bằng văn bản",
   Video: "Họp trực tuyến",
+  VideoOffline: "Phỏng vấn trực tiếp (tải video)",
 };
 const requestLabels: Record<string, string> = {
   Draft: "Bản nháp",
@@ -141,7 +143,7 @@ export function ExpertDirectory() {
     <>
       <PageHeader
         title="Tìm chuyên gia"
-        subtitle="Chọn người phù hợp lĩnh vực để nhận góp ý cho dự án. Góp ý chuyên gia tách riêng điểm lớp học phần."
+        subtitle="Chọn chuyên gia theo lĩnh vực."
       />
       <FilterPanel
         label="Tìm kiếm & lọc chuyên gia"
@@ -270,7 +272,7 @@ export function ExpertProfile() {
     <>
       <PageHeader
         title="Hồ sơ chuyên gia"
-        subtitle="Quản trị viên cấp vai trò chuyên gia; bạn quản lý nội dung và trạng thái tiếp nhận của mình."
+        subtitle="Quản lý yêu cầu đã tiếp nhận."
       />
       <Card title="Thông tin hồ sơ chuyên gia">
         <Load state={categories}>
@@ -948,6 +950,7 @@ export function RequestDetail() {
         reload={state.reload}
       />
       {r.mode === "Video" && <VideoInterview key={r.id} request={r} />}
+      {r.mode === "VideoOffline" && <OfflineInterview key={r.id} request={r} />}
     </>
   );
 }

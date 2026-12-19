@@ -729,6 +729,31 @@
   font-size: 11px;
   flex-shrink: 0;
 }
+/* Danh sách ghim thu gọn/mở rộng: mặc định 1 tin mới nhất, "Xem thêm" mở tối đa 3 */
+.chat-pinned-bar__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  max-height: min(30vh, 180px);
+  overflow-y: auto;
+}
+.chat-pinned-bar__item { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.chat-pinned-bar__item > .pd-btn:first-child {
+  flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.chat-pinned-bar__item > .pd-btn { flex-shrink: 0; font-size: 11px; }
+.chat-pinned-bar__count { font-size: 11px; color: var(--pd-ink-3); white-space: nowrap; }
 .chat-quote {
   display: flex;
   flex-direction: column;
@@ -1199,7 +1224,9 @@ body:has(.workspace-messaging .live-messenger--expanded) {
 }
 .workspace-messaging:has(.live-messenger--expanded) > .pd-sidebar,
 .workspace-messaging:has(.live-messenger--expanded) > .pd-sidebar-backdrop,
-.workspace-messaging:has(.live-messenger--expanded) .pd-main > .pd-topbar {
+.workspace-messaging:has(.live-messenger--expanded) .pd-main > .pd-topbar,
+.workspace-messaging:has(.live-messenger--expanded) .pd-main > .pd-workspace-footer,
+.workspace-messaging:has(.live-messenger--expanded) .pd-main > .pd-academic-footer {
   display: none;
 }
 .workspace-messaging:has(.live-messenger--expanded) > .pd-main {

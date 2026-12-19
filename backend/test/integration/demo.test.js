@@ -199,10 +199,22 @@ test("demo preserves anonymous privacy, expert scope and unpublished/individual 
     ).status,
     404,
   );
+  const publishedActive = await ok(
+    "student",
+    "/academic/groups/" + ids.activeGroup + "/grades",
+  );
+  assert.equal(publishedActive.items.length, 1);
+  assert.equal(publishedActive.items[0].version, 2);
+  assert.ok(publishedActive.items[0].publishedAt);
+  const leaderGrade = await ok(
+    "leader",
+    "/academic/groups/" + ids.activeGroup + "/grades",
+  );
+  assert.equal(leaderGrade.items.length, 1);
+  assert.equal(leaderGrade.items[0].individuals.length, 1);
   assert.equal(
-    (await ok("student", "/academic/groups/" + ids.activeGroup + "/grades"))
-      .items.length,
-    0,
+    leaderGrade.items[0].individuals[0].userId,
+    manifest.accounts.find((a) => a.key === "leader").id,
   );
   const g = await ok(
     "student",
@@ -217,7 +229,7 @@ test("demo preserves anonymous privacy, expert scope and unpublished/individual 
   assert.equal(
     (await ok("lecturer", "/academic/groups/" + ids.activeGroup + "/grades"))
       .items.length,
-    1,
+    2,
   );
   assert.equal(
     (await ok("lecturer", "/evaluation-requests/" + ids.completedRequest))

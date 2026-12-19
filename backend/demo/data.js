@@ -351,6 +351,17 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     "Archived",
     true,
   );
+  // Lớp mặc định của "Việc của tôi" là lớp mới nhất theo học kỳ; tạo nhóm
+  // Active kèm nhiệm vụ mẫu để trang không trống khi trình chiếu.
+  const futureGroup = group(
+    "group-future",
+    futureCourse,
+    "Nhóm Học tập chủ động",
+    [u.leader, u.student, u.member2],
+    u.leader,
+    "Active",
+    true,
+  );
   add("group_invitations", "invitation-pending", {
     group_id: draftGroup,
     user_id: u.member7,
@@ -358,6 +369,15 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     status: "Pending",
     created_at: new Date(now),
     expires_at: new Date(now.getTime() + 3 * 86400000),
+  });
+  // Trưởng nhóm đã gửi lời mời mới cho thành viên chưa vào nhóm chính.
+  add("group_invitations", "invitation-leader-pending", {
+    group_id: activeGroup,
+    user_id: u.member7,
+    invited_by: u.leader,
+    status: "Pending",
+    created_at: day(-1),
+    expires_at: day(2),
   });
   const topics = [];
   for (const [key, courseId, name, goal] of [
@@ -664,6 +684,38 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     -35,
     "Final",
   );
+  const futureProgressMilestone = milestone(
+    "milestone-future-progress",
+    futureGroup,
+    "Khởi động và khảo sát nhu cầu",
+    121,
+    160,
+    "Progress",
+  );
+  const futureFinalMilestone = milestone(
+    "milestone-future-final",
+    futureGroup,
+    "Hoàn thiện nguyên mẫu và báo cáo cuối kỳ",
+    150,
+    210,
+    "Final",
+  );
+  const reviewProgressMilestone = milestone(
+    "milestone-review-progress",
+    readyGroup,
+    "Nghiên cứu mở đầu",
+    -10,
+    20,
+    "Progress",
+  );
+  const reviewFinalMilestone = milestone(
+    "milestone-review-final",
+    readyGroup,
+    "Sản phẩm cuối kỳ",
+    10,
+    60,
+    "Final",
+  );
   function task(
     key,
     title,
@@ -674,40 +726,46 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
   ) {
     const historical = extra.historical;
     const taskId = add("tasks", key, {
-      group_id: historical ? pastGroup : activeGroup,
+      group_id:
+        extra.groupId ?? (historical ? pastGroup : activeGroup),
       title: "" + title,
       description:
         "Mở chi tiết để cập nhật tiến độ, thảo luận và theo dõi lịch sử nhiệm vụ.",
       priority: ["High", "Normal", "Low"][
         records.filter((x) => x.table === "tasks").length % 3
       ],
-      starts_at: historical ? day(-100) : day(-14),
+      starts_at: extra.startsAt ?? (historical ? day(-100) : day(-14)),
       due_at: due,
       status,
       created_by: u.leader,
       command_id: id(key + "-command"),
       workload: extra.workload ?? "2",
       expected_output: "Tài liệu kết quả và nhận xét đã tổng hợp",
-      milestone_id: historical
-        ? pastMilestone
-        : due <= day(14, 23, 59)
-          ? progressMilestone
-          : finalMilestone,
+      milestone_id:
+        extra.milestoneId ??
+        (historical
+          ? pastMilestone
+          : due <= day(14, 23, 59)
+            ? progressMilestone
+            : finalMilestone),
       decision_id: extra.decisionId ?? null,
-      created_at: historical ? day(-100) : day(-8),
+      created_at:
+        extra.createdAt ?? (historical ? day(-100) : day(-8)),
     });
     for (const userId of assignees) {
       const submitted = ["Completed", "PendingReview"].includes(status);
       add("task_assignees", null, {
         task_id: taskId,
         user_id: userId,
-        progress: submitted
-          ? 100
-          : status === "InProgress"
-            ? 65
-            : status === "Rejected"
-              ? 45
-              : 0,
+        progress:
+          extra.progressByUser?.[userId] ??
+          (submitted
+            ? 100
+            : status === "InProgress"
+              ? 65
+              : status === "Rejected"
+                ? 45
+                : 0),
         accepted_at:
           status === "Assigned" || status === "Draft"
             ? null
@@ -779,6 +837,40 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
       ),
     );
   }
+  // Lịch tuần này: neo theo tuần hiện tại lúc seed để tuần đang xem luôn có
+  // nhiệm vụ mỗi ngày (các khóa task-week-* cũ giữ hạn của lần seed đầu).
+  const thisWeekPlan = [
+    ["Hoàn thiện kế hoạch kiểm thử tuần này", 8, "Completed", [u.leader]],
+    ["Rà soát bộ câu hỏi khảo sát", 10, "Completed", [u.leader, u.student]],
+    ["Tổng hợp góp ý chuyên gia", 15, "Completed", [u.leader]],
+    ["Cập nhật tiến độ nhiệm vụ nhóm", 9, "InProgress", [u.leader, u.member2]],
+    ["Chỉnh sửa nguyên mẫu theo phản hồi", 14, "InProgress", [u.leader]],
+    ["Chuẩn bị báo cáo tiến độ giữa kỳ", 16, "PendingReview", [u.leader, u.student]],
+    ["Họp nhóm chốt danh sách lỗi", 10, "Assigned", [u.leader, u.member3]],
+    ["Kiểm thử nguyên mẫu với sinh viên", 14, "Assigned", [u.leader]],
+    ["Viết phần phương pháp chọn mẫu", 15, "Assigned", [u.leader, u.student]],
+    ["Bổ sung minh chứng cho báo cáo", 17, "Rejected", [u.student, u.leader]],
+    ["Rà soát biên bản phỏng vấn v2", 9, "Assigned", [u.leader]],
+    ["Tổng hợp kết quả kiểm thử cuối tuần", 20, "Assigned", [u.leader, u.member2]],
+  ];
+  thisWeekPlan.forEach(([title, hour, status, assignees], i) => {
+    task(
+      "task-thisweek-" + i,
+      title,
+      week(Math.floor(i / 2), hour),
+      status,
+      assignees,
+      {
+        startsAt: week(Math.floor(i / 2) - 1, 9),
+        progressByUser:
+          status === "Completed"
+            ? undefined
+            : Object.fromEntries(
+                assignees.map((a) => [a, 30 + ((i * 7) % 50)]),
+              ),
+      },
+    );
+  });
   task("task-overlap-a", "Góp ý bộ câu hỏi", day(0, 14), "Accepted");
   task(
     "task-overlap-b",
@@ -826,6 +918,99 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     [u.student, u.leader],
     { decisionId: decision },
   );
+  // Task lệch tiến độ để trang Cảnh báo tiến độ có dữ liệu thật khi trình chiếu.
+  // Khoảng -10 đến +5 ngày: tại thời điểm xem, đã qua khoảng 2/3 kế hoạch.
+  const behindHigh = task(
+    "task-behind-high",
+    "Hoàn thiện kịch bản kiểm thử nguyên mẫu",
+    day(5, 17),
+    "InProgress",
+    [u.student, u.leader],
+    {
+      startsAt: day(-10, 9),
+      progressByUser: { [u.student]: 20, [u.leader]: 55 },
+    },
+  );
+  add("task_comments", null, {
+    task_id: behindHigh,
+    user_id: u.student,
+    body: "Đã dựng khung kịch bản, còn thiếu phần đánh giá sau kiểm thử.",
+    created_at: day(-1),
+  });
+  const behindWarning = task(
+    "task-behind-warning",
+    "Tổng hợp phản hồi phỏng vấn sinh viên",
+    day(5, 17),
+    "Accepted",
+    [u.member2, u.leader],
+    {
+      startsAt: day(-10, 9),
+      progressByUser: { [u.member2]: 45, [u.leader]: 60 },
+    },
+  );
+  add("task_comments", null, {
+    task_id: behindWarning,
+    user_id: u.member2,
+    body: "Đang tổng hợp ghi chú phỏng vấn, cần nhóm rà soát trước hạn.",
+    created_at: day(-1),
+  });
+  const alertDay = now.toISOString().slice(0, 10);
+  for (const [taskId, assigneeId, level] of [
+    [behindHigh, u.student, "high"],
+    [behindWarning, u.member2, "warning"],
+  ]) {
+    add("progress_alert_receipts", null, {
+      task_id: taskId,
+      assignee_id: assigneeId,
+      recipient_id: u.leader,
+      alert_day: alertDay,
+      level,
+      model_version: "pd-schedule-baseline-1",
+      created_at: day(0, 8),
+    });
+    add("notifications", "notice-progress-" + taskId, {
+      user_id: u.leader,
+      kind: "progress." + level,
+      title:
+        "Cần rà soát tiến độ: " +
+        (level === "high"
+          ? "Hoàn thiện kịch bản kiểm thử nguyên mẫu"
+          : "Tổng hợp phản hồi phỏng vấn sinh viên"),
+      resource_path: "/lam-viec/nhiem-vu/" + taskId,
+      read_at: null,
+      created_at: day(0, 8),
+    });
+  }
+  const onTrack = task(
+    "task-progress-on-track",
+    "Chuẩn bị tài liệu kiểm thử nguyên mẫu",
+    day(12, 17),
+    "InProgress",
+    [u.member3, u.leader],
+    {
+      startsAt: day(-2, 9),
+      progressByUser: { [u.member3]: 30, [u.leader]: 35 },
+    },
+  );
+  add("task_comments", null, {
+    task_id: onTrack,
+    user_id: u.member3,
+    body: "Kế hoạch kiểm thử đang bám mốc, sẽ cập nhật tiến độ sau buổi chạy thử.",
+    created_at: day(-1),
+  });
+  // Nhiệm vụ giao trực tiếp cho trưởng nhóm (hunght23@uef.edu.vn) để trang
+  // Cảnh báo tiến độ của chính leader có dữ liệu: mốc ~67%, tiến độ thấp.
+  task(
+    "task-behind-leader",
+    "Rà soát báo cáo tiến độ và hoàn thiện bản trình bày nhóm",
+    day(5, 17),
+    "InProgress",
+    [u.leader],
+    {
+      startsAt: day(-10, 9),
+      progressByUser: { [u.leader]: 15 },
+    },
+  );
   for (let i = 0; i < 9; i++)
     task(
       "task-next-" + i,
@@ -843,6 +1028,19 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
       [currentMembers[i]],
       { historical: true, workload: "4" },
     );
+  // Việc của tôi mặc định lớp mới nhất: đủ trạng thái cho lịch, bộ lọc và KPI.
+  task("task-future-1", "Khảo sát nhu cầu học tập của lớp mới", day(135, 10), "Assigned", [u.leader], { groupId: futureGroup, milestoneId: futureProgressMilestone, startsAt: day(121, 9), createdAt: day(121) });
+  task("task-future-2", "Thiết kế biểu mẫu khảo sát vòng đầu", day(140, 15, 30), "Accepted", [u.leader, u.student], { groupId: futureGroup, milestoneId: futureProgressMilestone, startsAt: day(121, 9), progressByUser: { [u.leader]: 20, [u.student]: 30 } });
+  task("task-future-3", "Vẽ luồng giao diện nguyên mẫu đầu tiên", day(150, 17), "InProgress", [u.leader], { groupId: futureGroup, milestoneId: futureProgressMilestone, startsAt: day(125, 9), progressByUser: { [u.leader]: 45 } });
+  task("task-future-4", "Chuẩn bị kịch bản phỏng vấn nhóm người dùng", day(155, 10), "InProgress", [u.student, u.leader], { groupId: futureGroup, milestoneId: futureFinalMilestone, startsAt: day(130, 9) });
+  task("task-future-5", "Tổng hợp kết quả khảo sát tuần đầu", day(148, 17), "PendingReview", [u.member2, u.leader], { groupId: futureGroup, milestoneId: futureProgressMilestone, startsAt: day(122, 9) });
+  task("task-future-6", "Hoàn thiện báo cáo khởi động học phần", day(145, 17), "Completed", [u.leader], { groupId: futureGroup, milestoneId: futureProgressMilestone, startsAt: day(121, 9) });
+  task("task-future-7", "Kiểm thử nguyên mẫu với sinh viên ngoài nhóm", day(180, 10), "Assigned", [u.leader, u.member2], { groupId: futureGroup, milestoneId: futureFinalMilestone, startsAt: day(160, 9) });
+  task("task-future-8", "Bổ sung minh chứng cho báo cáo giữa kỳ", day(160, 17), "Rejected", [u.student, u.leader], { groupId: futureGroup, milestoneId: futureFinalMilestone, startsAt: day(140, 9) });
+  task("task-review-1", "Nghiên cứu nhu cầu lớp dự bị", day(5, 17), "InProgress", [u.leader], { groupId: readyGroup, milestoneId: reviewProgressMilestone, startsAt: day(-7, 9), progressByUser: { [u.leader]: 50 } });
+  task("task-review-2", "Lập kế hoạch kiểm thử nguyên mẫu", day(18, 10), "Assigned", [u.leader, u.student], { groupId: readyGroup, milestoneId: reviewFinalMilestone, startsAt: day(0, 9) });
+  task("task-review-3", "Báo cáo nghiên cứu mở đầu", day(12, 17), "PendingReview", [u.member2, u.leader], { groupId: readyGroup, milestoneId: reviewProgressMilestone, startsAt: day(-7, 9) });
+
   add("task_revisions", null, {
     task_id: decisionTask,
     actor_id: u.leader,
@@ -858,34 +1056,91 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     created_at: day(-1),
   });
 
-  const messages = [
-    "Nhóm mình thống nhất mục tiêu khảo sát nhu cầu học tập trong tuần này nhé.",
-    "Mình đã cập nhật bộ câu hỏi khảo sát, mọi người góp ý giúp phần lựa chọn.",
-    "Cần hỏi chuyên gia xem thang đo 1–5 đã rõ ràng chưa.",
-    "Mọi người kiểm tra lịch nhiệm vụ để theo dõi deadline của mình.",
-    "Mình chọn phương án phỏng vấn kết hợp khảo sát trực tuyến.",
-    "Báo cáo tiến độ cần có biểu đồ thống kê và phần giới hạn nghiên cứu.",
-    "Mình đã gửi yêu cầu góp ý tới chuyên gia thiết kế trải nghiệm.",
-    "Phần giao diện React đã chạy, hôm nay mình sẽ kiểm thử trên điện thoại.",
-    "Nhớ nộp kết quả công việc để trưởng nhóm duyệt nhé.",
-    "Nhóm sử dụng cuộc trò chuyện để trao đổi công việc và cập nhật tiến độ.",
+  // Đoạn chat mẫu của nhóm đang chạy: trao đổi qua lại theo đúng tiến độ
+  // thật (khảo sát -> phỏng vấn chuyên gia -> nguyên mẫu -> báo cáo),
+  // mỗi thành viên nói theo phần việc của mình, rải đều nhiều ngày.
+  const chatScript = [
+    [u.leader, -12, 8, 15, "Chào mọi người, nhóm mình chính thức bắt đầu dự án tuần này nhé. Tối nay mỗi người dành 20 phút nghĩ giúp 2-3 khó khăn trong học tập mà mình hay gặp, mai mình chốt hướng khảo sát."],
+    [u.student, -12, 8, 32, "Dạ chị. Em hay quên hạn nộp bài tập nhóm vì lịch học thay đổi liên tục, để em ghi lại ví dụ cụ thể gửi mọi người."],
+    [u.member2, -12, 9, 5, "Em thì hay lạc mất tài liệu học phần trong Drive lớp, mỗi lần tìm lại là mất gần nửa tiếng."],
+    [u.member3, -12, 9, 41, "Mình thấy vấn đề nhắc hạn và quản lý tài liệu là rõ nhất. Để mình tổng hợp 3 ý này thành bản nháp đề tài tối nay."],
+    [u.leader, -11, 19, 20, "Mình đã phác thảo bộ câu hỏi khảo sát bản 1 (12 câu). @Thu Hà kiểm tra giúp phần lựa chọn đáp án có câu nào trùng lặp không nhé."],
+    [u.member2, -11, 20, 3, "Em vừa xem, câu 4 và câu 7 đang hỏi gần giống nhau, em gộp lại thành 1 câu rồi. Thang 1-5 em giữ nguyên vì dễ tổng hợp số liệu hơn."],
+    [u.student, -11, 20, 47, "Em định gửi khảo sát cho 2 lớp cùng học phần, khoảng 80 bạn. Có cần xin phép giảng viên trước không chị?"],
+    [u.leader, -11, 21, 10, "Có, em gửi cô Phương bản nháp trước nhé. Trong lúc chờ phản hồi, nhóm mình vẫn phỏng vấn thử 3 bạn sinh viên để không bị trễ tiến độ."],
+    [u.member3, -10, 8, 25, "Tối qua mình dựng xong khung giao diện trang khảo sát rồi, mọi người mở thử trên điện thoại giúp mình xem nút gửi có bị khuất không."],
+    [u.member2, -10, 9, 12, "Em mở bằng điện thoại thấy ổn, nhưng câu hỏi dài bị xuống dòng hơi nhiều. Mình rút gọn câu 9 lại khoảng 15 chữ thì dễ đọc hơn."],
+    [u.student, -10, 13, 30, "Em vừa phỏng vấn xong bạn lớp K27, bạn ấy nói hay quên hạn bài tập thật. Em ghi âm lại rồi, tối em chép thành biên bản gửi nhóm."],
+    [u.leader, -9, 8, 0, "Cảm ơn mọi người. Tuần này nhóm có 3 đầu việc: chốt bộ câu hỏi, gửi chuyên gia UX góp ý thang đo, và Hà bắt đầu dựng báo cáo tiến độ. Mình đã chia trên trang Nhiệm vụ, ai thấy chưa hợp cứ báo lại."],
+    [u.member3, -9, 10, 18, "Phần em phụ trách (giao diện) em làm bản chạy thử trước thứ Sáu, còn biểu đồ thống kê kết quả khảo sát em làm sau khi có dữ liệu thật."],
+    [u.member2, -9, 15, 44, "Dạ, phần báo cáo em đã có khung mục lục và phần giới hạn nghiên cứu. Em chỉ còn thiếu số liệu khảo sát nên để trống bảng tổng hợp, có dữ liệu em điền ngay."],
+    [u.student, -8, 7, 50, "Cô Phương duyệt bộ câu hỏi rồi mọi người ạ. Em đã mở khảo sát từ sáng nay, được 23 phản hồi rồi, hầu hết là sinh viên năm 2."],
+    [u.leader, -8, 8, 15, "Tốt lắm Nam. Nhớ nhắc nhẹ trong nhóm lớp giúp mình, đừng gửi nhiều lần trong ngày kẻo bị đánh dấu spam."],
+    [u.member3, -8, 21, 30, "Em kiểm tra thử: trang khảo sát trên điện thoại iPhone hiển thị nút gửi bình thường. Mai em thêm icon nhắc hạn cho dễ nhìn."],
+    [u.member2, -7, 9, 5, "Mọi người ơi, em đã gửi yêu cầu góp ý tới chuyên gia thiết kế trải nghiệm rồi. Bên chuyên gia hẹn phản hồi trong 2 ngày, có thang đo 1-5 em sẽ chỉnh lại theo góp ý."],
+    [u.leader, -7, 19, 12, "Hay quá Hà. Khi chuyên gia phản hồi, em chuyển vào nhóm này để cả nhóm cùng xem, tránh mỗi người giữ một bản thông tin."],
+    [u.student, -6, 8, 40, "Hôm nay khảo sát đạt 64 phản hồi. Em thấy câu hỏi về 'quên hạn' được chọn nhiều nhất, chắc nhóm mình nên tập trung tính năng nhắc hạn trước."],
+    [u.member3, -6, 20, 15, "Mình đồng ý. Mình đang thử bản nguyên mẫu tính năng nhắc hạn theo lịch học phần, tuần sau demo cho nhóm xem trước."],
+    [u.member2, -5, 9, 20, "Em vừa nhận góp ý của chuyên gia: nên thêm câu hỏi mở cuối khảo sát để sinh viên tự nói khó khăn khác. Em bổ sung câu 13 rồi, mọi người xem giúp."],
+    [u.leader, -5, 12, 5, "Mình vừa duyệt phần câu hỏi mở. @Gia Huy, Huy xem giúp bản nguyên mẫu có chỗ nào thêm được ô ghi chú tự do cho tính năng nhắc hạn không nhé."],
+    [u.member3, -5, 20, 48, "Đã thêm rồi ạ. Em gửi ảnh chụp màn hình nguyên mẫu vào nhóm, mọi người góp ý màu sắc và kích thước nút bấm giúp em."],
+    [u.student, -4, 8, 22, "Nguyên mẫu chạy ổn trên máy em. Em thấy phần chọn lớp học phần hơi khó tìm, mình nên để dropdown lọc theo học kỳ như trang Việc của tôi thì tiện hơn."],
+    [u.leader, -4, 18, 30, "Ghi nhận ý kiến của Nam. Huy chỉnh lại phần lọc lớp, Hà cập nhật báo cáo tiến độ với số phản hồi hiện tại (64) và thêm biểu đồ cột theo tuần giúp mình."],
+    [u.member2, -4, 21, 10, "Dạ em đã thêm biểu đồ vào báo cáo rồi ạ. Phần giới hạn nghiên cứu em viết là khảo sát mới dừng ở 2 lớp, chưa đại diện hết cho toàn khoa."],
+    [u.member3, -3, 9, 35, "Em vừa kiểm thử nguyên mẫu với 2 bạn ngoài nhóm. Cả hai đều làm được việc tạo nhắc hạn trong khoảng 1 phút, nhưng có bạn bấm nhầm nút lưu nháp. Em sẽ ghi chú lại vào nhiệm vụ."],
+    [u.student, -3, 10, 5, "Em bổ sung kết quả phỏng vấn 3 bạn sinh viên vào báo cáo rồi đó chị. Mỗi bạn em trích một câu ngắn về quên hạn để phần vấn đề có dẫn chứng thật."],
+    [u.leader, -3, 19, 20, "Nhóm mình làm tốt lắm. Nhớ nộp kết quả từng nhiệm vụ trên trang nhiệm vụ để mình duyệt, đừng chỉ gửi trong khung chat này nhé, kẻo giảng viên không thấy minh chứng."],
+    [u.member2, -2, 8, 45, "Em đã nộp phần báo cáo tiến độ bản nháp rồi ạ, chị Minh Anh xem giúp em phần kết luận có suy rộng quá số liệu khảo sát không."],
+    [u.leader, -2, 12, 12, "Chị vừa xem, phần kết luận ổn, chỉ cần thêm một câu là giải pháp mới ở mức nguyên mẫu nên chưa đo hiệu quả thật. Hà sửa nhỏ giúp chị chỗ đó."],
+    [u.member3, -2, 16, 30, "Nguyên mẫu bản mới em vừa đưa lên môi trường thử. Mọi người thử lại luồng: đăng nhập -> chọn lớp -> tạo nhắc hạn -> xem lịch, có lỗi gì báo em sửa tối nay."],
+    [u.student, -2, 20, 15, "Em thử rồi, luồng chạy mượt. Chỉ có lúc vào trang tin nhắn thì danh sách nhóm hơi chậm, để em ghi lại vào nhiệm vụ kiểm thử."],
+    [u.member2, -1, 9, 10, "Sáng nay em rà soát lại toàn bộ báo cáo, em thấy phần phương pháp phỏng vấn còn thiếu số người tham gia. Em đã bổ sung 3 sinh viên và 1 chuyên gia."],
+    [u.leader, -1, 19, 0, "Cảm ơn cả nhóm. Tuần tới mình tập trung hoàn thiện nguyên mẫu và chuẩn bị slide trình chiếu. Huy phụ trách demo trực tiếp, Nam chuẩn bị phần khảo sát, Hà lo báo cáo cuối kỳ."],
+    [u.member3, -1, 20, 35, "Dạ rõ chị. Em sẽ quay sẵn một đoạn video dự phòng lỡ mạng lúc trình chiếu có vấn đề, gửi vào nhóm để mọi người xem trước."],
+    [u.student, 0, 8, 20, "Chị ơi, khảo sát đạt 82 phản hồi rồi ạ. Em xuất bảng tổng hợp gửi chị để đưa vào báo cáo giữa kỳ nhé."],
+    [u.member2, 0, 9, 5, "Em nhận được bảng rồi. Em sẽ cập nhật biểu đồ và phần kết quả khảo sát trong hôm nay, chiều gửi cả nhóm xem bản cuối."],
+    [u.leader, 0, 10, 30, "Tốt. Chiều nay 16h nhóm mình họp nhanh 20 phút trong phòng học này để chốt bản trình chiếu, ai có ý cứ ghi vào khung chat trước để mình tổng hợp."],
   ];
-  for (let i = 0; i < 50; i++)
+  chatScript.forEach(([sender, offset, hour, minute, body], i) =>
     add("chat_messages", null, {
       group_id: activeGroup,
-      sender_id: currentMembers[i % 4],
+      sender_id: sender,
       client_id: id("chat-" + i),
-      body: messages[i % messages.length],
-      created_at: new Date(day(-2, 8).getTime() + i * 20 * 60000),
-    });
-  for (let i = 0; i < 5; i++)
+      body,
+      created_at: day(offset, hour, minute),
+    }),
+  );
+  const readyChatScript = [
+    [u.leader, -3, 8, 30, "Chào mọi người, nhóm mình được duyệt thành lập rồi. Tối nay mỗi người nghĩ giúp một vấn đề môi trường quanh trường mà mình thấy rõ nhất nhé."],
+    [u.student, -3, 9, 12, "Dạ, em thấy rác thải nhựa ở căng tin là rõ nhất. Em định khảo sát nhanh sinh viên xem có thói quen tái sử dụng hộp nhựa không."],
+    [u.member2, -2, 19, 45, "Ý hay đó Nam. Em sẽ tìm thêm số liệu về rác thải nhựa sinh hoạt ở TP.HCM để nhóm mình có dẫn chứng cho phần mở đầu báo cáo."],
+    [u.leader, -1, 20, 10, "Cả nhóm thống nhất hướng: khảo sát thói quen dùng nhựa ở căng tin + thử nguyên mẫu thùng phân loại nhỏ. Tuần này mình chưa vội làm, ưu tiên chốt đề tài và kế hoạch đã."],
+    [u.student, 0, 8, 15, "Em vừa ghi lại 5 câu hỏi khảo sát bản nháp, tối nay em gửi lên nhóm này để mọi người góp ý trước khi đưa vào hệ thống."],
+  ];
+  readyChatScript.forEach(([sender, offset, hour, minute, body], i) =>
     add("chat_messages", null, {
       group_id: readyGroup,
-      sender_id: [u.leader, u.student, u.member2][i % 3],
+      sender_id: sender,
       client_id: id("chat-ready-" + i),
-      body: "Nhóm đã bầu trưởng nhóm và đang chờ giảng viên duyệt để bắt đầu dự án.",
-      created_at: day(-1, 8 + i),
-    });
+      body,
+      created_at: day(offset, hour, minute),
+    }),
+  );
+  const futureChatScript = [
+    [u.leader, -2, 8, 0, "Nhóm học kỳ tới chào mọi người. Mình đã xem sơ bộ danh mục học phần, tuần đầu mình sẽ cùng nhau chọn hướng đề tài học tập chủ động."],
+    [u.member2, -2, 9, 20, "Dạ chị, em quan tâm chuyện sinh viên tự lập kế hoạch học tập theo tuần. Em sẽ tìm vài nghiên cứu liên quan để tuần sau chia sẻ."],
+    [u.student, -1, 19, 30, "Em thì hay bị dồn bài cuối kỳ. Em nghĩ tính năng chia nhỏ mục tiêu tuần sẽ giúp ích nhiều, để em ghi lại trải nghiệm của mình thành vấn đề nghiên cứu."],
+    [u.leader, 0, 8, 10, "Ghi nhận hai ý. Cuối tuần này mỗi người gửi một đoạn ngắn 5 dòng vào đây, đầu tuần sau mình họp chốt đề tài và chia nhiệm vụ đầu tiên."],
+  ];
+  futureChatScript.forEach(([sender, offset, hour, minute, body], i) =>
+    add("chat_messages", null, {
+      group_id: futureGroup,
+      sender_id: sender,
+      client_id: id("chat-future-" + i),
+      body,
+      created_at: day(offset, hour, minute),
+    }),
+  );
   const surveyIds = [];
   function survey(key, title, status, anonymous, count, owner = u.student) {
     const sid = add("surveys", key, {
@@ -1354,7 +1609,7 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
         submitted_at: status === "Completed" ? day(-1, 14) : null,
         updated_at: day(-1, 14),
       });
-      if (status === "Completed" && key !== "leader-complete")
+      if (status === "Completed")
         add("expert_ratings", null, {
           request_id: requestId,
           score: 5,
@@ -1556,6 +1811,14 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
     resolved_by: u.admin,
     created_at: day(-3),
   });
+  add("appeals", "appeal-leader-pending", {
+    user_id: u.leader,
+    subject: "Xin rà soát lại điểm cá nhân giai đoạn kiểm thử",
+    content:
+      "Nội dung: trưởng nhóm đề nghị giảng viên rà soát điểm cá nhân của giai đoạn kiểm thử nguyên mẫu vì khối lượng thực tế lớn hơn bảng phân công ban đầu.",
+    status: "Pending",
+    created_at: day(-1),
+  });
   for (const user of users.filter((x) => x.active)) {
     const items = user.roles.includes("expert")
       ? [
@@ -1634,6 +1897,508 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
       }),
     );
   }
+
+  // --- Dữ liệu mẫu AI phỏng vấn: dock chat nhỏ, giao diện chi tiết hai khung,
+  // biên bản Word xem trực tiếp và thanh ghim cảnh báo ---
+  const offlineRequest = add("evaluation_requests", "request-offline-complete", {
+    student_id: u.student,
+    expert_id: u.expert,
+    category_id: id("category-research"),
+    group_id: activeGroup,
+    title: "Phỏng vấn trực tiếp về quy trình kiểm thử nguyên mẫu",
+    description:
+      "Nhóm đã quay video buổi phỏng vấn trực tiếp với chuyên gia về kịch bản kiểm thử nguyên mẫu 15 phút, dấu hiệu người dùng gặp khó khăn và cách tổng hợp lỗi sau buổi kiểm thử.",
+    objective:
+      "Thống nhất kịch bản kiểm thử, tiêu chí quan sát và thứ tự sửa lỗi cho đợt kiểm thử đầu tiên với sinh viên Project Design.",
+    mode: "VideoOffline",
+    status: "Completed",
+    due_at: day(2, 17),
+    created_at: day(-4),
+    updated_at: day(-1),
+  });
+  const offlineQuestions = [
+    "[00:12] Câu hỏi 1: Kịch bản kiểm thử 15 phút hiện tại đã bao phủ đúng các nhiệm vụ chính của người dùng chưa? Nhóm nên bắt đầu từ nhiệm vụ nào?",
+    "[03:40] Câu hỏi 2: Khi quan sát người dùng thao tác với nguyên mẫu, nhóm nên ghi nhận những dấu hiệu nào để nhận biết họ đang gặp khó khăn?",
+    "[07:15] Câu hỏi 3: Sau buổi kiểm thử, nhóm nên tổng hợp kết quả và ưu tiên sửa lỗi theo thứ tự nào?",
+  ].join("\n");
+  const offlineAnswers = [
+    "[00:38] Trả lời: Kịch bản nên đi đúng luồng sử dụng thật của sinh viên, gồm ba nhiệm vụ nối tiếp nhau: lập kế hoạch nhóm, nhận nhiệm vụ được giao rồi cập nhật tiến độ và nộp kết quả. Mỗi nhiệm vụ giới hạn khoảng 5 phút, tổng buổi kiểm thử là 15 phút để người dùng không bị mệt và nhóm đủ thời gian quan sát hết cả ba bước.",
+    "[04:05] Trả lời: Người quan sát không nên nhắc hay gợi ý cách làm, mà ghi lại theo mốc thời gian: thời điểm người dùng dừng lâu trước một nút bấm, lần bấm nhầm hoặc bấm vào vùng không có tác dụng, số lần phải quay lại màn hình trước, và việc họ tự hoàn thành nhiệm vụ trong bao lâu. Những dấu hiệu này cho thấy đúng chỗ giao diện còn gây nhầm lẫn.",
+    "[07:42] Trả lời: Sau buổi kiểm thử, nhóm tổng hợp lỗi theo mức ảnh hưởng tới việc hoàn thành nhiệm vụ. Ưu tiên sửa trước các lỗi khiến người dùng không nộp được bài, không tìm thấy nhiệm vụ hoặc hiểu sai trạng thái; các lỗi về chữ, màu sắc hay căn lề chỉ xử lý sau khi luồng chính đã thông.",
+  ].join("\n");
+  const offlineSummary =
+    "Tổng kết: Buổi phỏng vấn thống nhất kịch bản kiểm thử 15 phút theo luồng lập kế hoạch nhóm, nhận và nộp nhiệm vụ. Người quan sát ghi nhận thời gian hoàn thành, điểm dừng lâu, lỗi bấm nhầm và số lần quay lại màn hình, đồng thời quay màn hình thao tác để đối chiếu sau buổi kiểm thử. Nhóm ưu tiên sửa các lỗi cản trở hoàn thành nhiệm vụ trước, lỗi trình bày xử lý sau. Nội dung trao đổi chưa nêu số người tham gia đợt kiểm thử đầu, cần bổ sung từ ghi chú thực tế của buổi kiểm thử.";
+  add("evaluation_transcripts", null, {
+    request_id: offlineRequest,
+    questions: offlineQuestions,
+    answers: offlineAnswers,
+    summary: offlineSummary,
+    updated_by: u.student,
+    updated_at: day(-1, 15),
+  });
+  const offlineTranscript = [offlineQuestions, offlineAnswers, offlineSummary].join("\n");
+  const offlineDocContent = (answers, acceptedAdditions) => ({
+    questions: offlineQuestions.split("\n"),
+    answers,
+    summary: [offlineSummary.replace(/^Tổng kết:\s*/, "")],
+    transcript: offlineTranscript,
+    metadata: {
+      requestId: offlineRequest,
+      mode: "VideoOffline",
+      groupName: "Nhóm dự án Project Design",
+      studentName: "Trần Hoàng Nam",
+      expertName: "Trần Quang Minh",
+    },
+    coverage: { coverageScore: 82, summary: "Nội dung trao đổi đã bao phủ đủ ba phần của mục tiêu phỏng vấn: kịch bản kiểm thử 15 phút, dấu hiệu quan sát khi người dùng gặp khó khăn và thứ tự ưu tiên sửa lỗi. Còn thiếu số người tham gia đợt kiểm thử đầu.", requirements: [], deviating: [] },
+    acceptedAdditions,
+    provider: "local",
+    requiresReview: true,
+  });
+  const docV1 = add("ai_documents", "ai-doc-offline-v1", {
+    user_id: u.student,
+    request_id: offlineRequest,
+    conversation_id: null,
+    title: "Phỏng vấn trực tiếp về quy trình kiểm thử nguyên mẫu — nội dung trao đổi",
+    file_name: "Phuong-van-truc-tiep-kiem-thu-nguyen-mau.docx",
+    content_json: j(offlineDocContent(offlineAnswers.split("\n"), [])),
+    parent_document_id: null,
+    version: 1,
+    created_at: day(-1, 15, 30),
+  });
+  const extraAnswer = "[09:20] Trả lời bổ sung: Trong lúc kiểm thử, một thành viên quay màn hình và thao tác của người dùng, một thành viên khác ghi chú theo mốc thời gian ngay tại chỗ. Sau buổi, nhóm đối chiếu bản ghi với ghi chú để không bỏ sót lỗi chỉ xuất hiện trong vài giây.";
+  const docV2 = add("ai_documents", "ai-doc-offline-v2", {
+    user_id: u.student,
+    request_id: offlineRequest,
+    conversation_id: null,
+    title: "Phỏng vấn trực tiếp về quy trình kiểm thử nguyên mẫu — nội dung trao đổi",
+    file_name: "Phuong-van-truc-tiep-kiem-thu-nguyen-mau-v2.docx",
+    content_json: j(
+      offlineDocContent(
+        [...offlineAnswers.split("\n"), extraAnswer],
+        [{ section: "answers", text: extraAnswer, sourceText: offlineTranscript + "\n" + extraAnswer, source: "user-supplied-transcript" }],
+      ),
+    ),
+    parent_document_id: docV1,
+    version: 2,
+    created_at: day(-1, 16, 5),
+  });
+  const alertDefs = [
+    ["alert-offline-1", "TIER2_AUDIO", "WARN", "Âm thanh nền hơi lớn", "Đoạn trao đổi có tạp âm nền ở mức vừa, cần nghe lại trước khi trích dẫn.", "Nghe lại đoạn có mốc thời gian và ghi chú nếu cần.", 45, "UNRESOLVED", null, day(0, 8, 5)],
+    ["alert-offline-2", "TIER3_TOPIC", "WARN", "Chưa nêu rõ số người kiểm thử", "Nội dung trao đổi chưa ghi số lượng người tham gia đợt kiểm thử đầu.", "Bổ sung từ ghi chú thực tế của buổi kiểm thử, không suy đoán thay.", 462, "UNRESOLVED", null, day(0, 9, 10)],
+    ["alert-offline-3", "TIER1_META", "CRITICAL", "Cần kiểm tra lại tệp video gốc", "Tệp video tải lên cần được mở kiểm tra có phát được toàn bộ buổi phỏng vấn không.", "Mở tệp gốc và xác nhận thời lượng trước khi nộp minh chứng.", 12, "RESOLVED", "Đã mở tệp gốc và kiểm tra phát toàn bộ video.", day(-1, 17)],
+    ["alert-offline-4", "MANUAL_PIN", "WARN", "Lưu ý từ người phỏng vấn", "Cần đối chiếu đoạn [07:42] với biên bản trước khi trích dẫn trong báo cáo.", "Chỉ trích dẫn sau khi đã nghe lại đúng đoạn này.", 462, "EXPLAINED", "Đoạn này đã được nghe lại và dùng đúng nguyên văn trong biên bản.", day(-1, 17, 30)],
+  ];
+  for (const [key, source, severity, title, description, suggestion, ts, status, note, created] of alertDefs) {
+    add("ai_session_alerts", key, {
+      request_id: offlineRequest,
+      user_id: u.student,
+      source_type: source,
+      severity,
+      title,
+      description,
+      suggestion,
+      timestamp_sec: ts,
+      document_id: key === "alert-offline-4" ? docV1 : null,
+      status,
+      resolution_note: note,
+      resolved_by: note ? u.student : null,
+      resolved_at: note ? created : null,
+      created_at: created,
+    });
+  }
+  // Hội thoại dock: phạm vi phỏng vấn của sinh viên mẫu + một hội thoại tổng quát.
+  const interviewConversation = add("ai_conversations", "ai-conv-student-interview", {
+    user_id: u.student,
+    scope: "interview",
+    title: "Trợ lý AI · Phỏng vấn",
+    created_at: day(-1, 15),
+    updated_at: day(-1, 16, 20),
+  });
+  const interviewMessages = [
+    ["user", "text", "Chào bạn, em vừa tải lên video buổi phỏng vấn trực tiếp với chuyên gia về quy trình kiểm thử nguyên mẫu. Bạn tạo giúp em một biên bản Word từ nội dung trao đổi này nhé.", null, day(-1, 15, 5)],
+    ["assistant", "text", "Chào bạn, mình đã nhận video và bản chép lời kèm theo. Mình sẽ tách nội dung thành bốn phần rõ ràng: tổng kết, câu hỏi, câu trả lời và nguyên văn buổi trao đổi. Phần nào chưa nêu rõ, như số người tham gia đợt kiểm thử đầu, mình sẽ để lại thành lưu ý riêng thay vì tự suy đoán.", { requiresReview: true }, day(-1, 15, 8)],
+    ["user", "text", "Cảm ơn bạn. Bạn cứ tạo phiên bản đầu từ đúng nội dung đã chép lời, giữ nguyên mốc thời gian của từng câu. Đoạn bổ sung lúc 09:20 về việc quay màn hình thì để sau, mình sẽ gửi bạn bổ sung thành phiên bản mới.", null, day(-1, 15, 12)],
+    ["assistant", "result", "Xong rồi. Mình đã tạo biên bản phiên bản 1 gồm tổng kết buổi phỏng vấn, ba câu hỏi có mốc thời gian và câu trả lời tương ứng. Bạn bấm vào biểu tượng nhân vật rồi mở giao diện chi tiết để xem trực tiếp ở khung bên trái, không cần tải xuống; phiên bản này sẽ được giữ nguyên không sửa đổi.", { requiresReview: true, documentId: docV1 }, day(-1, 15, 30)],
+    ["user", "text", "Mình vừa xem xong phiên bản 1, trình bày rõ rồi. Giờ bạn bổ sung đoạn lúc 09:20 về việc quay màn hình và thao tác tại chỗ vào phần trả lời rồi tạo phiên bản mới giúp mình, đừng sửa phiên bản 1 nhé.", null, day(-1, 15, 50)],
+    ["assistant", "result", "Đã tạo phiên bản 2: giữ nguyên toàn bộ nội dung phiên bản 1 và bổ sung đúng đoạn nguồn được chọn: “Nhóm cần quay màn hình và thao tác ngay tại chỗ để đối chiếu khi tổng hợp sau buổi kiểm thử”. Bạn xem và đối chiếu trực tiếp trong giao diện chi tiết; còn hai lưu ý chưa khắc phục trên thanh ghim ở đầu khung chat.", { requiresReview: true, documentId: docV2 }, day(-1, 16, 5)],
+    ["user", "text", "Vậy mình trích dẫn phiên bản 2 vào báo cáo tiến độ được chưa? Riêng đoạn 07:42 về thứ tự ưu tiên sửa lỗi, bạn nhắc mình kiểm tra lại đúng không?", null, day(-1, 16, 10)],
+    ["assistant", "result", "Được, bạn trích dẫn phiên bản 2 cho các phần đã đối chiếu với bản chép lời, trong đó có đoạn 07:42 về thứ tự sửa lỗi. Trước khi nộp báo cáo, bạn nghe lại đúng đoạn đó một lần và bổ sung từ ghi chú thực tế số người đã tham gia kiểm thử, vì thông tin này chưa có trong nội dung trao đổi. Cả hai việc này vẫn đang nằm ở thanh lưu ý phía trên.", { requiresReview: true }, day(-1, 16, 12)],
+    ["assistant", "warning", "Lưu ý mới nhất: nội dung trao đổi chưa nêu rõ số người tham gia đợt kiểm thử đầu. Bạn bổ sung từ ghi chú thực tế của buổi kiểm thử, không suy đoán thay.", { requiresReview: true }, day(0, 9, 10)],
+  ];
+  interviewMessages.forEach(([author, kind, body, payload, at], i) =>
+    add("ai_messages", "ai-msg-interview-" + i, {
+      conversation_id: interviewConversation,
+      author,
+      body,
+      kind,
+      payload_json: payload ? j(payload) : null,
+      created_at: at,
+    }),
+  );
+  const generalConversation = add("ai_conversations", "ai-conv-student-general", {
+    user_id: u.student,
+    scope: "general",
+    title: "Trợ lý AI",
+    created_at: day(-2, 9),
+    updated_at: day(-1, 10),
+  });
+  add("ai_messages", "ai-msg-general-0", {
+    conversation_id: generalConversation,
+    author: "user",
+    body: "Nhóm của em có kịp tiến độ cho mốc kiểm thử nguyên mẫu không?",
+    kind: "text",
+    payload_json: null,
+    created_at: day(-1, 9, 40),
+  });
+  add("ai_messages", "ai-msg-general-1", {
+    conversation_id: generalConversation,
+    author: "assistant",
+    body: "Chào bạn, theo kế hoạch mốc và tiến độ nhiệm vụ đã ghi nhận, nhóm còn phần chuẩn bị kịch bản kiểm thử và tổng hợp kết quả cần hoàn thành trước mốc tiếp theo. Mình chỉ đối chiếu từ dữ liệu trong hệ thống hiện có, phần nào chưa có dữ liệu mình sẽ nói rõ thay vì suy đoán; bạn kiểm tra lại với lịch làm việc thực tế của nhóm trước khi dùng.",
+    kind: "result",
+    payload_json: j({ requiresReview: true }),
+    created_at: day(-1, 9, 45),
+  });
+  add("ai_messages", "ai-msg-general-2", {
+    conversation_id: generalConversation,
+    author: "user",
+    body: "Vậy phần nào trong báo cáo tiến độ của nhóm đang là điểm yếu nhất?",
+    kind: "text",
+    payload_json: null,
+    created_at: day(-1, 9, 50),
+  });
+  add("ai_messages", "ai-msg-general-3", {
+    conversation_id: generalConversation,
+    author: "assistant",
+    body: "Điểm yếu nhất hiện nay là phần phương pháp chọn mẫu và cách liên kết nhu cầu người dùng với yêu cầu chức năng còn viết ngắn. Bạn nên bổ sung tiêu chí chọn người tham gia, số lượng thực tế và dẫn chứng từ kết quả khảo sát để giảng viên đối chiếu được. Bạn mở phạm vi Báo cáo trong trợ lý để xem bảng đối chiếu bốn nhóm.",
+    kind: "result",
+    payload_json: j({ requiresReview: true }),
+    created_at: day(-1, 10, 2),
+  });
+  add("ai_notices", "ai-notice-student-quality", {
+    user_id: u.student,
+    topic: "recording-quality",
+    title: "Kiểm tra lưu ý buổi phỏng vấn trực tiếp",
+    body: "Buổi phỏng vấn “Phỏng vấn trực tiếp về quy trình kiểm thử nguyên mẫu” còn 2 lưu ý chưa khắc phục trên thanh ghim.",
+    link: "/lam-viec/tro-ly-ai?requestId=" + offlineRequest,
+    read_at: null,
+    created_at: day(0, 9, 12),
+  });
+  add("ai_assessments", "ai-assessment-offline", {
+    user_id: u.student,
+    subject_kind: "interview",
+    subject_id: offlineRequest,
+    group_id: activeGroup,
+    model_version: "local-rules-v1",
+    score: 82,
+    level: "warning",
+    result_json: j({ coverageScore: 82, requiresReview: true, summary: "Đã bao phủ mục tiêu kiểm thử và cách tổng hợp lỗi; còn thiếu số người tham gia." }),
+    created_at: day(-1, 16, 10),
+  });
+
+  // --- Dữ liệu mẫu AI cho trưởng nhóm hunght23@uef.edu.vn ---
+  // Cùng buổi phỏng vấn mẫu (khung trái có biên bản Word v1/v2, khung phải
+  // có hội thoại y chang khung chat nhỏ) nhưng thuộc sở hữu của leader để
+  // API tài liệu/hội thoại trả đúng dữ liệu khi trình chiếu.
+  const leaderRequest = add("evaluation_requests", "request-leader-offline", {
+    student_id: u.leader,
+    expert_id: u.expert,
+    category_id: id("category-research"),
+    group_id: activeGroup,
+    title: "Phỏng vấn trực tiếp về quy trình kiểm thử nguyên mẫu",
+    description:
+      "Trưởng nhóm đã quay video buổi phỏng vấn trực tiếp với chuyên gia về kịch bản kiểm thử nguyên mẫu 15 phút, dấu hiệu người dùng gặp khó khăn và cách tổng hợp lỗi sau buổi kiểm thử.",
+    objective:
+      "Thống nhất kịch bản kiểm thử, tiêu chí quan sát và thứ tự sửa lỗi cho đợt kiểm thử đầu tiên với sinh viên Project Design.",
+    mode: "VideoOffline",
+    status: "Completed",
+    due_at: day(2, 17),
+    created_at: day(-4),
+    updated_at: day(0, 9, 30),
+  });
+  add("evaluation_transcripts", null, {
+    request_id: leaderRequest,
+    questions: offlineQuestions,
+    answers: offlineAnswers,
+    summary: offlineSummary,
+    updated_by: u.leader,
+    updated_at: day(-1, 15),
+  });
+  const leaderAppointment = add("expert_appointments", "appointment-leader-offline", {
+    request_id: leaderRequest,
+    proposed_by: u.expert,
+    starts_at: day(-1, 15),
+    ends_at: day(-1, 15, 15),
+    meeting_url: "",
+    status: "Completed",
+    summary:
+      "Đã trao đổi trực tiếp về kịch bản kiểm thử nguyên mẫu: dấu hiệu người dùng gặp khó khăn, cách quan sát và thứ tự sửa lỗi sau buổi kiểm thử.",
+    created_at: day(-3),
+  });
+  add("video_sessions", null, {
+    request_id: leaderRequest,
+    appointment_id: leaderAppointment,
+    started_at: day(-1, 15),
+    ends_at: day(-1, 15, 15),
+    ended_at: day(-1, 15, 15),
+    questions: offlineQuestions,
+    answers: offlineAnswers,
+    summary: offlineSummary,
+  });
+  add("expert_ratings", null, {
+    request_id: leaderRequest,
+    score: 5,
+    created_at: day(-1, 16),
+  });
+  const leaderDocContent = (answers, acceptedAdditions) => ({
+    questions: offlineQuestions.split("\n"),
+    answers,
+    summary: [offlineSummary.replace(/^Tổng kết:\s*/, "")],
+    transcript: offlineTranscript,
+    metadata: {
+      requestId: leaderRequest,
+      mode: "VideoOffline",
+      groupName: "Giải pháp hỗ trợ học tập",
+      studentName: "Huỳnh Trung Hưng",
+      expertName: "Trần Quang Minh",
+    },
+    coverage: { coverageScore: 82, summary: "Nội dung trao đổi đã bao phủ đủ ba phần của mục tiêu phỏng vấn: kịch bản kiểm thử 15 phút, dấu hiệu quan sát khi người dùng gặp khó khăn và thứ tự ưu tiên sửa lỗi. Còn thiếu số người tham gia đợt kiểm thử đầu.", requirements: [], deviating: [] },
+    acceptedAdditions,
+    provider: "local",
+    requiresReview: true,
+  });
+  const leaderDocV1 = add("ai_documents", "ai-doc-leader-v1", {
+    user_id: u.leader,
+    request_id: leaderRequest,
+    conversation_id: null,
+    title: "Phỏng vấn trực tiếp về quy trình kiểm thử nguyên mẫu — nội dung trao đổi",
+    file_name: "Phuong-van-truc-tiep-kiem-thu-nguyen-mau.docx",
+    content_json: j(leaderDocContent(offlineAnswers.split("\n"), [])),
+    parent_document_id: null,
+    version: 1,
+    created_at: day(-1, 15, 30),
+  });
+  const leaderDocV2 = add("ai_documents", "ai-doc-leader-v2", {
+    user_id: u.leader,
+    request_id: leaderRequest,
+    conversation_id: null,
+    title: "Phỏng vấn trực tiếp về quy trình kiểm thử nguyên mẫu — nội dung trao đổi",
+    file_name: "Phuong-van-truc-tiep-kiem-thu-nguyen-mau-v2.docx",
+    content_json: j(
+      leaderDocContent(
+        [...offlineAnswers.split("\n"), extraAnswer],
+        [{ section: "answers", text: extraAnswer, sourceText: offlineTranscript + "\n" + extraAnswer, source: "user-supplied-transcript" }],
+      ),
+    ),
+    parent_document_id: leaderDocV1,
+    version: 2,
+    created_at: day(-1, 16, 5),
+  });
+  for (const [key, source, severity, title, description, suggestion, ts, status, note, created] of alertDefs) {
+    add("ai_session_alerts", "leader-" + key, {
+      request_id: leaderRequest,
+      user_id: u.leader,
+      source_type: source,
+      severity,
+      title,
+      description,
+      suggestion,
+      timestamp_sec: ts,
+      document_id: key === "alert-offline-4" ? leaderDocV1 : null,
+      status,
+      resolution_note: note,
+      resolved_by: note ? u.leader : null,
+      resolved_at: note ? created : null,
+      created_at: created,
+    });
+  }
+  const leaderInterviewConversation = add("ai_conversations", "ai-conv-leader-interview", {
+    user_id: u.leader,
+    scope: "interview",
+    title: "Trợ lý AI · Phỏng vấn",
+    created_at: day(-1, 15),
+    updated_at: day(-1, 16, 20),
+  });
+  interviewMessages.forEach(([author, kind, body, payload, at], i) =>
+    add("ai_messages", "ai-msg-leader-interview-" + i, {
+      conversation_id: leaderInterviewConversation,
+      author,
+      body,
+      kind,
+      payload_json: payload ? j({ ...payload, documentId: payload.documentId === docV1 ? leaderDocV1 : payload.documentId === docV2 ? leaderDocV2 : payload.documentId }) : null,
+      created_at: at,
+    }),
+  );
+  const leaderGeneralConversation = add("ai_conversations", "ai-conv-leader-general", {
+    user_id: u.leader,
+    scope: "general",
+    title: "Trợ lý AI",
+    created_at: day(-2, 9),
+    updated_at: day(-1, 10),
+  });
+  add("ai_messages", "ai-msg-leader-general-0", {
+    conversation_id: leaderGeneralConversation,
+    author: "user",
+    body: "Chào bạn, nhóm mình đang làm đề tài hệ thống hỗ trợ học tập. Bạn cho mình hỏi, theo dữ liệu đã ghi trong hệ thống, nhóm có kịp tiến độ cho mốc kiểm thử nguyên mẫu không?",
+    kind: "text",
+    payload_json: null,
+    created_at: day(-1, 9, 40),
+  });
+  add("ai_messages", "ai-msg-leader-general-1", {
+    conversation_id: leaderGeneralConversation,
+    author: "assistant",
+    body: "Chào bạn, mình đối chiếu từ kế hoạch mốc và tiến độ nhiệm vụ đã ghi nhận: nhóm còn phần chuẩn bị kịch bản kiểm thử và tổng hợp lỗi cần hoàn thành trước mốc tiếp theo, trong đó nhiệm vụ bạn phụ trách đang chậm hơn kế hoạch. Mình chỉ dùng dữ liệu có trong hệ thống, phần nào chưa có mình sẽ nói rõ; bạn kiểm tra lại với lịch làm việc thực tế của nhóm trước khi dùng.",
+    kind: "result",
+    payload_json: j({ requiresReview: true }),
+    created_at: day(-1, 9, 45),
+  });
+  add("ai_messages", "ai-msg-leader-general-2", {
+    conversation_id: leaderGeneralConversation,
+    author: "user",
+    body: "Cảm ơn bạn. Vậy buổi phỏng vấn trực tiếp với chuyên gia hôm qua, bạn đã tổng hợp thành biên bản Word chưa? Mình muốn xem trực tiếp trong ứng dụng chứ chưa tải xuống.",
+    kind: "text",
+    payload_json: null,
+    created_at: day(-1, 9, 52),
+  });
+  add("ai_messages", "ai-msg-leader-general-3", {
+    conversation_id: leaderGeneralConversation,
+    author: "assistant",
+    body: "Rồi đấy. Biên bản đã tách thành bốn phần rõ ràng: tổng kết, ba câu hỏi có mốc thời gian, câu trả lời tương ứng và nguyên văn buổi trao đổi. Bạn bấm biểu tượng nhân vật rồi nút mở rộng ở đầu khung chat để mở giao diện chi tiết: biên bản nằm ở khung bên trái để xem trực tiếp, khung bên phải là cuộc trò chuyện này, nội dung y chang khung nhỏ. Phiên bản bổ sung đoạn quay màn hình là phiên bản 2, phiên bản 1 vẫn giữ nguyên.",
+    kind: "result",
+    payload_json: j({ requiresReview: true, documentId: leaderDocV2 }),
+    created_at: day(-1, 10, 5),
+  });
+  add("ai_messages", "ai-msg-leader-general-4", {
+    conversation_id: leaderGeneralConversation,
+    author: "user",
+    body: "Tốt quá. Còn phần nào mình phải tự bổ sung trước khi đưa biên bản vào báo cáo tiến độ?",
+    kind: "text",
+    payload_json: null,
+    created_at: day(-1, 10, 10),
+  });
+  add("ai_messages", "ai-msg-leader-general-5", {
+    conversation_id: leaderGeneralConversation,
+    author: "assistant",
+    body: "Còn hai việc ở thanh lưu ý phía trên khung chat: nghe lại đoạn 07:42 về thứ tự ưu tiên sửa lỗi trước khi trích dẫn, và bổ sung từ ghi chú thực tế số người đã tham gia đợt kiểm thử đầu, vì thông tin này chưa có trong nội dung trao đổi. Bạn xử lý xong hai lưu ý đó thì biên bản dùng được cho báo cáo.",
+    kind: "result",
+    payload_json: j({ requiresReview: true }),
+    created_at: day(-1, 10, 15),
+  });
+  add("ai_notices", "ai-notice-leader-quality", {
+    user_id: u.leader,
+    topic: "recording-quality",
+    title: "Kiểm tra lưu ý buổi phỏng vấn trực tiếp",
+    body: "Buổi phỏng vấn “Phỏng vấn trực tiếp về quy trình kiểm thử nguyên mẫu” còn 2 lưu ý chưa khắc phục trên thanh ghim.",
+    link: "/lam-viec/tro-ly-ai?requestId=" + leaderRequest,
+    read_at: null,
+    created_at: day(0, 9, 12),
+  });
+  add("ai_assessments", "ai-assessment-leader", {
+    user_id: u.leader,
+    subject_kind: "interview",
+    subject_id: leaderRequest,
+    group_id: activeGroup,
+    model_version: "local-rules-v1",
+    score: 82,
+    level: "warning",
+    result_json: j({ coverageScore: 82, requiresReview: true, summary: "Đã bao phủ mục tiêu kiểm thử và cách tổng hợp lỗi; còn thiếu số người tham gia." }),
+    created_at: day(-1, 16, 10),
+  });
+  const leaderReportConversation = add("ai_conversations", "ai-conv-leader-report", {
+    user_id: u.leader,
+    scope: "report",
+    title: "Trợ lý AI · Báo cáo",
+    created_at: day(-1, 10),
+    updated_at: day(-1, 11),
+  });
+  add("ai_messages", "ai-msg-leader-report-0", {
+    conversation_id: leaderReportConversation,
+    author: "user",
+    body: "Báo cáo tiến độ của nhóm em đã đáp ứng những yêu cầu nào, còn lệch hay thiếu phần nào?",
+    kind: "text",
+    payload_json: null,
+    created_at: day(-1, 10, 5),
+  });
+  add("ai_messages", "ai-msg-leader-report-1", {
+    conversation_id: leaderReportConversation,
+    author: "assistant",
+    body: "Báo cáo đã có phần công việc đã thực hiện, kết quả khảo sát và kế hoạch kiểm thử tiếp theo. Phần phương pháp chọn mẫu và liên kết giữa nhu cầu với yêu cầu chức năng còn cần bổ sung theo phản hồi của giảng viên. Đây là gợi ý cần bạn tự kiểm tra với bản báo cáo gốc.",
+    kind: "result",
+    payload_json: j({
+      requiresReview: true,
+      table: {
+        headings: ["Nhóm đối chiếu", "Nội dung ghi nhận"],
+        rows: [
+          ["Đáp ứng yêu cầu", "Đã mô tả công việc đã thực hiện và kết quả khảo sát."],
+          ["Lệch đề", "Chưa có nội dung lệch khỏi đề tài đã đăng ký."],
+          ["Dư thừa", "Phần giới thiệu công cụ chung còn dài so với yêu cầu báo cáo."],
+          ["Đánh giá cao", "Cách tổng hợp lỗi kiểm thử và phân loại theo mức ảnh hưởng."],
+        ],
+      },
+    }),
+    created_at: day(-1, 10, 12),
+  });
+  add("ai_messages", "ai-msg-leader-report-2", {
+    conversation_id: leaderReportConversation,
+    author: "user",
+    body: "Mình nên sửa phần phương pháp chọn mẫu như thế nào cho đủ rõ?",
+    kind: "text",
+    payload_json: null,
+    created_at: day(-1, 10, 20),
+  });
+  add("ai_messages", "ai-msg-leader-report-3", {
+    conversation_id: leaderReportConversation,
+    author: "assistant",
+    body: "Bạn bổ sung lần lượt ba ý: tiêu chí chọn người tham gia và lý do chọn nhóm đó, số người thực tế đã trả lời khớp với dữ liệu khảo sát trong hệ thống, và một dẫn chứng cụ thể nối từ nhu cầu đã thu thập tới yêu cầu chức năng tương ứng. Viết ngắn gọn theo từng ý, tránh chép lại toàn bộ bảng khảo sát vào báo cáo. Đây là gợi ý cần bạn tự kiểm tra với bản báo cáo gốc.",
+    kind: "result",
+    payload_json: j({ requiresReview: true }),
+    created_at: day(-1, 10, 28),
+  });
+  const leaderTaskConversation = add("ai_conversations", "ai-conv-leader-task", {
+    user_id: u.leader,
+    scope: "task",
+    title: "Trợ lý AI · Nhiệm vụ",
+    created_at: day(-1, 13),
+    updated_at: day(-1, 14),
+  });
+  add("ai_messages", "ai-msg-leader-task-0", {
+    conversation_id: leaderTaskConversation,
+    author: "user",
+    body: "Tiến độ nhiệm vụ rà soát báo cáo của em có kịp hạn không, bước tiếp theo em nên làm gì?",
+    kind: "text",
+    payload_json: null,
+    created_at: day(-1, 13, 5),
+  });
+  add("ai_messages", "ai-msg-leader-task-1", {
+    conversation_id: leaderTaskConversation,
+    author: "assistant",
+    body: "Nhiệm vụ đang chậm hơn kế hoạch tuyến tính của mốc kiểm thử, chủ yếu do phần tổng hợp lỗi chưa hoàn tất. Bước tiếp theo nên chốt danh sách lỗi theo mức ảnh hưởng, sửa các điểm cản trở hoàn thành nhiệm vụ trước rồi mới cập nhật tiến độ. Đây là gợi ý cần bạn tự kiểm tra.",
+    kind: "result",
+    payload_json: j({
+      requiresReview: true,
+      suggestions: [
+        { key: "next-step-1", title: "Chốt danh sách lỗi", detail: "Phân loại theo mức ảnh hưởng và phân công người sửa rõ ràng." },
+        { key: "next-step-2", title: "Cập nhật tiến độ", detail: "Ghi lại tiến độ sau khi hoàn tất vòng sửa đầu tiên." },
+      ],
+    }),
+    created_at: day(-1, 13, 12),
+  });
+  add("ai_messages", "ai-msg-leader-task-2", {
+    conversation_id: leaderTaskConversation,
+    author: "user",
+    body: "Mình chốt danh sách lỗi theo mức ảnh hưởng ngay hôm nay được không, còn đoạn tổng hợp phản hồi phỏng vấn thì giao cho ai?",
+    kind: "text",
+    payload_json: null,
+    created_at: day(-1, 13, 25),
+  });
+  add("ai_messages", "ai-msg-leader-task-3", {
+    conversation_id: leaderTaskConversation,
+    author: "assistant",
+    body: "Được bạn ạ. Bạn chốt danh sách lỗi hôm nay theo thứ tự: lỗi cản trở hoàn thành nhiệm vụ trước, lỗi trình bày sau; mỗi lỗi ghi rõ người phụ trách sửa và hạn hoàn thành. Phần tổng hợp phản hồi phỏng vấn đã có người phụ trách trong kế hoạch nhóm, bạn chỉ cần rà soát kết quả khi bạn ấy gửi lên và cập nhật tiến độ sau vòng sửa đầu tiên. Đây là gợi ý cần bạn tự kiểm tra với dữ liệu gốc.",
+    kind: "result",
+    payload_json: j({ requiresReview: true }),
+    created_at: day(-1, 13, 32),
+  });
+
   return {
     namespace,
     createdAt: now.toISOString(),
@@ -1716,6 +2481,15 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
         final: ["8", "8", "8"],
       },
       {
+        key: "grade-current-published",
+        groupId: activeGroup,
+        version: 2,
+        published: true,
+        contributionKey: "contribution-progress",
+        process: ["8.5", "8", "9"],
+        final: ["9", "8.5", "8.5"],
+      },
+      {
         key: "grade-past",
         groupId: pastGroup,
         version: 1,
@@ -1751,6 +2525,27 @@ export function buildDemoData(now = new Date(), namespace = DEMO_NAMESPACE) {
         key: "chat",
         name: "Ke-hoach-thao-luan-nhom.pdf",
         ownerId: u.student,
+        targetType: "chat",
+        targetId: activeGroup,
+      },
+      {
+        key: "leader-task",
+        name: "Ket-qua-ra-soat-bao-cao.pdf",
+        ownerId: u.leader,
+        targetType: "task",
+        targetId: id("task-behind-leader"),
+      },
+      {
+        key: "leader-evaluation",
+        name: "Nhan-xet-chuyen-gia-ke-hoach-phan-cong.pdf",
+        ownerId: u.leader,
+        targetType: "evaluation",
+        targetId: id("request-leader-complete"),
+      },
+      {
+        key: "leader-chat",
+        name: "Bien-ban-thao-luan-nhom.pdf",
+        ownerId: u.leader,
         targetType: "chat",
         targetId: activeGroup,
       },

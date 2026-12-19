@@ -1,0 +1,310 @@
+/* Trợ lý AI v4: thanh ghim cảnh báo, hộp thoại giữa màn hình, khung rỗng,
+   khung tài liệu Word và khung chat dùng chung. Mọi màu đọc từ token --pd-*;
+   không dùng hex rời trong component. */
+
+/* ---------- Khung chat dùng chung ---------- */
+.pd-ai-chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  background: var(--pd-surface);
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-lg);
+  overflow: hidden;
+}
+.pd-ai-chat__head {
+  display: flex;
+  align-items: center;
+  gap: var(--pd-s-2);
+  min-height: 52px;
+  padding: 6px 12px;
+  background: var(--pd-surface);
+  border-bottom: 1px solid var(--pd-border);
+}
+.pd-ai-chat__avatar { display: inline-flex; flex: none; }
+.pd-ai-chat__title { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.pd-ai-chat__title small { display: inline-flex; align-items: center; gap: 4px; color: var(--pd-ink-3); }
+.pd-ai-chat__actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.pd-ai-chat__stream {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pd-s-3);
+  padding: var(--pd-s-3) var(--pd-s-4);
+}
+.pd-ai-chat__daylabel { margin: 0; text-align: center; font-size: var(--pd-fs-xs); color: var(--pd-ink-3); }
+.pd-ai-chat__empty { color: var(--pd-ink-3); font-size: var(--pd-fs-sm); }
+.pd-ai-msg { display: flex; flex-direction: column; gap: 2px; max-width: 88%; }
+.pd-ai-msg--user { align-self: flex-end; align-items: flex-end; }
+.pd-ai-msg--assistant { align-self: flex-start; }
+.pd-ai-msg__bubble {
+  padding: 8px 12px;
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-lg);
+  background: var(--pd-surface-2);
+  font-size: var(--pd-fs-sm);
+  animation: pd-ai-msg-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.pd-ai-msg--user .pd-ai-msg__bubble {
+  border-color: transparent;
+  border-bottom-right-radius: var(--pd-r-sm);
+  background: var(--pd-primary);
+  color: var(--pd-on-primary);
+}
+.pd-ai-msg--assistant .pd-ai-msg__bubble { border-bottom-left-radius: var(--pd-r-sm); }
+.pd-ai-msg__bubble p { margin: 0; white-space: pre-wrap; }
+.pd-ai-msg__tools { display: flex; gap: 2px; opacity: 0.7; }
+.pd-ai-msg__tools:hover { opacity: 1; }
+.pd-ai-msg__typing { display: inline-flex; align-items: center; gap: 8px; color: var(--pd-ink-3); }
+.pd-ai-typing { display: inline-flex; gap: 3px; }
+.pd-ai-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pd-accent);
+  animation: pd-ai-typing 1.1s ease-in-out infinite;
+}
+.pd-ai-typing i:nth-child(2) { animation-delay: 0.14s; }
+.pd-ai-typing i:nth-child(3) { animation-delay: 0.28s; }
+.pd-ai-chat__jump {
+  align-self: center;
+  margin-bottom: 4px;
+  padding: 4px 12px;
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-pill);
+  background: var(--pd-surface);
+  color: var(--pd-ink-2);
+  font-size: var(--pd-fs-xs);
+  cursor: pointer;
+}
+
+/* ---------- Thanh soạn thảo ---------- */
+.pd-ai-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--pd-s-2) var(--pd-s-3) var(--pd-s-3);
+  border-top: 1px solid var(--pd-border);
+}
+.pd-ai-composer__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pd-ai-composer__box {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-lg);
+  background: var(--pd-surface);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.pd-ai-composer__box:focus-within {
+  border-color: var(--pd-primary);
+  box-shadow: 0 0 0 3px var(--pd-primary-a12, var(--pd-primary-soft));
+}
+.pd-ai-composer textarea {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: var(--pd-ink);
+  font: inherit;
+  line-height: 22px;
+}
+.pd-ai-composer__foot { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ---------- Thẻ tệp Word ---------- */
+.pd-word-card {
+  display: flex;
+  align-items: center;
+  gap: var(--pd-s-2);
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-md);
+  background: var(--pd-surface);
+}
+.pd-word-card__label {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: var(--pd-r-sm);
+  background: var(--pd-primary-soft);
+  color: var(--pd-primary-strong);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.pd-word-card__meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.pd-word-card__meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--pd-fs-sm); }
+.pd-word-card__meta small { color: var(--pd-ink-3); }
+.pd-word-card__actions { display: flex; gap: 4px; flex: none; }
+
+/* ---------- Khung rỗng thông minh ---------- */
+.pd-empty-canvas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pd-s-2);
+  min-height: 280px;
+  height: 100%;
+  padding: var(--pd-s-6);
+  border: 1.5px dashed var(--pd-border-dashed);
+  border-radius: var(--pd-r-lg);
+  background: var(--pd-surface-2);
+  text-align: center;
+}
+.pd-empty-canvas__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--pd-primary-soft);
+  color: var(--pd-primary-strong);
+}
+.pd-empty-canvas__title { margin: 0; font-size: var(--pd-fs-lg); }
+.pd-empty-canvas__hint { margin: 0; max-width: 42ch; color: var(--pd-ink-3); font-size: var(--pd-fs-sm); }
+.pd-empty-canvas__actions { display: flex; flex-wrap: wrap; gap: var(--pd-s-2); justify-content: center; margin-top: var(--pd-s-2); }
+
+/* ---------- Khung tài liệu Word ---------- */
+.pd-artifact {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-lg);
+  background: var(--pd-surface);
+  overflow: hidden;
+}
+.pd-artifact__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pd-s-2);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--pd-border);
+}
+.pd-artifact__title { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pd-artifact__title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pd-artifact__actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.pd-artifact__tabs { margin: 8px 12px 0; align-self: flex-start; }
+.pd-artifact__body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--pd-s-4); }
+.pd-artifact__body section + section { margin-top: var(--pd-s-3); }
+.pd-artifact__body p { margin: 4px 0; }
+.pd-artifact__video { flex: 1; min-height: 0; display: grid; place-items: center; padding: var(--pd-s-3); }
+.pd-artifact__video video, .pd-artifact__split video { width: 100%; max-height: 60vh; border-radius: var(--pd-r-md); background: var(--pd-ink); }
+.pd-artifact__split { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: var(--pd-s-2); padding: var(--pd-s-3); }
+.pd-diff-line { padding: 4px 8px; border-radius: var(--pd-r-sm); font-size: var(--pd-fs-sm); }
+.pd-diff-line--add { background: var(--pd-success-soft); border-left: 3px solid var(--pd-success); }
+.pd-diff-line--drop { background: var(--pd-surface-2); border-left: 3px solid var(--pd-border-dashed); color: var(--pd-ink-3); text-decoration: line-through; }
+
+/* ---------- Dock nổi ---------- */
+.pd-floating-ai-dock {
+  position: fixed;
+  right: var(--pd-s-5);
+  bottom: calc(var(--pd-hit) + var(--pd-s-5) * 2);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--pd-s-2);
+}
+.pd-floating-ai-dock__panel {
+  width: 400px;
+  height: 540px;
+  max-height: calc(100vh - 160px);
+  max-width: calc(100vw - 2 * var(--pd-s-5));
+}
+.pd-floating-ai-dock__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--pd-hit);
+  padding: 4px 12px 4px 6px;
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-pill);
+  background: var(--pd-surface);
+  color: var(--pd-ink);
+  box-shadow: var(--pd-shadow-pop);
+  cursor: pointer;
+}
+.pd-floating-ai-dock__hint { font-size: var(--pd-fs-sm); font-weight: 600; }
+.pd-floating-ai-dock--min .pd-floating-ai-dock__button {
+  width: var(--pd-hit);
+  height: var(--pd-hit);
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+.pd-floating-ai-dock--min .pd-floating-ai-dock__hint { display: none; }
+
+/* ---------- Không gian hai khung ---------- */
+.pd-ai-workspace-overlay {
+  position: fixed;
+  inset: 64px 0 0 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  background: var(--pd-surface-2);
+}
+.pd-ai-workspace-overlay__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pd-s-2);
+  padding: var(--pd-s-2) var(--pd-s-4);
+  border-bottom: 1px solid var(--pd-border);
+  background: var(--pd-surface);
+}
+.pd-ai-workspace-overlay__mobile-tabs { display: none; }
+.pd-ai-workspace-2col {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, calc(var(--pd-split, 0.58) * 100%)) 6px minmax(0, 1fr);
+  gap: var(--pd-s-2);
+  padding: var(--pd-s-3);
+}
+.pd-ai-workspace-2col__left,
+.pd-ai-workspace-2col__right { min-height: 0; min-width: 0; }
+.pd-ai-splitter {
+  width: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--pd-r-pill);
+  background: var(--pd-border);
+  cursor: col-resize;
+}
+.pd-ai-splitter:hover, .pd-ai-splitter:focus-visible { background: var(--pd-primary); }
+
+@media (max-width: 1024px) {
+  .pd-ai-workspace-overlay__mobile-tabs { display: inline-flex; }
+  .pd-ai-workspace-2col { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .pd-ai-splitter { display: none; }
+  .pd-ai-workspace-2col[data-mobile-tab="doc"] .pd-ai-workspace-2col__right,
+  .pd-ai-workspace-2col[data-mobile-tab="chat"] .pd-ai-workspace-2col__left { display: none; }
+}
+
+@keyframes pd-ai-msg-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.99); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pd-ai-typing {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-ai-msg__bubble,
+  .pd-ai-typing i {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
