@@ -27,7 +27,7 @@ public static partial class ExpertVideo
 
     public static void ExpertExtraRoutes(RouteGroupBuilder router, Database db, AppConfig config)
     {
-        router.MapGet("/expert-dashboard", async (HttpContext ctx) =>
+        router.MapGet("/expert-dashboard", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             Errors.Ensure(user.Roles.Contains("expert"), 403, "EXPERT_REQUIRED", "Cần quyền chuyên gia.");
@@ -40,7 +40,7 @@ public static partial class ExpertVideo
             return Http.Json((row ?? new Obj()).With(("usefulness", rating is null ? (object)Js.Undefined : rating)));
         });
 
-        router.MapGet("/evaluation-requests/{id}/rating", async (HttpContext ctx) =>
+        router.MapGet("/evaluation-requests/{id}/rating", async Task<IResult> (HttpContext ctx) =>
         {
             var id = Z.ParseUuid(ctx.Param("id"));
             await ExpertService.RequestAccess(db, ctx.CurrentUser(), id);
@@ -49,7 +49,7 @@ public static partial class ExpertVideo
                 ?? new Obj { ["score"] = null });
         });
 
-        router.MapPost("/evaluation-requests/{id}/rating", async (HttpContext ctx) =>
+        router.MapPost("/evaluation-requests/{id}/rating", async Task<IResult> (HttpContext ctx) =>
         {
             var id = Z.ParseUuid(ctx.Param("id"));
             var p = RatingInput.ParseObj(ctx.Body());
@@ -71,7 +71,7 @@ public static partial class ExpertVideo
             return Http.Json(new Obj { ["ok"] = true }, 201);
         });
 
-        router.MapGet("/evaluation-requests/{id}/video", async (HttpContext ctx) =>
+        router.MapGet("/evaluation-requests/{id}/video", async Task<IResult> (HttpContext ctx) =>
         {
             var id = Z.ParseUuid(ctx.Param("id"));
             var q = await ExpertService.RequestAccess(db, ctx.CurrentUser(), id);
@@ -92,7 +92,7 @@ public static partial class ExpertVideo
             });
         });
 
-        router.MapPost("/evaluation-requests/{id}/video/join", async (HttpContext ctx) =>
+        router.MapPost("/evaluation-requests/{id}/video/join", async Task<IResult> (HttpContext ctx) =>
         {
             var id = Z.ParseUuid(ctx.Param("id"));
             var p = JoinInput.ParseObj(ctx.Body());
@@ -145,7 +145,7 @@ public static partial class ExpertVideo
             return Http.Json(new Obj { ["ok"] = true });
         });
 
-        router.MapPut("/evaluation-requests/{id}/video/notes", async (HttpContext ctx) =>
+        router.MapPut("/evaluation-requests/{id}/video/notes", async Task<IResult> (HttpContext ctx) =>
         {
             var id = Z.ParseUuid(ctx.Param("id"));
             var p = NotesInput.ParseObj(ctx.Body());
@@ -167,7 +167,7 @@ public static partial class ExpertVideo
             return Http.Json(new Obj { ["ok"] = true });
         });
 
-        router.MapPost("/evaluation-requests/{id}/video/end", async (HttpContext ctx) =>
+        router.MapPost("/evaluation-requests/{id}/video/end", async Task<IResult> (HttpContext ctx) =>
         {
             var id = Z.ParseUuid(ctx.Param("id"));
             var user = ctx.CurrentUser();

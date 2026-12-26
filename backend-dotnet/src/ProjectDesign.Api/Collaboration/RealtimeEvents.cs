@@ -14,6 +14,8 @@ public class RealtimeEvents
     public virtual void LeaveGroup(string userId, string groupId) { }
     /// <summary>Disconnects every socket of the user so permissions are re-evaluated.</summary>
     public virtual void RefreshUser(string userId) { }
+    /// <summary>Gửi sự kiện tới mọi socket của một người dùng (phòng user:id), ví dụ cảnh báo AI mới.</summary>
+    public virtual void User(string userId, string eventName, object? data) { }
     /// <summary>Disconnects the sockets opened with this session id.</summary>
     public virtual void DisconnectSession(string sessionId) { }
 }

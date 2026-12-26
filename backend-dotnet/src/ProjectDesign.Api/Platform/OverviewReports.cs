@@ -14,7 +14,7 @@ public static class OverviewReports
     // Only daily aggregate counts leave this endpoint. No survey answers or unpublished grades.
     public static void OverviewReportRoutes(RouteGroupBuilder router, Database db)
     {
-        router.MapGet("/overview/reports", async (HttpContext ctx) =>
+        router.MapGet("/overview/reports", async Task<IResult> (HttpContext ctx) =>
         {
             var days = QuerySchema.ParseObj(ctx.Query()).Str("days")!;
             var span = (int)Js.Number(days);

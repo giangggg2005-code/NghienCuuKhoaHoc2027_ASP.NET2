@@ -38,7 +38,7 @@ public static class AuthRoutes
             return Http.Json(new Obj { ["csrfToken"] = SessionManager.SessionToken(ctx) });
         });
 
-        router.MapPost("/register", async (HttpContext ctx) =>
+        router.MapPost("/register", async Task<IResult> (HttpContext ctx) =>
         {
             var input = registration.ParseObj(ctx.Body());
             var id = Repository.NewId();
@@ -68,7 +68,7 @@ public static class AuthRoutes
             return Http.Json(new Obj { ["user"] = (await Repository.GetUser(db, id))?.ToJson(), ["csrfToken"] = token }, 201);
         }).Use(Gates.RateLimit(limit: 15), Gates.Csrf);
 
-        router.MapPost("/login", async (HttpContext ctx) =>
+        router.MapPost("/login", async Task<IResult> (HttpContext ctx) =>
         {
             var input = loginAccount.ParseObj(ctx.Body());
             var user = await db.One(
@@ -96,7 +96,7 @@ public static class AuthRoutes
             return Http.Json(new Obj { ["user"] = signedIn.ToJson(), ["csrfToken"] = token });
         }).Use(Gates.RateLimit(limit: 30), Gates.Csrf);
 
-        router.MapPost("/logout", async (HttpContext ctx) =>
+        router.MapPost("/logout", async Task<IResult> (HttpContext ctx) =>
         {
             var session = SessionManager.Of(ctx);
             var sessionId = session.Id;
@@ -109,13 +109,13 @@ public static class AuthRoutes
         router.MapGet("/me", (HttpContext ctx) => Http.Json(ctx.CurrentUser()))
             .Use(Gates.Authenticated(db, allowPasswordChange: true));
 
-        router.MapGet("/profile", async (HttpContext ctx) =>
+        router.MapGet("/profile", async Task<IResult> (HttpContext ctx) =>
         {
             ctx.CacheControl("no-store");
             return Http.Json(await Profile.PersonalProfile(db, ctx.CurrentUser().Id));
         }).Use(Gates.Authenticated(db));
 
-        router.MapPatch("/profile", async (HttpContext ctx) =>
+        router.MapPatch("/profile", async Task<IResult> (HttpContext ctx) =>
             Http.Json(await Profile.UpdatePersonalProfile(
                 db, ctx.CurrentUser().Id, Profile.ProfileInput.ParseObj(ctx.Body()))))
             .Use(Gates.Authenticated(db), Gates.Csrf);

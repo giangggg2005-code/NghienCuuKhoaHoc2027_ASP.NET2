@@ -19,11 +19,15 @@ function stop(code = 0) {
   }
   setTimeout(() => process.exit(code), 500).unref();
 }
-for (const [folder, args] of [
-  ["backend", ["--env-file-if-exists=.env", "--watch", "src/server.js"]],
-  ["frontend", ["node_modules/vite/bin/vite.js"]],
+for (const [folder, command, args] of [
+  [
+    "backend-dotnet",
+    "dotnet",
+    ["watch", "run", "--project", "src/ProjectDesign.Api", "--no-launch-profile"],
+  ],
+  ["frontend", process.execPath, ["node_modules/vite/bin/vite.js"]],
 ]) {
-  const child = spawn(process.execPath, args, {
+  const child = spawn(command, args, {
     cwd: root + folder,
     stdio: "inherit",
     windowsHide: true,

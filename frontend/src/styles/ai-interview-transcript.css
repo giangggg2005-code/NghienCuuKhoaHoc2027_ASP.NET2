@@ -1,0 +1,295 @@
+/* BT-AI-07 · Chép lời phỏng vấn. Chỉ dùng token --pd-*; ≤860px một cột; tắt chuyển động khi giảm chuyển động. */
+.ait-panel,
+.ait {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.ait-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.ait-setup__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+.ait-setup__grid .pd-btn {
+  align-self: flex-start;
+}
+.ait-history {
+  max-width: 640px;
+}
+.ait-progress .pd-progress {
+  height: 10px;
+}
+
+/* Nhận xét chính */
+.ait-summary {
+  background: var(--pd-primary-tint);
+  border: 1px solid var(--pd-primary-line);
+  border-radius: var(--pd-r-lg);
+  padding: 12px 16px;
+}
+.ait-summary h4,
+.ait-speakers h4,
+.ait-transcript h4,
+.ait-actions h4 {
+  margin: 0 0 6px;
+  font-size: var(--pd-fs-md);
+}
+.ait-summary p {
+  margin: 0 0 6px;
+  color: var(--pd-ink-2);
+}
+.ait-summary ul {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Trình phát + bản chép */
+.ait-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.ait-player {
+  position: sticky;
+  top: 84px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.ait-media {
+  width: 100%;
+}
+.ait-media--video {
+  border-radius: var(--pd-r-md);
+  background: var(--pd-ink);
+  max-height: 260px;
+}
+.ait-speakers {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-lg);
+  padding: 12px;
+  background: var(--pd-surface-2);
+}
+.ait-speaker {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+}
+.ait-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--pd-r-pill);
+  background: var(--pd-ink-3);
+}
+.ait-dot--A, .ait-who--A { --ait-color: var(--pd-primary); }
+.ait-dot--B, .ait-who--B { --ait-color: var(--pd-brand-violet); }
+.ait-dot--C, .ait-who--C { --ait-color: var(--pd-success); }
+.ait-dot--D, .ait-who--D { --ait-color: var(--pd-warning-ink); }
+.ait-dot--E, .ait-who--E { --ait-color: var(--pd-danger); }
+.ait-dot--F, .ait-who--F { --ait-color: var(--pd-accent); }
+.ait-dot--G, .ait-who--G { --ait-color: var(--pd-revise-ink); }
+.ait-dot--H, .ait-who--H { --ait-color: var(--pd-todo-ink); }
+.ait-dot {
+  background: var(--ait-color, var(--pd-ink-3));
+}
+
+.ait-transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.ait-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--pd-ink-3);
+}
+.ait-search .pd-input {
+  flex: 1 1 220px;
+  width: auto;
+}
+.ait-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 560px;
+  overflow-y: auto;
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-lg);
+  background: var(--pd-surface);
+}
+.ait-line {
+  display: grid;
+  grid-template-columns: auto minmax(110px, 150px) minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  padding: 6px 10px;
+  border-left: 3px solid transparent;
+}
+.ait-line.is-turn {
+  border-top: 1px solid var(--pd-border);
+}
+.ait-line:first-child {
+  border-top: 0;
+}
+.ait-line.is-current {
+  background: var(--pd-primary-soft);
+  border-left-color: var(--pd-primary);
+}
+.ait-line.is-match:not(.is-current) {
+  background: var(--pd-warning-soft);
+}
+.ait-line mark {
+  background: var(--pd-warning-soft);
+  color: var(--pd-ink);
+  border-bottom: 2px solid var(--pd-warning-line);
+  padding: 0 1px;
+}
+.ait-text {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ait-who {
+  font: inherit;
+  font-size: var(--pd-fs-sm);
+  font-weight: 600;
+  color: var(--ait-color, var(--pd-ink));
+  border: 1px solid var(--pd-border);
+  border-left: 4px solid var(--ait-color, var(--pd-border));
+  border-radius: var(--pd-r-sm);
+  background: var(--pd-surface);
+  padding: 3px 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.ait-time {
+  font: inherit;
+  font-size: var(--pd-fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--pd-primary-strong);
+  background: var(--pd-primary-soft);
+  border: 0;
+  border-radius: var(--pd-r-pill);
+  padding: 3px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ait-time:hover {
+  background: var(--pd-primary-line);
+}
+.ait-time:focus-visible,
+.ait-who:focus-visible {
+  outline: 2px solid var(--pd-focus);
+  outline-offset: 2px;
+}
+
+/* Việc cần làm */
+.ait-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ait-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ait-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-lg);
+  background: var(--pd-surface);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.ait-item.is-confirmed {
+  border-color: var(--pd-success);
+  background: var(--pd-success-tint);
+}
+.ait-item.is-dismissed {
+  opacity: 0.6;
+  background: var(--pd-muted-bg);
+}
+.ait-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.ait-evidence {
+  margin: 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--pd-border-strong);
+  color: var(--pd-ink-2);
+  font-size: var(--pd-fs-sm);
+  background: var(--pd-surface-2);
+  border-radius: 0 var(--pd-r-sm) var(--pd-r-sm) 0;
+}
+.ait-priority {
+  width: auto;
+  min-height: 36px;
+}
+.ait-priority--high {
+  border-color: var(--pd-danger-line);
+  color: var(--pd-danger);
+}
+.ait-footer {
+  border-top: 1px solid var(--pd-border);
+  padding-top: 12px;
+}
+
+@media (max-width: 860px) {
+  .ait-setup__grid,
+  .ait-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ait-player {
+    position: static;
+  }
+  .ait-line {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .ait-line .ait-text {
+    grid-column: 1 / -1;
+  }
+  .ait-lines {
+    max-height: 420px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ait-item {
+    transition: none;
+  }
+  .ait-lines {
+    scroll-behavior: auto;
+  }
+}

@@ -119,7 +119,6 @@ public static class EnvFile
         {
             explicitPath,
             Path.Combine(root, "backend-dotnet", ".env"),
-            Path.Combine(root, "backend", ".env"),
         };
         var file = candidates.FirstOrDefault(p => !string.IsNullOrEmpty(p) && File.Exists(p));
         if (file is null) return null;

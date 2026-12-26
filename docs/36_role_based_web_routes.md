@@ -76,3 +76,7 @@ Một tài khoản nhiều role có bộ chọn vai trò thực đã được c�
 Đã chạy lại frontend 5173 và backend 5080 với cấu hình Dev hiện có; kiểm tra đăng nhập SQL, học vụ giảng viên và chuyển sang chuyên gia đạt, không seed dữ liệu mới. Bộ 76 test SQL đạt; sau khi bổ sung kiểm ngữ cảnh video, chạy lại riêng 4 test định tuyến/quyền đều đạt.
 
 Gmail thật, SSO, TURN/Internet và production không thuộc kiểm chứng URL local này. Không đổi schema 001–012 hoặc quyền nghiệp vụ học thuật.
+
+## Trợ lý AI — 25/12/2026
+
+`/lam-viec/tro-ly-ai` ↔ `/project-design/{sinh-vien|giang-vien}/tro-ly-ai` (student, lecturer). Tham số: `chuc-nang` (khóa BT-AI), `nhom` (id nhóm) và tham số đối tượng của từng chức năng. Mapping ở `shared/navigation.js` và `Shared/WebNavigation.cs`; xem [65](65_ai_assistants_ollama.md).

@@ -1,7 +1,12 @@
+using ProjectDesign.Api.Academics;
+using ProjectDesign.Api.Ai;
 using ProjectDesign.Api.Auth;
+using ProjectDesign.Api.Collaboration;
 using ProjectDesign.Api.Db;
 using ProjectDesign.Api.Experts;
 using ProjectDesign.Api.Files;
+using ProjectDesign.Api.Notifications;
+using ProjectDesign.Api.Surveys;
 using ProjectDesign.Api.Groups;
 using ProjectDesign.Api.Lib;
 using ProjectDesign.Api.Middleware;
@@ -18,23 +23,41 @@ public static class PlatformRouter
     {
         var router = app.MapGroup("/api/v1");
         AuthRoutes.Map(router.MapGroup("/auth"), db, config, sessions);
-        // PORT-PENDING(surveys/routes.js): router.MapGroup("/public-surveys") → SurveyRoutes.PublicSurveyRoutes
+        SurveyRoutes.PublicSurveyRoutes(router.MapGroup("/public-surveys"), db, config);
         router.MapGet("/me", (HttpContext ctx) => Http.Json(ctx.CurrentUser())).Use(Gates.Authenticated(db));
 
         var secured = router.MapGroup("").Use(
             Gates.Authenticated(db), RoleContext.Apply, Gates.Csrf, GroupActivities.Gate(db), AdminAreas);
-        // Module registrations in the order of platform/router.js. PORT-PENDING entries are not ported yet.
-        // PORT-PENDING: subjects, mail settings, academic admin, academic, topics, reports, grades, dashboard
+        // Module registrations, in the order of platform/router.js.
+        Subjects.SubjectRoutes(secured, db);
+        MailSettingsRoutes.Map(secured, db);
+        AcademicAdmin.AcademicAdminRoutes(secured, db); // also registers the catalog routes
+        AcademicRoutes.Map(secured, db);
+        Topics.TopicRoutes(secured, db);
+        Reports.ReportRoutes(secured, db);
+        Grades.GradeRoutes(secured, db);
+        AcademicDashboard.AcademicDashboardRoutes(secured, db);
         OverviewReports.OverviewReportRoutes(secured, db);
-        // PORT-PENDING: contribution adjustments, groups
+        Adjustments.ContributionAdjustmentRoutes(secured, db);
+        GroupRoutes.Map(secured, db); // also registers the group workflow routes
         FileRoutes.Map(secured, db, config);
-        // PORT-PENDING: surveys
+        SurveyRoutes.Map(secured, db, config);
         ExpertVideo.ExpertExtraRoutes(secured, db, config);
         ExpertProfiles.ExpertProfileRoutes(secured, db);
         ExpertRequests.ExpertRequestRoutes(secured, db);
-        // PORT-PENDING: chat board, group profile, chat, polls, tasks, submissions, work center, progress alerts, inbox
+        ChatBoard.ChatBoardRoutes(secured, db);
+        GroupProfile.GroupProfileRoutes(secured, db);
+        Chat.ChatRoutes(secured, db);
+        Polls.PollRoutes(secured, db);
+        Tasks.TaskRoutes(secured, db);
+        Submissions.SubmissionRoutes(secured, db);
+        WorkCenter.WorkCenterRoutes(secured, db);
+        ProgressAlerts.ProgressAlertRoutes(secured, db);
+        Inbox.InboxRoutes(secured, db);
         Accounts.AccountAdminRoutes(secured, db);
         Monitoring.MonitoringRoutes(secured, db);
+        // Trợ lý AI cục bộ (ADR-032, docs/65): đăng ký sau các module nghiệp vụ, trước catch-all 404.
+        AiRoutes.Map(secured, db, config, AiServices.Create(config, app.ServiceProvider.GetService<RealtimeEvents>() ?? new RealtimeEvents()));
 
         // Express runs the gate chain before it reports an unknown route; keep that for unmatched paths.
         secured.Map("/{**rest}", (HttpContext ctx) => ProblemDetails.Result(404, "Not Found"));

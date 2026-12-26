@@ -1,6 +1,6 @@
 # Kết nối MCP UI với công cụ phát triển
 
-MCP đặt tại tools/uef-pd-ui-mcp, frontend ở frontend/, backend nghiệp vụ ở backend/. MCP chỉ cung cấp tài liệu/component và review source, không xử lý dữ liệu học phần.
+MCP đặt tại tools/uef-pd-ui-mcp, frontend ở frontend/, backend nghiệp vụ ASP.NET Core ở backend-dotnet/. MCP chỉ cung cấp tài liệu/component và review source, không xử lý dữ liệu học phần.
 
 ## Chuẩn bị
 

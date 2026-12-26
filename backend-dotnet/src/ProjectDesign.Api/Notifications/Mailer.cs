@@ -39,9 +39,13 @@ public static class Mailer
 {
     // One atomic UPDATE leases a row even when a pooled connection retains SERIALIZABLE.
     // READPAST requires a weaker isolation level and previously broke the background worker.
-    public static Task<Obj?> ClaimNextEmail(Database db) =>
-        db.One(
-            "UPDATE TOP(1) dbo.email_outbox WITH(UPDLOCK,ROWLOCK) SET status='Sending',last_attempt_at=SYSUTCDATETIME(),next_attempt_at=DATEADD(minute,2,SYSUTCDATETIME()),attempts=attempts+1 OUTPUT inserted.id,inserted.user_id AS userId,inserted.subject,inserted.resource_path AS path,inserted.attempts,inserted.kind,inserted.reset_id AS resetId,inserted.payload_encrypted AS payloadEncrypted WHERE (status='Pending' OR status='Sending') AND next_attempt_at<=SYSUTCDATETIME() AND attempts<8");
+    public static Task<Obj?> ClaimNextEmail(Database db) => db.One(ClaimSql);
+
+    /// <summary>Cùng câu lệnh lease, chạy qua một hàm one(sql, params) bên ngoài (cầu kiểm thử dùng bảng tạm).</summary>
+    public static Task<object?> ClaimNextEmail(Func<string, Obj, Task<object?>> one) => one(ClaimSql, new Obj());
+
+    private const string ClaimSql =
+            "UPDATE TOP(1) dbo.email_outbox WITH(UPDLOCK,ROWLOCK) SET status='Sending',last_attempt_at=SYSUTCDATETIME(),next_attempt_at=DATEADD(minute,2,SYSUTCDATETIME()),attempts=attempts+1 OUTPUT inserted.id,inserted.user_id AS userId,inserted.subject,inserted.resource_path AS path,inserted.attempts,inserted.kind,inserted.reset_id AS resetId,inserted.payload_encrypted AS payloadEncrypted WHERE (status='Pending' OR status='Sending') AND next_attempt_at<=SYSUTCDATETIME() AND attempts<8";
 
     /// <summary>startMailer(db, config = mailConfig(), { transport = null, intervalMs = 5000 })</summary>
     public static MailerHandle StartMailer(Database db, Obj? config = null, IMailClient? transport = null, int intervalMs = 5000)

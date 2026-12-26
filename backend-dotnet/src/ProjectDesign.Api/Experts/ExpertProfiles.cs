@@ -43,21 +43,21 @@ public static class ExpertProfiles
 
     public static void ExpertProfileRoutes(RouteGroupBuilder router, Database db)
     {
-        router.MapGet("/expertise-categories", async (HttpContext ctx) =>
+        router.MapGet("/expertise-categories", async Task<IResult> (HttpContext ctx) =>
             Http.Json(new Obj
             {
                 ["items"] = await db.Rows(
                     "SELECT id,name,description,active FROM dbo.expertise_categories WHERE active=1 ORDER BY name"),
             }));
 
-        router.MapGet("/admin/expertise-categories", async (HttpContext ctx) =>
+        router.MapGet("/admin/expertise-categories", async Task<IResult> (HttpContext ctx) =>
             Http.Json(new Obj
             {
                 ["items"] = await db.Rows(
                     "SELECT id,name,description,active FROM dbo.expertise_categories ORDER BY name"),
             })).Use(Gates.Roles("admin"));
 
-        router.MapPost("/admin/expertise-categories", async (HttpContext ctx) =>
+        router.MapPost("/admin/expertise-categories", async Task<IResult> (HttpContext ctx) =>
         {
             var input = Category.ParseObj(ctx.Body());
             var id = Repository.NewId();
@@ -67,7 +67,7 @@ public static class ExpertProfiles
             return Http.Json(new Obj { ["id"] = id }, 201);
         }).Use(Gates.Roles("admin"));
 
-        router.MapPatch("/admin/expertise-categories/{id}", async (HttpContext ctx) =>
+        router.MapPatch("/admin/expertise-categories/{id}", async Task<IResult> (HttpContext ctx) =>
         {
             var id = Z.ParseUuid(ctx.Param("id"));
             var input = Category.ParseObj(ctx.Body());
@@ -77,7 +77,7 @@ public static class ExpertProfiles
             return Http.Json(new Obj { ["ok"] = true });
         }).Use(Gates.Roles("admin"));
 
-        router.MapDelete("/admin/expertise-categories/{id}", async (HttpContext ctx) =>
+        router.MapDelete("/admin/expertise-categories/{id}", async Task<IResult> (HttpContext ctx) =>
         {
             await db.Exec(
                 "UPDATE dbo.expertise_categories SET active=0 WHERE id=@id",
@@ -85,7 +85,7 @@ public static class ExpertProfiles
             return Http.NoContent();
         }).Use(Gates.Roles("admin"));
 
-        router.MapGet("/expert-profile", async (HttpContext ctx) =>
+        router.MapGet("/expert-profile", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             var profile = await db.One(
@@ -101,7 +101,7 @@ public static class ExpertProfiles
                 ("categories", categories)));
         }).Use(Gates.Roles("expert"));
 
-        router.MapPut("/expert-profile", async (HttpContext ctx) =>
+        router.MapPut("/expert-profile", async Task<IResult> (HttpContext ctx) =>
         {
             var input = ProfileInput.ParseObj(ctx.Body());
             var user = ctx.CurrentUser();
@@ -147,7 +147,7 @@ public static class ExpertProfiles
             return Http.Json(new Obj { ["ok"] = true });
         }).Use(Gates.Roles("expert"));
 
-        router.MapPatch("/admin/experts/{id}", async (HttpContext ctx) =>
+        router.MapPatch("/admin/experts/{id}", async Task<IResult> (HttpContext ctx) =>
         {
             var id = Z.ParseUuid(ctx.Param("id"));
             var input = ActiveInput.ParseObj(ctx.Body());
@@ -157,7 +157,7 @@ public static class ExpertProfiles
             return Http.Json(new Obj { ["ok"] = true });
         }).Use(Gates.Roles("admin"));
 
-        router.MapGet("/experts", async (HttpContext ctx) =>
+        router.MapGet("/experts", async Task<IResult> (HttpContext ctx) =>
         {
             var q = DirectoryQuery.ParseObj(ctx.Query());
             var p = Repository.Paging(q);
@@ -184,7 +184,7 @@ public static class ExpertProfiles
             return Http.Json(new Obj { ["items"] = items, ["total"] = count!.Get("total") }.Merge(p.ToObj()));
         });
 
-        router.MapGet("/experts/{id}", async (HttpContext ctx) =>
+        router.MapGet("/experts/{id}", async Task<IResult> (HttpContext ctx) =>
         {
             var id = Z.ParseUuid(ctx.Param("id"));
             var profile = await db.One(

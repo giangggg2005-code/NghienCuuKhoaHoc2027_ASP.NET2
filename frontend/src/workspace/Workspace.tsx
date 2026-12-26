@@ -1,3 +1,5 @@
+import { AiWorkspace } from "../features/ai";
+import { AssistantDock } from "../features/ai/assistant/AssistantDock";
 import {
   AcademicAdministration,
   AcademicCoursePage,
@@ -310,7 +312,7 @@ export function Workspace() {
   const shortcuts = headerShortcuts(routeRole);
   nav.push(
     ...shortcuts.filter((item) =>
-      ["/lam-viec/canh-bao-tien-do", "/lam-viec/ho-so-du-an"].includes(
+      ["/lam-viec/canh-bao-tien-do", "/lam-viec/ho-so-du-an", "/lam-viec/tro-ly-ai"].includes(
         item.href,
       ),
     ),
@@ -428,6 +430,7 @@ export function Workspace() {
             <Route path="tep-ca-nhan" element={<PrivateFiles />} />
             <Route path="ho-so-du-an" element={<ProjectRecords />} />
             <Route path="canh-bao-tien-do" element={<ProgressAlerts />} />
+            <Route path="tro-ly-ai" element={<AiWorkspace />} />
             <Route path="huong-dan" element={<HelpCenter />} />
             <Route
               path="quan-tri-hoc-vu/*"
@@ -511,6 +514,9 @@ export function Workspace() {
           </Routes>
         </div>
       </AppShell>
+      {(routeRole === "student" || routeRole === "lecturer") && (
+        <AssistantDock role={routeRole} />
+      )}
     </UserContext.Provider>
   );
 }

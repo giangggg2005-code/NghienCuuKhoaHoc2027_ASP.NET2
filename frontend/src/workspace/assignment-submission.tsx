@@ -14,6 +14,7 @@ import {
   text,
 } from "./shared";
 import { useLiveUser } from "./session";
+import { aiFeaturePath } from "../features/ai";
 import "../styles/assignment-submission.css";
 type ResourceFile = FileItem & { createdAt?: string };
 interface Submission {
@@ -538,6 +539,19 @@ function SubmissionPage({
                   </small>
                 </summary>
                 <p className="live-pre">{h.content}</p>
+                {d.kind === "report" && (
+                  <LinkButton
+                    size="sm"
+                    variant="soft"
+                    icon="bulb"
+                    to={aiFeaturePath("report-review", {
+                      nhom: d.group.id,
+                      report: h.id,
+                    })}
+                  >
+                    Rà soát bằng AI
+                  </LinkButton>
+                )}
                 <ResourceList
                   files={h.files}
                   empty="Không có tệp trong bản nộp này."

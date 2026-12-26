@@ -14,6 +14,7 @@ import {
   type SurveyStats,
 } from "../adapters/platform";
 import { Button, Card, KpiCard, LinkButton, PageHeader } from "../ui";
+import { aiFeaturePath } from "../features/ai";
 import {
   ActionForm,
   Command,
@@ -1109,6 +1110,16 @@ export function SurveyDetail() {
                         mỗi khung.
                       </p>
                     </div>
+                    <LinkButton
+                      variant="secondary"
+                      icon="bulb"
+                      to={aiFeaturePath("survey-insights", {
+                        nhom: s.groupId,
+                        survey: s.id,
+                      })}
+                    >
+                      Phân tích bằng AI
+                    </LinkButton>
                   </div>
                   <ChartPanel
                     title="Phản hồi theo ngày"

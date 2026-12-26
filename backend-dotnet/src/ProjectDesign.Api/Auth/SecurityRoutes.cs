@@ -17,7 +17,7 @@ public static class SecurityRoutes
             ("currentPassword", Z.String().Min(1).Max(128)),
             ("newPassword", Security.PasswordInput())).Strict();
 
-        r.MapPost("/password/forgot", async (HttpContext ctx) =>
+        r.MapPost("/password/forgot", async Task<IResult> (HttpContext ctx) =>
         {
             var p = forgot.ParseObj(ctx.Body());
             var fallback = MailConfig.Read();
@@ -34,7 +34,7 @@ public static class SecurityRoutes
             }, 202);
         }).Use(Gates.RateLimit(limit: 10), Gates.Csrf);
 
-        r.MapPost("/password/reset", async (HttpContext ctx) =>
+        r.MapPost("/password/reset", async Task<IResult> (HttpContext ctx) =>
         {
             var p = reset.ParseObj(ctx.Body());
             var result = await Security.CompleteRecovery(db, p.Str("token")!);
@@ -43,7 +43,7 @@ public static class SecurityRoutes
             return Http.Json(new Obj { ["temporaryPassword"] = result.Password, ["mustChangePassword"] = true });
         }).Use(Gates.RateLimit(limit: 15), Gates.Csrf);
 
-        r.MapPost("/password/change", async (HttpContext ctx) =>
+        r.MapPost("/password/change", async Task<IResult> (HttpContext ctx) =>
         {
             var p = change.ParseObj(ctx.Body());
             var current = ctx.CurrentUser();

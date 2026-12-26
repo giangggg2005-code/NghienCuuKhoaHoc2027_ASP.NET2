@@ -189,7 +189,7 @@ public static class SurveyRoutes
     // PORT-NOTE: named Map because a C# member cannot carry the name of its enclosing type (SurveyRoutes).
     public static void Map(RouteGroupBuilder router, Database db, AppConfig config)
     {
-        router.MapGet("/surveys/overview", async (HttpContext ctx) =>
+        router.MapGet("/surveys/overview", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             var row = (await db.One(
@@ -207,7 +207,7 @@ public static class SurveyRoutes
             });
         });
 
-        router.MapGet("/surveys", async (HttpContext ctx) =>
+        router.MapGet("/surveys", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             var q = Listing.ParseObj(ctx.Query());
@@ -242,27 +242,27 @@ public static class SurveyRoutes
             return Http.Json(new Obj { ["items"] = items, ["total"] = count.Get("total") }.Merge(p.ToObj()));
         });
 
-        router.MapPost("/surveys", async (HttpContext ctx) =>
+        router.MapPost("/surveys", async Task<IResult> (HttpContext ctx) =>
         {
             var id = await SurveyService.SaveSurvey(db, ctx.CurrentUser(), null, SurveyService.SurveyInput.ParseObj(ctx.Body()));
             return Http.Json(new Obj { ["id"] = id }, 201);
         });
 
-        router.MapGet("/surveys/{id}", async (HttpContext ctx) =>
+        router.MapGet("/surveys/{id}", async Task<IResult> (HttpContext ctx) =>
         {
             var id = Z.ParseUuid(ctx.Param("id"));
             var survey = await SurveyService.SurveyAccess(db, ctx.CurrentUser(), id);
             return Http.Json(survey.With(("questions", await SurveyService.QuestionsFor(db, id))));
         });
 
-        router.MapPatch("/surveys/{id}", async (HttpContext ctx) =>
+        router.MapPatch("/surveys/{id}", async Task<IResult> (HttpContext ctx) =>
         {
             var id = Z.ParseUuid(ctx.Param("id"));
             await SurveyService.SaveSurvey(db, ctx.CurrentUser(), id, SurveyService.SurveyInput.ParseObj(ctx.Body()));
             return Http.Json(new Obj { ["id"] = id });
         });
 
-        router.MapPost("/surveys/{id}/clone", async (HttpContext ctx) =>
+        router.MapPost("/surveys/{id}/clone", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             var id = Z.ParseUuid(ctx.Param("id"));
@@ -319,7 +319,7 @@ public static class SurveyRoutes
             return Http.Json(new Obj { ["id"] = newId }, 201);
         });
 
-        router.MapPost("/surveys/{id}/transition", async (HttpContext ctx) =>
+        router.MapPost("/surveys/{id}/transition", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             var id = Z.ParseUuid(ctx.Param("id"));
@@ -354,7 +354,7 @@ public static class SurveyRoutes
             return Http.Json(new Obj { ["ok"] = true });
         });
 
-        router.MapDelete("/surveys/{id}", async (HttpContext ctx) =>
+        router.MapDelete("/surveys/{id}", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             var id = Z.ParseUuid(ctx.Param("id"));
@@ -369,10 +369,10 @@ public static class SurveyRoutes
             return Http.NoContent();
         });
 
-        router.MapGet("/surveys/{id}/statistics", async (HttpContext ctx) =>
+        router.MapGet("/surveys/{id}/statistics", async Task<IResult> (HttpContext ctx) =>
             Http.Json(await Statistics(db, ctx.CurrentUser(), Z.ParseUuid(ctx.Param("id")), ctx.Query())));
 
-        router.MapGet("/surveys/{id}/responses", async (HttpContext ctx) =>
+        router.MapGet("/surveys/{id}/responses", async Task<IResult> (HttpContext ctx) =>
         {
             var id = Z.ParseUuid(ctx.Param("id"));
             var survey = await SurveyService.SurveyAccess(db, ctx.CurrentUser(), id);
@@ -405,7 +405,7 @@ public static class SurveyRoutes
             }.Merge(p.ToObj()));
         });
 
-        router.MapGet("/surveys/{id}/responses/{responseId}", async (HttpContext ctx) =>
+        router.MapGet("/surveys/{id}/responses/{responseId}", async Task<IResult> (HttpContext ctx) =>
         {
             var id = Z.ParseUuid(ctx.Param("id"));
             var responseId = Z.ParseUuid(ctx.Param("responseId"));
@@ -422,7 +422,7 @@ public static class SurveyRoutes
             return Http.Json(response!.With(("answers", Answers(answers))));
         });
 
-        router.MapPatch("/surveys/{id}/responses/{responseId}", async (HttpContext ctx) =>
+        router.MapPatch("/surveys/{id}/responses/{responseId}", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             var id = Z.ParseUuid(ctx.Param("id"));
@@ -442,7 +442,7 @@ public static class SurveyRoutes
             return Http.Json(new Obj { ["ok"] = true });
         });
 
-        router.MapGet("/surveys/{id}/export", async (HttpContext ctx) =>
+        router.MapGet("/surveys/{id}/export", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             var id = Z.ParseUuid(ctx.Param("id"));
@@ -538,7 +538,7 @@ public static class SurveyRoutes
             return await next(invocation);
         });
 
-        router.MapGet("/{slug}", async (HttpContext ctx) =>
+        router.MapGet("/{slug}", async Task<IResult> (HttpContext ctx) =>
         {
             var slug = Slug.ParseString(ctx.Param("slug"));
             var survey = await Load(slug);
@@ -550,7 +550,7 @@ public static class SurveyRoutes
                 ("questions", await SurveyService.QuestionsFor(db, survey.Str("id")!))));
         });
 
-        router.MapPost("/{slug}/responses", async (HttpContext ctx) =>
+        router.MapPost("/{slug}/responses", async Task<IResult> (HttpContext ctx) =>
         {
             var origin = ctx.Header("Origin");
             Errors.Ensure(string.IsNullOrEmpty(origin) || config.AllowedOrigins.Contains(origin), 403, "ORIGIN",

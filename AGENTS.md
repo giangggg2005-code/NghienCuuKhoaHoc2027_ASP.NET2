@@ -1,5 +1,9 @@
 # Hướng dẫn làm việc với Project Design UEF
 
+## Backend ASP.NET Core — 25/12/2026 (ưu tiên hơn mọi dòng "Node.js backend" bên dưới)
+
+Chủ dự án đã chốt: backend là **ASP.NET Core .NET 10 + EF Core 10** ở `backend-dotnet/`; frontend giữ ReactJS; xoá `backend/` Node sau khi .NET đạt bộ kiểm thử cũ; AI mới chạy cục bộ qua **Ollama**, không gửi dữ liệu ra ngoài; làm xong .NET trước rồi mới tới AI. Đọc [64](docs/64_dotnet_backend_migration.md), [ADR-032](docs/16_architecture_decision_records.md) và `backend-dotnet/PORTING.md`. Giữ nguyên URL/payload/mã lỗi/cookie/Socket.IO để frontend không đổi; SQL chép nguyên văn, migrations ở `backend-dotnet/migrations` (không sửa bản đã áp dụng). Kiểm chứng: `npm run check:backend` (build + xUnit) và `npm run test:integration` (hộp đen trên ProjectDesign2027_Test). Đường dẫn `backend/src/...` trong các mục cũ tương ứng thư mục cùng tên trong `backend-dotnet/src/ProjectDesign.Api/`.
+
 ## Baseline hiện hành 19/11/2026
 
 Đọc docs/30_role_workflows_implementation.md và docs/31_user_functional_requirements_source.md trước khi làm nghiệp vụ. Word và xác nhận mới thay các quy tắc baseline khác nhau: bầu/duyệt nhóm trước đề tài, 3 ngày/lời mời, 50 MB/tệp, password minimum 6 có chữ hoa/ký tự đặc biệt, admin rubric, giảng viên nhập điểm cá nhân. Backend bốn role student/lecturer/expert/admin; evaluator/reviewer chỉ còn ở gallery/baseline cũ. Không dùng trạng thái chưa triển khai của tài liệu cũ làm hiện trạng code.
@@ -23,7 +27,7 @@ Nguồn nghiệp vụ hiện có là phần chép trong prompt; ảnh/master g�
 
 Prompt ban đầu yêu cầu documentation trước. Với tác vụ đọc/viết tài liệu, không tự scaffold/cài package/chạy server. Khi người dùng yêu cầu triển khai mã rõ ràng ở lượt sau, xử lý theo phạm vi mới đó; trạng thái “chưa có code” không phải lệnh cấm triển khai vĩnh viễn.
 
-**Stack bắt buộc theo yêu cầu mới nhất 06/11/2026: ReactJS (frontend) + Node.js (backend).** Frontend React/Vite/TypeScript ở frontend/; backend JavaScript ES Modules/Express ở backend/; MCP phát triển ở tools/uef-pd-ui-mcp/. Backend đã có auth cục bộ/SQL Server dev-test và các module nâng cấp survey, expert, chat/poll/task; SSO chưa nối; học vụ, báo cáo/đóng góp và chấm điểm đã có theo docs/30–31, giao diện hiện hành xem docs/34–35. Nền ASP.NET trước đó đã được thay; không scaffold .NET/Razor hoặc tự đổi stack khi làm tiếp. Dùng npm scripts ở root; xem docs/24_frontend_backend_setup.md và ADR-014.
+**(Lịch sử — backend đã thay bằng ASP.NET Core theo mục 25/12/2026.) Stack 06/11/2026: ReactJS (frontend) + Node.js (backend).** Frontend React/Vite/TypeScript ở frontend/; backend JavaScript ES Modules/Express ở backend/; MCP phát triển ở tools/uef-pd-ui-mcp/. Backend đã có auth cục bộ/SQL Server dev-test và các module nâng cấp survey, expert, chat/poll/task; SSO chưa nối; học vụ, báo cáo/đóng góp và chấm điểm đã có theo docs/30–31, giao diện hiện hành xem docs/34–35. Nền ASP.NET trước đó đã được thay; không scaffold .NET/Razor hoặc tự đổi stack khi làm tiếp. Dùng npm scripts ở root; xem docs/24_frontend_backend_setup.md và ADR-014.
 
 
 ## Trạng thái triển khai 14/11/2026
@@ -35,7 +39,7 @@ Prompt ban đầu yêu cầu documentation trước. Với tác vụ đọc/vi�
 
 ## Chọn skill
 
-- ReactJS/Node.js: làm trên code hiện có; MCP UI cho token/component, Playwright cho browser. aspnet-core chỉ dùng khi người dùng có yêu cầu .NET riêng, không áp dụng mặc định vào backend Node hiện tại.
+- ReactJS/Node.js: làm trên code hiện có; MCP UI cho token/component, Playwright cho browser. aspnet-core áp dụng cho backend-dotnet hiện hành (mục 25/12/2026); câu cũ: không áp dụng mặc định vào backend Node hiện tại.
 - Browser/UI thật: playwright; debug liên tục có đủ công cụ và quyền phù hợp: playwright-interactive. PDF có yêu cầu bố cục: pdf.
 - Figma: chọn workflow đúng nhiệm vụ; đọc figma-use trước mỗi use_figma. Giữ stack React/Vite và design token hiện có khi chuyển thiết kế vào ứng dụng.
 - GitHub review/CI: gh-address-comments hoặc gh-fix-ci đúng trigger. yeet chỉ khi có yêu cầu trọn luồng stage + commit + push + mở PR; commit/push đơn thuần dùng Git.
@@ -55,7 +59,7 @@ Prompt ban đầu yêu cầu documentation trước. Với tác vụ đọc/vi�
 
 ## Kiểm chứng và Git
 
-Các lệnh .NET/EF trong tài liệu baseline cũ không áp dụng cho stack hiện tại. Chạy build/check Node/React theo README; không coi tài liệu hoặc fixture là bằng chứng nghiệp vụ/DB/deploy đã hoàn thành.
+Backend hiện hành build/check bằng .NET (docs/64); lệnh EF migration/Identity/Razor của baseline cũ vẫn không dùng (schema do SQL migrations quản lý). Chạy build/check theo README; không coi tài liệu hoặc fixture là bằng chứng nghiệp vụ/DB/deploy đã hoàn thành.
 
 Phạm vi đồng bộ theo yêu cầu mới nhất của người dùng. Lần cập nhật này bao gồm toàn bộ nội dung workspace trong ảnh, cả .agents/ và skills/; metadata .git vẫn giữ cục bộ. Không tự loại hoặc thêm lại thư mục dựa trên quy tắc của lượt trước khi yêu cầu mới đã rõ. Trước commit/push kiểm tra diff, secrets, file ngoài tác vụ và remote; không force-push hoặc cuốn thay đổi chưa được giao. Không biến yêu cầu push thành yêu cầu mở PR.
 

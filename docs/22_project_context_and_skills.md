@@ -1,5 +1,7 @@
 # 22 — Bối cảnh dự án và cách chọn skill
 
+**Backend ASP.NET Core 25/12/2026:** backend duy nhất là `backend-dotnet/` (.NET 10, EF Core 10, SQL Server) theo ADR-032; frontend ReactJS giữ nguyên; AI mới chạy cục bộ qua Ollama. Skill `aspnet-core` là skill backend mặc định từ mốc này; các câu "dự án dùng Node.js" bên dưới là lịch sử. [Chi tiết](64_dotnet_backend_migration.md).
+
 **Hai cổng đăng nhập 27/11/2026:** Cổng mặc định dành cho sinh viên/giảng viên/chuyên gia; cổng quản trị chỉ nhận admin. Truy cập URL workspace khi chưa có phiên sẽ chuyển đúng cổng theo vai trò và giữ `returnTo` cùng phạm vi. [Hợp đồng, bảo mật và kiểm chứng](58_separate_login_portals.md).
 
 **Nhóm không phân loại 27/11/2026:** Chỉ một mô hình nhóm; tên/mô tả thể hiện mục đích, mọi nhóm có cùng chức năng và luồng mời thành viên, một người có thể tham gia nhiều nhóm. Cột loại cũ chỉ để tương thích và không điều khiển nghiệp vụ. [Quy tắc, API và kiểm chứng](57_untyped_group_model.md).
@@ -134,7 +136,7 @@ Codex dùng AGENTS.md làm hướng dẫn dự án lâu dài; local skills thư�
 
 | Skill và nguồn cục bộ | Áp dụng khi | Ranh giới |
 |---|---|---|
-| aspnet-core | Chỉ yêu cầu .NET riêng trong tương lai | Không phải skill backend mặc định; dự án hiện dùng Node.js theo yêu cầu người dùng |
+| aspnet-core | Mọi việc ở backend-dotnet/ (ADR-032) | Skill backend mặc định; giữ hợp đồng API/Socket.IO mà frontend đang dùng |
 | playwright | Có web app và cần tự động thao tác browser, kiểm tra luồng/UI | Kiểm tra CLI/runtime thực tế. Không nhận E2E đã chạy khi chỉ có Markdown |
 | playwright-interactive | Debug browser/Electron nhiều lượt cần giữ phiên | Cần js_repl và điều kiện quyền/sandbox của skill. Không tự tắt sandbox hoặc sửa cấu hình để ép dùng; chọn phương án được phép nếu thiếu điều kiện |
 | pdf | Đọc/xuất/review PDF, báo cáo có yêu cầu bố cục | Render và xem ảnh các trang liên quan; không chỉ xác nhận file tồn tại |

@@ -79,7 +79,7 @@ public static class Monitoring
     public static void MonitoringRoutes(RouteGroupBuilder router, Database db)
     {
         // router.use("/admin/monitoring", roles("admin")) is attached centrally in Platform/Router.cs (PORTING.md 2.5).
-        router.MapGet("/admin/monitoring", async (HttpContext ctx) =>
+        router.MapGet("/admin/monitoring", async Task<IResult> (HttpContext ctx) =>
         {
             var q = QuerySchema.ParseObj(ctx.Query());
             var page = Repository.Paging(q);

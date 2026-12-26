@@ -11,13 +11,11 @@ public static class FileService
 {
     /// <summary>storageDirectory(config): absolute folder that holds the private files.</summary>
     public static string StorageDirectory(AppConfig config) =>
-        // PORT-NOTE: without STORAGE_ROOT the Node backend resolves "../../storage/" from
-        // backend/src/files/service.js, i.e. <repo>/backend/storage. The same folder is used here so both
-        // backends read the files that the shared database points to. A relative STORAGE_ROOT is resolved
-        // against the working directory of the process, exactly like path.resolve().
+        // Không có STORAGE_ROOT thì dùng <repo>/backend-dotnet/storage. STORAGE_ROOT tương đối được giải theo
+        // thư mục làm việc của tiến trình (như path.resolve()).
         Resolve(!string.IsNullOrEmpty(config.StorageRoot)
             ? config.StorageRoot
-            : Path.Combine(config.RepositoryRoot, "backend", "storage"));
+            : Path.Combine(config.RepositoryRoot, "backend-dotnet", "storage"));
 
     /// <summary>path.resolve(): absolute, normalized, without a trailing separator.</summary>
     private static string Resolve(string path) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
@@ -130,6 +128,67 @@ public static class FileService
         return true;
     }
 
+    /// <summary>A detected upload type: the stored mime, its extension and the declared types a browser may send.</summary>
+    public readonly record struct UploadType(string Mime, string Extension, IReadOnlySet<string> Accepts);
+
+    private static UploadType Kind(string mime, string extension, params string[] aliases) =>
+        new(mime, extension, new HashSet<string>([mime, .. aliases], StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Identifies an upload from its bytes, never from its name. PNG/JPEG/PDF are the original types;
+    /// DOCX/PPTX (AI report and slide review) and audio/video (BT-AI-07 interview transcripts) were added
+    /// 25/12/2026. Office files are checked by their package part names only (no decompression) and a
+    /// macro project is refused. Every type still goes through the scanner and the 50 MB limit.
+    /// </summary>
+    public static UploadType? DetectType(byte[] bytes)
+    {
+        if (StartsWith(bytes, 137, 80, 78, 71, 13, 10, 26, 10)) return Kind("image/png", ".png");
+        if (StartsWith(bytes, 255, 216, 255)) return Kind("image/jpeg", ".jpg");
+        if (StartsWith(bytes, 0x25, 0x50, 0x44, 0x46, 0x2D)) return Kind("application/pdf", ".pdf");
+        if (StartsWith(bytes, 0x50, 0x4B, 0x03, 0x04)) return OfficeType(bytes);
+        if (StartsWith(bytes, 0x52, 0x49, 0x46, 0x46) && At(bytes, 8, 0x57, 0x41, 0x56, 0x45))
+            return Kind("audio/wav", ".wav", "audio/x-wav", "audio/wave", "audio/vnd.wave");
+        if (StartsWith(bytes, 0x49, 0x44, 0x33) ||
+            (bytes.Length > 2 && bytes[0] == 0xFF && (bytes[1] & 0xE0) == 0xE0 && (bytes[1] & 0x06) != 0))
+            return Kind("audio/mpeg", ".mp3", "audio/mp3");
+        if (StartsWith(bytes, 0x4F, 0x67, 0x67, 0x53)) return Kind("audio/ogg", ".ogg", "video/ogg", "application/ogg");
+        if (StartsWith(bytes, 0x1A, 0x45, 0xDF, 0xA3)) return Kind("video/webm", ".webm", "audio/webm");
+        if (At(bytes, 4, 0x66, 0x74, 0x79, 0x70) && bytes.Length >= 12)
+        {
+            var brand = System.Text.Encoding.ASCII.GetString(bytes, 8, 4);
+            if (brand is "M4A " or "M4B ") return Kind("audio/mp4", ".m4a", "audio/x-m4a", "audio/m4a");
+            if (brand == "qt  ") return Kind("video/quicktime", ".mov");
+            return Kind("video/mp4", ".mp4", "audio/mp4", "audio/x-m4a");
+        }
+        return null;
+    }
+
+    private static bool At(byte[] bytes, int offset, params byte[] signature)
+    {
+        if (bytes.Length < offset + signature.Length) return false;
+        for (var i = 0; i < signature.Length; i++)
+            if (bytes[offset + i] != signature[i]) return false;
+        return true;
+    }
+
+    private static UploadType? OfficeType(byte[] bytes)
+    {
+        try
+        {
+            using var zip = new System.IO.Compression.ZipArchive(new MemoryStream(bytes, writable: false));
+            if (zip.Entries.Count > 5000) return null;
+            var names = zip.Entries.Select(e => e.FullName.Replace('\\', '/')).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (!names.Contains("[Content_Types].xml") || names.Any(n => n.EndsWith("vbaProject.bin", StringComparison.OrdinalIgnoreCase)))
+                return null;
+            if (names.Contains("word/document.xml"))
+                return Kind("application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".docx");
+            if (names.Contains("ppt/presentation.xml"))
+                return Kind("application/vnd.openxmlformats-officedocument.presentationml.presentation", ".pptx");
+            return null;
+        }
+        catch (InvalidDataException) { return null; }
+    }
+
     /// <summary>
     /// uploadFile(db, config, user, file): checks size and signature, stores the file as Quarantined,
     /// scans it and returns it only when it is Clean.
@@ -140,19 +199,13 @@ public static class FileService
             file is not null && file.Size > 0 && file.Size <= 50_000_000,
             422, "FILE_SIZE", "Tệp cần có dung lượng từ 1 byte đến 50 MB.");
         var bytes = file!.Buffer;
-        var type =
-            StartsWith(bytes, 137, 80, 78, 71, 13, 10, 26, 10)
-                ? "image/png"
-                : StartsWith(bytes, 255, 216, 255)
-                    ? "image/jpeg"
-                    // "%PDF-"
-                    : StartsWith(bytes, 0x25, 0x50, 0x44, 0x46, 0x2D)
-                        ? "application/pdf"
-                        : null;
+        var detected = DetectType(bytes);
         Errors.Ensure(
-            type is not null && file.MimeType == type,
-            422, "FILE_TYPE", "Chỉ chấp nhận PNG, JPEG và PDF đúng định dạng.");
-        var extension = type == "image/png" ? ".png" : type == "image/jpeg" ? ".jpg" : ".pdf";
+            detected is not null && detected.Value.Accepts.Contains(file.MimeType),
+            422, "FILE_TYPE",
+            "Chỉ chấp nhận PNG, JPEG, PDF, DOCX, PPTX hoặc âm thanh/video MP3, WAV, M4A, MP4, WEBM, OGG đúng định dạng.");
+        var type = detected!.Value.Mime;
+        var extension = detected.Value.Extension;
         var id = Repository.NewId();
         var storageName = id + extension;
         var stem = Js.Re(@"\.[^.]*$").Replace(

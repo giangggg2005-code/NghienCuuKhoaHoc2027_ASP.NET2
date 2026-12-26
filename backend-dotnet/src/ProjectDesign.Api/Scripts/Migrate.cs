@@ -6,7 +6,7 @@ using Microsoft.Data.SqlClient;
 namespace ProjectDesign.Api.Scripts;
 
 /// <summary>
-/// Port of backend/scripts/migrate.js. Applies the versioned SQL files in backend/migrations (the single
+/// Port of backend/scripts/migrate.js. Applies the versioned SQL files in backend-dotnet/migrations (the single
 /// source for both backends) with the same checksum table, so either runner recognises the other's work.
 /// </summary>
 public static class Migrate
@@ -32,7 +32,7 @@ public static class Migrate
             }
         }
 
-        var directory = Path.Combine(config.RepositoryRoot, "backend", "migrations");
+        var directory = Path.Combine(config.RepositoryRoot, "backend-dotnet", "migrations");
         await using var connection = new SqlConnection(config.Database.ConnectionString(name));
         await connection.OpenAsync();
         await using var tx = (SqlTransaction)await connection.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);

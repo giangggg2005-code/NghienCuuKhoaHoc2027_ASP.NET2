@@ -1,0 +1,210 @@
+/* BT-AI-05 Phân tích khảo sát. Chỉ dùng token --pd-*. */
+.ai-survey,
+.ai-survey__result {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ai-survey__result {
+  gap: 20px;
+}
+.ai-survey__head h2 {
+  margin: 0 0 4px;
+  font-size: var(--pd-fs-lg);
+}
+.ai-survey__head p {
+  margin: 0;
+}
+.ai-survey__pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.ai-survey__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--pd-fs-sm);
+  min-width: min(100%, 360px);
+}
+.ai-survey__field select {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--pd-border-strong);
+  border-radius: var(--pd-r-md);
+  background: var(--pd-surface);
+  color: var(--pd-ink);
+}
+.ai-survey__field select:focus-visible {
+  outline: 2px solid var(--pd-focus);
+  outline-offset: 1px;
+}
+.ai-survey__result h4 {
+  margin: 0 0 8px;
+  font-size: var(--pd-fs-md);
+}
+.ai-survey__kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.ai-survey__report {
+  padding: 12px 14px;
+  border-radius: var(--pd-r-md);
+  background: var(--pd-primary-tint);
+  border: 1px solid var(--pd-primary-line);
+}
+.ai-survey__report header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.ai-survey__report p {
+  margin: 6px 0 0;
+}
+.ai-survey__list,
+.ai-survey__methods {
+  margin: 0;
+  padding-left: 18px;
+}
+.ai-survey__methods {
+  font-size: var(--pd-fs-sm);
+  color: var(--pd-ink-3);
+  margin-bottom: 8px;
+}
+.ai-survey__question {
+  padding: 10px 0;
+  border-top: 1px solid var(--pd-border);
+}
+.ai-survey__question h5 {
+  margin: 0 0 6px;
+  font-size: var(--pd-fs-sm);
+}
+.ai-survey__clusters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.ai-survey__cluster {
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-md);
+  padding: 10px 12px;
+  background: var(--pd-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ai-survey__cluster.is-other {
+  border-style: dashed;
+  background: var(--pd-muted-bg);
+}
+.ai-survey__cluster header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ai-survey__count {
+  font-size: var(--pd-fs-xs);
+  color: var(--pd-ink-3);
+}
+.ai-survey__bar {
+  block-size: 6px;
+  border-radius: var(--pd-r-pill);
+  background: var(--pd-track);
+  overflow: hidden;
+}
+.ai-survey__bar > span {
+  display: block;
+  block-size: 100%;
+  background: var(--pd-chart-series);
+}
+.ai-survey__sentiment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--pd-fs-xs);
+  color: var(--pd-ink-2);
+}
+.ai-survey__keywords {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ai-survey__keywords span {
+  padding: 1px 8px;
+  border-radius: var(--pd-r-pill);
+  background: var(--pd-primary-soft);
+  color: var(--pd-primary-strong);
+  font-size: var(--pd-fs-xs);
+}
+.ai-survey__cluster blockquote {
+  margin: 0;
+  padding: 4px 10px;
+  border-left: 3px solid var(--pd-border-strong);
+  color: var(--pd-ink-2);
+  font-size: var(--pd-fs-sm);
+}
+.ai-survey__expert {
+  padding: 12px 14px;
+  border-radius: var(--pd-r-md);
+  border: 1px solid var(--pd-border);
+  background: var(--pd-surface-2);
+}
+.ai-survey__expert-summary {
+  margin: 0 0 8px;
+}
+.ai-survey__expert-items {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ai-survey__expert-items small {
+  display: block;
+  color: var(--pd-ink-3);
+}
+.ai-survey__expert-items p {
+  margin: 4px 0 0;
+  white-space: pre-line;
+}
+.ai-survey__table-wrap {
+  overflow-x: auto;
+}
+.ai-survey__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--pd-fs-sm);
+}
+.ai-survey__table th,
+.ai-survey__table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--pd-border);
+  vertical-align: top;
+}
+.ai-survey__table th {
+  color: var(--pd-ink-3);
+  font-weight: 600;
+}
+@media (max-width: 860px) {
+  .ai-survey__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ai-survey__clusters {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-survey * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

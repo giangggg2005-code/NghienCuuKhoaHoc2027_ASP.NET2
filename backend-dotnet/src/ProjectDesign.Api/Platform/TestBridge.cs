@@ -55,8 +55,9 @@ public static class TestBridge
     {
         var token = Token(config);
         if (token is null) return;
+        TestBridgeFunctions.Register(app.Services.GetRequiredService<Database>());
         var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
-        app.MapPost("/__test/invoke", async (HttpContext ctx) =>
+        app.MapPost("/__test/invoke", async Task<IResult> (HttpContext ctx) =>
         {
             var supplied = Encoding.UTF8.GetBytes(ctx.Header("X-PD-Test-Bridge") ?? "");
             if (!CryptographicOperations.FixedTimeEquals(supplied, Encoding.UTF8.GetBytes(token)))
@@ -100,6 +101,7 @@ public static class TestBridge
                     "date" => Js.ParseDate(obj.Str("v")),
                     "undefined" => Js.Undefined,
                     "buffer" => Convert.FromBase64String(obj.Str("v") ?? ""),
+                    "bigint" => System.Numerics.BigInteger.Parse(obj.Str("v") ?? "0", System.Globalization.CultureInfo.InvariantCulture),
                     "fn" => new JsCallback(http, callbackUrl, token, obj.Long("id") ?? 0),
                     _ => null,
                 };
@@ -118,6 +120,7 @@ public static class TestBridge
         JsUndefined => new Obj { ["$t"] = "undefined" },
         DateTime date => new Obj { ["$t"] = "date", ["v"] = Js.DateIso(date) },
         byte[] bytes => new Obj { ["$t"] = "buffer", ["v"] = Convert.ToBase64String(bytes) },
+        System.Numerics.BigInteger big => new Obj { ["$t"] = "bigint", ["v"] = big.ToString(System.Globalization.CultureInfo.InvariantCulture) },
         Auth.CurrentUser user => Encode(user.ToJson()),
         Obj obj => EncodeObj(obj),
         System.Collections.IEnumerable items when value is not string => items.Cast<object?>().Select(Encode).ToList(),

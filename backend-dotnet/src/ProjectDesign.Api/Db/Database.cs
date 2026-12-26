@@ -78,7 +78,23 @@ public sealed class Database(IDbContextFactory<ProjectDesignDbContext> factory)
     public async Task<Obj?> One(string text, object? parameters = null, Tx? tx = null) =>
         (await Rows(text, parameters, tx)).FirstOrDefault();
 
+    /// <summary>
+    /// SERIALIZABLE transaction. Khi SQL Server chọn giao dịch làm nạn nhân deadlock (1205), mọi thay đổi đã
+    /// được rollback nên chạy lại toàn bộ là an toàn; thử lại tối đa 2 lần rồi mới trả lỗi như cũ.
+    /// </summary>
     public async Task<T> Transaction<T>(Func<Tx, Task<T>> work)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try { return await TransactionOnce(work); }
+            catch (SqlException error) when (error.Number == 1205 && attempt < 2)
+            {
+                await Task.Delay(Random.Shared.Next(20, 80) * (attempt + 1));
+            }
+        }
+    }
+
+    private async Task<T> TransactionOnce<T>(Func<Tx, Task<T>> work)
     {
         await using var context = await factory.CreateDbContextAsync();
         await using var transaction = await context.Database.BeginTransactionAsync(IsolationLevel.Serializable);

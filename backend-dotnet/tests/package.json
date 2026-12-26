@@ -1,0 +1,20 @@
+{
+  "name": "project-design-api-integration-tests",
+  "private": true,
+  "type": "module",
+  "description": "Kiểm thử tích hợp hộp đen cho backend ASP.NET Core: khởi động ProjectDesign.Api.dll và gọi HTTP/Socket.IO thật trên ProjectDesign2027_Test.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test:integration": "node --env-file-if-exists=../.env --env-file-if-exists=../.env.test.local --test --test-concurrency=1 integration/*.test.js"
+  },
+  "devDependencies": {
+    "mssql": "12.7.14",
+    "nodemailer": "10.6.0",
+    "socket.io-client": "4.8.4"
+  },
+  "optionalDependencies": {
+    "msnodesqlv8": "6.2.2"
+  }
+}

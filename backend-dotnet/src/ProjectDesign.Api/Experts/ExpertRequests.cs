@@ -51,7 +51,7 @@ public static class ExpertRequests
 
     public static void ExpertRequestRoutes(RouteGroupBuilder router, Database db)
     {
-        router.MapGet("/evaluation-requests", async (HttpContext ctx) =>
+        router.MapGet("/evaluation-requests", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             var q = Listing.ParseObj(ctx.Query());
@@ -93,14 +93,14 @@ public static class ExpertRequests
             return Http.Json(new Obj { ["items"] = items, ["total"] = count!.Get("total") }.Merge(p.ToObj()));
         });
 
-        router.MapPost("/evaluation-requests", async (HttpContext ctx) =>
+        router.MapPost("/evaluation-requests", async Task<IResult> (HttpContext ctx) =>
         {
             var input = ExpertService.RequestInput.ParseObj(ctx.Body());
             return Http.Json(
                 new Obj { ["id"] = await ExpertService.SaveRequest(db, ctx.CurrentUser(), null, input) }, 201);
         }).Use(Gates.Roles("student"));
 
-        router.MapGet("/evaluation-requests/{id}", async (HttpContext ctx) =>
+        router.MapGet("/evaluation-requests/{id}", async Task<IResult> (HttpContext ctx) =>
         {
             var id = Z.ParseUuid(ctx.Param("id"));
             var request = await ExpertService.RequestAccess(db, ctx.CurrentUser(), id);
@@ -132,7 +132,7 @@ public static class ExpertRequests
                 ("activity", activity)));
         });
 
-        router.MapPatch("/evaluation-requests/{id}", async (HttpContext ctx) =>
+        router.MapPatch("/evaluation-requests/{id}", async Task<IResult> (HttpContext ctx) =>
         {
             var id = Z.ParseUuid(ctx.Param("id"));
             var input = RequestUpdate.ParseObj(ctx.Body());
@@ -140,7 +140,7 @@ public static class ExpertRequests
             return Http.Json(new Obj { ["id"] = id });
         }).Use(Gates.Roles("student"));
 
-        router.MapPost("/evaluation-requests/{id}/action", async (HttpContext ctx) =>
+        router.MapPost("/evaluation-requests/{id}/action", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             var id = Z.ParseUuid(ctx.Param("id"));
@@ -223,7 +223,7 @@ public static class ExpertRequests
             return Http.Json(new Obj { ["ok"] = true });
         });
 
-        router.MapPut("/evaluation-requests/{id}/response", async (HttpContext ctx) =>
+        router.MapPut("/evaluation-requests/{id}/response", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             var id = Z.ParseUuid(ctx.Param("id"));
@@ -277,7 +277,7 @@ public static class ExpertRequests
             return Http.Json(new Obj { ["ok"] = true });
         }).Use(Gates.Roles("expert"));
 
-        router.MapPost("/evaluation-requests/{id}/response/submit", async (HttpContext ctx) =>
+        router.MapPost("/evaluation-requests/{id}/response/submit", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             var id = Z.ParseUuid(ctx.Param("id"));
@@ -328,7 +328,7 @@ public static class ExpertRequests
             return Http.Json(new Obj { ["ok"] = true });
         }).Use(Gates.Roles("expert"));
 
-        router.MapPost("/evaluation-requests/{id}/appointments", async (HttpContext ctx) =>
+        router.MapPost("/evaluation-requests/{id}/appointments", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             var id = Z.ParseUuid(ctx.Param("id"));
@@ -369,7 +369,7 @@ public static class ExpertRequests
             return Http.Json(new Obj { ["id"] = appointmentId }, 201);
         });
 
-        router.MapPost("/evaluation-requests/{id}/appointments/{appointmentId}/action", async (HttpContext ctx) =>
+        router.MapPost("/evaluation-requests/{id}/appointments/{appointmentId}/action", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             var id = Z.ParseUuid(ctx.Param("id"));

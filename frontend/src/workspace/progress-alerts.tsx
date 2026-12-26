@@ -13,9 +13,11 @@ import {
 import { Load, Empty, Pager, ToolsPanel, useData, when } from "./shared";
 import { FilterPanel, type FilterField } from "./filters";
 import { listingQuery, type FilterValues } from "./filter-utils";
+import { aiFeaturePath } from "../features/ai";
 interface AlertRow {
   id: string;
   title: string;
+  groupId: string;
   groupName: string;
   courseName: string;
   assigneeId: string;
@@ -207,12 +209,25 @@ export function ProgressAlerts() {
                             {row.courseName} · Hạn {when(row.dueAt)}
                           </small>
                         </div>
-                        <LinkButton
-                          variant="secondary"
-                          to={"/lam-viec/nhiem-vu/" + row.id}
-                        >
-                          Mở nhiệm vụ
-                        </LinkButton>
+                        <div className="pd-row">
+                          <LinkButton
+                            variant="secondary"
+                            to={"/lam-viec/nhiem-vu/" + row.id}
+                          >
+                            Mở nhiệm vụ
+                          </LinkButton>
+                          {row.groupId && (
+                            <LinkButton
+                              variant="ghost"
+                              icon="bulb"
+                              to={aiFeaturePath("progress-risk", {
+                                nhom: row.groupId,
+                              })}
+                            >
+                              Chẩn đoán bằng AI
+                            </LinkButton>
+                          )}
+                        </div>
                       </div>
                       <ProgressInsightCard insight={row.insight} />
                       <small className="section-note">

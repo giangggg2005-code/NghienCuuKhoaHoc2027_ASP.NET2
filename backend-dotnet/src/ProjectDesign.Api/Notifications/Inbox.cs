@@ -14,7 +14,7 @@ public static class Inbox
             ("sort", Z.Enum("newest", "oldest").Default("newest")));
 
         // A snapshot cutoff prevents a notification arriving after preview from being read silently.
-        router.MapPost("/notifications/read-all", async (HttpContext ctx) =>
+        router.MapPost("/notifications/read-all", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             var through = readAllInput.ParseObj(ctx.Body()).Str("through")!;
@@ -29,7 +29,7 @@ public static class Inbox
             return Http.Json(result);
         });
 
-        router.MapGet("/notifications/{id}", async (HttpContext ctx) =>
+        router.MapGet("/notifications/{id}", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             var id = Z.ParseUuid(ctx.Param("id"));
@@ -43,7 +43,7 @@ public static class Inbox
             return Http.Json(notice);
         });
 
-        router.MapGet("/notifications", async (HttpContext ctx) =>
+        router.MapGet("/notifications", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             var readThrough = Js.DateIso(Js.Now());
@@ -84,7 +84,7 @@ public static class Inbox
             return Http.Json(data.Body.Merge(p.ToObj()).With(("readThrough", readThrough)));
         });
 
-        router.MapPost("/notifications/{id}/read", async (HttpContext ctx) =>
+        router.MapPost("/notifications/{id}/read", async Task<IResult> (HttpContext ctx) =>
         {
             var user = ctx.CurrentUser();
             var id = Z.ParseUuid(ctx.Param("id"));

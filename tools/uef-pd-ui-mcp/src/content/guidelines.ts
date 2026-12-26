@@ -94,7 +94,7 @@ Thông báo workspace theo docs/44: HeaderNotifications mở hộp chuông; tran
 - Thao tác ghi chỉ báo thành công sau khi adapter trả về. Mock trả \`mock: true\` → câu thông báo phải nói chưa lưu vào hồ sơ.
 - Dữ liệu gallery demo chỉ nằm trong \`src/adapters/mock.ts\` (PD-DEMO, TOP-DEMO, GRP-DEMO, student-demo-*), màn hình thư viện hiển thị \`DemoBadge\` với chữ "Giao diện tham khảo". Không viết cứng tên, id, nhóm, nội dung mẫu hay bản nháp trong màn hình.
 - Người đang đăng nhập lấy qua \`useViewer()\` (src/hooks/useViewer.ts → \`adapter.getViewer()\`), không hardcode id/tên người dùng.
-- Bộ mẫu SQL được chủ dự án yêu cầu ngày 20/11/2026 nằm ở backend/demo và chạy qua CLI demo:seed với database/allow-dev rõ ràng; workspace vẫn dùng api/useData và không hiện banner phân loại tài khoản theo yêu cầu ngày 23/11/2026 (docs/41). Không tự seed khi khởi động server; mật khẩu sinh cục bộ và không vào Git.
+- Bộ mẫu SQL được chủ dự án yêu cầu ngày 20/11/2026 nằm ở backend-dotnet/src/ProjectDesign.Api/Demo và chạy qua CLI demo:seed với database/allow-dev rõ ràng; workspace vẫn dùng api/useData và không hiện banner phân loại tài khoản theo yêu cầu ngày 23/11/2026 (docs/41). Không tự seed khi khởi động server; mật khẩu sinh cục bộ và không vào Git.
 - Không hiển thị/log: token, mật khẩu, storage key, bucket/URL công khai, stack trace, danh tính người trả lời khảo sát ẩn danh, điểm chưa công bố.
 - 403 không tiết lộ tài nguyên có tồn tại; 409 yêu cầu tải lại, không tự gửi lại.`,
 

@@ -25,6 +25,7 @@ import type {
   Grade,
 } from "./academic-types";
 import { TopicCatalog } from "./academics";
+import { aiFeaturePath } from "../features/ai";
 import { useLiveUser } from "./session";
 export function AcademicGroupPage() {
   const { id } = useParams(),
@@ -232,6 +233,7 @@ function GroupPlan({ group: g }: { group: Group }) {
 function GroupTopic({ group: g }: { group: Group }) {
   const state = useData<{
     selection: {
+      topic_id: string;
       name: string;
       status: string;
       reason: string;
@@ -256,6 +258,16 @@ function GroupTopic({ group: g }: { group: Group }) {
                         : "Bị từ chối"}
                 </p>
                 {d.selection.reason && <p>{d.selection.reason}</p>}
+                <LinkButton
+                  variant="ghost"
+                  icon="bulb"
+                  to={aiFeaturePath("topic-advisor", {
+                    nhom: g.id,
+                    topic: d.selection.topic_id,
+                  })}
+                >
+                  Thẩm định bằng AI
+                </LinkButton>
                 {g.isTeacher && d.selection.status === "Pending" && (
                   <ActionForm
                     submit="Gửi quyết định đề tài"

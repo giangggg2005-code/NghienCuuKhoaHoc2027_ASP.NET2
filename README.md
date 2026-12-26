@@ -1,5 +1,10 @@
 # Project Design UEF
 
+> **Backend ASP.NET Core 25/12/2026:** backend chuyển sang .NET 10 + EF Core 10 ở
+> `backend-dotnet/`, giữ nguyên API/Socket.IO/SQL Server để frontend React không đổi;
+> backend Node cũ bị loại bỏ sau khi bản .NET đạt bộ kiểm thử tích hợp cũ. AI mới dùng
+> mô hình cục bộ (Ollama). [Quyết định, cấu trúc và kết quả kiểm chứng](docs/64_dotnet_backend_migration.md).
+
 > **Tái cấu trúc theo Slide Web 03/12/2026:** Đã đọc 15 PDF và toàn bộ code
 > MotoShop trong gói tham khảo, chuyển thể pattern MVC/DI/repository/input model,
 > validation, middleware, REST/AJAX và layout sang ReactJS + Node.js. Frontend có
@@ -62,24 +67,24 @@ Nguồn nghiệp vụ hiện có là phần chép lại đề bài trong [file h
 | Phần | Vị trí | Chạy riêng từ Git root |
 |---|---|---|
 | [Frontend](frontend/README.md) | frontend/ — React/Vite/TypeScript | npm.cmd run dev:frontend |
-| [Backend](backend/README.md) | backend/ — Node.js/Express | npm.cmd run dev:backend |
+| Backend | backend-dotnet/ — ASP.NET Core .NET 10 / EF Core 10 | npm.cmd run dev:backend |
 | [MCP phát triển UI](tools/uef-pd-ui-mcp/README.md) | tools/uef-pd-ui-mcp/ — công cụ cho agent | npm.cmd run --silent mcp |
 | Tài liệu | docs/ | Yêu cầu, thiết kế và bằng chứng kiểm tra |
 | Công cụ/skill | .agents/, skills/, tools/ | Hỗ trợ phát triển và kiểm tra |
 
-**Stack người dùng chốt: ReactJS + Node.js.** Dùng Node.js 24 (đã kiểm tra 24.13.0); không cần .NET SDK. Backend viết JavaScript ES Modules/Express, frontend giữ React/Vite/TypeScript.
+**Stack hiện hành: ReactJS + ASP.NET Core (ADR-032).** Cần .NET SDK 10 cho backend và Node.js cho frontend, MCP và client kiểm thử tích hợp. Cấu hình backend ở backend-dotnet/.env (mẫu .env.example).
 
 ```powershell
 # Cài dependency theo lockfile của từng phần
 npm.cmd run setup
 
-# SQL Server + ODBC Driver 17 trên máy; tạo đúng DB Dev/Test
+# SQL Server trên máy; tạo .env, migrate đúng DB Dev/Test
 npm.cmd run db:setup
 
 # Nhập tên/email/mật khẩu thật để tạo admin đầu tiên
 npm.cmd run admin:create
 
-# Chạy đồng thời frontend React và backend Node.js
+# Chạy đồng thời frontend React và backend ASP.NET Core
 npm.cmd run dev
 
 # Khi cần chạy riêng: dev:backend hoặc dev:frontend
@@ -106,7 +111,7 @@ Bộ mẫu local có tài khoản sinh viên/trưởng nhóm/giảng viên/chuy�
 npm.cmd run demo:seed -- --database ProjectDesign2027_Dev --allow-dev --with-files --credentials-file storage/demo-accounts.json
 ~~~
 
-CLI in mật khẩu khi tạo mới; tệp cục bộ backend/storage/demo-accounts.json đã ignore. Chạy lại giữ nguyên dữ liệu/mật khẩu, không tự seed khi mở server.
+CLI in mật khẩu khi tạo mới; tệp cục bộ backend-dotnet/storage/demo-accounts.json đã ignore. Chạy lại giữ nguyên dữ liệu/mật khẩu, không tự seed khi mở server.
 
 ## Danh mục 18 tài liệu bắt buộc
 
@@ -142,7 +147,7 @@ Tài liệu bổ trợ: [câu hỏi cần xác nhận](docs/20_open_questions.md
 
 ## Phương án kỹ thuật và phạm vi
 
-Backend hiện dùng modular monolith Node.js/Express và frontend ReactJS theo ADR-014. Phương án ASP.NET/EF/Identity/Razor trong tài liệu baseline là lịch sử; SQL Server và auth cục bộ đã triển khai trong bản nâng cấp; các module chấm điểm học phần đã triển khai theo docs/30–31. Phiên bản patch/package và license môi trường production phải chốt theo 03, 08 và 16.
+Backend hiện dùng modular monolith ASP.NET Core .NET 10/EF Core 10 (ADR-032, thay Node.js/Express của ADR-014) và frontend ReactJS. Identity/Razor của tài liệu baseline vẫn là lịch sử; SQL Server và auth cục bộ đã triển khai trong bản nâng cấp; các module chấm điểm học phần đã triển khai theo docs/30–31. Phiên bản patch/package và license môi trường production phải chốt theo 03, 08 và 16.
 
 MVP bao phủ tài khoản/học phần, đề tài/nhóm, kế hoạch/nhiệm vụ, báo cáo/phản hồi, minh chứng riêng tư, rubric/đóng góp, khảo sát và dashboard. Audit và khả năng phục hồi là đề xuất nền tảng để vận hành MVP. Thông báo trong ứng dụng và CSV khảo sát đã triển khai theo form nâng cấp; email SMTP outbox đã có, Gmail thật cần cấu hình và kiểm chứng riêng; SMS, Excel/PDF chưa triển khai; AI phân loại bình chọn cục bộ đã có theo yêu cầu mới.
 

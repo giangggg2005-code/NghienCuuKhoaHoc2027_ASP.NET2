@@ -19,6 +19,7 @@ import {
 } from "../adapters/platform";
 import { Button, Card, Chip, Countdown, Icon, LinkButton, PageHeader } from "../ui";
 import "../styles/expert-requests.css";
+import { aiFeaturePath } from "../features/ai";
 import {
   ActionForm,
   Command,
@@ -1522,6 +1523,21 @@ function Appointments({
               </a>
             )}
             {a.summary && <p>{a.summary}</p>}
+            {r.isStudent &&
+              r.groupId &&
+              ["Confirmed", "Completed"].includes(a.status) && (
+                <LinkButton
+                  size="sm"
+                  variant="soft"
+                  icon="bulb"
+                  to={aiFeaturePath("interview-transcript", {
+                    nhom: r.groupId,
+                    appointment: a.id,
+                  })}
+                >
+                  Chép lời phỏng vấn bằng AI
+                </LinkButton>
+              )}
             {active && (
               <div className="live-row">
                 {a.status === "Proposed" && a.proposedBy !== user.id && (

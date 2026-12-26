@@ -1,0 +1,186 @@
+/* BT-AI-09 · Dự thảo đóng góp. Chỉ dùng token --pd-*. */
+.ai-contrib {
+  display: grid;
+  gap: var(--pd-s-4);
+}
+.ai-contrib__head h2 {
+  margin: 0 0 var(--pd-s-1);
+  font-size: var(--pd-fs-md);
+  color: var(--pd-ink);
+}
+.ai-contrib__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--pd-s-3);
+}
+.ai-contrib__field {
+  display: grid;
+  gap: var(--pd-s-1);
+  min-width: 220px;
+  font-size: var(--pd-fs-sm);
+  color: var(--pd-ink-2);
+}
+.ai-contrib__field > span {
+  font-weight: 600;
+  color: var(--pd-ink);
+}
+.ai-contrib__field small {
+  color: var(--pd-ink-3);
+  font-size: var(--pd-fs-xs);
+}
+.ai-contrib input,
+.ai-contrib select,
+.ai-contrib textarea,
+.ai-contrib__field textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--pd-s-2) var(--pd-s-3);
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-sm);
+  background: var(--pd-surface);
+  color: var(--pd-ink);
+  font: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ai-contrib input:focus-visible,
+.ai-contrib select:focus-visible,
+.ai-contrib textarea:focus-visible,
+.ai-contrib__field textarea:focus-visible {
+  outline: none;
+  border-color: var(--pd-primary);
+  box-shadow: 0 0 0 3px var(--pd-focus);
+}
+.ai-contrib__method {
+  padding: var(--pd-s-3);
+  border: 1px dashed var(--pd-border-strong);
+  border-radius: var(--pd-r-md);
+  font-size: var(--pd-fs-sm);
+  color: var(--pd-ink-2);
+}
+.ai-contrib__method summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--pd-ink);
+}
+.ai-contrib__table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-md);
+}
+.ai-contrib__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--pd-fs-sm);
+}
+.ai-contrib__table th,
+.ai-contrib__table td {
+  padding: var(--pd-s-2) var(--pd-s-3);
+  border-bottom: 1px solid var(--pd-border);
+  text-align: left;
+  vertical-align: top;
+}
+.ai-contrib__table thead th {
+  background: var(--pd-surface-2);
+  color: var(--pd-ink-3);
+  font-size: var(--pd-fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.ai-contrib__table tbody th,
+.ai-contrib__table td {
+  color: var(--pd-ink);
+}
+.ai-contrib__table th small,
+.ai-contrib__table td small {
+  display: block;
+  margin-top: var(--pd-s-1);
+  color: var(--pd-ink-3);
+  font-size: var(--pd-fs-xs);
+  font-weight: 400;
+}
+.ai-contrib__table td input[inputmode="decimal"] {
+  max-width: 6.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.ai-contrib__table td .pd-chip {
+  margin-top: var(--pd-s-1);
+}
+.ai-contrib__table tr.is-major > th:first-child {
+  box-shadow: inset 3px 0 0 var(--pd-danger);
+}
+.ai-contrib__table tr.is-minor > th:first-child {
+  box-shadow: inset 3px 0 0 var(--pd-warning-ink);
+}
+.ai-contrib__table tfoot th,
+.ai-contrib__table tfoot td {
+  background: var(--pd-surface-2);
+  border-bottom: 0;
+}
+.ai-contrib__table tfoot tr.is-off td,
+.ai-contrib__table tfoot tr.is-off th {
+  background: var(--pd-danger-soft);
+  color: var(--pd-danger);
+}
+.ai-contrib__detail td {
+  background: var(--pd-primary-tint);
+}
+.ai-contrib__detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--pd-s-4);
+}
+.ai-contrib__detail-grid ul {
+  margin: var(--pd-s-1) 0 var(--pd-s-2);
+  padding-left: var(--pd-s-5);
+}
+
+@media (max-width: 860px) {
+  .ai-contrib__detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .ai-contrib__table-wrap {
+    border: 0;
+  }
+  .ai-contrib__table thead {
+    display: none;
+  }
+  .ai-contrib__table,
+  .ai-contrib__table tbody,
+  .ai-contrib__table tfoot,
+  .ai-contrib__table tr,
+  .ai-contrib__table th,
+  .ai-contrib__table td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .ai-contrib__table tbody tr:not(.ai-contrib__detail) {
+    margin-bottom: var(--pd-s-3);
+    border: 1px solid var(--pd-border);
+    border-radius: var(--pd-r-md);
+    background: var(--pd-surface);
+  }
+  .ai-contrib__table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: var(--pd-s-1);
+    color: var(--pd-ink-3);
+    font-size: var(--pd-fs-xs);
+    font-weight: 600;
+  }
+  .ai-contrib__table td input[inputmode="decimal"] {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-contrib *,
+  .ai-contrib *::before,
+  .ai-contrib *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

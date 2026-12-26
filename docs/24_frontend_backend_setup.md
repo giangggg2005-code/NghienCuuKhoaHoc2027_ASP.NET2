@@ -1,5 +1,7 @@
 # 24 — Phân chia frontend, backend và công cụ UI
 
+> **Hiện hành 25/12/2026 — backend là ASP.NET Core .NET 10 ở `backend-dotnet/`** theo [ADR-032](16_architecture_decision_records.md) và [64](64_dotnet_backend_migration.md). Cần .NET SDK 10 và Node.js (frontend, MCP, client kiểm thử). Cấu hình ở `backend-dotnet/.env` (mẫu `.env.example`); các mục Node.js/Express bên dưới là lịch sử.
+
 **Đường dẫn hiện hành 21/11/2026:** Website dùng /project-design/{vai-tro}/{man-chinh}/{man-con}; bốn vai trò có không gian riêng. /lam-viec là hợp đồng nội bộ/alias cũ. [Bản đồ URL, tương thích và kiểm chứng](36_role_based_web_routes.md).
 
 > **Hiện hành 19/11/2026:** Có migrations 001–011, học vụ/điểm/đóng góp, WebRTC/SMTP. db:setup rồi admin:create khi cần admin đầu tiên. SMTP/TURN xem backend/.env.example. Preview Test không tự bật jobs/mailer; không dùng Test credentials làm Dev. Xem [30 — Triển khai theo Word](30_role_workflows_implementation.md) và [31 — Nguồn yêu cầu](31_user_functional_requirements_source.md). Baseline có ngày cũ phía dưới giữ để truy vết lịch sử.
@@ -13,7 +15,7 @@ Cập nhật **06/11/2026**, Asia/Saigon. Stack người dùng chốt: **ReactJS
 | Phần | Vị trí | Công nghệ | Cổng local |
 |---|---|---|---|
 | Frontend | frontend/ | ReactJS / Vite / TypeScript | 127.0.0.1:5173 |
-| Backend | backend/ | Node.js / Express 5 / JavaScript | 127.0.0.1:5080 |
+| Backend | backend-dotnet/ | ASP.NET Core .NET 10 / EF Core 10 / C# | 127.0.0.1:5080 |
 | MCP phát triển | tools/uef-pd-ui-mcp/ | Node/TypeScript, SDK MCP | stdio; HTTP tùy chọn 127.0.0.1:3333 |
 
 Source UI chỉ nằm trong frontend/. MCP đọc bản kit sinh từ source đó; không tham gia xử lý nghiệp vụ của ứng dụng.
@@ -21,7 +23,7 @@ Source UI chỉ nằm trong frontend/. MCP đọc bản kit sinh từ source đ�
 ```mermaid
 flowchart LR
     Browser["Trình duyệt"] --> Frontend["ReactJS :5173"]
-    Frontend -->|"Proxy /api khi phát triển"| Backend["Node.js / Express :5080"]
+    Frontend -->|"Proxy /api khi phát triển"| Backend["ASP.NET Core :5080"]
     Agent["Agent phát triển"] -->|"stdio"| MCP["MCP UI"]
     Source["frontend/src"] -->|"build đồng bộ"| MCP
 ```
@@ -90,6 +92,6 @@ Kiểm tra này không chứng minh auth, DB, nghiệp vụ hoặc môi trườn
 
 ## Chạy frontend và backend cùng nhau — 26/11/2026
 
-Sau khi đã cài dependencies và cấu hình/migrate SQL Server, tại Git root chạy `npm run dev`. scripts/dev.mjs mở Vite 5173 và Node API 5080; Vite chuyển /api và /socket.io sang API. Ctrl+C dừng cả hai cây tiến trình do lệnh tạo. Có thể chạy riêng `npm run dev:backend` / `npm run dev:frontend` để chẩn đoán. Cổng đang bận thì giải quyết tiến trình đang chạy trước, không mở thêm bản trùng.
+Sau khi đã cài dependencies và cấu hình/migrate SQL Server, tại Git root chạy `npm run dev`. scripts/dev.mjs mở Vite 5173 và API .NET 5080 (`dotnet watch run`); Vite chuyển /api và /socket.io sang API. Ctrl+C dừng cả hai cây tiến trình do lệnh tạo. Có thể chạy riêng `npm run dev:backend` / `npm run dev:frontend` để chẩn đoán. Cổng đang bận thì giải quyết tiến trình đang chạy trước, không mở thêm bản trùng.
 
-Web: http://127.0.0.1:5173/project-design/cong-khai/dang-nhap. Kiểm tra liên kết: http://127.0.0.1:5173/api/v1/system/status; tính năng dữ liệu cần DB_ENABLED và database đã migrate trong backend/.env, không dùng Go Live cho ứng dụng React có API. Cấu hình bí mật ở máy, không đưa .env vào Git. Luồng nhóm mới dùng schema 021 và API ở [46](46_course_group_hierarchy.md).
+Web: http://127.0.0.1:5173/project-design/cong-khai/dang-nhap. Kiểm tra liên kết: http://127.0.0.1:5173/api/v1/system/status; tính năng dữ liệu cần DB_ENABLED và database đã migrate trong backend-dotnet/.env, không dùng Go Live cho ứng dụng React có API. Cấu hình bí mật ở máy, không đưa .env vào Git. Luồng nhóm mới dùng schema 021 và API ở [46](46_course_group_hierarchy.md).

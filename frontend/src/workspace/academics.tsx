@@ -25,6 +25,7 @@ import {
 } from "./shared";
 import { Input, Area } from "./academic-fields";
 import type { AcademicCourse, Topic } from "./academic-types";
+import { aiFeaturePath } from "../features/ai";
 import { useLiveUser } from "./session";
 export { AcademicDashboard } from "./academic-dashboard";
 export function AcademicHome() {
@@ -636,6 +637,17 @@ export function TopicCatalog({
                         <p>
                           {t.approvedGroups} / {t.max_groups} nhóm đã duyệt
                         </p>
+                        <LinkButton
+                          size="sm"
+                          variant="ghost"
+                          icon="bulb"
+                          to={aiFeaturePath("topic-advisor", {
+                            nhom: group?.id,
+                            topic: t.id,
+                          })}
+                        >
+                          Thẩm định bằng AI
+                        </LinkButton>
                         {teacher && d.planningOpen && (
                           <div className="live-row">
                             <Button

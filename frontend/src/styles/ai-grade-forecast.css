@@ -1,0 +1,175 @@
+/* BT-AI-10 · Dự báo khoảng điểm theo tiêu chí. Chỉ dùng token --pd-*. */
+.ai-grade {
+  display: grid;
+  gap: var(--pd-s-4);
+}
+.ai-grade__head h2 {
+  margin: 0 0 var(--pd-s-1);
+  font-size: var(--pd-fs-md);
+  color: var(--pd-ink);
+}
+.ai-grade__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--pd-s-3);
+}
+.ai-grade__field {
+  display: grid;
+  gap: var(--pd-s-1);
+  min-width: 260px;
+  font-size: var(--pd-fs-sm);
+  color: var(--pd-ink-2);
+}
+.ai-grade__field > span {
+  font-weight: 600;
+  color: var(--pd-ink);
+}
+.ai-grade__field select {
+  width: 100%;
+  padding: var(--pd-s-2) var(--pd-s-3);
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-sm);
+  background: var(--pd-surface);
+  color: var(--pd-ink);
+  font: inherit;
+}
+.ai-grade__field select:focus-visible {
+  outline: none;
+  border-color: var(--pd-primary);
+  box-shadow: 0 0 0 3px var(--pd-focus);
+}
+.ai-grade__overall {
+  display: grid;
+  gap: var(--pd-s-2);
+  padding: var(--pd-s-4);
+  border-radius: var(--pd-r-lg);
+  border: 1px solid var(--pd-primary-line);
+  background: var(--pd-primary-tint);
+}
+.ai-grade__overall > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--pd-s-3);
+}
+.ai-grade__overall strong {
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--pd-primary-strong);
+  font-variant-numeric: tabular-nums;
+}
+.ai-grade__overall small,
+.ai-grade__label {
+  color: var(--pd-ink-2);
+  font-size: var(--pd-fs-sm);
+}
+.ai-grade__range {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--pd-track);
+}
+.ai-grade__band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--pd-primary);
+  transition: left 0.3s ease, width 0.3s ease;
+}
+.ai-grade__criteria {
+  display: grid;
+  gap: var(--pd-s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ai-grade__criteria > li {
+  display: grid;
+  gap: var(--pd-s-2);
+  padding: var(--pd-s-3);
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-md);
+  background: var(--pd-surface);
+}
+.ai-grade__criteria > li > small {
+  color: var(--pd-ink-3);
+  font-size: var(--pd-fs-xs);
+}
+.ai-grade__criterion-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pd-s-2) var(--pd-s-3);
+}
+.ai-grade__criterion-head span {
+  color: var(--pd-ink-2);
+  font-size: var(--pd-fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.ai-grade__evidence {
+  margin: 0;
+  padding-left: var(--pd-s-5);
+  display: grid;
+  gap: var(--pd-s-1);
+  font-size: var(--pd-fs-sm);
+  color: var(--pd-ink-2);
+}
+.ai-grade__evidence span {
+  font-weight: 600;
+  color: var(--pd-ink);
+}
+.ai-grade__pulling {
+  margin: 0;
+  padding-left: var(--pd-s-5);
+  display: grid;
+  gap: var(--pd-s-3);
+}
+.ai-grade__pulling small {
+  display: block;
+  color: var(--pd-warning-ink);
+  font-size: var(--pd-fs-xs);
+}
+.ai-grade__pulling ul {
+  margin: var(--pd-s-1) 0 0;
+  padding-left: var(--pd-s-4);
+  color: var(--pd-ink-2);
+  font-size: var(--pd-fs-sm);
+}
+.ai-grade__comment {
+  margin: 0;
+  white-space: pre-wrap;
+  color: var(--pd-ink);
+}
+.ai-grade__method {
+  padding: var(--pd-s-3);
+  border: 1px dashed var(--pd-border-strong);
+  border-radius: var(--pd-r-md);
+  font-size: var(--pd-fs-sm);
+  color: var(--pd-ink-2);
+}
+.ai-grade__method summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--pd-ink);
+}
+
+@media (max-width: 860px) {
+  .ai-grade__controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ai-grade__field {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-grade *,
+  .ai-grade *::before,
+  .ai-grade *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

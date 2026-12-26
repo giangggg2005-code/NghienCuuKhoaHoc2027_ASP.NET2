@@ -18,14 +18,14 @@ public static class MailSettingsRoutes
             ("page", Z.CoerceNumber().Int().Min(1).Default(1)),
             ("pageSize", Z.CoerceNumber().Int().Min(1).Max(100).Default(20))).Strict();
 
-        r.MapGet("/academic/admin/mail/settings", async (HttpContext ctx) =>
+        r.MapGet("/academic/admin/mail/settings", async Task<IResult> (HttpContext ctx) =>
         {
             var result = MailSettings.PublicMailConfig(await MailSettings.ResolveMailConfig(db));
             ctx.CacheControl("no-store");
             return Http.Json(result);
         });
 
-        r.MapPatch("/academic/admin/mail/settings", async (HttpContext ctx) =>
+        r.MapPatch("/academic/admin/mail/settings", async Task<IResult> (HttpContext ctx) =>
         {
             var result = await MailSettings.SaveMailSettings(
                 db, MailSettings.SettingsInput.ParseObj(ctx.Body()), actorId: ctx.CurrentUser().Id);
@@ -33,14 +33,14 @@ public static class MailSettingsRoutes
             return Http.Json(result);
         }).Use(Gates.RateLimit(limit: 10));
 
-        r.MapPost("/academic/admin/mail/verify", async (HttpContext ctx) =>
+        r.MapPost("/academic/admin/mail/verify", async Task<IResult> (HttpContext ctx) =>
         {
             var result = await MailSettings.VerifyMailSettings(db);
             ctx.CacheControl("no-store");
             return Http.Json(result);
         }).Use(Gates.RateLimit(limit: 10));
 
-        r.MapPost("/academic/admin/mail/test", async (HttpContext ctx) =>
+        r.MapPost("/academic/admin/mail/test", async Task<IResult> (HttpContext ctx) =>
         {
             var p = testInput.ParseObj(ctx.Body());
             var result = await MailSettings.SendTestMail(db, p.Str("to")!, actorId: ctx.CurrentUser().Id);
@@ -48,7 +48,7 @@ public static class MailSettingsRoutes
             return Http.Json(result);
         }).Use(Gates.RateLimit(limit: 5, windowMs: 60000));
 
-        r.MapGet("/academic/admin/mail/history", async (HttpContext ctx) =>
+        r.MapGet("/academic/admin/mail/history", async Task<IResult> (HttpContext ctx) =>
         {
             var q = historyQuery.ParseObj(ctx.Query());
             var p = Repository.Paging(q);

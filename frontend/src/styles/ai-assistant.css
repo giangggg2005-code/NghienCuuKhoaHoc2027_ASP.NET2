@@ -1,0 +1,830 @@
+/* BT-AI-03 Trợ lý hỏi đáp: dock nổi, khung chat, Canvas, kho tài liệu. Chỉ dùng token --pd-*. */
+
+/* ------------------------------------------------------------------ Dock */
+.ai-dock {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+.ai-dock > * {
+  pointer-events: auto;
+}
+.ai-dock__launcher {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--pd-r-pill);
+  border: 1px solid var(--pd-primary-line);
+  background: var(--pd-primary);
+  color: var(--pd-on-primary);
+  box-shadow: var(--pd-shadow-pop);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.ai-dock__launcher:hover {
+  transform: translateY(-2px);
+}
+.ai-dock__launcher:focus-visible,
+.ai-bubble button:focus-visible,
+.ai-pin:focus-visible,
+.ai-chat__suggestions button:focus-visible,
+.ai-history__item:focus-visible,
+.ai-chat__new:focus-visible {
+  outline: 2px solid var(--pd-focus);
+  outline-offset: 2px;
+}
+.ai-dock__badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--pd-r-pill);
+  background: var(--pd-danger);
+  color: var(--pd-on-primary);
+  font-size: var(--pd-fs-xs);
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--pd-surface);
+}
+.ai-dock__bubbles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(320px, calc(100vw - 40px));
+}
+.ai-bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  background: var(--pd-surface);
+  border: 1px solid var(--pd-border);
+  border-left: 4px solid var(--pd-primary);
+  border-radius: var(--pd-r-lg);
+  box-shadow: var(--pd-shadow-pop);
+  animation: ai-bubble-in 0.22s ease-out;
+}
+.ai-bubble--warning {
+  border-left-color: var(--pd-warning-line);
+}
+.ai-bubble--critical {
+  border-left-color: var(--pd-danger);
+}
+.ai-bubble__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  padding: 10px 4px 10px 12px;
+  text-align: left;
+  color: var(--pd-ink);
+  font: inherit;
+  font-size: var(--pd-fs-sm);
+  cursor: pointer;
+}
+.ai-bubble__close {
+  border: 0;
+  background: transparent;
+  color: var(--pd-ink-3);
+  padding: 8px;
+  cursor: pointer;
+  border-radius: var(--pd-r-sm);
+}
+@keyframes ai-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ai-dock__panel {
+  width: min(400px, calc(100vw - 32px));
+  height: min(600px, calc(100vh - 120px));
+  display: flex;
+  flex-direction: column;
+  background: var(--pd-surface);
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-xl);
+  box-shadow: var(--pd-shadow-dialog);
+  overflow: hidden;
+  animation: ai-bubble-in 0.2s ease-out;
+}
+.ai-dock__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--pd-border);
+  background: var(--pd-primary-tint);
+}
+.ai-dock__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--pd-primary-strong);
+}
+.ai-dock__sub {
+  font-size: var(--pd-fs-xs);
+  color: var(--pd-ink-3);
+  white-space: nowrap;
+}
+.ai-dock__tools {
+  display: flex;
+  gap: 4px;
+}
+.ai-dock__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.ai-dock__chat {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ai-dock__canvas {
+  flex: 1;
+  min-width: 0;
+  border-left: 1px solid var(--pd-border);
+  display: flex;
+}
+
+/* Mở rộng toàn màn hình: hai khung trò chuyện + Canvas. */
+.ai-dock--expanded {
+  inset: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 95;
+  align-items: stretch;
+  justify-content: stretch;
+}
+.ai-dock__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--pd-overlay);
+}
+.ai-dock--expanded .ai-dock__panel {
+  position: relative;
+  width: auto;
+  height: auto;
+  margin: 24px;
+  flex: 1;
+}
+.ai-dock--expanded .ai-dock__chat {
+  flex: 0 0 min(460px, 45%);
+}
+
+/* Màn tin nhắn: đưa nút lên giữa cạnh phải (khỏi ô soạn tin và nút gửi), không hiện bong bóng. */
+.ai-dock--messaging.ai-dock--icon {
+  bottom: auto;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+}
+.ai-dock--messaging.ai-dock--icon .ai-dock__launcher {
+  width: 44px;
+  height: 44px;
+}
+.ai-dock--messaging.ai-dock--compact {
+  bottom: auto;
+  top: 72px;
+}
+
+/* ------------------------------------------------------------------ Ghim + danh sách cảnh báo */
+.ai-pin {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--pd-border);
+  background: var(--pd-surface-2);
+  padding: 6px 12px;
+  font: inherit;
+  font-size: var(--pd-fs-sm);
+  color: var(--pd-ink-2);
+  cursor: pointer;
+  text-align: left;
+}
+.ai-pin__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-alerts {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 12px;
+}
+.ai-alerts__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--pd-fs-sm);
+  color: var(--pd-ink-3);
+}
+.ai-alerts__back svg {
+  transform: rotate(180deg);
+}
+.ai-alerts__list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ai-alerts__item {
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-lg);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--pd-fs-sm);
+}
+.ai-alerts__item.is-unread {
+  border-color: var(--pd-primary-line);
+  background: var(--pd-primary-tint);
+}
+.ai-alerts__item p {
+  margin: 0;
+  color: var(--pd-ink-2);
+}
+.ai-alerts__item small {
+  color: var(--pd-ink-3);
+}
+.ai-alerts__title {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ai-alerts__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* ------------------------------------------------------------------ Khung chat */
+.ai-chat {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--pd-surface);
+}
+.ai-assistant-main .ai-chat {
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-xl);
+  min-height: 560px;
+  max-height: 72vh;
+}
+.ai-chat__context {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: var(--pd-fs-xs);
+  color: var(--pd-ink-3);
+  border-bottom: 1px solid var(--pd-border);
+}
+.ai-chat__context > span {
+  flex: 1;
+  min-width: 0;
+}
+.ai-chat__new {
+  border: 0;
+  background: transparent;
+  color: var(--pd-primary-strong);
+  font: inherit;
+  font-size: var(--pd-fs-xs);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--pd-r-sm);
+}
+.ai-chat__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ai-chat__hint,
+.ai-chat__empty p {
+  color: var(--pd-ink-3);
+  font-size: var(--pd-fs-sm);
+  margin: 0;
+}
+.ai-chat__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.ai-chat__suggestions button {
+  border: 1px solid var(--pd-primary-line);
+  background: var(--pd-primary-tint);
+  color: var(--pd-primary-strong);
+  border-radius: var(--pd-r-pill);
+  padding: 6px 10px;
+  font: inherit;
+  font-size: var(--pd-fs-xs);
+  cursor: pointer;
+  text-align: left;
+}
+.ai-chat__msg {
+  max-width: 92%;
+  padding: 8px 12px;
+  border-radius: var(--pd-r-lg);
+  font-size: var(--pd-fs-sm);
+  line-height: 1.5;
+}
+.ai-chat__msg p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ai-chat__msg--user {
+  align-self: flex-end;
+  background: var(--pd-primary);
+  color: var(--pd-on-primary);
+}
+.ai-chat__msg--user.is-failed {
+  background: var(--pd-danger-soft);
+  color: var(--pd-ink);
+  border: 1px solid var(--pd-danger-line);
+}
+.ai-chat__msg--assistant {
+  align-self: flex-start;
+  background: var(--pd-surface-2);
+  border: 1px solid var(--pd-border);
+  color: var(--pd-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ai-chat__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: var(--pd-fs-xs);
+  color: var(--pd-ink-3);
+}
+.ai-chat__text {
+  display: -webkit-box;
+  -webkit-line-clamp: 14;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ai-chat__sources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--pd-fs-xs);
+}
+.ai-chat__sources li {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.ai-chat__label {
+  font-weight: 700;
+  color: var(--pd-primary-strong);
+  background: var(--pd-primary-soft);
+  border-radius: var(--pd-r-sm);
+  padding: 0 4px;
+}
+.ai-chat__missing,
+.ai-chat__steps {
+  font-size: var(--pd-fs-xs);
+  border-radius: var(--pd-r-md);
+  padding: 6px 8px;
+}
+.ai-chat__missing {
+  background: var(--pd-warning-soft);
+  color: var(--pd-warning-ink);
+}
+.ai-chat__steps {
+  background: var(--pd-success-tint);
+  color: var(--pd-success-ink);
+}
+.ai-chat__missing ul,
+.ai-chat__steps ul {
+  margin: 2px 0 0;
+  padding-left: 18px;
+}
+.ai-chat__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ai-chat__error {
+  margin: 0;
+  padding: 6px 12px;
+  color: var(--pd-danger);
+  font-size: var(--pd-fs-sm);
+}
+.ai-chat__composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--pd-border);
+}
+.ai-chat__composer textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  border: 1px solid var(--pd-border-strong);
+  border-radius: var(--pd-r-md);
+  padding: 8px 10px;
+  font: inherit;
+  font-size: var(--pd-fs-sm);
+  background: var(--pd-surface);
+  color: var(--pd-ink);
+}
+.ai-chat__composer textarea:focus-visible {
+  outline: 2px solid var(--pd-focus);
+  outline-offset: 1px;
+}
+
+/* ------------------------------------------------------------------ Canvas */
+.ai-canvas {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--pd-surface);
+}
+.ai-assistant-canvas .ai-canvas {
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-xl);
+  min-height: 560px;
+  max-height: 72vh;
+}
+.ai-canvas__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ai-canvas__head h3 {
+  margin: 0;
+  font-size: var(--pd-fs-md);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ai-canvas__text {
+  flex: 1;
+  min-height: 240px;
+  resize: none;
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-md);
+  padding: 12px;
+  font: inherit;
+  font-size: var(--pd-fs-sm);
+  line-height: 1.6;
+  background: var(--pd-panel-inset);
+  color: var(--pd-ink);
+}
+.ai-canvas__note,
+.ai-canvas__empty,
+.ai-canvas__copied {
+  margin: 0;
+  font-size: var(--pd-fs-xs);
+  color: var(--pd-ink-3);
+}
+.ai-canvas__copied:empty {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ Màn Trợ lý hỏi đáp */
+.ai-assistant-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ai-assistant-layout {
+  display: grid;
+  grid-template-columns: minmax(180px, 220px) minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.ai-assistant-main,
+.ai-assistant-canvas {
+  min-width: 0;
+  display: flex;
+}
+.ai-history {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 72vh;
+  overflow: auto;
+}
+.ai-history ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ai-history__new,
+.ai-history__item {
+  width: 100%;
+  border: 1px solid var(--pd-border);
+  background: var(--pd-surface);
+  border-radius: var(--pd-r-md);
+  padding: 8px 10px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: var(--pd-ink);
+}
+.ai-history__new {
+  border-style: dashed;
+  color: var(--pd-primary-strong);
+  font-weight: 600;
+}
+.ai-history__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ai-history__item strong {
+  font-size: var(--pd-fs-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-history__item small {
+  color: var(--pd-ink-3);
+  font-size: var(--pd-fs-xs);
+}
+.ai-history__item.is-active {
+  border-color: var(--pd-primary-line-strong);
+  background: var(--pd-primary-soft);
+}
+
+/* ------------------------------------------------------------------ Kho tài liệu */
+.ai-kb {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ai-kb__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ai-kb__head h3 {
+  margin: 0 0 4px;
+}
+.ai-kb__filters,
+.ai-kb__settings {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ai-kb label,
+.ai-kb__filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--pd-fs-sm);
+  color: var(--pd-ink-2);
+}
+.ai-kb input:not([type="checkbox"]),
+.ai-kb select,
+.ai-kb textarea {
+  border: 1px solid var(--pd-border-strong);
+  border-radius: var(--pd-r-md);
+  padding: 7px 10px;
+  font: inherit;
+  font-size: var(--pd-fs-sm);
+  background: var(--pd-surface);
+  color: var(--pd-ink);
+}
+.ai-kb label.ai-kb__check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.ai-kb__form,
+.ai-kb__view {
+  border: 1px solid var(--pd-primary-line);
+  background: var(--pd-primary-tint);
+  border-radius: var(--pd-r-xl);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ai-kb__form h4,
+.ai-kb__view h4 {
+  margin: 0;
+}
+.ai-kb__view header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.ai-kb__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.ai-kb__body {
+  max-height: 360px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font: inherit;
+  font-size: var(--pd-fs-sm);
+  background: var(--pd-surface);
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-md);
+  padding: 10px;
+  margin: 0;
+}
+.ai-kb__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+.ai-kb__item {
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-lg);
+  background: var(--pd-surface);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ai-kb__item p {
+  margin: 0;
+  font-size: var(--pd-fs-sm);
+  color: var(--pd-ink-2);
+}
+.ai-kb__item small {
+  color: var(--pd-ink-3);
+  font-size: var(--pd-fs-xs);
+}
+.ai-kb__meta,
+.ai-kb__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ai-link {
+  border: 0;
+  background: transparent;
+  color: var(--pd-primary-strong);
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+/* ------------------------------------------------------------------ Responsive */
+@media (max-width: 1180px) {
+  .ai-assistant-layout {
+    grid-template-columns: minmax(170px, 200px) minmax(0, 1fr);
+  }
+  .ai-assistant-canvas {
+    grid-column: 1 / -1;
+  }
+  .ai-assistant-canvas .ai-canvas {
+    min-height: 320px;
+  }
+}
+@media (max-width: 860px) {
+  .ai-dock {
+    right: 12px;
+    bottom: 12px;
+  }
+  .ai-dock__launcher {
+    width: 48px;
+    height: 48px;
+  }
+  .ai-dock__bubbles {
+    max-width: calc(100vw - 24px);
+  }
+  .ai-dock__bubbles li:nth-child(2) {
+    display: none;
+  }
+  /* Điện thoại: khung chat chiếm toàn màn để không đè ô soạn của trang. */
+  .ai-dock--compact,
+  .ai-dock--expanded {
+    inset: 0;
+    right: 0;
+    bottom: 0;
+    top: 0;
+    z-index: 95;
+    align-items: stretch;
+  }
+  .ai-dock--compact .ai-dock__panel,
+  .ai-dock--expanded .ai-dock__panel {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+  }
+  .ai-dock--expanded .ai-dock__body {
+    flex-direction: column;
+  }
+  .ai-dock--expanded .ai-dock__chat {
+    flex: 1 1 55%;
+  }
+  .ai-dock--expanded .ai-dock__canvas {
+    flex: 1 1 45%;
+    border-left: 0;
+    border-top: 1px solid var(--pd-border);
+  }
+  .ai-dock__sub,
+  .ai-dock__close-text {
+    display: none;
+  }
+  /* Màn tin nhắn trên điện thoại: ẩn nút nổi để không che ô soạn tin (mở trợ lý từ menu Trợ lý AI). */
+  .ai-dock--messaging.ai-dock--icon {
+    display: none;
+  }
+  .ai-assistant-layout {
+    grid-template-columns: 1fr;
+  }
+  .ai-history {
+    max-height: 220px;
+  }
+  .ai-assistant-main .ai-chat {
+    min-height: 460px;
+  }
+  .ai-kb__grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-bubble,
+  .ai-dock__panel {
+    animation: none;
+  }
+  .ai-dock__launcher {
+    transition: none;
+  }
+  .ai-dock__launcher:hover {
+    transform: none;
+  }
+  .ai-chat__msg .ai-busy__dot {
+    animation: none;
+  }
+}
+@media print {
+  .ai-dock {
+    display: none;
+  }
+}

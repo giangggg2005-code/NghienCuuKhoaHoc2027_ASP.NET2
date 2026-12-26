@@ -2,10 +2,8 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { dirname, extname, join, normalize, relative, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
-const sourceRoots = [
-  resolve(root, "frontend/src"),
-  resolve(root, "backend/src"),
-];
+// Backend là ASP.NET Core (backend-dotnet/, C#); kiểm tra vòng import JS chỉ áp dụng cho frontend.
+const sourceRoots = [resolve(root, "frontend/src")];
 const sourceExtensions = new Set([".js", ".mjs", ".ts", ".tsx"]);
 
 async function filesUnder(directory) {

@@ -180,10 +180,12 @@ Người tích hợp gắn các registrar vào `Platform/Router.cs` theo đúng 
 - Biên dịch riêng, không khóa lẫn nhau:
   `dotnet build backend-dotnet/src/ProjectDesign.Api -nologo -v q --artifacts-path <thư mục tạm riêng>`
   (đặt thư mục tạm ngoài repo). Chỉ sửa lỗi nằm trong tệp của mình.
-- Kiểm thử đối chiếu Node (hàm thuần): `backend-dotnet/tests/fixtures/*.mjs` sinh vector từ
-  mã Node → `tests/ProjectDesign.Api.Tests/Fixtures/*.json` → xUnit so khớp.
-- Kiểm thử hộp đen: bộ `backend/test/integration/*.test.js` chạy trên máy chủ .NET qua
-  `backend-dotnet/tests/blackbox/register.mjs` (chỉ DB `ProjectDesign2027_Test`).
+- Kiểm thử đối chiếu Node (hàm thuần): `backend-dotnet/tests/fixtures/*.mjs` đã sinh vector từ
+  mã Node → `tests/ProjectDesign.Api.Tests/Fixtures/*.json` → xUnit so khớp. `backend/` Node đã xoá
+  (25/12/2026); vector đã chốt trong Fixtures. Muốn sinh lại phải lấy `backend/` từ lịch sử Git.
+- Kiểm thử hộp đen: bộ Node cũ đã chuyển sang `backend-dotnet/tests/integration/*.test.js`, chạy trên
+  máy chủ .NET qua `backend-dotnet/tests/support/*` (chỉ DB `ProjectDesign2027_Test`):
+  `npm run test:integration`.
 
 ## 5. Báo cáo sau khi chuyển một module
 

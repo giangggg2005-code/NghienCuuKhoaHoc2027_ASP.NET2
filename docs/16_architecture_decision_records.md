@@ -19,7 +19,8 @@
 | ADR-011 | Không dùng AI cho MVP | proposed | Chủ nhiệm dự án |
 | ADR-012 | Hoãn exports và notifications mở rộng | pending | Chủ nghiệp vụ |
 | ADR-013 | Tách React frontend, Web API backend và MCP phát triển | accepted (cấu trúc repo) | Theo yêu cầu người dùng 06/11/2026 |
-| ADR-014 | ReactJS frontend và Node.js/Express backend | accepted | Yêu cầu chủ dự án 06/11/2026 |
+| ADR-014 | ReactJS frontend và Node.js/Express backend | superseded (backend) bởi ADR-032 | Yêu cầu chủ dự án 06/11/2026 |
+| ADR-032 | Backend ASP.NET Core/EF Core thay Node.js, AI cục bộ qua Ollama | accepted | Chủ dự án, 12/2026 |
 
 ## ADR-001 — Modular monolith
 
@@ -148,6 +149,8 @@
 
 ## ADR-014 — ReactJS và Node.js theo lựa chọn người dùng
 
+> **Đã thay phần backend bởi [ADR-032](#adr-032--backend-aspnet-core-thay-nodejs).** Frontend ReactJS vẫn giữ.
+
 - **Trạng thái:** accepted ngày 06/11/2026; người quyết định: chủ dự án qua yêu cầu “sử dụng reactjs và notejs”, được hiểu là ReactJS và Node.js.
 - **Quyết định:** frontend giữ React/Vite/TypeScript; backend dùng Node.js 24, JavaScript ES Modules và Express 5. Mỗi phần có package/lockfile và lệnh chạy riêng.
 - **Thay thế:** Thay nền ASP.NET trong ADR-013 và lựa chọn .NET/EF/Identity của baseline ADR-002/003/008 về mặt công nghệ. Không cần solution, global.json hoặc helper SDK .NET.
@@ -234,3 +237,13 @@ Accepted 26/11/2026 theo yêu cầu chủ dự án. Mở rộng project_groups/g
 ## ADR-031 — Học phần độc lập với lớp mở theo học kỳ
 
 Accepted 26/11/2026 theo xác nhận chủ dự án. academic_subjects lưu danh mục; courses cũ tiếp tục là identity lớp để giữ nguyên toàn bộ FK và lịch sử. Lớp bắt buộc subject_id và semester_id, quyền học thuật theo enrollment của lớp. Admin có danh mục học phần và lớp riêng; student/lecturer chọn học phần rồi chọn lớp/học kỳ. Không chuyển parent/học kỳ của lớp đã có hồ sơ; không xóa học phần đã dùng. Endpoint classes mới rõ nghĩa, courses giữ alias tương thích; expert chỉ có ngữ cảnh yêu cầu được giao. Schema 022 và [hợp đồng chi tiết](51_subjects_course_classes_and_semesters.md).
+
+## ADR-032 — Backend ASP.NET Core thay Node.js
+
+- **Trạng thái:** accepted, 12/2026; người quyết định: chủ dự án (đổi cấu trúc backend sang ASP.NET Core + Entity Framework Core, giữ nguyên frontend, xoá backend Node khi bản .NET đạt kiểm thử, AI dùng mô hình cục bộ Ollama, làm .NET trước AI).
+- **Quyết định:** `backend-dotnet/` là backend duy nhất: .NET 10, ASP.NET Core Minimal API, EF Core 10 (SqlServer provider quản lý kết nối/transaction SERIALIZABLE), SQL viết tay giữ nguyên văn từ bản Node, Socket.IO v4 cài bằng C#. Migrations 001–024 chuyển sang `backend-dotnet/migrations`, nội dung không đổi.
+- **Tương thích:** giữ URL, payload, mã lỗi, cookie `pd.sid`, CSRF, hash scrypt, Socket.IO và cổng 5080 để frontend không phải sửa. Các invariant quyền, điểm, nhóm, báo cáo và khảo sát ẩn danh giữ nguyên.
+- **Kiểm chứng:** 17 tệp kiểm thử tích hợp cũ chạy hộp đen với tiến trình .NET; xUnit cho thuật toán. Chi tiết và kết quả tại [64](64_dotnet_backend_migration.md).
+- **AI:** chức năng AI mới chạy qua Ollama cục bộ, chỉ gợi ý, cần người dùng xác nhận, theo phạm vi vai trò; không gửi dữ liệu ra dịch vụ ngoài. Naive Bayes/baseline cục bộ hiện có vẫn giữ.
+- **Hệ quả:** cần .NET SDK 10 để build/chạy; Node.js chỉ còn cho frontend, MCP và client kiểm thử tích hợp.
+

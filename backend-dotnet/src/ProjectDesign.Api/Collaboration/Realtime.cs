@@ -244,5 +244,8 @@ public sealed class Realtime : RealtimeEvents
 
     public override void RefreshUser(string userId) => Io.DisconnectSockets("user:" + userId.ToLowerInvariant());
 
+    public override void User(string userId, string eventName, object? data) =>
+        Io.Emit("user:" + userId.ToLowerInvariant(), eventName, [data]);
+
     public override void DisconnectSession(string sessionId) => Io.DisconnectSockets("session:" + Database.HashKey(sessionId));
 }

@@ -1,0 +1,202 @@
+/* BT-AI-08 · Rủi ro tiến độ & điểm nghẽn. Chỉ dùng token --pd-*. */
+.ai-risk {
+  display: grid;
+  gap: var(--pd-s-4);
+}
+.ai-risk__head h2 {
+  margin: 0 0 var(--pd-s-1);
+  font-size: var(--pd-fs-md);
+  color: var(--pd-ink);
+}
+.ai-risk__score {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--pd-s-4);
+  padding: var(--pd-s-4);
+  border-radius: var(--pd-r-lg);
+  border: 1px solid var(--pd-border);
+  background: var(--pd-surface-2);
+}
+.ai-risk__score.is-high {
+  border-color: var(--pd-danger-line);
+  background: var(--pd-danger-soft);
+}
+.ai-risk__score.is-medium {
+  border-color: var(--pd-warning-line);
+  background: var(--pd-warning-soft);
+}
+.ai-risk__score.is-low {
+  background: var(--pd-success-soft);
+}
+.ai-risk__number {
+  display: flex;
+  align-items: baseline;
+  gap: var(--pd-s-1);
+  color: var(--pd-ink);
+}
+.ai-risk__number strong {
+  font-size: 2.6rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ai-risk__number span {
+  color: var(--pd-ink-3);
+  font-size: var(--pd-fs-sm);
+}
+.ai-risk__scale {
+  display: grid;
+  gap: var(--pd-s-2);
+  justify-items: start;
+}
+.ai-risk__scale small {
+  color: var(--pd-ink-2);
+  font-size: var(--pd-fs-xs);
+}
+.ai-risk__track {
+  position: relative;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--pd-track);
+  overflow: visible;
+}
+.ai-risk__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: var(--pd-success);
+  transition: width 0.4s ease;
+}
+.is-medium .ai-risk__fill {
+  background: var(--pd-warning-ink);
+}
+.is-high .ai-risk__fill {
+  background: var(--pd-danger);
+}
+.ai-risk__mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--pd-ink-2);
+  transform: translateX(-1px);
+}
+.ai-risk__summary {
+  margin: 0;
+  padding: var(--pd-s-3) var(--pd-s-4);
+  border-left: 3px solid var(--pd-primary);
+  background: var(--pd-primary-tint);
+  border-radius: var(--pd-r-sm);
+  color: var(--pd-ink);
+}
+.ai-risk__factors,
+.ai-risk__list,
+.ai-risk__milestones,
+.ai-risk__loads {
+  display: grid;
+  gap: var(--pd-s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ai-risk__factors li {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  gap: var(--pd-s-3);
+  align-items: start;
+}
+.ai-risk__factors p,
+.ai-risk__list p {
+  margin: var(--pd-s-1) 0 0;
+  color: var(--pd-ink-2);
+  font-size: var(--pd-fs-sm);
+}
+.ai-risk__points {
+  display: inline-flex;
+  justify-content: center;
+  padding: var(--pd-s-1) var(--pd-s-2);
+  border-radius: var(--pd-r-sm);
+  background: var(--pd-primary-soft);
+  color: var(--pd-primary-strong);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ai-risk__evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pd-s-1);
+  margin-top: var(--pd-s-2);
+}
+.ai-risk__list li {
+  display: grid;
+  gap: var(--pd-s-1);
+  padding-bottom: var(--pd-s-2);
+  border-bottom: 1px solid var(--pd-border);
+}
+.ai-risk__list li:last-child {
+  border-bottom: 0;
+}
+.ai-risk__list small,
+.ai-risk__milestones small {
+  color: var(--pd-ink-3);
+  font-size: var(--pd-fs-xs);
+}
+.ai-risk__loads {
+  margin-top: var(--pd-s-3);
+  gap: var(--pd-s-2);
+  font-size: var(--pd-fs-sm);
+}
+.ai-risk__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pd-s-4);
+}
+.ai-risk__milestones li {
+  display: grid;
+  gap: var(--pd-s-2);
+}
+.ai-risk__milestone-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pd-s-2);
+}
+.ai-risk__milestone-head span {
+  color: var(--pd-ink-2);
+  font-size: var(--pd-fs-sm);
+}
+.ai-risk__bullets {
+  margin: 0;
+  padding-left: var(--pd-s-5);
+  display: grid;
+  gap: var(--pd-s-2);
+  color: var(--pd-ink);
+}
+.ai-risk__other {
+  padding: var(--pd-s-3);
+  border: 1px dashed var(--pd-border-strong);
+  border-radius: var(--pd-r-md);
+  color: var(--pd-ink-2);
+}
+.ai-risk__other summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--pd-ink);
+}
+
+@media (max-width: 860px) {
+  .ai-risk__grid,
+  .ai-risk__score {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-risk *,
+  .ai-risk *::before,
+  .ai-risk *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

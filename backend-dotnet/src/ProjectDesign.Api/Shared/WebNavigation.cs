@@ -156,7 +156,7 @@ public static partial class WebNavigation
         ("", "tong-quan"), ("hoc-vu", "hoc-vu"), ("nhiem-vu", "nhiem-vu"), ("nhom", "nhom"), ("tin-nhan", "tin-nhan"),
         ("khao-sat", "khao-sat"), ("chuyen-gia", "danh-ba-chuyen-gia"), ("yeu-cau", "yeu-cau-gop-y"),
         ("ho-so", "ho-so-chuyen-gia"), ("tai-khoan", "tai-khoan-ca-nhan"), ("tep-ca-nhan", "tep-ca-nhan"),
-        ("ho-so-du-an", "ho-so-du-an"), ("bai-nop", "bai-nop"), ("canh-bao-tien-do", "canh-bao-tien-do"),
+        ("ho-so-du-an", "ho-so-du-an"), ("bai-nop", "bai-nop"), ("canh-bao-tien-do", "canh-bao-tien-do"), ("tro-ly-ai", "tro-ly-ai"),
         ("huong-dan", "huong-dan"), ("thong-bao", "thong-bao"), ("quan-tri", "quan-tri-he-thong"),
         ("quan-tri-hoc-vu", "quan-tri-hoc-vu"), ("giam-sat", "giam-sat-va-bao-cao"),
     ];
@@ -263,7 +263,7 @@ public static partial class WebNavigation
     {
         if (path == "/lam-viec" || Regex.IsMatch(path, @"^/lam-viec/(?:thong-bao|tai-khoan|tep-ca-nhan|huong-dan)(?:/|\z)"))
             return RoleNames;
-        if (Regex.IsMatch(path, @"^/lam-viec/(?:ho-so-du-an|canh-bao-tien-do|bai-nop)(?:/|\z)")) return ["student", "lecturer"];
+        if (Regex.IsMatch(path, @"^/lam-viec/(?:ho-so-du-an|canh-bao-tien-do|bai-nop|tro-ly-ai)(?:/|\z)")) return ["student", "lecturer"];
         if (Regex.IsMatch(path, @"^/lam-viec/(?:quan-tri(?:-hoc-vu)?|giam-sat)(?:/|\z)")) return ["admin"];
         if (Regex.IsMatch(path, @"^/lam-viec/ho-so(?:/|\z)")) return ["expert"];
         if (Regex.IsMatch(path, @"^/lam-viec/tin-nhan(?:/|\z)")) return ["student", "lecturer"];

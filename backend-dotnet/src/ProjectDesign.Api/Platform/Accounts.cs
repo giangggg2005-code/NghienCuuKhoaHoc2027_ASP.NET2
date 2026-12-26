@@ -85,7 +85,7 @@ public static class Accounts
             ("active", Z.Boolean()),
             ("version", Z.String().Regex("^[0-9a-f]{64}$").Optional())).Strict();
 
-        router.MapGet("/admin/users", async (HttpContext ctx) =>
+        router.MapGet("/admin/users", async Task<IResult> (HttpContext ctx) =>
         {
             var q = QuerySchema.ParseObj(ctx.Query());
             var p = Repository.Paging(q);
@@ -129,7 +129,7 @@ public static class Accounts
             return Http.Json(result.Merge(p.ToObj()));
         });
 
-        router.MapGet("/admin/users/{id}", async (HttpContext ctx) =>
+        router.MapGet("/admin/users/{id}", async Task<IResult> (HttpContext ctx) =>
         {
             var id = Z.ParseUuid(ctx.Param("id"));
             var u = Account(await db.One("SELECT " + Columns + " FROM dbo.users u WHERE u.id=@id", new { id }));
@@ -142,7 +142,7 @@ public static class Accounts
                     u.Truthy("active") && RoleNames(u.Get("roles")).Contains("admin") && admins!.Int("count") == 1)));
         });
 
-        router.MapPost("/admin/users/{id}/password/reset", async (HttpContext ctx) =>
+        router.MapPost("/admin/users/{id}/password/reset", async Task<IResult> (HttpContext ctx) =>
         {
             var targetId = Z.ParseUuid(ctx.Param("id"));
             var p = passwordReset.ParseObj(ctx.Body());
@@ -161,7 +161,7 @@ public static class Accounts
             return Http.Json(new Obj { ["temporaryPassword"] = password, ["mustChangePassword"] = true });
         }).Use(Gates.RateLimit(limit: 10));
 
-        router.MapPatch("/admin/users/{id}", async (HttpContext ctx) =>
+        router.MapPatch("/admin/users/{id}", async Task<IResult> (HttpContext ctx) =>
         {
             var id = Z.ParseUuid(ctx.Param("id"));
             var input = permissions.ParseObj(ctx.Body());

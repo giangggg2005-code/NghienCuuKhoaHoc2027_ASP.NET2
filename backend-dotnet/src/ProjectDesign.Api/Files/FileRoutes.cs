@@ -18,7 +18,7 @@ public static class FileRoutes
     // PORT-NOTE: fileRoutes(db, config) is named Map because a C# member cannot carry the name of its class.
     public static void Map(RouteGroupBuilder router, Database db, AppConfig config)
     {
-        router.MapGet("/my-attachments", async (HttpContext ctx) =>
+        router.MapGet("/my-attachments", async Task<IResult> (HttpContext ctx) =>
         {
             var q = Listing.ParseObj(ctx.Query());
             var p = Repository.Paging(q);
@@ -55,19 +55,19 @@ public static class FileRoutes
             return Http.Json(result.With(("page", p.PageNumber), ("pageSize", p.PageSize)));
         });
 
-        router.MapPost("/attachments", async (HttpContext ctx) =>
+        router.MapPost("/attachments", async Task<IResult> (HttpContext ctx) =>
         {
             var file = await Multipart.Single(ctx, "file", fileSize: 50_000_000, files: 1, fields: 0);
             return Http.Json(await FileService.UploadFile(db, config, ctx.CurrentUser(), file), 201);
         });
 
-        router.MapGet("/attachments/{id}", async (HttpContext ctx) =>
+        router.MapGet("/attachments/{id}", async Task<IResult> (HttpContext ctx) =>
         {
             var row = await FileService.AttachmentAccess(db, ctx.CurrentUser(), Z.ParseUuid(ctx.Param("id")));
             return Http.Json(row.Without("storageName", "ownerId", "targetId"));
         });
 
-        router.MapGet("/attachments/{id}/download", async (HttpContext ctx) =>
+        router.MapGet("/attachments/{id}/download", async Task<IResult> (HttpContext ctx) =>
         {
             var row = await FileService.AttachmentAccess(db, ctx.CurrentUser(), Z.ParseUuid(ctx.Param("id")));
             Errors.Ensure(row.Str("status") == "Clean", 409, "FILE_QUARANTINED", "Tệp chưa được phép tải.");
@@ -161,6 +161,9 @@ public static class FileRoutes
         ["webm"] = "video/webm",
         ["mp3"] = "audio/mpeg",
         ["wav"] = "audio/wav",
+        ["m4a"] = "audio/mp4",
+        ["ogg"] = "audio/ogg",
+        ["mov"] = "video/quicktime",
     };
 
     private static readonly FileExtensionContentTypeProvider OtherTypes = new();

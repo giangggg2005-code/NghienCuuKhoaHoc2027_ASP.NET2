@@ -100,6 +100,12 @@ export function headerShortcuts(role: string): NavItem[] {
             href: "/lam-viec/ho-so-du-an",
             section: "Theo dõi dự án",
           },
+          {
+            label: "Trợ lý AI",
+            icon: "bulb" as const,
+            href: "/lam-viec/tro-ly-ai",
+            section: "Theo dõi dự án",
+          },
         ]
       : []),
     ...(role === "student"
