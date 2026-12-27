@@ -139,7 +139,7 @@ public static class ChatBoard
                     var count = await db.One(
                         "SELECT COUNT(*) total FROM dbo.chat_pins WHERE group_id=@id",
                         new Obj { ["id"] = id }, tx);
-                    Errors.Ensure(count!.Dbl("total") < 10, 422, "PIN_LIMIT", "Tối đa 10 tin ghim. Bỏ ghim một tin trước.");
+                    Errors.Ensure(count!.Dbl("total") < 3, 422, "PIN_LIMIT", "Tối đa 3 tin ghim. Bỏ ghim một tin trước.");
                     await db.Exec(
                         "INSERT dbo.chat_pins(message_id,group_id,pinned_by) VALUES(@mid,@id,@userId)",
                         new Obj { ["mid"] = mid, ["id"] = id, ["userId"] = user.Id }, tx);

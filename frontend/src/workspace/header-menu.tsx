@@ -118,6 +118,10 @@ export function headerShortcuts(role: string): NavItem[] {
           },
         ]
       : []),
+    // Một mục Trợ lý AI duy nhất: sinh viên/giảng viên đã có ở "Theo dõi dự án"; chuyên gia ở "Trợ giúp".
+    ...(role === "expert"
+      ? [{ label: "Trợ lý AI", icon: "bulb" as const, href: "/lam-viec/tro-ly-ai", section: "Trợ giúp" }]
+      : []),
     ...(role === "admin"
       ? [
           {

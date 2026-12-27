@@ -283,7 +283,7 @@ export function AccountDetails() {
     <>
       <PageHeader
         title="Chi tiết tài khoản"
-        subtitle="Thông tin nhận diện và quyền truy cập hệ thống."
+        subtitle="Tài khoản và quyền truy cập."
         actions={
           <LinkButton
             variant="secondary"

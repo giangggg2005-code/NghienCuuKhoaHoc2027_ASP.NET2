@@ -31,18 +31,23 @@ public static class SlideReviewRender
         // pdfium không an toàn đa luồng: Docnet có khóa riêng nhưng giữ thêm khóa để chắc chắn.
         lock (Gate)
         {
-            using var reader = DocLib.Instance.GetDocReader(pdf, new PageDimensions(size, size));
-            var count = Math.Min(reader.GetPageCount(), maxPages);
-            for (var i = 0; i < count; i++)
-            {
-                using var page = reader.GetPageReader(i);
-                int width = page.GetPageWidth(), height = page.GetPageHeight();
-                if (width <= 0 || height <= 0) continue;
-                var rgb = Composite(page.GetImage(RenderFlags.RenderAnnotations), width, height);
-                pages.Add(new RenderedPage(i + 1, width, height, rgb, Analyze(rgb, width, height)));
-            }
+            RenderPages(pdf, maxPages, size, pages);
         }
         return pages;
+    }
+
+    private static void RenderPages(byte[] pdf, int maxPages, int size, List<RenderedPage> pages)
+    {
+        using var reader = DocLib.Instance.GetDocReader(pdf, new PageDimensions(size, size));
+        var count = Math.Min(reader.GetPageCount(), maxPages);
+        for (var i = 0; i < count; i++)
+        {
+            using var page = reader.GetPageReader(i);
+            int width = page.GetPageWidth(), height = page.GetPageHeight();
+            if (width <= 0 || height <= 0) continue;
+            var rgb = Composite(page.GetImage(RenderFlags.RenderAnnotations), width, height);
+            pages.Add(new RenderedPage(i + 1, width, height, rgb, Analyze(rgb, width, height)));
+        }
     }
 
     /// <summary>BGRA (nền trong suốt) → RGB trên nền trắng.</summary>

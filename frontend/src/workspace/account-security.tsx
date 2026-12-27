@@ -194,7 +194,7 @@ export function ForgotPassword() {
     <main className="live-auth live-stack">
       <PageHeader
         title="Quên mật khẩu"
-        subtitle="Xác minh email trước khi tạo mật khẩu tạm thời."
+        subtitle="Xác minh email."
       />
       <Card title="Nhận liên kết xác minh">
         <ActionForm
@@ -242,7 +242,7 @@ export function ResetPassword() {
     <main className="live-auth live-stack">
       <PageHeader
         title="Đặt lại mật khẩu"
-        subtitle="Liên kết xác minh dùng một lần và có hiệu lực trong 30 phút."
+        subtitle="Hiệu lực 30 phút."
       />
       {password ? (
         <TemporaryCredential

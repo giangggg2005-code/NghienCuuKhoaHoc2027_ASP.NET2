@@ -165,10 +165,28 @@ public static partial class Tasks
             var items = await db.Rows(
                 "SELECT t.id,t.title,t.description,t.priority,t.status,t.due_at AS dueAt,t.version,t.decision_id AS decisionId,CASE WHEN t.due_at<SYSUTCDATETIME() AND t.status NOT IN ('Completed','Cancelled') THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END AS overdue FROM dbo.tasks t WHERE t.group_id=@id AND (t.status<>'Draft' OR @leader=1) ORDER BY t.due_at OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY",
                 new Obj { ["id"] = id, ["leader"] = group.Get("isLeader") }.Merge(p.ToObj()));
+            // Gom toàn bộ người được giao trong một truy vấn thay vì một truy vấn mỗi nhiệm vụ.
+            var assignees = await db.Rows(
+                "SELECT a.task_id AS taskId,a.user_id AS id,u.display_name AS name,a.progress,a.accepted_at AS acceptedAt,a.submitted_at AS submittedAt FROM dbo.task_assignees a JOIN dbo.users u ON u.id=a.user_id WHERE a.task_id IN(SELECT id FROM dbo.tasks WHERE group_id=@id AND (status<>'Draft' OR @leader=1))",
+                new { id, leader = group.Get("isLeader") });
+            var byTask = new Dictionary<string, List<Obj>>(StringComparer.Ordinal);
+            foreach (var a in assignees)
+            {
+                var key = a.Str("taskId")!;
+                if (byTask.TryGetValue(key, out var list)) list.Add(a);
+                else byTask[key] = [a];
+            }
             foreach (var task in items)
-                task["assignees"] = await db.Rows(
-                    "SELECT a.user_id AS id,u.display_name AS name,a.progress,a.accepted_at AS acceptedAt,a.submitted_at AS submittedAt FROM dbo.task_assignees a JOIN dbo.users u ON u.id=a.user_id WHERE a.task_id=@id",
-                    new { id = task.Get("id") });
+            {
+                var list = byTask.GetValueOrDefault(task.Str("id")!) ?? [];
+                task["assignees"] = list.Select(a =>
+                {
+                    var assignee = new Obj();
+                    foreach (var (k, v) in a)
+                        if (k != "taskId") assignee[k] = v;
+                    return assignee;
+                }).ToList();
+            }
             var count = await db.One(
                 "SELECT COUNT(*) AS total FROM dbo.tasks WHERE group_id=@id AND (status<>'Draft' OR @leader=1)",
                 new { id, leader = group.Get("isLeader") });
@@ -460,6 +478,17 @@ public static partial class Tasks
                                 "task.status",
                                 "Nhiệm vụ " + Js.JsString(task.Get("title")) + " đã được cập nhật",
                                 "/lam-viec/nhiem-vu/" + id);
+                    // Thông báo nhỏ trên nhân vật trợ lý khi nhiệm vụ đã hoàn thành.
+                    if (action == "complete")
+                        foreach (var member in assignees)
+                            await Ai.Hub.AssistantNotices.AssistantNotice(
+                                db,
+                                tx,
+                                member.Str("user_id")!,
+                                "task-completed",
+                                "Nhiệm vụ đã hoàn thành: " + Js.JsString(task.Get("title")),
+                                "Trợ lý AI có thể rà soát báo cáo và gợi ý hướng làm tiếp theo.",
+                                "/lam-viec/tro-ly-ai");
                 }
                 else
                 {

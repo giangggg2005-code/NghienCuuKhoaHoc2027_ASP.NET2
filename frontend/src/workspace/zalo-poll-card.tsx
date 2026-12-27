@@ -262,8 +262,7 @@ function PollPinDialog({
               />
             </Field>
             <p className="pd-small pd-muted">
-              Ghi chú được lưu trong nhóm và chỉ hiển thị khi bình chọn đang
-              được ghim. Bỏ ghim sẽ xoá ghi chú này khỏi bảng tin nhóm.
+              Chỉ hiện khi đang ghim; bỏ ghim sẽ xoá ghi chú.
             </p>
           </div>
         )}

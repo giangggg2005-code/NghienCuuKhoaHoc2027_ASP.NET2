@@ -291,7 +291,7 @@ export function MyTasks() {
     <>
       <PageHeader
         title="Việc của tôi"
-        subtitle="Theo dõi hạn chót trên lịch, cập nhật tiến độ và nộp kết quả nhiệm vụ."
+        subtitle="Lịch, tiến độ và nộp kết quả."
       />
       <TaskCalendar now={now} />
       <Card
@@ -304,7 +304,7 @@ export function MyTasks() {
             d.items.length ? (
               <Field
                 label="Lớp học phần của danh sách nhiệm vụ"
-                hint="Mặc định chọn lớp học phần mới nhất theo học kỳ và ngày bắt đầu. Lịch phía trên vẫn hiển thị nhiệm vụ của các lớp học phần."
+                hint="Mặc định: lớp mới nhất."
               >
                 <select
                   aria-label="Lớp học phần của danh sách nhiệm vụ"
@@ -317,7 +317,6 @@ export function MyTasks() {
                   {d.items.map((c) => (
                     <option value={c.id} key={c.id}>
                       {c.code} · {c.name}
-                      {c.semesterName ? " · " + c.semesterName : ""}
                       {c.semesterName ? " · " + c.semesterName : ""}
                     </option>
                   ))}

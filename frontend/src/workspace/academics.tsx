@@ -47,7 +47,7 @@ export function AcademicHome() {
     <>
       <PageHeader
         title="Học phần Project Design"
-        subtitle="Chọn học phần Project Design 1, 2, 3 rồi chọn lớp được mở trong học kỳ tương ứng."
+        subtitle="Chọn học phần và lớp trong học kỳ."
         actions={
           user.roles.includes("admin") ? (
             <LinkButton to="/lam-viec/quan-tri-hoc-vu">

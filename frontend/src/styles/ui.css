@@ -1,5 +1,7 @@
 /* UEF Project Design — lớp giao diện dùng chung. Chỉ dùng biến trong tokens.css. */
 @import "./tokens.css";
+@import "./shell-layout.css";
+@import "./motion-interactive.css";
 
 *,
 *::before,

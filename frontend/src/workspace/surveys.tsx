@@ -15,6 +15,7 @@ import {
 } from "../adapters/platform";
 import { Button, Card, KpiCard, LinkButton, PageHeader } from "../ui";
 import { aiFeaturePath } from "../features/ai";
+import { DivergingLikertBar, HBarList } from "../ui/Charts";
 import {
   ActionForm,
   Command,
@@ -120,7 +121,7 @@ export function Surveys() {
     <>
       <PageHeader
         title="Khảo sát của tôi"
-        subtitle="Tạo biểu mẫu, chia sẻ và theo dõi phản hồi từ dữ liệu đã thu thập."
+        subtitle="Biểu mẫu và phản hồi."
         actions={
           <LinkButton to="/lam-viec/khao-sat/moi" icon="plus">
             Tạo khảo sát
@@ -227,7 +228,7 @@ function Editor({ initial }: { initial: Partial<Survey> }) {
     <>
       <PageHeader
         title={initial.id ? "Chỉnh sửa bản nháp" : "Tạo khảo sát"}
-        subtitle="Lưu bản nháp trước khi phát hành. Câu hỏi đã phát hành được giữ nguyên."
+        subtitle="Lưu nháp trước khi phát hành."
         actions={
           <Button variant="secondary" onClick={() => setPreview((x) => !x)}>
             {preview ? "Đóng xem trước" : "Xem trước câu hỏi"}
@@ -840,7 +841,7 @@ export function PublicSurvey() {
     [done, setDone] = useState(false),
     [submissionId] = useState(() => crypto.randomUUID());
   return (
-    <main className="live-public live-stack">
+    <main className="live-public live-stack prism-public-survey" data-module="surveys">
       <Link to="/lam-viec">Project Design UEF</Link>
       <Load state={state}>
         {(s) => (
@@ -1123,7 +1124,7 @@ export function SurveyDetail() {
                   </div>
                   <ChartPanel
                     title="Phản hồi theo ngày"
-                    subtitle="Ngày UTC do máy chủ tổng hợp; chỉ hiển thị dữ liệu được phép công bố."
+                    subtitle="Tổng hợp theo ngày (UTC)"
                     data={d.trend.map((t) => ({
                       label: t.date,
                       value: t.count,
@@ -1191,6 +1192,7 @@ export function SurveyDetail() {
                     )}
                   </div>
                 </section>
+                {s.anonymous && <AnonymousDistribution stats={d} />}
               </>
             )}
           </Load>
@@ -1202,6 +1204,95 @@ export function SurveyDetail() {
     </Load>
   );
 }
+const ONE_TO_FIVE = ["1", "2", "3", "4", "5"];
+
+/** Chỉ nhận dạng thang 1–5 khi mọi nhãn đếm được đều là số nguyên 1..5 và có đủ 5 mức. */
+function oneToFiveCounts(buckets: SurveyStats["questions"][number]["buckets"]) {
+  if (buckets.length !== 5) return null;
+  const byValue = new Map(buckets.map((b) => [b.label.trim(), b.count]));
+  const counts = ONE_TO_FIVE.map((label) => byValue.get(label));
+  return counts.every((n) => typeof n === "number")
+    ? (counts as number[])
+    : null;
+}
+
+function AnonymousDistribution({ stats }: { stats: SurveyStats }) {
+  const questions = stats.questions.filter(
+    (q) => !["short", "long"].includes(q.type),
+  );
+  return (
+    <section
+      className="analytics-section"
+      aria-label="Phân bố câu trả lời ẩn danh"
+    >
+      <div className="section-heading">
+        <div>
+          <span className="section-kicker">Tổng hợp ẩn danh</span>
+          <h2>Phân bố câu trả lời (ẩn danh)</h2>
+          <p>
+            {stats.responseCount} phản hồi ẩn danh được tổng hợp. Phản hồi
+            không thể truy ngược về một người trả lời; chỉ số đếm tổng hợp được
+            hiển thị, không có tên, email hay mã người tham gia.
+          </p>
+        </div>
+      </div>
+      {questions.length === 0 ? (
+        <Empty>Chưa có phản hồi ẩn danh</Empty>
+      ) : (
+        <div className="analytics-grid">
+          {questions.map((q, i) => {
+            const total = q.buckets.reduce((sum, b) => sum + b.count, 0);
+            const likert =
+              ["single", "rating"].includes(q.type) && !q.protected
+                ? oneToFiveCounts(q.buckets)
+                : null;
+            return (
+              <Card key={q.id} title={i + 1 + ". " + q.prompt}>
+                {q.protected ? (
+                  <p className="section-note">
+                    Chưa công bố phân bố vì có nhóm dưới {stats.privacyMinimum}{" "}
+                    phản hồi.
+                  </p>
+                ) : total === 0 ? (
+                  <Empty>Chưa có phản hồi ẩn danh</Empty>
+                ) : likert ? (
+                  <>
+                    <DivergingLikertBar
+                      items={[{ label: q.prompt, counts: likert }]}
+                      scale={["1", "2", "3", "4", "5"]}
+                    />
+                    <p className="section-note">
+                      {q.answered ?? total} lượt trả lời trên thang 1–5.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <HBarList
+                      items={q.buckets.map((b) => ({
+                        label: b.label,
+                        value: b.count,
+                      }))}
+                      max={Math.max(1, ...q.buckets.map((b) => b.count))}
+                    />
+                    <p className="section-note">
+                      {q.type === "multiple"
+                        ? `${q.answered ?? total} người trả lời; mỗi người có thể chọn nhiều phương án.`
+                        : `${q.answered ?? total} lượt trả lời.`}
+                    </p>
+                  </>
+                )}
+                <p className="section-note">
+                  Không thể truy vết phản hồi về cá nhân.
+                </p>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
 interface RawResponse {
   id: string;
   respondentName: string | null;

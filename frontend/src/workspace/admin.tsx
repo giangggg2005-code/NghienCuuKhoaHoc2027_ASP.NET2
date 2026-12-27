@@ -322,7 +322,7 @@ export function Administration() {
     <>
       <PageHeader
         title="Quản trị hệ thống"
-        subtitle="Quản lý tài khoản theo nhóm, lĩnh vực chuyên môn và ghi danh."
+        subtitle="Tài khoản và phân quyền."
       />
       <SegmentedTabs
         label="Chức năng quản trị hệ thống"

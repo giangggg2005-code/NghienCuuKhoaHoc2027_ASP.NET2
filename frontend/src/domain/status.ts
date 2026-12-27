@@ -145,3 +145,90 @@ export const CHANGE_REQUEST_STATUS: Record<ChangeRequestStatus, StatusMeta> = {
 
 /** 8 bước của lộ trình nhóm, dùng cho RouteStepper. */
 export const PROJECT_STAGES = ["Đề tài", "Lập nhóm", "Đăng ký", "Kế hoạch", "Nhiệm vụ", "Báo cáo", "Đánh giá", "Kết quả"] as const;
+
+/** Mức kiểm định của phiên phỏng vấn. */
+export type InterviewVerifyGrade = "pass" | "warn" | "fail";
+
+/** Trạng thái phiên phỏng vấn AI. */
+export type InterviewSessionState =
+  | "draft"
+  | "uploading"
+  | "recording"
+  | "analyzing"
+  | "needs_action"
+  | "ready"
+  | "explanation_submitted";
+
+/** Quyết định cho từng khối khác biệt của biên bản. */
+export type DiffBlockDecision = "pending" | "accepted" | "rejected";
+
+export const INTERVIEW_VERIFY_META: Record<InterviewVerifyGrade, { label: string; tone: Tone }> = {
+  pass: { label: "Đạt chuẩn kiểm định", tone: "success" },
+  warn: { label: "Cần rà soát chất lượng", tone: "warning" },
+  fail: { label: "Không đạt kiểm định", tone: "danger" }
+};
+
+export const INTERVIEW_SESSION_META: Record<InterviewSessionState, { label: string; tone: Tone }> = {
+  draft: { label: "Bản nháp", tone: "neutral" },
+  uploading: { label: "Đang tải video", tone: "info" },
+  recording: { label: "Đang ghi hình", tone: "danger" },
+  analyzing: { label: "AI đang phân tích", tone: "info" },
+  needs_action: { label: "Cần xác nhận", tone: "warning" },
+  ready: { label: "Hoàn tất biên bản", tone: "success" },
+  explanation_submitted: { label: "Đã gửi giải trình", tone: "final" }
+};
+
+/** 6 trạng thái thị giác của nhân vật AI đồng hành (đặc tả v4). */
+export type AiCompanionState =
+  | "idle"
+  | "listening"
+  | "processing"
+  | "success_silent"
+  | "warning_soft"
+  | "critical_alert";
+
+export const AI_COMPANION_META: Record<AiCompanionState, { label: string; tone: Tone }> = {
+  idle: { label: "Đang chờ", tone: "neutral" },
+  listening: { label: "Đang lắng nghe", tone: "info" },
+  processing: { label: "Đang xử lý", tone: "info" },
+  success_silent: { label: "Đạt chuẩn", tone: "success" },
+  warning_soft: { label: "Cần lưu ý", tone: "warning" },
+  critical_alert: { label: "Cảnh báo nghiêm trọng", tone: "danger" }
+};
+
+/** Chế độ khung trợ lý AI: đóng, thu nhỏ thành dock hoặc mở rộng hai khung. */
+export type AiWorkspaceMode = "closed" | "dock" | "expanded";
+
+/** Ba ngưỡng kiểm định chất lượng của một buổi phỏng vấn. */
+export type QualityVerdict = "pass_green" | "warn_amber" | "fail_red";
+
+export const QUALITY_VERDICT_META: Record<QualityVerdict, { label: string; tone: Tone; autoNotifyChat: boolean }> = {
+  pass_green: { label: "Đạt chuẩn · Phỏng vấn xác thực", tone: "success", autoNotifyChat: false },
+  warn_amber: { label: "Cần lưu ý kỹ thuật nhẹ", tone: "warning", autoNotifyChat: true },
+  fail_red: { label: "Không đạt · Cần xử lý lại", tone: "danger", autoNotifyChat: true }
+};
+
+/** Mức độ và trạng thái của lưu ý ghim kiểu chat nhóm. */
+export type AlertSeverity = "WARN" | "CRITICAL";
+export type AlertStatus = "UNRESOLVED" | "RESOLVED" | "EXPLAINED";
+
+export const ALERT_SEVERITY_META: Record<AlertSeverity, { label: string; tone: Tone }> = {
+  WARN: { label: "Lưu ý", tone: "warning" },
+  CRITICAL: { label: "Nghiêm trọng", tone: "danger" }
+};
+
+export const ALERT_STATUS_META: Record<AlertStatus, { label: string; tone: Tone }> = {
+  UNRESOLVED: { label: "Chưa khắc phục", tone: "warning" },
+  RESOLVED: { label: "Đã khắc phục", tone: "success" },
+  EXPLAINED: { label: "Đã giải trình", tone: "info" }
+};
+
+/** Bốn kiểu phụ thuộc của sơ đồ Gantt. */
+export type GanttDependencyType = "FS" | "SS" | "SF" | "FF";
+
+/** Bốn mảng lịch sử sinh viên (H1–H4). */
+export type StudentHistoryScope =
+  | "contribution_edit"
+  | "task_activity"
+  | "topic_revision"
+  | "expert_followup";

@@ -29,7 +29,7 @@ Work có hai cách: chọn người nhận **một nhiệm vụ chung**, hoặc 
 
 Hòa hoặc không có phiếu: không chuyển quyền hoặc giao việc; nhóm cần bình chọn lại. Hết hạn scheduler tự đóng và phát sự kiện realtime; trưởng nhóm được khóa sớm sau xác nhận. Thời hạn phải sau lúc mở, trong tương lai lúc tạo và không vượt ngày kết thúc học phần; không có chế độ vô hạn vượt học phần. Nhóm/học phần đóng thì lịch sử vẫn đọc được và các thao tác ghi bị chặn trên server.
 
-Cho thêm phương án chỉ áp dụng General để tránh thêm ứng viên/đề tài/người nhận không hợp lệ. Tối đa 20 phương án; thêm trùng trả phương án hiện có; thêm và bỏ phiếu được khóa transaction cùng nhóm/bình chọn. Không sửa/xóa phương án đã đăng. Tối đa 10 tin ghim, 10 bình chọn ghim và 100 ghi chú đang lưu mỗi nhóm.
+Cho thêm phương án chỉ áp dụng General để tránh thêm ứng viên/đề tài/người nhận không hợp lệ. Tối đa 20 phương án; thêm trùng trả phương án hiện có; thêm và bỏ phiếu được khóa transaction cùng nhóm/bình chọn. Không sửa/xóa phương án đã đăng. Tối đa 3 tin ghim (giảm từ 10 khi gộp nhánh cộng sự 27/12/2026), 10 bình chọn ghim và 100 ghi chú đang lưu mỗi nhóm.
 
 ## AI cục bộ: phạm vi và cách đánh giá
 

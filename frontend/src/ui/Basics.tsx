@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import type { StatusMeta, Tone } from "../domain/status";
 import { Icon, type IconName } from "./Icon";
 import { CountUp } from "./Motion";
+import { useSlidingPill } from "../hooks/useSlidingPill";
 
 export type ButtonVariant =
   | "primary"
@@ -34,7 +35,7 @@ function btnClass(
   extra?: string,
 ) {
   return [
-    "pd-btn",
+    "pd-btn pd-btn-interactive",
     `pd-btn--${variant}`,
     size !== "md" ? `pd-btn--${size}` : "",
     block ? "pd-btn--block" : "",
@@ -289,14 +290,37 @@ export function SegmentedTabs<T extends string>({
   options: { value: T; label: string; count?: number }[];
   onChange: (value: T) => void;
 }) {
+  const pill = useSlidingPill(value);
   return (
-    <div className="pd-segmented" role="tablist" aria-label={label}>
+    <div
+      ref={pill}
+      className="pd-segmented prism-tabs"
+      role="tablist"
+      aria-label={label}
+      onKeyDown={(event) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        const buttons = Array.from(
+          event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+        );
+        const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+        if (index < 0 || !buttons.length) return;
+        event.preventDefault();
+        const next =
+          event.key === "Home" ? 0 :
+          event.key === "End" ? buttons.length - 1 :
+          (index + (event.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length;
+        buttons[next].focus();
+        buttons[next].click();
+      }}
+    >
+      <span className="prism-tabs__pill" aria-hidden="true" />
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           role="tab"
           aria-selected={value === o.value}
+          tabIndex={value === o.value ? 0 : -1}
           className="pd-segmented__btn"
           onClick={() => onChange(o.value)}
         >

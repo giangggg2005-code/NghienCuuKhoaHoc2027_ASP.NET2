@@ -19,7 +19,7 @@ public static partial class ExpertService
         ("title", Z.String().Trim().Min(2).Max(200)),
         ("description", Z.String().Trim().Min(2).Max(8000)),
         ("objective", Z.String().Max(2000).Default("")),
-        ("mode", Z.Enum("Questions", "Written", "Video")),
+        ("mode", Z.Enum("Questions", "Written", "Video", "VideoOffline")),
         ("dueAt", Z.IsoDatetime(offset: true).Nullable().Default(null)),
         ("questions", Z.Array(
             Z.Object(

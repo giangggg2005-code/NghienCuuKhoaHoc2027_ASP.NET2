@@ -32,9 +32,9 @@ const MAIN = {
   "ho-so-du-an": "ho-so-du-an",
   "bai-nop": "bai-nop",
   "canh-bao-tien-do": "canh-bao-tien-do",
-  "tro-ly-ai": "tro-ly-ai",
   "huong-dan": "huong-dan",
   "thong-bao": "thong-bao",
+  "tro-ly-ai": "tro-ly-ai",
   "quan-tri": "quan-tri-he-thong",
   "quan-tri-hoc-vu": "quan-tri-hoc-vu",
   "giam-sat": "giam-sat-va-bao-cao",
@@ -180,7 +180,7 @@ export function allowedRoles(path) {
   )
     return roleNames;
   if (
-    /^\/lam-viec\/(?:ho-so-du-an|canh-bao-tien-do|bai-nop|tro-ly-ai)(?:\/|$)/.test(path)
+    /^\/lam-viec\/(?:ho-so-du-an|canh-bao-tien-do|bai-nop)(?:\/|$)/.test(path)
   )
     return ["student", "lecturer"];
   if (/^\/lam-viec\/(?:quan-tri(?:-hoc-vu)?|giam-sat)(?:\/|$)/.test(path))
@@ -195,7 +195,7 @@ export function allowedRoles(path) {
       : ["student", "lecturer"];
   if (/^\/lam-viec\/(?:hoc-vu|nhom|nhiem-vu|binh-chon)(?:\/|$)/.test(path))
     return ["student", "lecturer"];
-  if (/^\/lam-viec\/(?:chuyen-gia|yeu-cau)(?:\/|$)/.test(path))
+  if (/^\/lam-viec\/(?:chuyen-gia|yeu-cau|tro-ly-ai)(?:\/|$)/.test(path))
     return ["student", "lecturer", "expert"];
   return [];
 }

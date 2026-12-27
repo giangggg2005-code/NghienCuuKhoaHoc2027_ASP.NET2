@@ -1,0 +1,351 @@
+/*
+ * Chuyen dong tuong tac nang cao (dac ta v3 + bo sung tu nguon mo).
+ * Chi dung bien --pd-*; khong them thu vien.
+ */
+
+/* ---------- Nut: vet sang luot + cam giac bam ---------- */
+.pd-btn-interactive {
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--pd-dur-fast) var(--pd-ease-out),
+    box-shadow var(--pd-dur-fast) var(--pd-ease-out),
+    background-color var(--pd-dur-fast) ease,
+    border-color var(--pd-dur-fast) ease;
+}
+.pd-btn-interactive::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--pd-sheen-gradient);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.pd-btn-interactive:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--pd-shadow-sm);
+}
+.pd-btn-interactive:hover:not(:disabled)::after {
+  transform: translateX(120%);
+  transition: transform 620ms var(--pd-ease-out);
+}
+.pd-btn-interactive:active:not(:disabled) {
+  transform: translateY(0) scale(0.975);
+}
+.pd-btn--primary.pd-btn-interactive:hover:not(:disabled) {
+  box-shadow: var(--pd-shadow-primary);
+}
+
+/* ---------- The/Kpi: vien sang theo con tro (Spotlight) ---------- */
+.pd-card-spotlight {
+  position: relative;
+  transition: transform var(--pd-dur-med) var(--pd-ease-out),
+    box-shadow var(--pd-dur-med) var(--pd-ease-out),
+    border-color var(--pd-dur-med) ease;
+}
+.pd-card-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--pd-spotlight-image);
+  opacity: 0;
+  transition: opacity var(--pd-dur-med) ease;
+  pointer-events: none;
+}
+.pd-card-spotlight:hover {
+  transform: translateY(-3px);
+  border-color: var(--pd-primary-line-strong);
+  box-shadow: var(--pd-shadow-md);
+}
+.pd-card-spotlight:hover::before {
+  opacity: 1;
+}
+
+/* ---------- Thanh truot nen cho SegmentedTabs ---------- */
+.pd-segmented-track {
+  position: relative;
+  display: inline-grid;
+  background: var(--pd-segmented-bg);
+  border-radius: var(--pd-r-md);
+  padding: var(--pd-s-1);
+}
+.pd-segmented-indicator {
+  position: absolute;
+  top: var(--pd-s-1);
+  bottom: var(--pd-s-1);
+  left: var(--pd-s-1);
+  border-radius: calc(var(--pd-r-md) - 3px);
+  background: var(--pd-surface);
+  box-shadow: var(--pd-shadow-sm);
+  transition: transform var(--pd-dur-med) var(--pd-ease-spring),
+    width var(--pd-dur-med) var(--pd-ease-out);
+  pointer-events: none;
+}
+
+/* ---------- Nền lưới kỹ thuật ---------- */
+.pd-blueprint-canvas {
+  background-image: var(--pd-blueprint-grid-image);
+  background-size: 20px 20px;
+}
+.pd-blueprint-canvas--soft {
+  background-image: var(--pd-blueprint-grid-image);
+  background-size: 20px 20px;
+  opacity: 0.6;
+}
+
+/* ---------- Viet conic xoay vong quanh the (Conic Ring) ---------- */
+@property --pd-ring-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.pd-ring {
+  position: relative;
+  border: 2px solid transparent;
+  background: var(--pd-ring-fill);
+  animation: pd-ring-spin 7s linear infinite;
+}
+.pd-ring::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--pd-ring-gradient);
+  filter: blur(16px);
+  opacity: 0.45;
+  pointer-events: none;
+}
+.pd-ring:hover {
+  animation-duration: 3s;
+}
+@keyframes pd-ring-spin {
+  to {
+    --pd-ring-angle: 360deg;
+  }
+}
+
+/* ---------- Viet conic chi chay khi hover ---------- */
+.pd-ring-hover {
+  animation-play-state: paused;
+}
+.pd-ring-hover:hover,
+.pd-ring-hover:focus-visible {
+  animation-play-state: running;
+}
+
+/* ---------- Aurora: lop sang chay tren nen ---------- */
+.pd-aurora {
+  position: relative;
+  overflow: hidden;
+}
+.pd-aurora::before {
+  content: "";
+  position: absolute;
+  inset: -60% -20%;
+  background: var(--pd-aurora-gradient);
+  background-size: 300% 100%;
+  opacity: 0.14;
+  filter: blur(38px);
+  pointer-events: none;
+  animation: pd-aurora-drift 12s ease-in-out infinite alternate;
+}
+@keyframes pd-aurora-drift {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* ---------- Chu thich chuyen dong hien thi bang gradient ---------- */
+.pd-text-shimmer {
+  display: inline-block;
+  background-image: var(--pd-shimmer-text-image);
+  background-size: 220% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: pd-shimmer-sweep 5s linear infinite;
+}
+@keyframes pd-shimmer-sweep {
+  from {
+    background-position: 200% center;
+  }
+  to {
+    background-position: -200% center;
+  }
+}
+
+/* ---------- Vet sang chay ngang tren skeleton ---------- */
+.pd-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.pd-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--pd-shimmer-band);
+  background-size: 200% 100%;
+  animation: pd-shimmer-slide 1.6s linear infinite;
+  pointer-events: none;
+}
+@keyframes pd-shimmer-slide {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- Bong bong chat nay mut ---------- */
+@keyframes pd-msg-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.pd-msg-enter {
+  animation: pd-msg-pop 280ms var(--pd-ease-out) both;
+}
+
+/* ---------- Song lan tai buoc hien tai RouteStepper ---------- */
+@keyframes pd-step-ripple {
+  0% {
+    box-shadow: 0 0 0 0 var(--pd-accent-a30);
+  }
+  70% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+.pd-step-current {
+  animation: pd-step-ripple 2s infinite;
+}
+
+/* ---------- Trượt chuyen tuan lich ---------- */
+@keyframes pd-slide-next {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes pd-slide-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.pd-week-next {
+  animation: pd-slide-next var(--pd-dur-med) var(--pd-ease-out) both;
+}
+.pd-week-prev {
+  animation: pd-slide-prev var(--pd-dur-med) var(--pd-ease-out) both;
+}
+
+/* ---------- Thanh dem nguoc rut tren Toast ---------- */
+@keyframes pd-toast-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+.pd-toast-progress {
+  transform-origin: left center;
+  animation: pd-toast-timer 3500ms linear forwards;
+}
+
+/* ---------- Tro nhanh dung chung cho cap do xuong ---------- */
+.pd-fade-in {
+  animation: pd-fade-in var(--pd-dur-med) var(--pd-ease-out) both;
+}
+@keyframes pd-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.pd-pop-in {
+  animation: pd-pop-in 240ms var(--pd-ease-spring) both;
+}
+@keyframes pd-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ---------- Thanh bao cham hien mot lan ---------- */
+@keyframes pd-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.pd-bar-grow {
+  transform-origin: left center;
+  animation: pd-bar-grow var(--pd-dur-slow) var(--pd-ease-out) both;
+}
+
+/* ---------- Bat buoc: tat toan bo chuyen dong khi giam chuyen dong ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .pd-btn-interactive,
+  .pd-btn-interactive::after,
+  .pd-card-spotlight,
+  .pd-card-spotlight::before,
+  .pd-segmented-indicator,
+  .pd-msg-enter,
+  .pd-step-current,
+  .pd-week-next,
+  .pd-week-prev,
+  .pd-toast-progress,
+  .pd-ring,
+  .pd-ring::after,
+  .pd-aurora::before,
+  .pd-text-shimmer,
+  .pd-shimmer::after,
+  .pd-fade-in,
+  .pd-pop-in,
+  .pd-bar-grow {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+  .pd-text-shimmer {
+    -webkit-text-fill-color: var(--pd-primary);
+    color: var(--pd-primary);
+  }
+  .pd-ring {
+    background: var(--pd-surface) padding-box;
+    border-color: var(--pd-primary-line);
+  }
+  .pd-shimmer::after {
+    display: none;
+  }
+}

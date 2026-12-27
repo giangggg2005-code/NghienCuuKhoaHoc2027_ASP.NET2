@@ -1,5 +1,6 @@
 using ProjectDesign.Api.Academics;
 using ProjectDesign.Api.Ai;
+using ProjectDesign.Api.Ai.Hub;
 using ProjectDesign.Api.Auth;
 using ProjectDesign.Api.Collaboration;
 using ProjectDesign.Api.Db;
@@ -56,6 +57,8 @@ public static class PlatformRouter
         Inbox.InboxRoutes(secured, db);
         Accounts.AccountAdminRoutes(secured, db);
         Monitoring.MonitoringRoutes(secured, db);
+        // router.use(assistantRoutes(db, config)) — trợ lý AI tổng hợp quy tắc cục bộ (f378870, Ai/Hub).
+        AssistantHub.AssistantRoutes(secured, db, config);
         // Trợ lý AI cục bộ (ADR-032, docs/65): đăng ký sau các module nghiệp vụ, trước catch-all 404.
         AiRoutes.Map(secured, db, config, AiServices.Create(config, app.ServiceProvider.GetService<RealtimeEvents>() ?? new RealtimeEvents()));
 

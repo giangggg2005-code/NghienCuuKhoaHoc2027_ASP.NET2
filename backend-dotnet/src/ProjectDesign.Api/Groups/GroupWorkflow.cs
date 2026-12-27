@@ -39,12 +39,21 @@ public static class GroupWorkflow
     // null is kept, so the omitted form is a separate overload.
     public static async Task AddGroupMember(Database db, Obj g, string userId, Tx? tx, string? reviewedBy)
     {
-        await GroupConfiguration.CheckMemberAddition(db, g, userId, tx);
+        // Khóa bản ghi nhóm để kiểm tra sĩ số và ghi thành viên là atomic:
+        // hai luồng duyệt yêu cầu xin vào và chấp nhận lời mời không vượt sĩ số.
+        var locked = await db.One(
+            "SELECT id,max_members AS maxMembers,min_members AS minMembers,group_kind AS groupKind FROM dbo.project_groups WITH(UPDLOCK,HOLDLOCK) WHERE id=@id",
+            new { id = g.Str("id") }, tx);
+        Errors.Ensure(locked, 404, "NOT_FOUND", "Không tìm thấy nhóm.");
+        await GroupConfiguration.CheckMemberAddition(db, g.Merge(locked!), userId, tx);
         Errors.Ensure(
             await db.One(
                 "SELECT e.user_id FROM dbo.enrollments e JOIN dbo.users u ON u.id=e.user_id AND u.active=1 JOIN dbo.user_roles r ON r.user_id=e.user_id AND r.role=e.role WHERE e.course_id=@course AND e.user_id=@user AND e.role IN ('student','lecturer') AND e.active=1",
                 new { course = g.Str("courseId"), user = userId }, tx),
             422, "ENROLLMENT_REQUIRED", "Tài khoản không còn ghi danh hiệu lực trong lớp học phần.");
+        // Quota suất sinh viên theo nhóm Project không được kiểm ở đây:
+        // theo nhóm thống nhất (docs/57) một tài khoản được ở nhiều nhóm cùng lớp.
+        // Cột project_seat chỉ còn là metadata tương thích.
         var p = new { id = g.Str("id"), course = g.Str("courseId"), user = userId };
         if (await db.One("SELECT user_id FROM dbo.group_members WHERE group_id=@id AND user_id=@user", p, tx) is not null)
             await db.Exec(

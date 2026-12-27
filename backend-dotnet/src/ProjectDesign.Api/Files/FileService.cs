@@ -120,6 +120,21 @@ public static class FileService
             throw new InvalidOperationException("Command failed: " + file);
     }
 
+    /// <summary>
+    /// runScanner(scanner, path) (f378870): mặc định chạy MpCmdRun.exe của Windows Defender. Khi quản trị viên cấu
+    /// hình FILE_SCANNER_PATH trỏ tới một chương trình Node (.js/.mjs — chỉ dùng cho môi trường dev khi Defender bị
+    /// vô hiệu hóa), chạy chương trình đó với cùng tham số. Mọi lỗi (mã thoát khác 0, quá thời gian) đều khiến tệp
+    /// bị từ chối.
+    /// </summary>
+    private static Task RunScanner(string scanner, string path)
+    {
+        string[] args = ["-Scan", "-ScanType", "3", "-File", path, "-DisableRemediation"];
+        if (scanner.EndsWith(".js", StringComparison.Ordinal) || scanner.EndsWith(".mjs", StringComparison.Ordinal))
+            // PORT-NOTE: bản Node dùng process.execPath; tiến trình .NET gọi "node" trên PATH.
+            return Run("node", [scanner, .. args], timeout: 60000, maxBuffer: 1024 * 1024);
+        return Run(scanner, args, timeout: 60000, maxBuffer: 1024 * 1024);
+    }
+
     private static bool StartsWith(byte[] bytes, params byte[] signature)
     {
         if (bytes.Length < signature.Length) return false;
@@ -244,10 +259,7 @@ public static class FileService
         var clean = false;
         try
         {
-            await Run(
-                scanner!,
-                ["-Scan", "-ScanType", "3", "-File", path, "-DisableRemediation"],
-                timeout: 60000, maxBuffer: 1024 * 1024);
+            await RunScanner(scanner!, path);
             Access(path);
             clean = true;
         }

@@ -106,7 +106,9 @@ export function Chat({
     [board, setBoard] = useState<ChatBoardData | null>(null),
     [polls, setPolls] = useState<Poll[]>([]),
     [boardRevision, setBoardRevision] = useState(0),
-    [creatingPoll, setCreatingPoll] = useState(false);
+    [creatingPoll, setCreatingPoll] = useState(false),
+    // Thanh ghim: mặc định chỉ hiện tin ghim mới nhất; bấm "Xem thêm" mới mở hết.
+    [showAllPins, setShowAllPins] = useState(false);
   const [dialog, setDialog] = useState<
     | "none"
     | "rename"
@@ -234,6 +236,7 @@ export function Chat({
     readCursor.current = 0;
     preserved.current = null;
     latest.current = 0;
+    setShowAllPins(false);
     setError("");
     (async () => {
       const csrf = await csrfToken();
@@ -602,43 +605,64 @@ export function Chat({
         )}
         {board?.pins[0] && (
           <div className="chat-pinned-bar">
-            <Button
-              variant="ghost"
-              size="sm"
-              icon="flag"
-              onClick={() => void context(board.pins[0].id)}
-            >
-              {board.pins[0].body || board.pins[0].fileName || "Tin ghim"}
-            </Button>
+            <ul className="chat-pinned-bar__list" aria-label="Tin nhắn ghim">
+              {(showAllPins ? board.pins : board.pins.slice(0, 1)).map((pin) => (
+                <li key={pin.id} className="chat-pinned-bar__item">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon="flag"
+                    onClick={() => void context(pin.id)}
+                  >
+                    {pin.body || pin.fileName || "Tin ghim"}
+                  </Button>
+                  {writable &&
+                    (settings?.isLeader || settings?.membersCanPin) && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        icon="x"
+                        aria-label="Bỏ ghim tin nhắn đang hiện"
+                        title="Bỏ ghim tin nhắn này"
+                        onClick={() =>
+                          void api(
+                            "/groups/" + group.id + "/messages/" + pin.id + "/pin",
+                            "PUT",
+                            { pinned: false },
+                          ).then(refreshBoard)
+                        }
+                      />
+                    )}
+                </li>
+              ))}
+            </ul>
+            <span className="chat-pinned-bar__count">
+              {board.pins.length}/3 ghim
+            </span>
+            {board.pins.length > 1 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-expanded={showAllPins}
+                onClick={() => setShowAllPins((v) => !v)}
+              >
+                {showAllPins ? "Thu gọn" : "Xem thêm"}
+              </Button>
+            )}
             <Button variant="ghost" size="sm" onClick={() => setDialog("board")}>
-              {board.pins.length} ghim
+              Bảng tin
             </Button>
-            {writable &&
-              (settings?.isLeader || settings?.membersCanPin) && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  icon="x"
-                  aria-label="Bỏ ghim tin nhắn đang hiện"
-                  title="Bỏ ghim tin nhắn đang hiện"
-                  onClick={() =>
-                    void api(
-                      "/groups/" +
-                        group.id +
-                        "/messages/" +
-                        board.pins[0].id +
-                        "/pin",
-                      "PUT",
-                      { pinned: false },
-                    ).then(refreshBoard)
-                  }
-                />
-              )}
           </div>
         )}
-        {polls.length > 0 && (
+        {(() => {
+          // Chỉ giữ bình chọn đang mở hoặc đã ghim trong luồng hội thoại;
+          // bình chọn đã đóng xem ở Bảng tin để tin nhắn thường không bị lấn hết.
+          const inlinePolls = polls.filter(
+            (p) => p.pinned || p.status === "Open",
+          );
+          return inlinePolls.length > 0 ? (
           <div className="zalo-chat-polls" aria-label="Bình chọn trong hội thoại">
-            {polls.map((p) => (
+            {inlinePolls.map((p) => (
               <ZaloPollCard
                 key={p.id}
                 id={p.id}
@@ -647,7 +671,8 @@ export function Chat({
               />
             ))}
           </div>
-        )}
+          ) : null;
+        })()}
         <div
           ref={viewport}
           className="live-chat"

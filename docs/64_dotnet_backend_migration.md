@@ -84,3 +84,17 @@ Các sửa lỗi để đạt kết quả cuối: bảng Unicode/dingbat của b
 **Đã xoá backend Node (25/12/2026)** sau khi đạt kết quả trên: thư mục `backend/` và `backend-dotnet/tests/blackbox/` (cầu chạy bộ test ngay trong `backend/`). Migration và CLI đã chuyển vào `backend-dotnet`. Mã Node vẫn còn trong lịch sử Git nếu cần đối chiếu.
 
 Chưa nghiệm thu: gửi Gmail thật, TURN/video qua Internet, tải/restore production, UAT người dùng.
+
+## 8. Gộp nhánh cộng sự vào `main` — 27/12/2026
+
+Chủ dự án chọn gộp commit `f378870` (AI tổng hợp viết trên Node) vào nhánh .NET, giữ .NET làm chuẩn.
+
+- Backend Node của commit đó được chuyển sang .NET, không giữ lại `backend/`:
+  - `backend/src/ai/*` → `backend-dotnet/src/ProjectDesign.Api/Ai/Hub/` (`AssistantHub`, `AssistantEngine`, `AssistantRequirements`, `InterviewDocuments`, `WordBuilder`, `AssistantNotices`). Vẫn là quy tắc xác định chạy cục bộ, không gọi Ollama.
+  - Sửa đổi phụ ở experts (`VideoOffline`, offline-recording, `accept` từ `NeedMoreInformation`), files (`RunScanner`), academics (`ContributionSnapshot` bỏ O(n²)), tasks (bỏ N+1, `ai_notices` khi hoàn thành), groups (khóa nhóm khi thêm thành viên), chat-board (tối đa 3 tin ghim), dữ liệu mẫu `Demo/*`.
+- Migration Node `025..029` được đánh số lại thành `026_ai_assistant_hub` … `030_ai_session_alerts`. Hai bảng hội thoại đổi tên `ai_hub_conversations`/`ai_hub_messages` vì 025 .NET đã có `ai_conversations`/`ai_messages` khác cấu trúc. DB nào đã áp `025_ai_assistant_hub.sql` của nhánh Node cần dựng lại từ đầu, không áp chồng.
+- Khác bản Node có chủ đích (có `PORT-NOTE` trong mã): `POST /ai/messages` kèm `reportId` nay kiểm quyền thành viên nhóm (Node không kiểm); `POST /ai/recording-metrics` thêm cột `id` còn thiếu (Node luôn lỗi 500 lần đầu); offline-recording kiểm chữ ký phải là video.
+- Lỗi của bản Node còn giữ, chưa sửa: `/ai/interviews/{id}/fit` có thể so trùng với chính buổi đang xem; tải .docx luôn ghi "Phiên bản 1".
+- Docs của cộng sự đổi số thành [68](68_ai_assistant_consolidated.md), [69](69_ai_workflows_and_ui_patterns.md); công cụ Word giao diện chuyển sang `tools/ui-reference/` (`npm run docs:ui-reference`).
+- Giao diện: một trang `/lam-viec/tro-ly-ai` hai chế độ ("Chức năng theo nhóm" BT-AI-01..11 và "Trợ lý tổng hợp"), một nhân vật trợ lý nổi có thêm chế độ "Hỏi đáp học phần"; chuyên gia vào được trang (đồng bộ `shared/navigation.js` và `Shared/WebNavigation.cs`).
+- `Docnet.Core` hạ về 2.3.1: bản 2.6.0 làm testhost crash ngẫu nhiên tại `FPDF_ExitFormFillEnvironment` khi tải nặng (object `FPDF_FORMFILLINFO` managed bị GC dời trong khi pdfium giữ con trỏ). Sau khi hạ, xUnit chạy 5 lần liên tiếp đều 221/221.

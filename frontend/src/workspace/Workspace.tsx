@@ -1,5 +1,3 @@
-import { AiWorkspace } from "../features/ai";
-import { AssistantDock } from "../features/ai/assistant/AssistantDock";
 import {
   AcademicAdministration,
   AcademicCoursePage,
@@ -52,6 +50,10 @@ import {
   headerShortcuts,
 } from "./header-menu";
 import { PrivateFiles, ProjectRecords, HelpCenter } from "./header-panels";
+import { AiAssistant } from "./ai-assistant";
+import { AiAssistantHub, isCombinedAiWorkspace } from "./ai-assistant-hub";
+import { AiCompanionProvider } from "../features/ai-interview";
+import { useAiWorkspaceActions } from "../features/ai-interview";
 import "../styles/workspace-header.css";
 import "../styles/progress-alerts.css";
 import {
@@ -132,6 +134,11 @@ export function Workspace() {
   const navigate = useNavigate(),
     location = useLocation();
   const routeRole = useWebRole();
+  const aiWorkspaceActions = useAiWorkspaceActions();
+  // Trang tin nhắn: bong bóng chủ động tắt để không che ô soạn tin (patch v4.1).
+  useEffect(() => {
+    aiWorkspaceActions.setChatRouteMinimized(location.pathname.startsWith("/lam-viec/tin-nhan"));
+  }, [aiWorkspaceActions, location.pathname]);
   useLayoutEffect(() => {
     if (session.loading) return;
     const physical =
@@ -350,7 +357,19 @@ export function Workspace() {
       .at(-1)?.href ?? "/lam-viec";
   return (
     <UserContext.Provider key={routeRole} value={user}>
+      <AiCompanionProvider>
       <AppShell
+        visualRole={routeRole}
+        visualModule={
+          /tro-ly-ai/.test(location.pathname) ? "ai" :
+          /tin-nhan|binh-chon/.test(location.pathname) ? "chat" :
+          /khao-sat/.test(location.pathname) ? "surveys" :
+          /chuyen-gia|yeu-cau|phong-hop|\/ho-so(?:\/|$)/.test(location.pathname) ? "experts" :
+          /hoc-vu|hoc-phan|lop-hoc|hoc-ky/.test(location.pathname) ? "academics" :
+          /nhom|nhiem-vu|bai-nop/.test(location.pathname) ? "groups" :
+          /quan-tri|giam-sat|gui-thu|tai-khoan/.test(location.pathname) ? "admin" :
+          "overview"
+        }
         nav={nav}
         className={
           "pd-shell--workspace" +
@@ -430,7 +449,7 @@ export function Workspace() {
             <Route path="tep-ca-nhan" element={<PrivateFiles />} />
             <Route path="ho-so-du-an" element={<ProjectRecords />} />
             <Route path="canh-bao-tien-do" element={<ProgressAlerts />} />
-            <Route path="tro-ly-ai" element={<AiWorkspace />} />
+            <Route path="tro-ly-ai" element={<AiAssistantHub />} />
             <Route path="huong-dan" element={<HelpCenter />} />
             <Route
               path="quan-tri-hoc-vu/*"
@@ -513,10 +532,24 @@ export function Workspace() {
             />
           </Routes>
         </div>
+        {/* Một nút trợ lý nổi duy nhất (nhân vật) cho mọi vai trò trừ quản trị; sinh viên/giảng viên có thêm
+            chế độ Hỏi đáp học phần + cảnh báo AI. Ở chế độ Trợ lý tổng hợp của /lam-viec/tro-ly-ai, khung chat
+            nhúng vào cột phải của trang thay vì nổi. */}
+        {routeRole !== "admin" && (
+          <AiAssistant
+            embedded={
+              location.pathname === "/lam-viec/tro-ly-ai" &&
+              isCombinedAiWorkspace(location.search, routeRole)
+            }
+            courseRole={
+              routeRole === "student" || routeRole === "lecturer"
+                ? routeRole
+                : undefined
+            }
+          />
+        )}
       </AppShell>
-      {(routeRole === "student" || routeRole === "lecturer") && (
-        <AssistantDock role={routeRole} />
-      )}
+      </AiCompanionProvider>
     </UserContext.Provider>
   );
 }

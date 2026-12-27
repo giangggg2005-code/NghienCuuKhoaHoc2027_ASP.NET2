@@ -186,6 +186,9 @@
   position: absolute;
   inset: 0;
   background: var(--pd-overlay);
+  border: 0;
+  padding: 0;
+  cursor: default;
 }
 .ai-dock--expanded .ai-dock__panel {
   position: relative;

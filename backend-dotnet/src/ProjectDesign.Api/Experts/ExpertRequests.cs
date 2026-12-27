@@ -22,7 +22,7 @@ public static class ExpertRequests
             "Completed",
             "Rejected",
             "Cancelled").Optional()),
-        ("mode", Z.Enum("Questions", "Written", "Video").Optional()),
+        ("mode", Z.Enum("Questions", "Written", "Video", "VideoOffline").Optional()),
         ("categoryId", Z.Uuid().Optional()),
         ("sort", Z.Enum("newest", "oldest", "due-soon").Default("newest")));
 
@@ -174,6 +174,10 @@ public static class ExpertRequests
                     Errors.Ensure(
                         request.Truthy("isStudent") && status is not ("Completed" or "Rejected" or "Cancelled"),
                         409, "REQUEST_STATE", "Không thể hủy yêu cầu này.");
+                    // Yêu cầu đã có phản hồi chính thức thì không hủy được: phản hồi bất biến.
+                    Errors.Ensure(
+                        status != "Completed",
+                        409, "REQUEST_STATE", "Yêu cầu đã có phản hồi chính thức nên không thể hủy.");
                     Errors.Ensure(status == "Draft" || note.Length >= 3, 422, "REASON_REQUIRED", "Cần nêu lý do hủy.");
                     next = "Cancelled";
                     await db.Exec(
@@ -191,10 +195,12 @@ public static class ExpertRequests
                         403, "EXPERT_REQUIRED", "Chỉ chuyên gia được giao xử lý yêu cầu này.");
                     string[]? allowed = action switch
                     {
-                        "accept" => ["Pending", "Submitted"],
+                        // "NeedMoreInformation" được chấp nhận lại để không kẹt yêu cầu khi
+                        // chuyên gia đã yêu cầu bổ sung thông tin.
+                        "accept" => ["Pending", "Submitted", "NeedMoreInformation"],
                         "start" => ["Accepted"],
                         "need-info" => ["Pending", "Accepted", "InProgress"],
-                        "reject" => ["Pending", "Submitted"],
+                        "reject" => ["Pending", "Submitted", "InProgress", "NeedMoreInformation"],
                         _ => null,
                     };
                     Errors.Ensure(

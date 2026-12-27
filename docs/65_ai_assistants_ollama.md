@@ -29,6 +29,8 @@ Cập nhật **25/12/2026**. Nguồn yêu cầu: `docs-yeucau/Các chức năng 
 
 Deep link tới một chức năng: `aiFeaturePath(key, { nhom, ...thamSố })` → `/lam-viec/tro-ly-ai?chuc-nang=<key>&nhom=<groupId>&…`.
 
+Ghép với bản Trợ lý AI tổng hợp (docs/68–69) ngày 27/12/2026: `/lam-viec/tro-ly-ai` render `AiAssistantHub` (`workspace/ai-assistant-hub.tsx`). Màn BT-AI-01..11 ở trên là chế độ mặc định của sinh viên/giảng viên; URL có `workspace`, `tab=phong-van`, `session`/`requestId`, `reportId`, `taskId`, `groupId` (không kèm `chuc-nang`) hoặc vai trò chuyên gia mở chế độ "Trợ lý tổng hợp" hai cột. Dock BT-AI-03 không còn nút nổi riêng: các mảnh `CourseAlertBubbles`, `CourseAssistantBody`, `CourseAssistantOverlay` (`features/ai/assistant/AssistantDock.tsx`) được khung nhân vật `workspace/ai-assistant.tsx` dùng làm chế độ "Hỏi đáp học phần" (chỉ khi `courseRole` là student/lecturer; ẩn ở màn `chuc-nang=context-assistant`). Bong bóng 2 cảnh báo, ghim 1 cảnh báo, chế độ toàn màn hình chat + Canvas và Socket.IO `ai:alert` giữ nguyên hành vi.
+
 ## 3. Đặc tả chức năng
 
 | Mã | Khóa | Đầu vào | Đầu ra (gợi ý) | Người dùng |

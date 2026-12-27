@@ -27,7 +27,12 @@ export function VideoInterview({ request: r }: { request: Evaluation }) {
     [download, setDownload] = useState(() => downloads.get(r.id) || ""),
     [remaining, setRemaining] = useState(0),
     [busy, setBusy] = useState(false),
-    [status, setStatus] = useState("");
+    [status, setStatus] = useState(""),
+    [preflight, setPreflight] = useState<"idle" | "running" | "ready">("idle"),
+    [preflightSeconds, setPreflightSeconds] = useState(0),
+    [audioLevel, setAudioLevel] = useState<number | null>(null),
+    [brightness, setBrightness] = useState<number | null>(null),
+    [mediaError, setMediaError] = useState("");
   const local = useRef<HTMLVideoElement>(null),
     remote = useRef<HTMLVideoElement>(null),
     peer = useRef<RTCPeerConnection | null>(null),
@@ -39,7 +44,13 @@ export function VideoInterview({ request: r }: { request: Evaluation }) {
     ends = useRef(0),
     closed = useRef(false),
     timer = useRef<ReturnType<typeof setInterval> | null>(null),
-    callStreams = useRef<MediaStream[]>([]);
+    callStreams = useRef<MediaStream[]>([]),
+    preflightTimer = useRef<ReturnType<typeof setInterval> | null>(null),
+    preflightFrame = useRef(0),
+    preflightAudio = useRef<AudioContext | null>(null),
+    preflightStream = useRef<MediaStream | null>(null),
+    preflightStarted = useRef(0),
+    preflightGeneration = useRef(0);
   const remoteMedia = useRef<MediaStream | null>(null);
   const attachLocal = useCallback((node: HTMLVideoElement | null) => {
     local.current = node;
@@ -58,11 +69,27 @@ export function VideoInterview({ request: r }: { request: Evaluation }) {
         .catch(() => setStatus("Bấm phát video để nghe người đối diện."));
     }
   }, []);
+  function cancelPreflight() {
+    preflightGeneration.current += 1;
+    if (preflightTimer.current) clearInterval(preflightTimer.current);
+    preflightTimer.current = null;
+    cancelAnimationFrame(preflightFrame.current);
+    preflightFrame.current = 0;
+    preflightStream.current?.getTracks().forEach((track) => track.stop());
+    preflightStream.current = null;
+    void preflightAudio.current?.close();
+    preflightAudio.current = null;
+    setPreflight("idle");
+    setPreflightSeconds(0);
+    setAudioLevel(null);
+    setBrightness(null);
+  }
   function stop(report = true) {
     const hadCall = Boolean(peer.current || stream.current);
     if (closed.current) return;
     closed.current = true;
     if (timer.current) clearInterval(timer.current);
+    cancelPreflight();
     if (recorder.current?.state === "recording") recorder.current.stop();
     cancelAnimationFrame(frame.current);
     peer.current?.close();
@@ -144,7 +171,103 @@ export function VideoInterview({ request: r }: { request: Evaluation }) {
     rec.start(1000);
     setRecording(true);
   }
+  function startPreflight() {
+    cancelPreflight();
+    const generation = preflightGeneration.current;
+    setError("");
+    setMediaError("");
+    setPreflight("running");
+    void (async () => {
+      try {
+        if (!navigator.mediaDevices?.getUserMedia || !window.AudioContext)
+          throw Error("Trình duyệt không hỗ trợ kiểm tra camera và micro.");
+        const media = await navigator.mediaDevices.getUserMedia({
+          video: { width: 640, height: 480 },
+          audio: true,
+        });
+        if (generation !== preflightGeneration.current) {
+          media.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        preflightStream.current = media;
+        const context = new AudioContext();
+        preflightAudio.current = context;
+        await context.resume();
+        if (generation !== preflightGeneration.current) {
+          media.getTracks().forEach((track) => track.stop());
+          preflightStream.current = null;
+          void context.close();
+          if (preflightAudio.current === context) preflightAudio.current = null;
+          return;
+        }
+        const analyser = context.createAnalyser();
+        analyser.fftSize = 1024;
+        context.createMediaStreamSource(media).connect(analyser);
+        const samples = new Uint8Array(analyser.fftSize);
+        const canvas = document.createElement("canvas");
+        canvas.width = 64;
+        canvas.height = 48;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const video = document.createElement("video");
+        video.muted = true;
+        video.playsInline = true;
+        video.srcObject = media;
+        await video.play();
+        if (generation !== preflightGeneration.current) {
+          video.srcObject = null;
+          media.getTracks().forEach((track) => track.stop());
+          preflightStream.current = null;
+          void context.close();
+          if (preflightAudio.current === context) preflightAudio.current = null;
+          return;
+        }
+        preflightStarted.current = Date.now();
+        const sample = () => {
+          analyser.getByteTimeDomainData(samples);
+          let sum = 0;
+          for (const value of samples) sum += (value - 128) ** 2;
+          setAudioLevel(Math.sqrt(sum / samples.length) / 128);
+          if (ctx && video.readyState >= 2) {
+            try {
+              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+              const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+              let light = 0;
+              for (let i = 0; i < pixels.length; i += 4)
+                light += (0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2]) / 255;
+              setBrightness(light / (pixels.length / 4));
+            } catch {
+              setBrightness(null);
+            }
+          } else setBrightness(null);
+          const elapsed = Math.floor((Date.now() - preflightStarted.current) / 1000);
+          setPreflightSeconds(elapsed);
+          preflightFrame.current = requestAnimationFrame(sample);
+        };
+        sample();
+        preflightTimer.current = setInterval(() => {
+          const elapsed = Math.min(10, Math.floor((Date.now() - preflightStarted.current) / 1000));
+          setPreflightSeconds(elapsed);
+          if (elapsed >= 10) {
+            if (preflightTimer.current) clearInterval(preflightTimer.current);
+            preflightTimer.current = null;
+            cancelAnimationFrame(preflightFrame.current);
+            preflightFrame.current = 0;
+            void context.close();
+            if (preflightAudio.current === context) preflightAudio.current = null;
+            setPreflight("ready");
+          }
+        }, 100);
+      } catch (e) {
+        if (generation !== preflightGeneration.current) return;
+        cancelPreflight();
+        setMediaError(e instanceof DOMException && e.name === "NotAllowedError"
+          ? "Bạn chưa cấp quyền camera/micro. Hãy cho phép quyền trong trình duyệt rồi thử lại."
+          : e instanceof Error ? e.message : "Không mở được camera/micro.");
+      }
+    })();
+  }
   async function join() {
+    if (preflight !== "ready" || !preflightStream.current) return;
     setBusy(true);
     setError("");
     closed.current = false;
@@ -164,10 +287,9 @@ export function VideoInterview({ request: r }: { request: Evaluation }) {
           new Date(a.endsAt) > new Date(),
       );
       if (!appointment) throw Error("Chưa đến giờ của lịch hẹn đã xác nhận.");
-      const media = await navigator.mediaDevices.getUserMedia({
-        video: { width: 640, height: 480 },
-        audio: true,
-      });
+      const media = preflightStream.current;
+      if (!media) throw Error("Hãy hoàn tất kiểm tra camera/micro trước.");
+      preflightStream.current = null;
       stream.current = media;
       await api(base + "/join", "POST", {
         appointmentId: appointment.id,
@@ -323,12 +445,36 @@ export function VideoInterview({ request: r }: { request: Evaluation }) {
                     Tôi đồng ý dùng camera/micro và ghi hình buổi phỏng vấn tối
                     đa 15 phút.
                   </label>
-                  <Button
-                    disabled={!consent || busy}
-                    onClick={() => void join()}
-                  >
-                    {busy ? "Đang kết nối…" : "Tham gia phỏng vấn"}
-                  </Button>
+                  {preflight === "idle" && (
+                    <Button disabled={!consent || busy} onClick={startPreflight}>
+                      Bắt đầu kiểm tra thiết bị (10 giây)
+                    </Button>
+                  )}
+                  {preflight !== "idle" && !joined && (
+                    <section aria-label="Kiểm tra camera và micro">
+                      <video
+                        ref={(node) => {
+                          if (node && preflightStream.current && node.srcObject !== preflightStream.current) {
+                            node.srcObject = preflightStream.current;
+                            void node.play().catch(() => {});
+                          }
+                        }}
+                        muted autoPlay playsInline aria-label="Hình xem trước camera"
+                        style={{ width: "min(100%, 320px)", borderRadius: "var(--pd-radius-lg)" }}
+                      />
+                      <p role="status">Đang kiểm tra {preflightSeconds}/10 giây. Micro: {audioLevel === null ? "chưa đo được" : audioLevel > 0.01 ? "có tín hiệu" : "chưa thấy tín hiệu"}. Camera: {brightness === null ? "chưa đo được" : brightness < 0.15 ? "hình tối" : brightness > 0.9 ? "hình quá sáng" : "độ sáng ổn"}.</p>
+                      <p>Kiểm tra âm thanh và độ sáng hình ảnh tại thiết bị này; không đo tốc độ mạng.</p>
+                      {preflight === "ready" ? (
+                        <Button disabled={!consent || busy} onClick={() => void join()}>
+                          {busy ? "Đang kết nối…" : "Tham gia phỏng vấn"}
+                        </Button>
+                      ) : (
+                        <Button variant="secondary" onClick={cancelPreflight}>Hủy kiểm tra</Button>
+                      )}
+                    </section>
+                  )}
+                  {mediaError && <p role="alert">{mediaError}</p>}
+                  {error && <p role="alert">{error}</p>}
                 </>
               )
             )}

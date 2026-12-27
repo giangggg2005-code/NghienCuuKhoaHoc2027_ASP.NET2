@@ -1,6 +1,6 @@
 // Màn "Trợ lý AI" (/lam-viec/tro-ly-ai): chọn nhóm làm ngữ cảnh rồi mở từng chức năng BT-AI-01..11.
 // Deep link: ?chuc-nang=<key>&nhom=<groupId>&... (các màn khác dẫn sang với tham số của đối tượng).
-import { useEffect, useMemo, type ComponentType } from "react";
+import { useEffect, useMemo, type ComponentType, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { currentPlatformRole, type Group } from "../../adapters/platform";
 import { Banner, Chip, Icon, PageHeader } from "../../ui";
@@ -45,7 +45,8 @@ export function aiFeaturePath(
   return "/lam-viec/tro-ly-ai?" + search.toString();
 }
 
-export function AiWorkspace() {
+/** `headerActions`: nút/công tắc do trang Trợ lý AI hợp nhất đặt lên đầu trang (đổi sang Trợ lý tổng hợp). */
+export function AiWorkspace({ headerActions }: { headerActions?: ReactNode } = {}) {
   const status = useData<AiStatus>("/ai/status");
   const groups = useData<{ items: Group[] }>("/groups?pageSize=100");
   return (
@@ -53,6 +54,7 @@ export function AiWorkspace() {
       <PageHeader
         title="Trợ lý AI"
         subtitle="AI chạy trên máy chủ của trường, chỉ đọc dữ liệu bạn được phép xem và chỉ đưa ra gợi ý để bạn tự kiểm tra."
+        actions={headerActions}
       />
       <Load state={status}>
         {(s) => (

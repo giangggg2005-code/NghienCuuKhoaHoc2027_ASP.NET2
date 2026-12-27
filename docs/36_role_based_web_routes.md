@@ -79,4 +79,9 @@ Gmail thật, SSO, TURN/Internet và production không thuộc kiểm chứng UR
 
 ## Trợ lý AI — 25/12/2026
 
-`/lam-viec/tro-ly-ai` ↔ `/project-design/{sinh-vien|giang-vien}/tro-ly-ai` (student, lecturer). Tham số: `chuc-nang` (khóa BT-AI), `nhom` (id nhóm) và tham số đối tượng của từng chức năng. Mapping ở `shared/navigation.js` và `Shared/WebNavigation.cs`; xem [65](65_ai_assistants_ollama.md).
+`/lam-viec/tro-ly-ai` ↔ `/project-design/{sinh-vien|giang-vien|chuyen-gia}/tro-ly-ai` (student, lecturer, expert; admin không vào). Một route, hai chế độ (ghép 27/12/2026, `frontend/src/workspace/ai-assistant-hub.tsx`):
+
+- **Chức năng theo nhóm** (BT-AI-01..11, `features/ai`) — cửa chính của student/lecturer. Tham số: `chuc-nang` (khóa BT-AI), `nhom` (id nhóm) và tham số đối tượng của từng chức năng (`report`, `survey`, `topic`, `appointment`, `run`…).
+- **Trợ lý tổng hợp** (báo cáo/phỏng vấn/nhiệm vụ/khối lượng, khung hai cột, chat nhúng cột phải) — mở khi URL có `workspace`, `tab=phong-van`, `session`/`requestId`, `reportId`, `taskId` hoặc `groupId` (và không có `chuc-nang`); expert luôn ở chế độ này.
+- Công tắc trên đầu trang đổi chế độ và mang theo nhóm (`nhom` ↔ `groupId`). Không thêm sub-route; mapping ở `shared/navigation.js` (test `frontend/test/web-routes.test.js`). `Shared/WebNavigation.cs` của backend cần cùng phạm vi student/lecturer/expert. Xem [65](65_ai_assistants_ollama.md), [68](68_ai_assistant_consolidated.md).
+- Góc dưới phải chỉ có một nút trợ lý (nhân vật, mọi role trừ admin); student/lecturer có thêm chế độ "Hỏi đáp học phần" (BT-AI-03 + cảnh báo AI) trong cùng khung.

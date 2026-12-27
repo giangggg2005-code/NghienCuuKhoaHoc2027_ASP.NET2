@@ -220,7 +220,7 @@ export function AdminMonitoring() {
     <>
       <PageHeader
         title="Giám sát hoạt động & báo cáo thống kê"
-        subtitle="Theo dõi sức khỏe vận hành, học vụ, nhóm dự án và các kênh thông báo bằng số liệu tổng hợp; không hiển thị nội dung riêng tư."
+        subtitle="Số liệu tổng hợp vận hành và học vụ."
         actions={
           <>
             <Button variant="secondary" icon="refresh" onClick={state.reload}>

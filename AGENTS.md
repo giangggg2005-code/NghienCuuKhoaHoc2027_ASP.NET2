@@ -178,3 +178,65 @@ facade; workspace giữ compatibility khi tách dần. Backend task service và
 poll-task assignment đã tách khỏi vòng phụ thuộc. Giữ route/API/ACL/SQL/migration
 và nghiệp vụ hiện hành. Mọi thay đổi cấu trúc phải chạy `check:architecture`
 cùng build/test/MCP; không tạo vòng import hoặc nối workspace thật với mock.
+
+## Trợ lý AI tổng hợp — 03/12/2026
+
+Đọc [68](docs/68_ai_assistant_consolidated.md); schema 026–030 (đánh số lại khi gộp vào backend .NET 27/12/2026, bảng hội thoại đổi tên `ai_hub_*`). AI chạy cục bộ bằng
+quy tắc xác định (không LLM ngoài, không dùng lịch sử để huấn luyện), mọi phản hồi
+`requiresReview: true` và cần người dùng tự kiểm tra. Nhân vật trợ lý bám vào
+khung chat nổi góc dưới bên phải; trang `/lam-viec/tro-ly-ai` mở rộng thành hai cột
+(nội dung bên trái, chat bên phải), URL chuẩn theo vai trò student/lecturer/expert.
+Bốn nhóm khi đọc báo cáo: đáp ứng yêu cầu, lệch đề, dư thừa, đánh giá cao. Phỏng vấn
+có hai hình thức: `Video` họp trực tuyến tự ghi hình, `VideoOffline` bắt buộc tải lên
+tệp video (file nội dung trao đổi tuỳ chọn); video kiểm tra chữ ký nhị phân, 50 MB,
+quét an toàn, không gửi đi để phân tích ngoài. Chỉ số nhiễu âm thanh/nhiễu ảnh do
+trình duyệt đo, máy chủ chỉ so ngưỡng và nêu dấu hiệu phỏng vấn thật như gợi ý.
+Tài liệu Word tạo từ nội dung trao đổi; nội dung thiếu thì báo và hỏi bổ sung.
+Đối chiếu khối lượng công việc chỉ đọc bảng đóng góp và nhiệm vụ, không sửa dữ liệu
+gốc. Không chấm điểm, không tự sửa tỉ lệ đóng góp, không kết luận nội dung phỏng vấn.
+
+Lỗi "Hệ thống đang gặp sự cố" 07/12/2026: hai truy vấn SQL trong
+`backend/src/ai/assistant.js` (nay là module .NET tương ứng) trả 500. SQL Server cấm `TOP` kèm `OFFSET/FETCH`
+trong cùng câu (`/ai/conversation`), và cột không tồn tại
+(`evaluation_transcripts.id`, `topics.created_at` trong `/ai/interviews/:id/fit`).
+Mọi lỗi 5xx đều hiện qua `ErrorState kind="server"`. Khi rà soát SQL phải
+đối chiếu tên cột với schema thật và không dùng `TOP` cùng `OFFSET/FETCH`.
+
+## Rà soát nghiệp vụ và mẫu giao diện — 06/12/2026
+
+Đọc [69](docs/69_ai_workflows_and_ui_patterns.md). Rà soát toàn dự án đã sửa: bảng
+đối chiếu AI tách đủ bốn nhóm, ngưỡng cảnh báo bị đảo, corpus tìm trùng mở cho
+giảng viên/chuyên gia, kẹt vòng `accept` ở `NeedMoreInformation`, khóa cứng
+hội thoại AI, N+1 task query, O(N²) contribution snapshot. Thêm `assessInterviewFit`
+đối chiếu nội dung phỏng vấn với đề tài đã đăng ký và trả hướng triển khai.
+Giao diện: `SuggestionChips` (chỉ hiện khi hội thoại trống), chỉ báo trạng thái
+trên đầu khung chat, bong bóng cảnh báo chủ động cho `recording-quality`, tablist
+điều hướng phím mũi tên, bảng có `caption`/`scope`, `useOnlineStatus` + `ErrorState`.
+Mẫu giao diện lấy nguyên tắc từ dự án mã nguồn mở (lume, dashral, chatterkit,
+shadcn-ui, radix, pico, tabler-icons) nhưng không sao chép mã hay asset; mọi thứ
+dùng token `--pd-*` và tắt chuyển động khi `prefers-reduced-motion`. Không thêm
+dependency mới, không đổi stack.
+
+## Nâng cấp giao diện Motion Kit v3 — 07/12/2026
+
+Đọc [66](docs/66_ui_motion_upgrade_v3.md) và
+[React_TS_UI_Motion_Kit_For_Codex-v3.docx](docs/Bang_do_giao_dien_ProjectDesign.docx).
+Tái thiết kế toàn bộ giao diện theo đặc tả motion kit: token đổ bóng phân tầng,
+kính mờ, gradient trang trí, đường cong và thời lượng chuyển động; thêm
+`frontend/src/styles/motion-interactive.css` (vệt sáng nút, spotlight theo con
+trỏ, tab trượt, viền conic xoay, aurora, shimmer, ripple bước hiện tại, trượt
+tuần lịch, thanh tiến độ toast). Nhân vật AI vẽ lại bằng SVG nhiều lớp có
+chiều sâu, nhấp nháy mắt, ánh nhìn theo trạng thái, vệt quét màn kính, tia lấp
+lánh và miệng đổi hình theo mood; mọi chuyển động nằm trong `ai-mascot.css`.
+Chỉ định nghĩa gradient nằm trong `tokens.css`/`ui.css`, tệp khác dùng
+`var(--pd-…)` để không vi phạm quy tắc MCP; không hiển thị phần trăm tiến độ
+chung, dùng số đếm `x/y`. Giữ nguyên stack, URL, quyền và nghiệp vụ.
+
+Lịch công việc phóng to toàn màn hình 07/12/2026: nút "Phóng to lịch" ở
+`frontend/src/workspace/task-calendar.tsx` phải hiện **đủ 24 giờ** (không thu
+gọn giờ trống) và trả lại trạng thái cũ khi thu nhỏ; thẻ lịch dùng
+`position: fixed; inset: 0; z-index: 1000` và khoá cuộn trang. Công cụ dựng tài
+liệu Word tổng hợp mã nguồn giao diện: `npm run docs:ui-reference` (nay ở
+`tools/ui-reference/`, chạy `npm --prefix tools/ui-reference run build`) sinh `D:\Giao_dien_toan_bo_ma_nguon.docx` từ `frontend/src`
+(dùng `jszip`, không thêm dependency). Tài liệu bàn giao phải đặt **ngoài dự
+án**; không commit file `.docx` vào repo.

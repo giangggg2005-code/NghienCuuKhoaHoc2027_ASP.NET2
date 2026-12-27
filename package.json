@@ -7,6 +7,7 @@
     "node": "^24.13.0"
   },
   "scripts": {
+    "docs:ui-reference": "npm --prefix tools/ui-reference install --no-audit --no-fund && npm --prefix tools/ui-reference run build",
     "setup": "npm run setup:frontend && npm run setup:mcp && npm run setup:backend",
     "setup:frontend": "npm --prefix frontend ci",
     "setup:mcp": "npm --prefix tools/uef-pd-ui-mcp ci && npm run build:mcp",

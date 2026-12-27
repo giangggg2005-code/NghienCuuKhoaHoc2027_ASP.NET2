@@ -189,7 +189,7 @@ public static class FileRoutes
     /// file, dot-directory in the path, 412, 416 – ends as 500 "Internal Server Error", because the Node
     /// error handler does not read the status of those errors.
     /// </summary>
-    private sealed class SendFile(string path, string? disposition) : IResult
+    internal sealed class SendFile(string path, string? disposition) : IResult
     {
         public async Task ExecuteAsync(HttpContext ctx)
         {

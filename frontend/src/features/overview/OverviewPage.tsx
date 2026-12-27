@@ -1,5 +1,4 @@
 import { LinkButton, PageHeader } from "../../ui";
-import { BrandMark } from "../../ui/BrandMark";
 import { OverviewReports } from "../../workspace/overview-reports";
 import { useLiveUser } from "../../workspace/session";
 import { ROLE_LABELS } from "../../workspace/workspace-policy";
@@ -58,9 +57,6 @@ export function OverviewPage() {
               </LinkButton>
             }
           />
-        </div>
-        <div className="workspace-welcome-mark" aria-hidden="true">
-          <BrandMark size={100} />
         </div>
       </section>
       <OverviewReports />

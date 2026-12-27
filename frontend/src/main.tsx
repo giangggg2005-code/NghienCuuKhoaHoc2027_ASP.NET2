@@ -4,6 +4,10 @@ import { WebRouter } from "./navigation/WebRouter";
 import { App } from "./App";
 import "./styles/ui.css";
 import "./styles/motion.css";
+import "./styles/prism.css";
+import { applyInitialTheme } from "./ui/ThemeToggle";
+
+applyInitialTheme();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

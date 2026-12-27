@@ -145,9 +145,13 @@ public static class AcademicService
             allocations[x.Str("id")!] = BigInteger.Zero;
             completed[x.Str("id")!] = BigInteger.Zero;
         }
+        // Gom số người được giao mỗi nhiệm vụ trong một vòng duyệt để tránh O(n^2) (f378870).
+        var assigneeCount = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var row in tasks)
+            assigneeCount[row.Str("id")!] = assigneeCount.GetValueOrDefault(row.Str("id")!) + 1;
         foreach (var row in tasks)
         {
-            var count = tasks.Count(x => x.Str("id") == row.Str("id"));
+            var count = assigneeCount.TryGetValue(row.Str("id")!, out var assigned) ? assigned : 1;
             var amount = RoundDiv(Decimal(row.Get("workload")) * Scale, new BigInteger(count) * Scale);
             var userId = row.Str("userId");
             if (userId is not null && allocations.ContainsKey(userId))

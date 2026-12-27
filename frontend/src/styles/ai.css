@@ -168,3 +168,25 @@
     flex: 0 0 auto;
   }
 }
+
+/* Công tắc hai chế độ của trang Trợ lý AI hợp nhất (Chức năng theo nhóm / Trợ lý tổng hợp). */
+.ai-mode-switch {
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.ai-mode-switch .pd-segmented__btn {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.ai-mode-switch .pd-segmented__btn[aria-current="page"] {
+  background: var(--pd-surface);
+  color: var(--pd-ink);
+  box-shadow: var(--pd-shadow-sm);
+}
+.ai-mode-switch .pd-segmented__btn:focus-visible {
+  outline: 2px solid var(--pd-focus);
+  outline-offset: 2px;
+}

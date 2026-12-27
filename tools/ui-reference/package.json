@@ -1,0 +1,13 @@
+{
+  "name": "pd-ui-reference",
+  "private": true,
+  "type": "module",
+  "description": "CLI sinh tài liệu Word đối chiếu mã nguồn giao diện (chuyển từ backend/scripts khi xoá backend Node).",
+  "scripts": {
+    "build": "node build-ui-reference-docx.mjs"
+  },
+  "dependencies": {
+    "jszip": "3.10.2",
+    "uef-project-design": "file:../.."
+  }
+}

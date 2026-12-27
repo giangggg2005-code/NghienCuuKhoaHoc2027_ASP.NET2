@@ -56,7 +56,7 @@ function AcademicAdminHome() {
             Xuất điểm cuối kỳ (CSV)
           </a>
         }
-        subtitle="Học phần, học kỳ, lớp học phần, ghi danh và tiêu chí của nhà trường."
+        subtitle="Danh mục học vụ."
       />
       <nav className="live-row" aria-label="Phân hệ quản trị học vụ">
         {[

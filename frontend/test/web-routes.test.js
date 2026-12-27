@@ -10,6 +10,15 @@ import {
   loginPathForRole,
   roleHome,
 } from "../../shared/navigation.js";
+test("AI workspace keeps canonical routes and role boundaries", () => {
+  for (const role of ["student", "lecturer", "expert"]) {
+    const path = toWebPath("/lam-viec/tro-ly-ai", { role, roles: [role] });
+    assert.equal(fromWebPath(path).pathname, "/lam-viec/tro-ly-ai");
+    assert.equal(fromWebPath(path).role, role);
+    assert.ok(allowedRoles("/lam-viec/tro-ly-ai").includes(role));
+  }
+  assert.ok(!allowedRoles("/lam-viec/tro-ly-ai").includes("admin"));
+});
 test("every real role has a named site and overview URL", () => {
   for (const [role, slug] of Object.entries({
     student: "sinh-vien",

@@ -1,4 +1,7 @@
 import { BrandMark } from "./BrandMark";
+import { HeaderClock, UniversityLogo } from "./WorkspaceIdentity";
+import { AppFooter } from "./AppFooter";
+import { usePrismInteraction } from "../hooks/usePrismInteraction";
 import {
   useEffect,
   useId,
@@ -12,6 +15,8 @@ import type { Tone } from "../domain/status";
 import { Avatar } from "./Avatar";
 import { Icon, type IconName } from "./Icon";
 import { DemoBadge } from "./Feedback";
+import { SecondaryMenuButton, SecondaryMenuProvider } from "./SecondaryMenu";
+import { ThemeToggle } from "./ThemeToggle";
 import { BackToTop } from "./BackToTop";
 import "../styles/shell.css";
 
@@ -43,6 +48,8 @@ export interface Crumb {
 }
 
 export interface AppShellProps {
+  visualRole?: "student" | "lecturer" | "expert" | "admin";
+  visualModule?: string;
   horizontalNavigation?: boolean;
   singleHeader?: boolean;
   horizontalMenu?: ReactNode;
@@ -80,6 +87,8 @@ function normalizeSearch(text: string): string {
 
 /** Khung theo blueprint: thanh bên, thanh trên và nội dung; điều hướng chỉ dùng menu đã được cấp. */
 export function AppShell({
+  visualRole = "student",
+  visualModule = "overview",
   nav,
   horizontalNavigation = false,
   singleHeader = false,
@@ -101,6 +110,8 @@ export function AppShell({
   className = "",
   children,
 }: AppShellProps) {
+  const shellRef = useRef<HTMLDivElement>(null);
+  usePrismInteraction(shellRef);
   const location = useLocation();
   const navigate = useNavigate();
   const sidebarId = useId();
@@ -280,7 +291,11 @@ export function AppShell({
   );
 
   return (
+    <SecondaryMenuProvider>
     <div
+      ref={shellRef}
+      data-role={visualRole}
+      data-module={visualModule}
       className={
         "pd-shell " + className + (collapsed ? " pd-shell--collapsed" : "")
       }
@@ -312,13 +327,7 @@ export function AppShell({
             className="pd-brand"
             onClick={() => setMenuOpen(false)}
           >
-            {singleHeader ? (
-              <BrandMark size={40} />
-            ) : (
-              <span className="pd-brand__mark" aria-hidden="true">
-                PD
-              </span>
-            )}
+            <BrandMark size={40} />
             <span className="pd-brand__name">
               <strong>Project Design</strong>
               <span>{brandSubtitle}</span>
@@ -527,7 +536,7 @@ export function AppShell({
                 className="pd-topbar-brand"
                 aria-label={"Project Design · " + user.subtitle}
               >
-                <BrandMark size={28} />
+                <UniversityLogo height={36} />
                 <strong>Project Design</strong>
                 <small>{user.subtitle}</small>
               </span>
@@ -630,6 +639,8 @@ export function AppShell({
             </>
           )}
           <span className="pd-topbar__spacer" />
+          <HeaderClock />
+          <ThemeToggle />
           {topbarExtra}
           {demo && <DemoBadge />}
           {notificationMenu ??
@@ -693,6 +704,7 @@ export function AppShell({
                 ))}
             </>
           )}
+          <SecondaryMenuButton />
         </header>
         <main
           id={contentId}
@@ -702,8 +714,10 @@ export function AppShell({
         >
           {children}
         </main>
+        <AppFooter role={visualRole} />
         <BackToTop />
       </div>
     </div>
+    </SecondaryMenuProvider>
   );
 }
