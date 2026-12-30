@@ -1,0 +1,132 @@
+/* Spacing and boundaries shared by the real workspace and public forms.
+   Calendar grids, messenger threads and sprite coordinates retain their own geometry. */
+body { line-height: var(--pd-body-leading); }
+.pd-shell.pd-shell.pd-shell .pd-content {
+  padding: var(--pd-page-inset);
+  padding-inline-end: max(var(--pd-page-inset), var(--pd-companion-gutter));
+  padding-bottom: var(--pd-safe-bottom);
+  gap: var(--pd-section-gap);
+}
+.pd-shell.pd-shell.pd-shell :is(.live-stack,.workspace-overview,.analytics-section,.module-sections,.module-sections__panel:not([hidden]),.local-collection,.catalog-page,.enrollment-page,.work-center) { gap: var(--pd-section-gap); min-width: 0; }
+.pd-shell.pd-shell.pd-shell :is(.live-grid,.screen-kpi-grid,.overview-metrics,.overview-report-grid,.analytics-grid,.work-dashboard-grid,.work-reminder-grid,.module-course-grid,.course-overview-grid,.catalog-detail-grid,.catalog-editor-grid,.catalog-form-grid,.account-detail-grid,.enrollment-course-grid,.enrollment-method-grid) { gap: var(--pd-grid-gap); min-width: 0; }
+.pd-shell.pd-shell.pd-shell :is(.catalog-editor-main,.catalog-editor-aside,.catalog-detail-main,.catalog-detail-aside) { gap: var(--pd-grid-gap); }
+.pd-shell.pd-shell.pd-shell :is(.catalog-form-grid,.live-form .live-grid) { gap: var(--pd-form-gap); }
+.pd-shell.pd-shell.pd-shell :is(.pd-card,.request-list-panel,.request-card,.module-form-section,.pd-page-head,.workspace-welcome,.overview-metric,.pd-kpi,.screen-record-card,.enrollment-method-card) {
+  padding: var(--pd-card-inset); border: var(--pd-panel-line-width) solid var(--pd-panel-line);
+  border-radius: var(--pd-r-lg); box-shadow: var(--pd-panel-shadow);
+  background: var(--pd-panel-fill); backdrop-filter: blur(12px); min-width: 0;
+}
+.pd-shell.pd-shell.pd-shell :is(.overview-metric[aria-pressed="true"],.enrollment-method-card.is-active,.pd-card--selected) { border-color: var(--pd-primary); background: var(--pd-primary-tint); }
+.pd-shell.pd-shell.pd-shell .pd-card .pd-card { border-radius: var(--pd-r-md); box-shadow: none; }
+/* Backdrop filters also establish containing blocks. Fixed children must stay viewport-bound. */
+.pd-shell.pd-shell.pd-shell :is(.pd-card,.request-card,.module-form-section):has(.task-calendar-card--expanded,.ai-assistant,.ai-dock--expanded,.pd-ai-detail,[role="dialog"],dialog) { backdrop-filter: none; filter: none; transform: none; }
+.pd-shell.pd-shell.pd-shell .pd-card { gap: var(--pd-space-5); }
+.pd-shell.pd-shell.pd-shell .pd-card__head { gap: var(--pd-space-4); padding-bottom: var(--pd-space-4); border-bottom: 1px solid var(--pd-divider-line); align-items: flex-start; }
+.pd-shell.pd-shell.pd-shell .pd-card__head :is(.pd-h2,.pd-card__title) { color: var(--pd-primary-strong); font-size: 18px; font-weight: 650; line-height: 1.4; }
+.pd-shell.pd-shell.pd-shell .pd-page-head { gap: var(--pd-grid-gap); }
+.pd-shell.pd-shell.pd-shell .pd-content > .live-stack > .pd-page-head,
+.pd-shell.pd-shell.pd-shell .pd-content > .pd-page-head { padding: var(--pd-card-inset); border: var(--pd-panel-line-width) solid var(--pd-panel-line); border-radius: var(--pd-r-lg); background: var(--pd-panel-fill); }
+.pd-shell.pd-shell.pd-shell .pd-page-head__actions { gap: var(--pd-button-gap); }
+.pd-shell.pd-shell.pd-shell :is(.pd-small,.pd-card__heading > .pd-muted,.module-record-meta,.catalog-subtext) { font-size: 13px; line-height: var(--pd-body-leading); }
+.pd-shell.pd-shell.pd-shell .overview-metric { gap: var(--pd-space-2); }
+.pd-shell.pd-shell.pd-shell .overview-metric strong { font-size: 28px; line-height: 1.25; }
+.pd-shell.pd-shell.pd-shell .module-records { gap: var(--pd-grid-gap); }
+.pd-shell.pd-shell.pd-shell .module-records > li { padding: var(--pd-card-inset); border: var(--pd-panel-line-width) solid var(--pd-panel-line); border-radius: var(--pd-r-md); }
+.pd-shell.pd-shell.pd-shell :is(.live-list > li,.academic-record) { padding-block: var(--pd-space-4); border-bottom-color: var(--pd-divider-line); }
+.pd-shell.pd-shell.pd-shell :is(.module-record-meta,.catalog-row-actions,.live-row,.pd-row,.work-tabs,.pd-page-head__actions,.filter-quick,.filter-panel__chips) { gap: var(--pd-button-gap); flex-wrap: wrap; }
+
+/* Filter fields stay separate from their apply/reset actions. */
+.pd-shell.pd-shell.pd-shell .filter-panel { padding: var(--pd-space-5); border: var(--pd-panel-line-width) solid var(--pd-panel-line); border-radius: var(--pd-r-md); background: var(--pd-panel-fill); gap: var(--pd-space-4); }
+.pd-shell.pd-shell.pd-shell .filter-panel__toolbar { gap: var(--pd-button-gap); }
+.pd-shell.pd-shell.pd-shell .filter-panel__body { padding: var(--pd-space-4) 0 0; border: 0; border-top: 1px solid var(--pd-divider-line); border-radius: 0; background: transparent; gap: var(--pd-form-gap); }
+.pd-shell.pd-shell.pd-shell .filter-panel__grid { gap: var(--pd-form-gap); }
+.pd-shell.pd-shell.pd-shell .filter-panel__actions { padding-top: var(--pd-space-4); border-top: 1px solid var(--pd-divider-line); gap: var(--pd-button-gap); }
+.pd-shell.pd-shell.pd-shell :is(.overview-report-toolbar,.live-toolbar) { padding: var(--pd-space-4); gap: var(--pd-space-4); border: var(--pd-panel-line-width) solid var(--pd-panel-line); border-radius: var(--pd-r-md); background: var(--pd-panel-fill); }
+.pd-shell.pd-shell.pd-shell .live-tools__body { padding: var(--pd-card-inset); border: var(--pd-panel-line-width) solid var(--pd-panel-line); border-radius: var(--pd-r-md); }
+
+/* Controls use a stronger boundary than decorative panels (WCAG non-text 3:1). */
+:is(.pd-shell.pd-shell.pd-shell,.login-page.login-page.login-page,.live-auth.live-auth.live-auth,.pd-dialog.pd-dialog.pd-dialog,.ai-assistant.ai-assistant.ai-assistant,.ai-dock--expanded.ai-dock--expanded.ai-dock--expanded,.pd-ai-detail.pd-ai-detail.pd-ai-detail) {
+  :is(input:where(:not([type="hidden"], [type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="submit"], [type="button"])),select,textarea):not(.pd-search input):not(.pd-topbar input) {
+    border: 1.5px solid var(--pd-control-line); border-radius: 10px; background: var(--pd-workspace-surface); color: var(--pd-ink);
+    min-height: var(--pd-hit); min-width: 0; max-width: 100%; padding: 10px var(--pd-space-3); line-height: 1.5;
+    &:not(:disabled):hover { border-color: var(--pd-control-hover-line); }
+    &:not(:disabled):focus-visible { border-color: var(--pd-control-focus); box-shadow: var(--pd-control-ring); outline: 2px solid var(--pd-control-focus); outline-offset: 1px; }
+    &[aria-invalid="true"]:not(:disabled) { border-color: var(--pd-danger); }
+    &:disabled { background: var(--pd-surface-2); color: var(--pd-ink-3); border-style: dashed; cursor: not-allowed; }
+  }
+}
+.pd-btn.pd-btn.pd-btn { border-radius: 10px; }
+.pd-btn.pd-btn.pd-btn--secondary { border: 1.5px solid var(--pd-control-line); border-radius: 10px; }
+.pd-btn.pd-btn.pd-btn--secondary:not(:disabled):hover { border-color: var(--pd-control-hover-line); }
+.pd-btn.pd-btn.pd-btn--secondary:not(:disabled):focus-visible { border-color: var(--pd-control-focus); box-shadow: var(--pd-control-ring); }
+.pd-btn.pd-btn.pd-btn--secondary:disabled { border-style: dashed; }
+.pd-shell.pd-shell.pd-shell :is(.filter-chip,.pd-filter,.pd-filter-combo__mode) { border: 1.5px solid var(--pd-control-line); }
+.pd-shell.pd-shell.pd-shell .pd-search { border: 1.5px solid var(--pd-control-line); border-radius: 10px; }
+.pd-shell.pd-shell.pd-shell .pd-search:focus-within { border-color: var(--pd-control-focus); box-shadow: var(--pd-control-ring); }
+.pd-shell.pd-shell.pd-shell .pd-search input { border: 0; box-shadow: none; outline: none; }
+.pd-shell.pd-shell.pd-shell :is(.pd-field,.live-field), .login-page .pd-field, .pd-dialog .pd-field { gap: var(--pd-label-gap); }
+.pd-shell.pd-shell.pd-shell :is(.live-form,.live-form fieldset), .login-page .live-form, .login-page .live-form fieldset { gap: var(--pd-form-gap); }
+.pd-shell.pd-shell.pd-shell .live-form-actions { gap: var(--pd-button-gap); padding-top: var(--pd-space-4); border-top: 1px solid var(--pd-divider-line); }
+.pd-label { line-height: 1.5; }
+
+/* AI workbenches use the same section rhythm without changing chat/sprite geometry. */
+.pd-shell.pd-shell.pd-shell .ai-workspace { display: flex; flex-direction: column; }
+.pd-shell.pd-shell.pd-shell :is(.ai-workspace,.ai-layout,.ai-main,.ai-contrib,.ai-risk,.ai-grade,.ai-poll,.rr-panel,.rr-runner,.rr-result) { gap: var(--pd-section-gap); min-width: 0; }
+.pd-shell.pd-shell.pd-shell .ai-assistant-layout { gap: var(--pd-grid-gap); }
+.pd-shell.pd-shell.pd-shell .ai-assistant-panel { gap: var(--pd-form-gap); }
+.pd-shell.pd-shell.pd-shell .ai-mode-switch { flex-wrap: wrap; gap: var(--pd-space-2); }
+.pd-shell.pd-shell.pd-shell .ai-mode-switch .pd-segmented__btn { white-space: normal; min-width: 0; justify-content: center; text-align: center; line-height: 1.5; }
+.pd-shell.pd-shell.pd-shell .ai-assistant-layout :is(.ai-history,.ai-chat,.ai-canvas) { border: var(--pd-panel-line-width) solid var(--pd-panel-line); border-radius: var(--pd-r-lg); background: var(--pd-panel-fill); min-width: 0; }
+.pd-shell.pd-shell.pd-shell .ai-assistant-layout :is(.ai-history,.ai-canvas) { padding: var(--pd-card-inset); gap: var(--pd-space-4); }
+.pd-shell.pd-shell.pd-shell .ai-assistant-layout :is(.ai-chat__context,.ai-chat__composer) { padding: var(--pd-space-4); gap: var(--pd-button-gap); border-color: var(--pd-divider-line); }
+.pd-shell.pd-shell.pd-shell .ai-assistant-layout .ai-chat__list { padding: var(--pd-card-inset); gap: var(--pd-space-3); }
+.pd-shell.pd-shell.pd-shell .ai-assistant-layout .ai-canvas__head { padding-bottom: var(--pd-space-4); border-bottom: 1px solid var(--pd-divider-line); gap: var(--pd-button-gap); }
+.pd-shell.pd-shell.pd-shell .rr-kpis { gap: var(--pd-grid-gap); }
+.pd-shell.pd-shell.pd-shell :is(.ai-context,.ai-contrib__controls,.ai-grade__controls) { gap: var(--pd-form-gap); }
+.pd-shell.pd-shell.pd-shell :is(.ai-context__field,.ai-contrib__field,.ai-grade__field) { gap: var(--pd-label-gap); min-width: min(100%,260px); }
+.pd-shell.pd-shell.pd-shell .ai-nav { padding: var(--pd-space-4); border: var(--pd-panel-line-width) solid var(--pd-panel-line); border-radius: var(--pd-r-md); }
+
+/* Tables remain scrollable inside their own frames on narrow screens. */
+.pd-shell.pd-shell.pd-shell :is(.academic-table,.catalog-table-scroll,.pd-table-wrap,.account-table-wrap,.screen-table-wrap,.analytics-table,.ai-assistant__table-wrap,.ai-contrib__table-wrap,.ai-survey__table-wrap,.rr-table-wrap) { min-width: 0; max-width: 100%; overflow-x: auto; border: var(--pd-panel-line-width) solid var(--pd-panel-line); border-radius: var(--pd-r-md); }
+.pd-shell.pd-shell.pd-shell table:not(.pd-sr-only) { border-collapse: collapse; }
+.pd-shell.pd-shell.pd-shell table:not(.pd-sr-only) :is(th,td) { padding: var(--pd-space-3) var(--pd-space-4); border-bottom: 1px solid var(--pd-divider-line); line-height: var(--pd-body-leading); }
+.pd-shell.pd-shell.pd-shell table:not(.pd-sr-only) thead th { background: var(--pd-primary-soft); color: var(--pd-primary-strong); border-bottom: 2px solid var(--pd-table-heading-line); font-size: 13px; }
+
+/* Native modal focus/escape behavior stays in Dialogs.tsx. */
+.pd-dialog.pd-dialog { padding: var(--pd-card-inset); gap: var(--pd-space-4); border: var(--pd-panel-line-width) solid var(--pd-panel-line); border-radius: var(--pd-r-lg); background: var(--pd-panel-fill); backdrop-filter: blur(12px); box-shadow: var(--pd-panel-shadow); max-height: calc(100dvh - var(--pd-space-8)); overflow-y: auto; }
+.pd-dialog__head { padding-bottom: var(--pd-space-4); border-bottom: 1px solid var(--pd-divider-line); }
+.pd-dialog .pd-dialog__title { font-size: 20px; font-weight: 650; color: var(--pd-primary-strong); line-height: 1.4; }
+.pd-dialog__body { display: flex; flex-direction: column; gap: var(--pd-form-gap); min-width: 0; }
+.pd-dialog__actions { padding-top: var(--pd-space-4); border-top: 1px solid var(--pd-divider-line); gap: var(--pd-button-gap); }
+
+/* One AI panel; only slot padding and boundaries change, never actor transforms. */
+.ai-assistant.ai-assistant--cinematic .ai-assistant__panel, .ai-dock--expanded .ai-dock__panel, .pd-ai-detail { border: var(--pd-panel-line-width) solid var(--pd-panel-line); border-radius: var(--pd-r-lg); box-shadow: var(--pd-panel-shadow); }
+.pd-shell.pd-shell.pd-shell .ai-assistant__head, .ai-assistant.ai-assistant--cinematic .ai-assistant__head { padding: var(--pd-space-4); border-bottom: 1px solid var(--pd-divider-line); }
+.ai-assistant.ai-assistant--cinematic .ai-assistant__head-actions { gap: var(--pd-space-2); }
+.ai-assistant.ai-assistant--cinematic .ai-assistant__messages, .ai-assistant.ai-assistant--cinematic .ai-chat__list { padding: var(--pd-space-4); gap: var(--pd-space-3); }
+.ai-assistant.ai-assistant--cinematic .ai-assistant__composer, .ai-assistant.ai-assistant--cinematic .ai-chat__composer { padding: var(--pd-space-4); gap: var(--pd-button-gap); border-top: 1px solid var(--pd-divider-line); }
+.ai-companion-menu .ai-companion-menu__surface, .companion-speech-layer .companion-speech .companion-speech__surface { border: var(--pd-panel-line-width) solid var(--pd-panel-line); border-radius: var(--pd-r-lg); box-shadow: var(--pd-panel-shadow); }
+.ai-companion-menu :is(.ai-companion-menu__head,.ai-companion-menu__body) { padding: var(--pd-space-4); }
+.pd-shell.pd-shell.pd-shell .pd-academic-footer { padding-inline-end: var(--pd-companion-gutter); padding-bottom: var(--pd-footer-safe-bottom); border-top: var(--pd-panel-line-width) solid var(--pd-panel-line); }
+.pd-shell.pd-shell.pd-shell .pd-academic-footer__grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,220px),1fr)); gap: var(--pd-grid-gap); }
+.pd-shell.pd-shell.pd-shell .pd-academic-footer__grid > section:first-child { grid-column: auto; }
+/* Keep the page shortcut away from the resting fox and the chat send button. */
+body:has(.ai-assistant--cinematic) .pd-back-to-top { right: calc(var(--pd-page-inset) + 72px + var(--pd-space-3)); }
+body:has(.ai-assistant--open.ai-assistant--cinematic:not(.ai-assistant--embedded)):not(:has(.ai-dock--expanded,.pd-ai-detail)) .pd-back-to-top { right: var(--pd-page-inset); bottom: calc(min(440px,max(160px,100dvh - var(--pd-companion-header-height,72px) - 92px)) + var(--pd-space-8) + env(safe-area-inset-bottom,0px)); }
+@media (min-width: 1280px) {
+  body:has(.ai-assistant--open.ai-assistant--cinematic:not(.ai-assistant--embedded)):not(:has(.ai-dock--expanded,.pd-ai-detail)) .pd-shell--workspace { --pd-companion-gutter: calc(360px + 14px + var(--pd-grid-gap)); }
+}
+@media (max-width: 1279px) {
+  body:has(.ai-assistant--open.ai-assistant--cinematic:not(.ai-assistant--embedded)):not(:has(.ai-dock--expanded,.pd-ai-detail)) .pd-shell--workspace { --pd-footer-safe-bottom: calc(min(440px,max(160px,100dvh - var(--pd-companion-header-height,72px) - 92px)) + var(--pd-space-8)); }
+}
+@media (max-width: 600px) {
+  .pd-shell.pd-shell.pd-shell .ai-mode-switch { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; }
+  body:has(.ai-assistant--cinematic:not(.ai-assistant--open)) .pd-back-to-top { right: calc(var(--pd-page-inset) + 64px + var(--pd-space-3)); }
+  .pd-shell.pd-shell.pd-shell .filter-panel { padding: var(--pd-space-4); }
+  .pd-shell.pd-shell.pd-shell .workspace-overview .overview-metric { padding: var(--pd-card-inset); }
+  .pd-shell.pd-shell.pd-shell .pd-academic-footer__container { padding-inline: var(--pd-space-4); }
+}
+@media (forced-colors: active) {
+  .pd-shell.pd-shell.pd-shell::before { display: none; }
+  .pd-dialog.pd-dialog, .pd-shell.pd-shell.pd-shell .pd-card { background: Canvas; border-color: CanvasText; box-shadow: none; }
+}

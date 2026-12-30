@@ -2,6 +2,7 @@
 // Giữ hội thoại khi chuyển màn; id hội thoại lưu sessionStorage để tải lại sau khi làm mới trang.
 import { useCallback, useContext, useEffect, useSyncExternalStore } from "react";
 import { UserContext } from "../../../workspace/session";
+import { announceCompanionReward } from "../../../ui/companion-signals";
 import { aiErrorText } from "../api";
 import {
   assistantConversation,
@@ -15,6 +16,8 @@ export interface AssistantState {
   conversationId: string | null;
   title: string;
   messages: AssistantMessage[];
+  /** Dùng chung giữa nhân vật, Canvas và trang AI; không lưu nội dung nháp xuống browser storage. */
+  draft: string;
   sending: boolean;
   loading: boolean;
   error: string;
@@ -27,6 +30,7 @@ const EMPTY: AssistantState = {
   conversationId: null,
   title: "",
   messages: [],
+  draft: "",
   sending: false,
   loading: false,
   error: "",
@@ -74,6 +78,7 @@ class AssistantStore {
   }
 
   async open(id: string, silent = false) {
+    if (this.state.sending || this.state.loading) return;
     this.set({ loading: true, error: "" });
     try {
       const data = await assistantConversation(id);
@@ -82,6 +87,7 @@ class AssistantStore {
         conversationId: data.id,
         title: data.title,
         messages: data.messages,
+        draft: "",
         loading: false,
         canvas: last?.canvas ? { ...last.canvas, messageId: last.id } : null,
       });
@@ -93,8 +99,13 @@ class AssistantStore {
   }
 
   reset() {
+    if (this.state.sending || this.state.loading) return;
     this.remember(null);
     this.set({ ...EMPTY, revision: this.state.revision + 1 });
+  }
+
+  setDraft(draft: string) {
+    this.set({ draft });
   }
 
   showCanvas(message: AssistantMessage) {
@@ -106,19 +117,21 @@ class AssistantStore {
   }
 
   async send(request: Omit<AssistantRequest, "conversationId">) {
-    if (this.state.sending) return;
+    const message = request.message.trim();
+    if (!message || this.state.sending || this.state.loading) return null;
     const temp: AssistantMessage = {
       id: "tmp-" + Date.now(),
       sender: "user",
-      content: request.message,
+      content: message,
       contextPath: request.contextPath,
       createdAt: new Date().toISOString(),
       pending: true,
     };
-    this.set({ sending: true, error: "", messages: [...this.state.messages, temp] });
+    this.set({ sending: true, draft: "", error: "", messages: [...this.state.messages, temp] });
     try {
       const reply = await sendAssistantMessage({
         ...request,
+        message,
         conversationId: this.state.conversationId,
       });
       const messages = this.state.messages.filter((m) => m.id !== temp.id);
@@ -133,11 +146,13 @@ class AssistantStore {
         revision: this.state.revision + 1,
       });
       this.remember(reply.conversation.id);
+      announceCompanionReward("message", reply.question.id, this.role.slice(0, this.role.lastIndexOf(":")));
       return reply;
     } catch (e) {
       this.set({
         sending: false,
         error: aiErrorText(e),
+        draft: this.state.draft || message,
         messages: this.state.messages.map((m) =>
           m.id === temp.id ? { ...m, pending: false, failed: true } : m,
         ),
@@ -152,6 +167,16 @@ function storeFor(role: string) {
   let store = stores.get(role);
   if (!store) stores.set(role, (store = new AssistantStore(role)));
   return store;
+}
+
+const emptySubscribe = () => () => {};
+const emptySnapshot = () => EMPTY;
+
+/** Read-only mascot subscription. It never restores a conversation or starts a request. */
+export function useAssistantSnapshot(role?: "student" | "lecturer") {
+  const userId = useContext(UserContext)?.id ?? "anonymous";
+  const store = role ? storeFor(userId + ":" + role) : null;
+  return useSyncExternalStore(store?.subscribe ?? emptySubscribe, store?.get ?? emptySnapshot, emptySnapshot);
 }
 
 export function useAssistant(role: "student" | "lecturer") {
@@ -169,6 +194,7 @@ export function useAssistant(role: "student" | "lecturer") {
     send,
     open: useCallback((id: string) => store.open(id), [store]),
     reset: useCallback(() => store.reset(), [store]),
+    setDraft: useCallback((draft: string) => store.setDraft(draft), [store]),
     showCanvas: useCallback((m: AssistantMessage) => store.showCanvas(m), [store]),
   };
 }

@@ -57,10 +57,12 @@ public static class PlatformRouter
         Inbox.InboxRoutes(secured, db);
         Accounts.AccountAdminRoutes(secured, db);
         Monitoring.MonitoringRoutes(secured, db);
-        // router.use(assistantRoutes(db, config)) — trợ lý AI tổng hợp quy tắc cục bộ (f378870, Ai/Hub).
-        AssistantHub.AssistantRoutes(secured, db, config);
+        // Một AiServices dùng chung: trợ lý tổng hợp (Ai/Hub) gọi Ollama cho câu hỏi chung,
+        // các chức năng BT-AI-01..11 (docs/65) dùng cùng một client/hàng đợi.
+        var aiServices = AiServices.Create(config, app.ServiceProvider.GetService<RealtimeEvents>() ?? new RealtimeEvents());
+        AssistantHub.AssistantRoutes(secured, db, config, aiServices);
         // Trợ lý AI cục bộ (ADR-032, docs/65): đăng ký sau các module nghiệp vụ, trước catch-all 404.
-        AiRoutes.Map(secured, db, config, AiServices.Create(config, app.ServiceProvider.GetService<RealtimeEvents>() ?? new RealtimeEvents()));
+        AiRoutes.Map(secured, db, config, aiServices);
 
         // Express runs the gate chain before it reports an unknown route; keep that for unmatched paths.
         secured.Map("/{**rest}", (HttpContext ctx) => ProblemDetails.Result(404, "Not Found"));

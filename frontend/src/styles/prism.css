@@ -59,9 +59,41 @@
 }
 .pd-shell.pd-shell .workspace-welcome {
   position: relative;
-  background: var(--pd-welcome-background);
+  background-color: var(--pd-surface);
+  /* Ảnh brainstorm làm nền hero sau lớp phủ sáng của token: chữ vẫn trên nền
+     đặc tương phản cao, ảnh chỉ tạo chiều sâu ở vùng trống. */
+  background-image: var(--pd-hero-overlay), var(--pd-hero-bg-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   box-shadow: var(--pd-prism-shadow);
   overflow: hidden;
+}
+
+/* Ambient workspace: ảnh thật rất mờ sau toàn bộ khung; card/bảng/form/sidebar
+   ở trên dùng nền đặc của token nên dữ liệu không bị rối. Lớp này nằm sau
+   (.pd-shell tạo stacking context riêng) và không nhận tương tác. */
+.pd-shell.pd-shell {
+  isolation: isolate;
+  background-color: var(--pd-bg);
+}
+.pd-shell.pd-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--pd-ambient-overlay), var(--pd-ambient-image);
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  .pd-shell.pd-shell::before { opacity: .55; }
+}
+@media (forced-colors: active) {
+  .pd-shell.pd-shell::before,
+  .pd-shell.pd-shell .workspace-welcome { background-image: none; }
 }
 .workspace-welcome::after {
   content: "";
@@ -256,9 +288,17 @@ body:has(.live-auth-portal) { background: var(--pd-workspace-bg); }
   position: fixed;
   inset: 0;
   z-index: -2;
-  background-color: var(--pd-workspace-bg);
-  background-image: var(--pd-prism-canvas);
+  background-color: var(--pd-bg);
+  /* Ảnh thật toàn màn hình + scrim kiểm soát tương phản; nền màu dự phòng khi
+     ảnh chưa tải/lỗi. Không dùng background-attachment: fixed. */
+  background-image: var(--pd-login-scrim), var(--pd-login-bg-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   pointer-events: none;
+}
+@media (max-width: 760px) {
+  .live-auth-portal { --pd-login-bg-image: url("../assets/studio/uef-campus.webp"); }
 }
 .live-auth-portal::after {
   content: "";
@@ -498,7 +538,7 @@ body:has(.live-auth-portal) { background: var(--pd-workspace-bg); }
 
 /* UEF × Project Design header, footer, AI peek và trạng thái thích ứng */
 .pd-brand-divider { width: 1px; height: 32px; background: var(--pd-border); opacity: .5; }
-.pd-university-logo { display: block; width: auto; object-fit: contain; background: #fff; border-radius: var(--pd-r-sm); padding: 2px 6px; }
+.pd-university-logo { display: block; width: auto; object-fit: contain; background: var(--pd-surface); border-radius: var(--pd-r-sm); padding: 2px 6px; }
 .pd-header-clock { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--pd-r-md); background: var(--pd-primary-tint); color: var(--pd-primary-strong); font-size: var(--pd-fs-xs); }
 .pd-header-clock span { display: inline-flex; flex-direction: column; line-height: 1.2; }
 .pd-header-clock small { font-size: 11px; opacity: .7; }
@@ -523,3 +563,104 @@ body:has(.live-auth-portal) { background: var(--pd-workspace-bg); }
 .ai-assistant__peek p { margin: 0 0 8px; font-size: var(--pd-fs-sm); color: var(--pd-ink-2); }
 .ai-assistant__peek-action { border: none; background: var(--pd-primary); color: var(--pd-on-primary); padding: 6px 10px; border-radius: var(--pd-r-sm); font-size: var(--pd-fs-xs); cursor: pointer; }
 @media (max-width: 760px) { .pd-workspace-footer { flex-direction: column; align-items: flex-start; } .pd-header-clock span { display: none; } .ai-assistant__peek { width: calc(100vw - 24px); } }
+
+/* Studio depth: ảnh thật phân lớp + tilt thẻ số liệu, chỉ khi chuột thật và không giảm chuyển động. */
+.studio-photo {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--pd-primary-line);
+  border-radius: 20px;
+  box-shadow: var(--pd-photo-frame-shadow);
+  background: var(--pd-primary-tint);
+  aspect-ratio: 4 / 3;
+}
+.studio-photo--overview { width: min(300px, 100%); flex: 0 0 auto; align-self: center; }
+.studio-photo__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: translate(calc(var(--pd-depth-x, 0) * var(--pd-depth-shift-sm)), calc(var(--pd-depth-y, 0) * var(--pd-depth-shift-sm))) scale(1.06);
+  transition: transform 320ms var(--pd-ease-out);
+}
+.studio-photo__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--pd-photo-scrim);
+  pointer-events: none;
+  transform: translate(calc(var(--pd-depth-x, 0) * -2px), calc(var(--pd-depth-y, 0) * -2px));
+  transition: transform 320ms var(--pd-ease-out);
+}
+.studio-photo__badge {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  color: var(--pd-on-primary);
+  font-size: var(--pd-fs-sm);
+  font-weight: 650;
+  line-height: 1.5;
+  text-shadow: 0 1px 8px color-mix(in srgb, var(--pd-primary-strong) 70%, transparent);
+  transform: translate(calc(var(--pd-depth-x, 0) * var(--pd-depth-shift-sm)), calc(var(--pd-depth-y, 0) * var(--pd-depth-shift-sm)));
+  transition: transform 320ms var(--pd-ease-out);
+  pointer-events: none;
+}
+.studio-photo__chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--pd-glass-border);
+  background: var(--pd-glass-surface);
+  box-shadow: var(--pd-shadow-md);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pd-primary-strong);
+  pointer-events: none;
+  transform: translate(calc(var(--pd-depth-x, 0) * var(--pd-depth-shift)), calc(var(--pd-depth-y, 0) * var(--pd-depth-shift)));
+  transition: transform 320ms var(--pd-ease-out);
+}
+.studio-photo__chip i {
+  width: 8px; height: 8px; border-radius: 3px;
+  background: var(--pd-accent);
+  box-shadow: 0 2px 6px var(--pd-accent-a30);
+}
+.studio-photo__chip--poster { top: 14px; right: 14px; }
+.studio-photo__chip--note {
+  top: 42px; left: 14px;
+  transform: translate(calc(var(--pd-depth-x, 0) * calc(var(--pd-depth-shift) * -1)), calc(var(--pd-depth-y, 0) * calc(var(--pd-depth-shift) * -1)));
+}
+.studio-photo__chip--note i { background: var(--pd-secondary); border-radius: 50%; }
+@keyframes studio-layer-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.studio-photo__img { animation: studio-layer-in 520ms var(--pd-ease-out) both; }
+.studio-photo__chip { animation: studio-layer-in 480ms var(--pd-ease-out) 180ms both; }
+.studio-photo__badge { animation: studio-layer-in 480ms var(--pd-ease-out) 300ms both; }
+.live-auth-portal .studio-photo { width: 100%; }
+.workspace-welcome .studio-photo { margin-left: auto; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pd-tilt, .pd-shell .overview-metric {
+    transform: perspective(700px) rotateX(var(--pd-tilt-x, 0deg)) rotateY(var(--pd-tilt-y, 0deg)) translateY(-2px);
+    transition: transform 220ms var(--pd-ease-out), box-shadow 220ms var(--pd-ease-out), border-color 220ms ease;
+    will-change: transform;
+  }
+  .pd-tilt:focus-visible { transform: perspective(700px) rotateX(0deg) rotateY(0deg); }
+}
+@media (max-width: 760px) {
+  .studio-photo { aspect-ratio: 16 / 9; }
+  .studio-photo__chip--note { display: none; }
+  .studio-photo--overview { display: none; }
+  .workspace-welcome .studio-photo { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-photo__img, .studio-photo__scrim, .studio-photo__badge, .studio-photo__chip, .pd-tilt { transform: none !important; transition: none !important; animation: none !important; }
+}
+@media (forced-colors: active) {
+  .studio-photo { border: 1px solid CanvasText; }
+  .studio-photo__badge { text-shadow: none; }
+}

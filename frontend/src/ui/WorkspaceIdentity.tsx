@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "./Icon";
-import uefLogo from "../assets/uef-logo.png";
+import institutionalMark from "../assets/institutional-mark.png";
 
-/** Logo trường UEF (ảnh do chủ dự án cung cấp), đặt tại frontend/src/assets/uef-logo.png. */
+/** Hình nhận diện trường UEF (ảnh do chủ dự án cung cấp), đặt tại frontend/src/assets/institutional-mark.png. */
 export function UniversityLogo({ height = 38 }: { height?: number }) {
   return (
     <img
       className="pd-university-logo"
-      src={uefLogo}
+      src={institutionalMark}
       alt="UEF — Đại học Kinh tế Tài chính"
       height={height}
       style={{ height }}

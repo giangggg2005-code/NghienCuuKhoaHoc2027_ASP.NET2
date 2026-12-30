@@ -10,10 +10,11 @@ using ProjectDesign.Api.Lib;
 namespace ProjectDesign.Api.Ai.Hub;
 
 /// <summary>
-/// Port of backend/src/ai/assistant.js (commit f378870): trợ lý AI tổng hợp chạy cục bộ bằng quy tắc xác định
-/// (provider "local", requiresReview: true) cho báo cáo, nội dung phỏng vấn, nhiệm vụ và khối lượng công việc.
-/// Không gọi Ollama hay dịch vụ ngoài. Bảng hội thoại của Node (ai_conversations/ai_messages) đã đổi tên thành
-/// ai_hub_conversations/ai_hub_messages trong migration 026 để không trùng bảng 025 của trợ lý .NET.
+/// Port of backend/src/ai/assistant.js (commit f378870): trợ lý AI tổng hợp cho báo cáo, nội dung phỏng vấn,
+/// nhiệm vụ và khối lượng công việc. Các ý định bám dữ liệu cụ thể vẫn dùng quy tắc xác định (provider "local",
+/// requiresReview: true); câu hỏi chung (intent "help") được mô hình Ollama cục bộ trả lời qua AiServices khi
+/// sẵn sàng, tắt/hỏng thì quay về danh sách năng lực. Bảng hội thoại của Node (ai_conversations/ai_messages) đã
+/// đổi tên thành ai_hub_conversations/ai_hub_messages trong migration 026 để không trùng bảng 025 của trợ lý .NET.
 /// </summary>
 public static class AssistantHub
 {
@@ -88,13 +89,20 @@ public static class AssistantHub
         };
     }
 
+    private static long _lastTick;
+
     private static async Task<Obj> AddMessage(
         Database db, string conversationId, string author, string body, string kind = "text", Obj? payload = null)
     {
         var id = Repository.NewId();
+        // Hai tin nhắn liên tiếp có thể rơi cùng mốc SYSUTCDATETIME(); bảo đảm thứ tự chèn
+        // luôn tăng dần (mỗi lần +100 ns) để ORDER BY created_at không đảo user/assistant.
+        var tick = Math.Max(DateTime.UtcNow.Ticks, Interlocked.Increment(ref _lastTick));
+        Interlocked.Exchange(ref _lastTick, tick + 100);
+        var createdAt = new DateTime(tick, DateTimeKind.Utc);
         await db.Exec(
-            "INSERT dbo.ai_hub_messages(id,conversation_id,author,body,kind,payload_json) VALUES(@id,@conversationId,@author,@body,@kind,@payload)",
-            new { id, conversationId, author, body, kind, payload = payload is null ? null : Js.Stringify(payload) });
+            "INSERT dbo.ai_hub_messages(id,conversation_id,author,body,kind,payload_json,created_at) VALUES(@id,@conversationId,@author,@body,@kind,@payload,@createdAt)",
+            new { id, conversationId, author, body, kind, payload = payload is null ? null : Js.Stringify(payload), createdAt });
         await db.Exec(
             "UPDATE dbo.ai_hub_conversations SET updated_at=SYSUTCDATETIME() WHERE id=@id",
             new { id = conversationId });
@@ -298,7 +306,7 @@ public static class AssistantHub
     private static double Percent(double part, double total) =>
         total > 0 ? AssistantEngine.JsRound(part / total * 1000) / 10 : 0;
 
-    public static void AssistantRoutes(RouteGroupBuilder router, Database db, AppConfig config)
+    public static void AssistantRoutes(RouteGroupBuilder router, Database db, AppConfig config, AiServices? ai = null)
     {
         /** Hội thoại của tài khoản hiện tại. */
         router.MapGet("/ai/conversation", async Task<IResult> (HttpContext ctx) =>
@@ -485,7 +493,47 @@ public static class AssistantHub
                 kind = "proposal";
             }
 
-            var reply = ReplyFor(intent, context);
+            // Câu hỏi chung (không dính ý định bám dữ liệu) do mô hình Ollama cục bộ trả lời,
+            // kèm tối đa 6 tin nhắn gần nhất của hội thoại; tắt/hỏng thì quay về danh sách năng lực.
+            (string Body, Obj? Payload) reply;
+            if (intent == "help" && ai is not null && ai.Config.Enabled)
+            {
+                string? freeAnswer = null;
+                try
+                {
+                    var historyRows = await db.Rows(
+                        "SELECT author,body FROM dbo.ai_hub_messages WHERE conversation_id=@id ORDER BY created_at DESC,id DESC OFFSET 0 ROWS FETCH NEXT 6 ROWS ONLY",
+                        new { id = conversation.Str("id") });
+                    historyRows.Reverse();
+                    var history = new List<(string Role, string Content)>();
+                    foreach (var row in historyRows)
+                    {
+                        var text = row.Str("body") ?? "";
+                        if (text.Length > 2000) text = text[..2000];
+                        history.Add((row.Str("author") == "assistant" ? "assistant" : "user", text));
+                    }
+                    var asked = Js.Truthy(pc.Get("content")) && pc.Str("content") is { Length: > 0 } supplied
+                        ? body + "\n\nNội dung người dùng cung cấp:\n" + supplied[..Math.Min(supplied.Length, 4000)]
+                        : body;
+                    history.Add(("user", asked));
+                    using var budget = CancellationTokenSource.CreateLinkedTokenSource(ctx.RequestAborted);
+                    budget.CancelAfter(TimeSpan.FromSeconds(Math.Min(ai.Config.TimeoutSeconds, 120)));
+                    var answerText = await ai.Ollama.ChatText(
+                        "Bạn là trợ lý AI cục bộ cho học phần Project Design tại UEF. Trả lời bằng tiếng Việt, " +
+                        "ngắn gọn, rõ ràng; chỉ gợi ý và nhắc người dùng tự kiểm tra trước khi dùng. " +
+                        "Không bịa dữ liệu của hệ thống (điểm, tiến độ, báo cáo) nếu hội thoại không cung cấp; " +
+                        "khi thiếu thông tin hãy nói rõ cần bổ sung gì. Không tự nhận đã xem được tệp hay màn hình " +
+                        "ngoài nội dung người dùng gửi trong hội thoại này.",
+                        history, cancel: budget.Token);
+                    if (!string.IsNullOrWhiteSpace(answerText)) freeAnswer = answerText.Trim();
+                }
+                catch (AppError) { /* Ollama chưa sẵn sàng: rơi về quy tắc bên dưới. */ }
+                catch (OperationCanceledException) when (!ctx.RequestAborted.IsCancellationRequested) { }
+                reply = freeAnswer is not null
+                    ? (freeAnswer, new Obj { ["engine"] = "ollama", ["model"] = ai.Config.Model })
+                    : ReplyFor(intent, context);
+            }
+            else reply = ReplyFor(intent, context);
             // Tin nhắn người dùng chỉ được ghi khi phân tích đã thành công để hội thoại không bị lệch khi gặp lỗi
             // quyền hoặc dữ liệu.
             await AddMessage(db, conversation.Str("id")!, "user", body);

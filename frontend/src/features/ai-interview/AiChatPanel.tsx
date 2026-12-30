@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { AiCompanionAvatar } from "./AiCompanionAvatar";
 import { AiChatComposer } from "./AiChatComposer";
 import { PinnedAlertBar } from "./PinnedAlertBar";
 import { WordArtifactCard } from "./WordArtifactCard";
@@ -58,7 +57,7 @@ export function AiChatPanel({
     <section className="pd-ai-chat" aria-label={title}>
       <header className="pd-ai-chat__head">
         <span className="pd-ai-chat__avatar">
-          <AiCompanionAvatar size={30} mood={busy ? "analyzing" : "ready"} />
+          <Icon name="spark" size={24} />
         </span>
         <div className="pd-ai-chat__title">
           <strong>{title}</strong>

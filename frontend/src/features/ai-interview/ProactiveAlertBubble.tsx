@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "../../ui/Icon";
-import { AiCompanionAvatar } from "./AiCompanionAvatar";
 import { useAiWorkspaceActions, useProactiveBubble } from "./useAiWorkspaceStore";
 
 export interface ProactiveAlertBubbleProps {
@@ -144,7 +143,6 @@ export function ProactiveAlertBubble({ onExpand, onGoTo, sourceLabel }: Proactiv
 export function ProactiveAlertFab({ onExpand, onGoTo, sourceLabel }: ProactiveAlertBubbleProps) {
   const { bubble, unresolvedCount, suppressed } = useProactiveBubble();
   const actions = useAiWorkspaceActions();
-  const mood = bubble?.tone === "critical" ? "alert" : bubble?.tone === "warning" ? "alert" : "ready";
   return (
     <div className="pd-ai-fab-anchor">
       {!suppressed && bubble && <ProactiveAlertBubble onExpand={onExpand} onGoTo={onGoTo} sourceLabel={sourceLabel} />}
@@ -154,7 +152,7 @@ export function ProactiveAlertFab({ onExpand, onGoTo, sourceLabel }: ProactiveAl
         aria-label={unresolvedCount ? `Trợ lý AI, còn ${unresolvedCount} lưu ý chưa khắc phục` : "Trợ lý AI"}
         onClick={() => actions.openAlertsModal()}
       >
-        <AiCompanionAvatar size={44} mood={mood} />
+        <Icon name="spark" size={28} />
         {unresolvedCount > 0 && (
           <span className="pd-ai-fab-anchor__badge" aria-hidden="true">
             {unresolvedCount}

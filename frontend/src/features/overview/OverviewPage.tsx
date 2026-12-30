@@ -1,7 +1,6 @@
-import { LinkButton, PageHeader } from "../../ui";
+import { LinkButton, StudioPhoto } from "../../ui";
 import { OverviewReports } from "../../workspace/overview-reports";
 import { useLiveUser } from "../../workspace/session";
-import { ROLE_LABELS } from "../../workspace/workspace-policy";
 import { AcademicDashboard } from "../academics";
 import {
   ProgressAlertSummary,
@@ -16,24 +15,38 @@ export function OverviewPage() {
         to: "/lam-viec/tin-nhan",
         label: "Trao đổi với nhóm",
         icon: "message" as const,
+        subtitle:
+          "Nhiệm vụ, hạn nộp và tiến độ dự án của bạn được gom ở một nơi.",
+        secondary: { to: "/lam-viec/nhiem-vu", label: "Mở việc của tôi" },
       }
     : user.roles.includes("lecturer")
       ? {
           to: "/lam-viec/hoc-vu",
           label: "Mở lớp học phần",
           icon: "cap" as const,
+          subtitle:
+            "Theo dõi lớp phụ trách, duyệt nhóm và đề tài trong phạm vi lớp.",
+          secondary: { to: "/lam-viec/canh-bao-tien-do", label: "Xem cảnh báo tiến độ" },
         }
       : user.roles.includes("expert")
         ? {
             to: "/lam-viec/yeu-cau",
             label: "Xem yêu cầu góp ý",
             icon: "inbox" as const,
+            subtitle:
+              "Các yêu cầu được giao đến bạn, theo trạng thái tiếp nhận và hạn xử lý.",
+            secondary: { to: "/lam-viec/ho-so", label: "Cập nhật hồ sơ chuyên gia" },
           }
         : {
             to: "/lam-viec/quan-tri-hoc-vu",
             label: "Quản trị học vụ",
             icon: "shield" as const,
+            subtitle:
+              "Danh mục học phần, lớp học phần, tài khoản và giám sát toàn hệ thống.",
+            secondary: { to: "/lam-viec/giam-sat", label: "Mở giám sát hệ thống" },
           };
+  const mainAction = student ? primary.secondary : primary;
+  const secondaryAction = student ? primary : primary.secondary;
   return (
     <div className="workspace-overview">
       <section
@@ -41,23 +54,22 @@ export function OverviewPage() {
         aria-label="Chào mừng đến không gian Project Design"
       >
         <div className="workspace-welcome-content">
-          <span className="workspace-welcome-kicker">
-            PROJECT DESIGN · {ROLE_LABELS[user.roles[0]] ?? user.roles[0]}
-          </span>
-          <PageHeader
-            title={"Xin chào " + user.name}
-            subtitle={
-              student
-                ? "Theo dõi công việc và chuẩn bị các bước thực hiện cho dự án."
-                : "Không gian làm việc theo vai trò của bạn."
-            }
-            actions={
-              <LinkButton to={primary.to} icon={primary.icon}>
-                {primary.label}
-              </LinkButton>
-            }
-          />
+          <h1 className="workspace-welcome-title">Xin chào, {user.name}</h1>
+          <p className="workspace-welcome-description">{primary.subtitle}</p>
+          <div className="workspace-overview__hero-actions">
+            <LinkButton to={mainAction.to}>
+              {mainAction.label}
+            </LinkButton>
+            <LinkButton to={secondaryAction.to} variant="secondary" icon={student ? primary.icon : undefined}>
+              {secondaryAction.label}
+            </LinkButton>
+          </div>
         </div>
+        <StudioPhoto
+          image="brainstorm"
+          variant="overview"
+          caption="Nhóm sinh viên thảo luận và cùng phát triển ý tưởng dự án"
+        />
       </section>
       <OverviewReports />
       {student ? (

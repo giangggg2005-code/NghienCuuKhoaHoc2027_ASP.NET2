@@ -1,6 +1,6 @@
 // Khung hội thoại BT-AI-03 dùng chung cho dock (khung nhỏ/mở rộng) và màn Trợ lý AI.
 // Câu trả lời là gợi ý cần tự kiểm tra; nút hành động chỉ điều hướng khi người dùng bấm.
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, type FormEvent, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, Chip, Icon } from "../../../ui";
 import type { AssistantMessage } from "./api";
@@ -39,8 +39,7 @@ export function AssistantChat({
   /** Gọi trước khi điều hướng (ví dụ thu gọn dock ở chế độ mở rộng). */
   onNavigate?: () => void;
 }) {
-  const { state, send, reset, showCanvas } = useAssistant(role);
-  const [text, setText] = useState("");
+  const { state, send, reset, showCanvas, setDraft } = useAssistant(role);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const navigate = useNavigate();
@@ -54,17 +53,15 @@ export function AssistantChat({
     if (autoFocus) inputRef.current?.focus();
   }, [autoFocus]);
 
-  async function submit(message = text) {
+  async function submit(message = state.draft) {
     const value = message.trim();
-    if (!value || state.sending) return;
-    setText("");
-    const reply = await send({
+    if (!value || state.sending || state.loading) return;
+    await send({
       message: value,
       contextPath: page.contextPath,
       groupId: page.groupId,
       courseId: page.courseId,
     });
-    if (!reply) setText(value);
   }
   function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -91,7 +88,7 @@ export function AssistantChat({
           {page.groupId ? " · có ngữ cảnh nhóm" : ""}
         </span>
         {state.messages.length > 0 && (
-          <button type="button" className="ai-chat__new" onClick={reset}>
+          <button type="button" className="ai-chat__new" onClick={reset} disabled={state.sending || state.loading}>
             <Icon name="plus" size={14} /> Hội thoại mới
           </button>
         )}
@@ -112,7 +109,7 @@ export function AssistantChat({
             </p>
             <div className="ai-chat__suggestions">
               {SUGGESTIONS[role].map((s) => (
-                <button key={s} type="button" onClick={() => void submit(s)} disabled={state.sending}>
+                <button key={s} type="button" onClick={() => void submit(s)} disabled={state.sending || state.loading}>
                   {s}
                 </button>
               ))}
@@ -149,15 +146,15 @@ export function AssistantChat({
         <textarea
           id={inputId}
           ref={inputRef}
-          value={text}
+          value={state.draft}
           maxLength={2000}
           rows={compact ? 2 : 3}
           placeholder="Nhập câu hỏi (Enter để gửi, Shift+Enter xuống dòng)"
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKey}
-          disabled={state.sending}
+          disabled={state.sending || state.loading}
         />
-        <Button type="submit" size="sm" icon="arrowRight" disabled={state.sending || !text.trim()}>
+        <Button type="submit" size="sm" icon="arrowRight" disabled={state.sending || state.loading || !state.draft.trim()}>
           Gửi
         </Button>
       </form>

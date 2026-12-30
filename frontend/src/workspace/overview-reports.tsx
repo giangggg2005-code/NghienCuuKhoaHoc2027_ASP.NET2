@@ -89,10 +89,8 @@ export function OverviewReports() {
       aria-label="Báo cáo thống kê tổng quan"
     >
       <SectionHeading
-        accent
-        kicker="Báo cáo thống kê"
-        title="Hoạt động theo thời gian"
-        description="Chọn chỉ số để phân tích xu hướng và đối chiếu với kỳ trước cùng độ dài."
+        title="Hoạt động gần đây"
+        description="Chọn chỉ số để xem xu hướng và chi tiết theo ngày."
         action={
           <Button
             variant="secondary"
@@ -129,12 +127,6 @@ export function OverviewReports() {
           />
           Tự cập nhật mỗi phút
         </label>
-        {auto && (
-          <span className="overview-live" role="status">
-            <span className="pd-live-dot" aria-hidden="true" />
-            Đang theo dõi trực tiếp
-          </span>
-        )}
         <Button
           variant="secondary"
           size="sm"
@@ -163,8 +155,7 @@ export function OverviewReports() {
           return (
             <>
               <p className="overview-asof">
-                Cập nhật: {when(d.asOf)} · Ngày thống kê theo giờ Việt Nam. Hôm
-                nay đang diễn ra.
+                Cập nhật: {when(d.asOf)} · Giờ Việt Nam
               </p>
               <div className="overview-metrics">
                 {d.series.map((s) => (

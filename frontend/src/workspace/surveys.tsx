@@ -121,7 +121,9 @@ export function Surveys() {
     <>
       <PageHeader
         title="Khảo sát của tôi"
-        subtitle="Biểu mẫu và phản hồi."
+        kicker="Khảo sát · Biểu mẫu"
+        crumbs={[{ label: "Tổng quan", href: "/lam-viec" }, { label: "Khảo sát của tôi" }]}
+        subtitle="Tạo biểu mẫu, phát hành và theo dõi phản hồi tổng hợp — khảo sát ẩn danh chỉ xem thống kê, không xem từng người."
         actions={
           <LinkButton to="/lam-viec/khao-sat/moi" icon="plus">
             Tạo khảo sát
@@ -143,34 +145,35 @@ export function Surveys() {
         {(d) => (
           <>
             {d.items.length ? (
-              <div className="live-grid">
+              <div className="module-records module-course-grid">
                 {d.items.map((s) => (
-                  <Card
-                    key={s.id}
-                    title={
-                      <Link to={"/lam-viec/khao-sat/" + s.id}>{s.title}</Link>
-                    }
-                  >
-                    <State value={s.status} />
-                    <p>
-                      {s.anonymous
-                        ? "Ẩn danh · chỉ thống kê tổng hợp"
-                        : "Có định danh"}{" "}
-                      · {s.responseCount} phản hồi
-                    </p>
-                    <small>Hạn: {when(s.closesAt)}</small>
-                    <LinkButton
-                      variant="secondary"
-                      to={"/lam-viec/khao-sat/" + s.id}
-                    >
-                      Quản lý khảo sát
-                    </LinkButton>
-                  </Card>
+                  <article key={s.id} className="screen-record-card">
+                    <div>
+                      <h3>
+                        <Link to={"/lam-viec/khao-sat/" + s.id}>{s.title}</Link>
+                      </h3>
+                      <p className="section-note">{s.description || "Chưa có mô tả khảo sát."}</p>
+                    </div>
+                    <div className="module-record-meta">
+                      <State value={s.status} />
+                      <span className="pd-chip pd-tone-neutral">
+                        {s.anonymous ? "Ẩn danh · chỉ thống kê tổng hợp" : "Có định danh"}
+                      </span>
+                    </div>
+                    <dl className="screen-record-facts">
+                      <div><dt>Phản hồi</dt><dd>{s.responseCount} phản hồi</dd></div>
+                      <div><dt>Hạn kết thúc</dt><dd>{when(s.closesAt)}</dd></div>
+                    </dl>
+                    <div className="screen-record-actions">
+                      <LinkButton to={"/lam-viec/khao-sat/" + s.id}>Quản lý khảo sát</LinkButton>
+                      <LinkButton variant="secondary" to={publicSurveyPath(s.publicSlug)}>Mở trang trả lời</LinkButton>
+                    </div>
+                  </article>
                 ))}
               </div>
             ) : (
-              <Empty>
-                Chưa có khảo sát phù hợp. Tạo khảo sát đầu tiên để bắt đầu.
+              <Empty icon="survey" title="Chưa có khảo sát phù hợp" action={<LinkButton to="/lam-viec/khao-sat/moi" icon="plus">Tạo khảo sát đầu tiên</LinkButton>}>
+                Đổi bộ lọc hoặc tạo khảo sát mới để bắt đầu thu thập phản hồi.
               </Empty>
             )}
             <Pager page={page} total={d.total} onChange={setPage} />
@@ -199,8 +202,8 @@ export function SurveyEditor() {
           d.status === "Draft" ? (
             <Editor key={d.id} initial={d} />
           ) : (
-            <Empty>
-              Khảo sát đã phát hành. Hãy nhân bản để chỉnh cấu trúc.
+            <Empty icon="survey" title="Khảo sát đã phát hành" action={<LinkButton to={"/lam-viec/khao-sat/" + d.id}>Về trang quản lý khảo sát</LinkButton>}>
+              Cấu trúc câu hỏi không sửa được sau phát hành. Hãy nhân bản khảo sát để chỉnh cấu trúc.
             </Empty>
           )
         }
@@ -227,8 +230,10 @@ function Editor({ initial }: { initial: Partial<Survey> }) {
   return (
     <>
       <PageHeader
+        kicker="Khảo sát · Soạn thảo"
+        crumbs={[{ label: "Khảo sát của tôi", href: "/lam-viec/khao-sat" }, { label: initial.id ? "Chỉnh sửa bản nháp" : "Tạo khảo sát" }]}
         title={initial.id ? "Chỉnh sửa bản nháp" : "Tạo khảo sát"}
-        subtitle="Lưu nháp trước khi phát hành."
+        subtitle="Lưu nháp trước khi phát hành. Sau phát hành không sửa được cấu trúc câu hỏi — hãy xem trước kỹ trước khi phát hành."
         actions={
           <Button variant="secondary" onClick={() => setPreview((x) => !x)}>
             {preview ? "Đóng xem trước" : "Xem trước câu hỏi"}
@@ -283,7 +288,7 @@ function Editor({ initial }: { initial: Partial<Survey> }) {
           navigate("/lam-viec/khao-sat/" + saved.id);
         }}
       >
-        <Card title="Thông tin và cách thu thập">
+        <Card title="Thông tin và cách thu thập" icon="survey" meta="Tên, đối tượng và cách bảo vệ danh tính người trả lời.">
           <div className="live-grid">
             <div className="live-stack">
               <Field label="Tên khảo sát">
@@ -396,8 +401,8 @@ function Editor({ initial }: { initial: Partial<Survey> }) {
             </div>
           </div>
         </Card>
-        <Card title="Câu hỏi" meta={questions.length + "/50 câu"}>
-          {questions.length === 0 && <Empty>Thêm câu hỏi đầu tiên.</Empty>}
+        <Card title="Câu hỏi" icon="question" meta={questions.length + "/50 câu"}>
+          {questions.length === 0 && <Empty icon="plus" title="Chưa có câu hỏi">Thêm câu hỏi đầu tiên để bắt đầu thiết kế biểu mẫu.</Empty>}
           <div className="live-stack">
             {questions.map((q, i) => (
               <section className="live-question" key={q.id}>
@@ -846,19 +851,28 @@ export function PublicSurvey() {
       <Load state={state}>
         {(s) => (
           <>
-            <PageHeader title={s.title} subtitle={s.description} />
+            <PageHeader
+              kicker={s.anonymous ? "Khảo sát ẩn danh" : "Khảo sát công khai"}
+              title={s.title}
+              subtitle={s.description || "Bảng hỏi thu thập phản hồi cho dự án Project Design."}
+            />
             {done ? (
-              <Card title="Cảm ơn bạn">
-                <p role="status">Phản hồi đã được ghi nhận.</p>
+              <Card title="Cảm ơn bạn" icon="checkSquare">
+                <p role="status">Phản hồi đã được ghi nhận. Bạn có thể đóng trang này.</p>
               </Card>
             ) : (
-              <Card>
+              <Card icon="survey" title="Trả lời khảo sát" meta={s.anonymous ? "Ẩn danh — chủ khảo sát chỉ xem thống kê tổng hợp." : "Có thể ghi nhận tài khoản nếu bạn đăng nhập."}>
+                <dl className="screen-record-facts">
+                  <div><dt>Chế độ</dt><dd>{s.anonymous ? "Ẩn danh" : "Có định danh"}</dd></div>
+                  <div><dt>Hạn kết thúc</dt><dd>{when(s.closesAt)}</dd></div>
+                  <div><dt>Số câu hỏi</dt><dd>{s.questions.length} câu</dd></div>
+                  <div><dt>Đối tượng</dt><dd>{s.audience || "Chưa ghi"}</dd></div>
+                </dl>
                 <p className="live-note">
                   {s.anonymous
                     ? "Khảo sát ẩn danh. Chủ khảo sát chỉ xem/xuất thống kê tổng hợp."
                     : "Khảo sát có thể ghi nhận tài khoản của bạn nếu bạn đăng nhập."}
                 </p>
-                <p>Hạn kết thúc: {when(s.closesAt)}</p>
                 <ActionForm
                   submit="Gửi phản hồi"
                   confirm="Gửi câu trả lời đã nhập? Phản hồi đã gửi không chỉnh sửa tiếp."
@@ -921,8 +935,10 @@ export function SurveyDetail() {
       {(s) => (
         <>
           <PageHeader
+            kicker="Khảo sát · Quản lý"
+            crumbs={[{ label: "Khảo sát của tôi", href: "/lam-viec/khao-sat" }, { label: s.title }]}
             title={s.title}
-            subtitle={s.description}
+            subtitle={s.description || "Chưa có mô tả khảo sát."}
             status={<State value={s.status} />}
             actions={
               s.isOwner && (
@@ -946,7 +962,13 @@ export function SurveyDetail() {
               )
             }
           />
-          <Card title="Phát hành và chia sẻ">
+          <div className="screen-kpi-grid" aria-label={`Chỉ số khảo sát ${s.title}`}>
+            <KpiCard label="Phản hồi đã nhận" value={s.responseCount} icon="inbox" sub={s.anonymous ? "Chỉ tổng hợp, không lộ người trả lời" : "Theo bộ lọc phản hồi bên dưới"} />
+            <KpiCard label="Chế độ thu thập" value={s.anonymous ? "Ẩn danh" : "Có định danh"} icon="shield" sub={s.anonymous ? "Chủ khảo sát không xem từng phản hồi" : "Xem được phản hồi chi tiết"} />
+            <KpiCard label="Hạn kết thúc" value={when(s.closesAt)} icon="clock" tone="warning" />
+            <KpiCard label="Số câu hỏi" value={s.questions.length} icon="survey" sub={s.audience ? `Đối tượng: ${s.audience}` : "Chưa ghi đối tượng"} />
+          </div>
+          <Card title="Phát hành và chia sẻ" icon="upload" meta="Liên kết công khai giữ nguyên cho người trả lời ngoài workspace.">
             <p className="live-linkbox">
               <Link to={"/khao-sat-cong-khai/" + s.publicSlug}>
                 {window.location.origin + publicSurveyPath(s.publicSlug)}
@@ -1075,16 +1097,18 @@ export function SurveyDetail() {
           <Load state={stats}>
             {(d) => (
               <>
-                <div className="live-grid">
+                <div className="screen-kpi-grid">
                   <KpiCard
-                    label="Phản hồi"
+                    label="Phản hồi (theo lọc)"
                     value={d.responseCount}
                     icon="inbox"
+                    sub={s.anonymous ? "Tổng hợp ẩn danh" : "Khớp bộ lọc trạng thái/ngày"}
                   />
                   <KpiCard
                     label="Người tham gia"
                     value={d.participants ?? "Không xác định"}
                     icon="users"
+                    sub={d.participants == null ? "Ẩn danh không truy vết người trả lời" : "Số người tham gia đã ghi nhận"}
                   />
                   <KpiCard
                     label="Tỷ lệ phản hồi"
@@ -1094,6 +1118,13 @@ export function SurveyDetail() {
                         : (d.responseRate * 100).toFixed(1) + "%"
                     }
                     icon="survey"
+                    tone={d.responseRate == null ? "warning" : "success"}
+                  />
+                  <KpiCard
+                    label="Ngưỡng công bố"
+                    value={d.privacyMinimum}
+                    icon="shield"
+                    sub="Nhóm nhỏ hơn ngưỡng này không hiển thị phân bố"
                   />
                 </div>
                 <section
@@ -1237,7 +1268,7 @@ function AnonymousDistribution({ stats }: { stats: SurveyStats }) {
         </div>
       </div>
       {questions.length === 0 ? (
-        <Empty>Chưa có phản hồi ẩn danh</Empty>
+        <Empty icon="shield" title="Chưa có phản hồi ẩn danh">Khi có phản hồi, hệ thống chỉ hiện phân bố tổng hợp đủ ngưỡng riêng tư.</Empty>
       ) : (
         <div className="analytics-grid">
           {questions.map((q, i) => {
@@ -1254,7 +1285,7 @@ function AnonymousDistribution({ stats }: { stats: SurveyStats }) {
                     phản hồi.
                   </p>
                 ) : total === 0 ? (
-                  <Empty>Chưa có phản hồi ẩn danh</Empty>
+                  <Empty icon="shield" title="Chưa có phản hồi ẩn danh">Khi có phản hồi, hệ thống chỉ hiện phân bố tổng hợp đủ ngưỡng riêng tư.</Empty>
                 ) : likert ? (
                   <>
                     <DivergingLikertBar

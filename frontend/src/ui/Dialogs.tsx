@@ -83,9 +83,9 @@ export function ConfirmDialog({
     >
       <style>{"dialog.pd-overlay::backdrop { background: var(--pd-overlay); }"}</style>
       <div className="pd-dialog">
-        <h2 className="pd-dialog__title" id={titleId}>{title}</h2>
-        {children}
-        <div className="pd-row pd-row--end">
+        <header className="pd-dialog__head"><h2 className="pd-dialog__title" id={titleId}>{title}</h2></header>
+        <div className="pd-dialog__body">{children}</div>
+        <div className="pd-row pd-row--end pd-dialog__actions">
           <Button ref={cancelRef} variant="secondary" disabled={busy} onClick={cancel}>{cancelLabel}</Button>
           <Button variant={confirmVariant} disabled={busy} onClick={onConfirm}>{busy ? "Đang xử lý…" : confirmLabel}</Button>
         </div>

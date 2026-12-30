@@ -1,5 +1,7 @@
 import { isAppPath } from "../../../shared/navigation.js";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
+import { useCompanionUnread } from "../ui/companion-signals";
+import { UserContext } from "./session";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, query, type Page } from "../adapters/platform";
 import { Button, Card, Chip, Icon, PageHeader } from "../ui";
@@ -99,6 +101,8 @@ export function HeaderNotifications({
   state: ReturnType<typeof useData<Inbox>>;
 }) {
   const unread = state.data?.unread;
+  const user = useContext(UserContext);
+  useCompanionUnread("notifications", unread ?? null, (user?.id ?? "") + ":" + user?.roles.join(","));
   return (
     <HeaderPopover
       label={unread ? `Thông báo, ${unread} chưa đọc` : "Thông báo"}

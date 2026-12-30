@@ -106,13 +106,36 @@
   --pd-fs-hero: 30px;
 
   /* Khoảng cách */
-  --pd-s-1: 4px;
-  --pd-s-2: 8px;
-  --pd-s-3: 12px;
-  --pd-s-4: 16px;
-  --pd-s-5: 20px;
-  --pd-s-6: 24px;
-  --pd-s-8: 32px;
+  --pd-space-1: 4px;
+  --pd-space-2: 8px;
+  --pd-space-3: 12px;
+  --pd-space-4: 16px;
+  --pd-space-5: 20px;
+  --pd-space-6: 24px;
+  --pd-space-8: 32px;
+  --pd-space-10: 40px;
+  --pd-space-12: 48px;
+  --pd-space-16: 64px;
+  --pd-space-24: 96px;
+  /* Compatibility aliases retain their exact previous dimensions. */
+  --pd-s-1: var(--pd-space-1);
+  --pd-s-2: var(--pd-space-2);
+  --pd-s-3: var(--pd-space-3);
+  --pd-s-4: var(--pd-space-4);
+  --pd-s-5: var(--pd-space-5);
+  --pd-s-6: var(--pd-space-6);
+  --pd-s-8: var(--pd-space-8);
+  --pd-page-inset: clamp(var(--pd-space-6), 2.2vw, var(--pd-space-8));
+  --pd-section-gap: var(--pd-space-8);
+  --pd-grid-gap: var(--pd-space-6);
+  --pd-card-inset: var(--pd-space-6);
+  --pd-form-gap: var(--pd-space-5);
+  --pd-label-gap: var(--pd-space-2);
+  --pd-button-gap: var(--pd-space-3);
+  --pd-safe-bottom: var(--pd-space-24);
+  --pd-footer-safe-bottom: var(--pd-safe-bottom);
+  --pd-companion-gutter: 0px;
+  --pd-body-leading: 1.6;
 
   /* Bóng — chỉ cho lớp nổi (drawer, dialog) */
   --pd-shadow-pop: 0 12px 32px rgba(20, 33, 61, 0.08);
@@ -191,6 +214,51 @@
   --pd-chart-zone-low: #f4f8f5;
   --pd-chart-zone-mid: #fdf8ec;
   --pd-chart-zone-high: #fdf0ef;
+
+  /* Studio depth: parallax/tilt có giới hạn, không che thao tác. */
+  --pd-depth-shift: 10px;
+  --pd-depth-shift-sm: 5px;
+  --pd-tilt-max: 3.5deg;
+  --pd-gaze-max: 2px;
+  --pd-dur-press: 140ms;
+  --pd-photo-scrim: linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--pd-primary-strong) 62%, transparent));
+  --pd-photo-frame-shadow: 0 18px 44px -18px color-mix(in srgb, var(--pd-primary-strong) 45%, transparent);
+
+  /* Interactive Studio shell: header/footer landmarks use one height/rhythm. */
+  --pd-header-height: 72px;
+  --pd-header-pad-x: 20px;
+  --pd-header-shadow-rest: var(--pd-shadow-xs);
+  --pd-header-shadow-scrolled: var(--pd-shadow-md);
+  --pd-menu-duration: 220ms;
+  --pd-footer-accent: linear-gradient(90deg, var(--pd-primary), var(--pd-secondary), var(--pd-accent));
+  --pd-footer-surface: var(--pd-surface2);
+
+  /* Ảnh nền thật: login full-bleed, ambient workspace và hero tổng quan.
+     Luôn có scrim/overlay theo token để chữ đạt tương phản; không dùng
+     background-attachment: fixed. Ảnh lỗi thì nền màu dự phòng vẫn hiện. */
+  /* Nguồn ảnh tòa nhà UEF do chủ dự án cung cấp 29/12/2026 (gstatic, 553x361);
+     upscale nhẹ 2 lớp bằng lanczos+unsharp khi chuyển WebP, phủ scrim nên
+     giữ được độ nét thị giác. Biến thể 1200w của ảnh học thuật Pexels vẫn
+     lưu trong assets/studio làm fallback nếu cần thay thế sau này. */
+  --pd-login-bg-image: url("../assets/studio/uef-campus-2x.webp");
+  --pd-login-scrim: linear-gradient(
+    105deg,
+    color-mix(in srgb, var(--pd-primary-strong) 64%, transparent) 0%,
+    color-mix(in srgb, var(--pd-bg) 62%, transparent) 52%,
+    color-mix(in srgb, var(--pd-bg) 86%, transparent) 100%
+  );
+  --pd-ambient-image: url("../assets/studio/uef-campus.webp");
+  --pd-ambient-overlay: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--pd-bg) 94%, transparent),
+    color-mix(in srgb, var(--pd-bg) 90%, transparent)
+  );
+  --pd-hero-bg-image: url("../assets/studio/brainstorm-1600.webp");
+  --pd-hero-overlay: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--pd-surface) 94%, transparent) 30%,
+    color-mix(in srgb, var(--pd-surface) 82%, transparent) 100%
+  );
 }
 
 /* Màu vai trò chỉ điều khiển trình bày, không dùng để suy quyền. */
@@ -353,3 +421,77 @@ html[data-theme="dark"] .overview-metric {
   border-color: var(--pd-border-strong);
 }
 [data-theme="dark"] ::placeholder { color: var(--pd-ink-3); }
+
+/* UEF red–blue presentation. User-specified palette, shared by every role. */
+:root, [data-role], [data-module] {
+  --pd-uef-navy: #0f2d5c; --pd-uef-blue: #1b499f; --pd-uef-red: #c8102e;
+  --pd-uef-red-hover: #a60d26; --pd-uef-red-soft: #fdecef; --pd-on-cta: #ffffff;
+  --pd-bg: #eef3f9; --pd-workspace-bg: #eef3f9; --pd-surface: #f6f9fd; --pd-surface2: #edf3fb; --pd-surface-2: #edf3fb;
+  --pd-ink: #102744; --pd-ink-2: #294260; --pd-ink-3: #435570; --pd-muted: #435570;
+  --pd-primary: #1b499f; --pd-primary-strong: #133c87; --pd-primary-soft: #e6effb; --pd-primary-tint: #f0f5fc;
+  --pd-primary-line: #bacce8; --pd-primary-line-strong: #8daacf; --pd-on-primary: #ffffff;
+  --pd-secondary: #c8102e; --pd-accent: #c8102e; --pd-accent-soft: #fdecef; --pd-focus: #b25800;
+  --pd-border: #d5dfec; --pd-border-strong: #adbed5; --pd-workspace-line: #cbd8e9;
+  --pd-workspace-muted: #edf3fb; --pd-brand-violet: #1b499f; --pd-brand-violet-deep: #153e80; --pd-brand-violet-dark: #0f2d5c;
+  --pd-violet-ink: #173f85; --pd-violet-soft: #e6effb; --pd-rose-soft: #fdecef;
+  --pd-module: var(--pd-primary); --pd-module-pair: var(--pd-uef-red);
+  --pd-prism-violet: var(--pd-primary); --pd-prism-cyan: var(--pd-primary); --pd-prism-pink: var(--pd-uef-red);
+  --pd-prism-panel: linear-gradient(135deg, rgba(246,249,253,.90), rgba(246,249,253,.88));
+  --pd-prism-cta: linear-gradient(120deg, var(--pd-uef-red-hover), var(--pd-uef-red));
+  --pd-prism-ai: var(--pd-prism-panel); --pd-prism-module-line: linear-gradient(90deg, var(--pd-primary), var(--pd-uef-red));
+  --pd-header-bg: rgba(237,244,253,.94); --pd-glass-surface: rgba(246,249,253,.90); --pd-glass-border: #d5dfec; --pd-glass-blur: 12px;
+  --pd-welcome-background: transparent; --pd-welcome-glass: rgba(246,249,253,.92);
+  --pd-shadow-pop: 0 12px 32px rgba(15,44,89,.12); --pd-prism-shadow: var(--pd-shadow-pop);
+  --pd-shadow-violet: 0 10px 28px -10px rgba(15,44,89,.2);
+  --pd-ambient-image: url("../assets/studio/uef-campus-2x.webp");
+  --pd-ambient-overlay: linear-gradient(rgba(15,45,92,.12), rgba(15,45,92,.16));
+  --pd-login-scrim: linear-gradient(105deg, rgba(15,45,92,.20), rgba(15,45,92,.12));
+  --pd-hero-overlay: linear-gradient(100deg, rgba(15,45,92,.14), rgba(15,45,92,.10));
+  --pd-energy-primary: #1b499f; --pd-energy-secondary: #c8102e;
+  --pd-energy-gold: #c98a10; --pd-energy-gold-core: #ffe4a0; --pd-energy-cyber: #8948d6; --pd-energy-cyber-core: #d6aaff;
+  --pd-fox-fur: #efac55; --pd-fox-fur-light: #ffe2a1; --pd-fox-outline: #17304f;
+  --pd-workspace-canvas: #f3f5f9; --pd-workspace-surface: #ffffff;
+  --pd-workspace-shadow: 0 2px 8px rgba(15,44,89,.04);
+  --pd-login-intro-bg: rgba(11,32,65,.90); --pd-login-intro-line: rgba(224,237,255,.36);
+  --pd-login-intro-ink: #f7faff; --pd-login-intro-muted: #d7e5fc;
+  --pd-login-form-bg: rgba(246,249,253,.97);
+  --pd-login-scene-scrim: linear-gradient(110deg, rgba(15,45,92,.22), rgba(15,45,92,.08));
+  --pd-login-sky-glow: radial-gradient(ellipse at 18% 12%, rgba(234,245,255,.72), transparent 50%), radial-gradient(ellipse at 82% 24%, rgba(255,231,180,.42), transparent 48%);
+  --pd-panel-fill: rgba(248,250,253,.88); --pd-panel-line: #b8c8df; --pd-panel-line-width: 1.5px;
+  --pd-panel-shadow: 0 6px 20px rgba(15,45,92,.08);
+  --pd-divider-line: rgba(15,45,92,.12); --pd-table-heading-line: rgba(15,45,92,.22);
+  /* The 28% sample is below 3:1 on light fills. 60% passes for input boundaries. */
+  --pd-control-line: rgba(15,45,92,.60); --pd-control-hover-line: #415e86;
+  --pd-control-focus: #1b499f; --pd-control-ring: 0 0 0 3px rgba(27,73,159,.18);
+  --pd-workspace-art-opacity: .16;
+}
+html[data-theme="dark"], html[data-theme="dark"] [data-role], html[data-theme="dark"] [data-module],
+html[data-theme="dark"] .pd-kpi, html[data-theme="dark"] .overview-metric {
+  --pd-bg: #0b1324; --pd-workspace-bg: #0b1324; --pd-surface: #101d32; --pd-surface2: #172a46; --pd-surface-2: #172a46;
+  --pd-ink: #f2f6ff; --pd-ink-2: #d5e1f5; --pd-ink-3: #b8c9e2; --pd-muted: #b8c9e2;
+  --pd-primary: #9ec5ff; --pd-primary-strong: #bcd5ff; --pd-primary-soft: #1d3558; --pd-primary-tint: #152a48;
+  --pd-primary-line: #43638c; --pd-primary-line-strong: #7c9dc9; --pd-on-primary: #102744;
+  --pd-secondary: #ff9baa; --pd-accent: #ff9baa; --pd-uef-red-soft: #421f30; --pd-focus: #f8cc72;
+  --pd-border: #415673; --pd-border-strong: #6b82a3; --pd-workspace-line: #415673; --pd-workspace-muted: #15263e;
+  --pd-violet-ink: #bcd5ff; --pd-violet-soft: #1d3558; --pd-brand-violet-dark: #06101f;
+  --pd-header-bg: rgba(11,19,36,.94); --pd-glass-surface: rgba(11,19,36,.90); --pd-glass-border: #415673;
+  --pd-prism-panel: linear-gradient(135deg, rgba(11,19,36,.90), rgba(16,29,50,.90));
+  --pd-welcome-glass: rgba(11,19,36,.92);
+  --pd-ambient-overlay: linear-gradient(rgba(15,45,92,.16), rgba(11,19,36,.22));
+  --pd-login-scrim: linear-gradient(105deg, rgba(11,19,36,.22), rgba(15,45,92,.16));
+  --pd-energy-primary: #8fbaff; --pd-energy-secondary: #ff8ca0;
+  --pd-success: #82e5b5; --pd-success-ink: #82e5b5; --pd-warning-ink: #ffdc8c; --pd-danger: #ffb6ad;
+  --pd-overdue-ink: #ffc58f; --pd-revise-ink: #e5bdff; --pd-todo-ink: #d2c6ff;
+  --pd-workspace-canvas: #0b1324; --pd-workspace-surface: #101d32;
+  --pd-workspace-shadow: 0 2px 8px rgba(0,0,0,.12);
+  --pd-login-form-bg: rgba(16,29,50,.97); --pd-login-intro-bg: rgba(9,24,49,.94);
+  --pd-panel-fill: rgba(16,29,50,.92); --pd-panel-line: rgba(203,219,245,.22); --pd-panel-line-width: 1px;
+  --pd-panel-shadow: 0 6px 20px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.08);
+  --pd-divider-line: rgba(203,219,245,.18); --pd-table-heading-line: rgba(203,219,245,.30);
+  --pd-control-line: rgba(203,219,245,.58); --pd-control-hover-line: #a6bbdb;
+  --pd-control-focus: #9ec5ff; --pd-control-ring: 0 0 0 3px rgba(158,197,255,.20);
+  --pd-workspace-art-opacity: .12;
+}
+@media (max-width: 600px) {
+  :root { --pd-page-inset: var(--pd-space-4); --pd-section-gap: var(--pd-space-6); --pd-grid-gap: var(--pd-space-4); --pd-card-inset: var(--pd-space-4); --pd-form-gap: var(--pd-space-4); }
+}

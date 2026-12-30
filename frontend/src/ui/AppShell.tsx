@@ -17,6 +17,7 @@ import { Icon, type IconName } from "./Icon";
 import { DemoBadge } from "./Feedback";
 import { SecondaryMenuButton, SecondaryMenuProvider } from "./SecondaryMenu";
 import { ThemeToggle } from "./ThemeToggle";
+import { FullscreenToggle } from "./FullscreenToggle";
 import { BackToTop } from "./BackToTop";
 import "../styles/shell.css";
 
@@ -153,6 +154,7 @@ export function AppShell({
   const [menuOpen, setMenuOpen] = useState(false);
   const [rolesOpen, setRolesOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [headerScrolled, setHeaderScrolled] = useState(false);
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -160,6 +162,14 @@ export function AppShell({
       localStorage.setItem("pd.sidebar.collapsed", String(collapsed));
     } catch {}
   }, [collapsed]);
+
+  // Chỉ đổi lớp bóng/nền của header khi cuộn; chiều cao giữ nguyên để không nhảy bố cục.
+  useEffect(() => {
+    const onScroll = () => setHeaderScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const normalizedQuery = normalizeSearch(query);
   const matches = normalizedQuery
     ? (searchItems ?? nav).filter((item) =>
@@ -488,10 +498,12 @@ export function AppShell({
       <div className="pd-main">
         <header
           ref={headerRef}
+          data-scrolled={headerScrolled ? "true" : undefined}
           className={
             "pd-topbar" +
             (horizontalNavigation ? " pd-topbar--horizontal" : "") +
-            (singleHeader ? " pd-topbar--single" : "")
+            (singleHeader ? " pd-topbar--single" : "") +
+            (headerScrolled ? " pd-topbar--scrolled" : "")
           }
         >
           <button
@@ -639,8 +651,10 @@ export function AppShell({
             </>
           )}
           <span className="pd-topbar__spacer" />
+          <div className="pd-topbar__actions">
           <HeaderClock />
           <ThemeToggle />
+          <FullscreenToggle />
           {topbarExtra}
           {demo && <DemoBadge />}
           {notificationMenu ??
@@ -705,6 +719,7 @@ export function AppShell({
             </>
           )}
           <SecondaryMenuButton />
+          </div>
         </header>
         <main
           id={contentId}

@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { AiCompanionAvatar } from "./AiCompanionAvatar";
 import { AiChatPanel, type ChatMessage } from "./AiChatPanel";
 import { useAiWorkspaceActions, useAiWorkspaceValue } from "./useAiWorkspaceStore";
 import type { WordArtifact } from "./types";
@@ -66,7 +65,7 @@ export function FloatingAiDock({
         aria-expanded={open}
         onClick={() => (open ? actions.close() : actions.open(null))}
       >
-        <AiCompanionAvatar size={collapsed ? 28 : 34} mood={busy ? "analyzing" : "ready"} />
+        <Icon name="spark" size={collapsed ? 24 : 28} />
         {!open && <span className="pd-floating-ai-dock__hint">Trợ lý AI <Icon name="chevronRight" size={12} /></span>}
       </button>
     </div>

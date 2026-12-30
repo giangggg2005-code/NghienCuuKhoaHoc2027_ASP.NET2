@@ -7,6 +7,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { announceCompanionSuccess } from "../ui/companion-signals";
 import {
   api,
   fileUrl,
@@ -14,7 +15,7 @@ import {
   type Activity,
   type FileItem,
 } from "../adapters/platform";
-import { Button, Card, ConfirmDialog, Skeleton } from "../ui";
+import { Button, Card, ConfirmDialog, Icon, Skeleton, type IconName } from "../ui";
 export function useData<T>(path: string | null) {
   const [data, setData] = useState<T | null>(null),
     [error, setError] = useState(""),
@@ -57,7 +58,12 @@ export function Load<T>({
   state: ReturnType<typeof useData<T>>;
   children: (d: T) => ReactNode;
 }) {
-  if (state.loading) return <Skeleton />;
+  if (state.loading)
+    return (
+      <div className="screen-loading" role="status" aria-label="Đang tải dữ liệu">
+        <Skeleton lines={4} height={64} />
+      </div>
+    );
   if (state.error)
     return (
       <div className="live-error" role="alert">
@@ -71,10 +77,27 @@ export function Load<T>({
 }
 export function Empty({
   children = "Chưa có dữ liệu.",
+  action,
+  icon = "inbox",
+  title,
 }: {
   children?: ReactNode;
+  action?: ReactNode;
+  icon?: IconName;
+  title?: string;
 }) {
-  return <p className="live-empty">{children}</p>;
+  return (
+    <div className="live-empty screen-empty">
+      <span className="screen-empty__icon" aria-hidden="true">
+        <Icon name={icon} size={26} />
+      </span>
+      <div className="screen-empty__text">
+        {title && <strong>{title}</strong>}
+        <p>{children}</p>
+      </div>
+      {action}
+    </div>
+  );
 }
 export function Field({
   label,
@@ -180,6 +203,7 @@ export function ActionForm({
     setOk(false);
     try {
       await onSubmit(form);
+      announceCompanionSuccess(successMessage || "Thao tác đã hoàn tất.", undefined, /(lưu|nộp|gửi bài|gửi báo cáo)/iu.test(String(submit)));
       if (mounted.current) {
         setOk(true);
         setConfirming(false);
@@ -259,6 +283,7 @@ export function Command({
     setError("");
     try {
       await run();
+      announceCompanionSuccess("Đã hoàn tất thao tác: " + label, undefined, /(lưu|nộp|gửi bài|gửi báo cáo)/iu.test(label));
       setOpen(false);
       onDone?.();
     } catch (e) {

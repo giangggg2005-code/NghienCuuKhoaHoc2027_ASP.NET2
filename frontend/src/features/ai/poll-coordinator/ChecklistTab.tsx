@@ -83,7 +83,7 @@ export function ChecklistTab({
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(items.map((i) => "☐ " + i).join("\n"));
+      await navigator.clipboard.writeText(items.map((i) => "- " + i).join("\n"));
     } catch {
       /* trình duyệt không cho sao chép: bỏ qua */
     }
@@ -99,12 +99,12 @@ export function ChecklistTab({
           <option value="">— Chọn nhiệm vụ —</option>
           {tasks.map((t) => (
             <option key={t.id} value={t.id}>
-              {t.mine ? "★ " : ""}
+              {t.mine ? "• " : ""}
               {t.title} · hạn {new Date(t.dueAt).toLocaleDateString("vi-VN")}
             </option>
           ))}
         </select>
-        <small>★ là nhiệm vụ bạn được giao. Checklist là riêng của từng người thực hiện.</small>
+        <small>Dấu • là nhiệm vụ bạn được giao. Checklist là riêng của từng người thực hiện.</small>
       </label>
       <div className="pd-row">
         <Button icon="bulb" disabled={!taskId || action.busy} onClick={() => analyse(false)}>

@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { UserContext } from "../../workspace/session";
+import { announceCompanionReward } from "../../ui/companion-signals";
 import { api } from "../../adapters/platform";
 import "../../workspace/ai-assistant.css";
 
@@ -128,7 +130,8 @@ function revealMessage(scope: string, reply: AiMessage): Promise<void> {
  * đăng ký cùng một store nên tin nhắn, trạng thái đang gõ và lỗi luôn
  * đồng bộ tức thì, không tự tạo lịch sử riêng.
  */
-export function useAiConversation(scope: string, context?: AiConversationContext) {
+export function useAiConversation(scope: string, context?: AiConversationContext, enabled = true) {
+  const userId = useContext(UserContext)?.id;
   const store = getStore(scope);
   const contextRef = useRef(context);
   contextRef.current = context;
@@ -137,9 +140,9 @@ export function useAiConversation(scope: string, context?: AiConversationContext
   useEffect(() => {
     const listener = () => setVersion((v) => v + 1);
     store.listeners.add(listener);
-    if (!store.loaded && !store.loading) void fetchConversation(scope, store);
+    if (enabled && !store.loaded && !store.loading) void fetchConversation(scope, store);
     return () => { store.listeners.delete(listener); };
-  }, [scope, store]);
+  }, [scope, store, enabled]);
 
   const load = useCallback(() => fetchConversation(scope, store), [scope, store]);
 
@@ -174,6 +177,7 @@ export function useAiConversation(scope: string, context?: AiConversationContext
         await new Promise((r) => window.setTimeout(r, 650 - elapsed));
       }
       await revealMessage(scope, { ...reply, id: reply.id ?? String(Date.now()) });
+      announceCompanionReward("message", "general:" + reply.id, userId);
       return true;
     } catch (e) {
       store.sendError = (e as Error).message;
@@ -183,7 +187,7 @@ export function useAiConversation(scope: string, context?: AiConversationContext
       store.busy = false;
       emit(store);
     }
-  }, [scope, store]);
+  }, [scope, store, userId]);
 
   return {
     messages: store.messages,

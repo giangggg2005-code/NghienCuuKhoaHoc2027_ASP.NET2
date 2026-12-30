@@ -75,7 +75,7 @@ function ChatTab({ role, groupId }: { role: "student" | "lecturer"; groupId: str
   return (
     <div className="ai-assistant-layout">
       <aside className="ai-history" aria-label="Lịch sử hội thoại">
-        <button type="button" className="ai-history__new" onClick={reset}>
+        <button type="button" className="ai-history__new" onClick={reset} disabled={state.sending || state.loading}>
           + Hội thoại mới
         </button>
         {error && <p className="ai-chat__error">{error}</p>}
@@ -87,6 +87,7 @@ function ChatTab({ role, groupId }: { role: "student" | "lecturer"; groupId: str
                 type="button"
                 className={"ai-history__item" + (c.id === state.conversationId ? " is-active" : "")}
                 aria-current={c.id === state.conversationId ? "true" : undefined}
+                disabled={state.sending || state.loading}
                 onClick={() => void open(c.id)}
               >
                 <strong>{c.title || "Hội thoại"}</strong>

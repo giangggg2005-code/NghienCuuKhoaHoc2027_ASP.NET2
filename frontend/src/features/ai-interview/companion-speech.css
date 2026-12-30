@@ -1,0 +1,51 @@
+.companion-speech-layer { position: fixed; inset: 0; z-index: 1402; pointer-events: none; }
+.companion-speech {
+  position: absolute; left: var(--pd-speech-x, -400px); top: var(--pd-speech-y, -400px);
+  width: var(--pd-speech-width, 300px); pointer-events: none; isolation: isolate;
+  animation: pd-speech-enter 180ms var(--pd-ease-out) both;
+}
+.companion-speech__surface {
+  position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 4px;
+  padding: 12px; max-height: var(--pd-speech-height); overflow: hidden;
+  border: 1px solid var(--pd-border-strong); border-radius: var(--pd-r-lg);
+  background: var(--pd-surface); color: var(--pd-ink); box-shadow: var(--pd-shadow-lg);
+}
+.companion-speech__copy { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.companion-speech__copy strong { display: block; font-size: var(--pd-fs-sm); line-height: 1.5; }
+.companion-speech__copy p { margin: 5px 0 0; color: var(--pd-ink-2); font-size: var(--pd-fs-xs); line-height: 1.65; }
+.companion-speech__close {
+  display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+  flex-shrink: 0; margin: -4px -4px 0 0; padding: 0; border: 0; border-radius: var(--pd-r-sm);
+  background: transparent; color: var(--pd-ink-2); pointer-events: auto; cursor: pointer;
+}
+.companion-speech__close:hover { background: var(--pd-surface-2); }
+.companion-speech__close:active { transform: scale(0.95); }
+.companion-speech__close:focus-visible { outline: 3px solid var(--pd-focus); outline-offset: 2px; }
+.companion-speech__arrow {
+  position: absolute; left: var(--pd-speech-arrow-x); top: var(--pd-speech-arrow-y); z-index: 0;
+  width: 12px; height: 12px; background: var(--pd-surface); border: 1px solid var(--pd-border-strong);
+  transform: translate(-50%, -50%) rotate(45deg); pointer-events: none;
+}
+.ai-pet__sleep, .ai-pet__affection { position: absolute; left: 38%; top: 4%; pointer-events: none; }
+.ai-pet__sleep i, .ai-pet__affection i { position: absolute; font-style: normal; font-weight: 700; color: var(--pd-primary-strong); }
+.ai-pet__sleep i { font-size: 15px; animation: pd-pet-doze 2.4s var(--pd-ease-out) infinite; }
+.ai-pet__sleep i:nth-child(2) { left: 12px; top: -7px; animation-delay: 0.6s; }
+.ai-pet__sleep i:nth-child(3) { left: 24px; top: -14px; animation-delay: 1.2s; }
+.ai-pet__affection i { color: var(--pd-warning-ink); font-size: 16px; animation: pd-pet-affection 1s var(--pd-ease-out) both; }
+.ai-pet__affection i:nth-child(1) { left: -20px; top: 12px; }
+.ai-pet__affection i:nth-child(2) { left: 4px; top: -8px; color: var(--pd-danger); animation-delay: 0.1s; }
+.ai-pet__affection i:nth-child(3) { left: 30px; top: 5px; animation-delay: 0.2s; }
+[data-companion-motion="off"] .ai-pet__affection { display: none; }
+[data-companion-motion="off"] .ai-pet__sleep i { animation: none; }
+.ai-assistant[data-companion-motion="off"] .ai-assistant__mascot,
+.ai-assistant[data-companion-motion="off"] .ai-assistant__mascot * { animation: none !important; transition: none !important; }
+.companion-speech-layer[data-motion="off"] *, .ai-companion-controls[data-motion="off"] * { animation: none !important; transition: none !important; }
+@keyframes pd-speech-enter { from { opacity: 0; transform: translateY(6px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes pd-pet-doze { 0%, 100% { opacity: 0; transform: translateY(0) scale(0.8); } 30%, 65% { opacity: 1; transform: translateY(-12px) scale(1); } 90% { opacity: 0; transform: translateY(-25px) scale(1.1); } }
+@keyframes pd-pet-affection { from { opacity: 0; transform: translateY(5px) scale(0.6); } 25% { opacity: 1; transform: translateY(-10px) scale(1.1); } to { opacity: 0; transform: translateY(-32px) scale(0.8); } }
+@media (prefers-reduced-motion: reduce) {
+  .companion-speech, .companion-speech *, .ai-pet__sleep i, .ai-pet__affection i { animation: none !important; transition: none !important; }
+}
+@media (forced-colors: active) {
+  .companion-speech__surface, .companion-speech__arrow { background: Canvas; color: CanvasText; border-color: CanvasText; }
+}

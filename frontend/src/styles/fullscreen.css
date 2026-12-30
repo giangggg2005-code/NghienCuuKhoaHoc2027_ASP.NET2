@@ -1,0 +1,5 @@
+.pd-fullscreen { position: relative; display: inline-flex; align-items: center; flex-shrink: 0; }
+.pd-fullscreen .pd-icon-btn { min-width: 40px; min-height: 40px; }
+.pd-fullscreen .pd-icon-btn[aria-pressed="true"] { background: var(--pd-primary-soft); color: var(--pd-primary); }
+.pd-fullscreen .pd-icon-btn:focus-visible { outline: 3px solid var(--pd-focus); outline-offset: 2px; }
+.pd-fullscreen__notice { position: absolute; top: calc(100% + 8px); right: 0; z-index: 1500; width: min(260px, calc(100vw - 24px)); padding: 12px; border: 1px solid var(--pd-border); border-radius: var(--pd-r-md); background: var(--pd-surface); color: var(--pd-ink); box-shadow: var(--pd-shadow-pop); font-size: var(--pd-fs-xs); }

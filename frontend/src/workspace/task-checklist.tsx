@@ -50,15 +50,22 @@ export function TaskChecklist({ taskId }: { taskId: string }) {
   return (
     <Card
       title="Checklist của tôi"
+      icon="checkSquare"
       meta="Theo dõi từng bước thực hiện nhiệm vụ."
     >
       <Load state={state}>
-        {(d) => (
+        {(d) => {
+          const done = d.items.filter((i) => i.checked).length;
+          const pct = d.items.length ? Math.round((done / d.items.length) * 100) : 0;
+          return (
           <>
-            <p className="pd-small">
-              {d.items.filter((i) => i.checked).length}/{d.items.length} bước đã
-              đánh dấu
-            </p>
+            <div className="screen-record-facts" role="status" aria-label={`${done} trên ${d.items.length} bước đã đánh dấu`}>
+              <div><dt>Tiến độ checklist</dt><dd>{done}/{d.items.length} bước đã đánh dấu · {pct}%</dd></div>
+              <div><dt>Còn lại</dt><dd>{d.items.length - done} bước</dd></div>
+            </div>
+            <div className="screen-progress" role="img" aria-label={`Hoàn thành checklist ${pct}%`} style={{ margin: "10px 0 4px" }}>
+              <span className="screen-progress__fill" style={{ width: `${pct}%` }} />
+            </div>
             {d.writable && (
               <div className="pd-row work-ai-actions">
                 <Button
@@ -161,8 +168,8 @@ export function TaskChecklist({ taskId }: { taskId: string }) {
                 ))}
               </ul>
             ) : (
-              <Empty>
-                Chưa có bước thực hiện. Bạn có thể thêm hoặc lấy gợi ý AI.
+              <Empty icon="checkSquare" title="Chưa có bước thực hiện">
+                Thêm từng bước thực hiện hoặc lấy gợi ý AI để chia nhỏ nhiệm vụ trước khi bắt đầu.
               </Empty>
             )}
             {!d.writable && (
@@ -172,7 +179,8 @@ export function TaskChecklist({ taskId }: { taskId: string }) {
               </p>
             )}
           </>
-        )}
+          );
+        }}
       </Load>
     </Card>
   );

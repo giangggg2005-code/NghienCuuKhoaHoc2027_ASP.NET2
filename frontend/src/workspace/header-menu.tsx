@@ -1,4 +1,6 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCompanionUnread } from "../ui/companion-signals";
+import { UserContext } from "./session";
 import { Link, useLocation } from "react-router-dom";
 import { fileUrl, type LiveUser } from "../adapters/platform";
 import type { NavItem } from "../ui/AppShell";
@@ -210,9 +212,11 @@ export function WorkspaceProfileMenu({
   );
 }
 export function HeaderMessages({ enabled }: { enabled: boolean }) {
+  const user = useContext(UserContext);
   const state = useData<{ unread: number }>(
     enabled ? "/chat-unread-count" : null,
   );
+  useCompanionUnread("messages", enabled ? state.data?.unread ?? null : null, (user?.id ?? "") + ":" + user?.roles.join(","));
   useEffect(() => {
     if (!enabled) return;
     const update = () => {

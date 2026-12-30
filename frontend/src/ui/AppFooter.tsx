@@ -255,7 +255,7 @@ export function AppFooter({
               {config.ecosystemLinks.map((item) => (
                 <li key={item.href + item.label}>
                   <a className="pd-academic-footer__link" href={item.href} target="_blank" rel="noopener noreferrer">
-                    {item.label} ↗
+                    {item.label}
                   </a>
                 </li>
               ))}

@@ -1,381 +1,151 @@
-/*
- * Nhan vat tro ly AI: sinh hinh, chuyen dong va phan ung tuong tac.
- * Chi dung bien --pd-*; khong dung emoji.
- */
-
-/* ---------------- Vong ngoai ---------------- */
+/* Chibi fox sprites share the existing motion coordinates. Animate transform/opacity only. */
 .ai-mascot {
-  overflow: visible;
+  --pd-mascot-signal: var(--pd-accent);
+  --look-x: 0px;
+  --look-y: 0px;
+  --pd-mascot-head-x: 0px;
+  --pd-mascot-head-y: 0px;
+  --pd-mascot-head-angle: 0deg;
   display: block;
+  flex-shrink: 0;
+  overflow: visible;
+  isolation: isolate;
 }
-
-/* Nhip tho cua toan bo nhan vat: bay nhe len xuong. */
-.ai-mascot__body {
-  transform-origin: 32px 52px;
-  animation: ai-breathe 4.2s ease-in-out infinite;
+.ai-mascot[data-state="warning"] { --pd-mascot-signal: var(--pd-warning); }
+.ai-mascot[data-state="error"] { --pd-mascot-signal: var(--pd-danger); }
+.ai-mascot[data-state="complete"] { --pd-mascot-signal: var(--pd-success); }
+.ai-mascot__head {
+  transform-origin: 64px 72px;
+  transform: translate(var(--pd-mascot-head-x), var(--pd-mascot-head-y)) rotate(var(--pd-mascot-head-angle));
 }
-@keyframes ai-breathe {
-  0%, 100% { transform: translateY(0) scaleY(1); }
-  50% { transform: translateY(-1.4px) scaleY(1.015); }
-}
-
-/* Quang vien toan than: ngoai len nhat khi hover, tao cam giac "song". */
-.ai-mascot__aura {
-  opacity: 0.35;
-  transform-origin: 32px 30px;
-  animation: ai-aura 4.2s ease-in-out infinite;
-  transition: opacity 320ms var(--pd-ease-out);
-}
-@keyframes ai-aura {
-  0%, 100% { opacity: 0.28; transform: scale(0.96); }
-  50% { opacity: 0.52; transform: scale(1.04); }
-}
-.ai-mascot:hover .ai-mascot__aura {
-  opacity: 0.7;
-}
-
-/* Bong do co the ngoai, khong nhin thay doi khi tho. */
-.ai-mascot__shadow {
-  transform-origin: 32px 57.5px;
-  animation: ai-shadow 4.2s ease-in-out infinite;
-}
-@keyframes ai-shadow {
-  0%, 100% { transform: scaleX(1); opacity: 1; }
-  50% { transform: scaleX(0.86); opacity: 0.72; }
-}
-
-/* Module tai: nhe nhung khi nghieng ro. */
-.ai-mascot__ears {
-  transform-origin: 32px 28px;
-  transition: transform 320ms var(--pd-ease-spring);
-}
-.ai-mascot:hover .ai-mascot__ears {
-  transform: scaleX(1.06);
-}
-
-/* Man hinh nguc: thanh trang thai chay nhe. */
-.ai-mascot__chest-bar {
-  transform-origin: 27.6px 43.7px;
-  animation: ai-chest 1.9s ease-in-out infinite;
-}
-@keyframes ai-chest {
-  0%, 100% { transform: scaleX(0.42); opacity: 0.6; }
-  50% { transform: scaleX(1); opacity: 0.95; }
-}
-
-/* Ve quet doc tren man kinh: hieu ung cua man hinh dang hoat dong. */
-.ai-mascot__scan {
-  transform: translateX(0);
-  animation: ai-scan 5.2s ease-in-out infinite;
-  mix-blend-mode: screen;
-}
-@keyframes ai-scan {
-  0%, 62% { transform: translateX(-2px); opacity: 0; }
-  66% { opacity: 1; }
-  86% { transform: translateX(30px); opacity: 0.5; }
-  90%, 100% { transform: translateX(30px); opacity: 0; }
-}
-
-/* Tia lap lanh: xuat hien ngau nghien. */
-.ai-mascot__sparkle {
+.ai-mascot__sprite-gaze { transform-origin: 64px 104px; }
+.ai-mascot__sprite {
+  object-fit: contain;
   opacity: 0;
-  transform-origin: center;
+  pointer-events: none;
+  transition: opacity 140ms var(--pd-ease-out);
 }
-.ai-mascot__sparkle--1 {
-  animation: ai-twinkle 3.6s ease-in-out infinite;
+.ai-mascot__sprite[data-active="true"] { opacity: 1; }
+.ai-mascot__gaze { transform: translate(var(--look-x), var(--look-y)); }
+.ai-mascot__blink {
+  transform-origin: 64px 55px;
+  transition: transform 75ms ease-in-out;
 }
-.ai-mascot__sparkle--2 {
-  animation: ai-twinkle 4.4s ease-in-out infinite 1.1s;
+.ai-mascot[data-blink="true"] .ai-mascot__blink { transform: scaleY(0.08); }
+.ai-mascot__float, .ai-mascot__reaction { transform-origin: 64px 105px; }
+.ai-mascot__shadow { transform-origin: 64px 119px; opacity: 0.8; }
+.ai-mascot__aura { transform-origin: 64px 64px; opacity: 0.65; transition: opacity 180ms ease; }
+.ai-mascot__scan { opacity: 0; }
+.ai-mascot__arm--left { transform-origin: 38px 82px; }
+.ai-mascot__arm--right { transform-origin: 90px 82px; }
+.ai-mascot__thinking-eye { transform-box: fill-box; transform-origin: center; }
+.ai-mascot[data-motion="on"] .ai-mascot__float { animation: pd-mascot-float 4.6s ease-in-out infinite; }
+.ai-mascot[data-motion="on"] .ai-mascot__shadow { animation: pd-mascot-shadow 4.6s ease-in-out infinite; }
+.ai-mascot[data-motion="on"][data-state="processing"] .ai-mascot__float { animation: pd-mascot-focus 2.6s ease-in-out infinite; }
+.ai-mascot[data-motion="on"][data-state="processing"] .ai-mascot__scan { animation: pd-mascot-scan 1.8s ease-in-out infinite; }
+.ai-mascot[data-motion="on"][data-state="processing"] .ai-mascot__led { animation: pd-mascot-led 1.5s ease-in-out infinite; }
+.ai-mascot[data-motion="on"][data-state="processing"] .ai-mascot__thinking-eye { animation: pd-mascot-think 1.5s ease-in-out infinite; }
+.ai-mascot[data-motion="on"][data-state="processing"] .ai-mascot__thinking-eye--right { animation-delay: 180ms; }
+.ai-mascot[data-motion="on"][data-state="warning"] .ai-mascot__reaction,
+.ai-mascot[data-motion="on"][data-state="error"] .ai-mascot__reaction { animation: pd-mascot-concern 420ms ease-out 1; }
+.ai-mascot[data-motion="on"][data-state="complete"] .ai-mascot__reaction { animation: pd-mascot-celebrate 680ms var(--pd-ease-out) 1; }
+.ai-mascot[data-motion="on"][data-state="complete"] .ai-mascot__arm--right { animation: pd-mascot-wave 680ms ease-in-out 1; }
+
+@keyframes pd-mascot-float {
+  0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+  50% { transform: translateY(-3px) rotate(0.6deg); }
 }
-@keyframes ai-twinkle {
-  0%, 70%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
-  78% { opacity: 0.95; transform: scale(1) rotate(45deg); }
-  88% { opacity: 0.55; transform: scale(0.75) rotate(90deg); }
+@keyframes pd-mascot-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.8; }
+  50% { transform: scaleX(0.82); opacity: 0.5; }
+}
+@keyframes pd-mascot-focus {
+  0%, 100% { transform: translateY(-1px) rotate(-2deg); }
+  50% { transform: translateY(-2px) rotate(-1deg); }
+}
+@keyframes pd-mascot-scan {
+  0% { transform: translateX(0); opacity: 0; }
+  18% { opacity: 0.45; }
+  82% { opacity: 0.45; }
+  100% { transform: translateX(76px); opacity: 0; }
+}
+@keyframes pd-mascot-led { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes pd-mascot-think { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.55); } }
+@keyframes pd-mascot-concern {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px) rotate(-1deg); }
+  55% { transform: translateX(2px) rotate(1deg); }
+  80% { transform: translateX(-1px); }
+}
+@keyframes pd-mascot-celebrate {
+  0%, 100% { transform: translateY(0) scale(1); }
+  20% { transform: translateY(1px) scale(1.02, 0.96); }
+  50% { transform: translateY(-6px) scale(0.98, 1.03); }
+  80% { transform: translateY(0) scale(1.01, 0.99); }
+}
+@keyframes pd-mascot-wave {
+  0%, 100% { transform: rotate(0); }
+  35% { transform: rotate(-24deg); }
+  65% { transform: rotate(-12deg); }
 }
 
-/* ---------------- Vai ---------------- */
-.ai-mascot__shell {
-  transform-origin: 32px 44px;
-  transition: transform 320ms var(--pd-ease-spring),
-    filter 320ms var(--pd-ease-out);
-}
-.ai-mascot:hover .ai-mascot__shell {
-  transform: rotate(-3deg) translateY(-1px);
-}
-
-/* ---------------- Mat kinh ---------------- */
-.ai-mascot__visor {
-  transition: fill 320ms var(--pd-ease-out);
-}
-
-/* ---------------- Mi mat: nhay dong va nho chuyen ---------------- */
-.ai-mascot__lids {
-  transform-origin: 32px 26.4px;
-  animation: ai-blink 5.4s infinite;
-}
-@keyframes ai-blink {
-  0%, 92%, 100% { transform: scaleY(0); }
-  94% { transform: scaleY(1); }
-  96% { transform: scaleY(0); }
-  97.5% { transform: scaleY(1); }
-  99% { transform: scaleY(0); }
-}
-
-/* Dong tu dich chuyen nhe theo hoat dong. */
-.ai-mascot__pupils {
-  transform-origin: 32px 26.4px;
-  animation: ai-look 7s ease-in-out infinite;
-}
-@keyframes ai-look {
-  0%, 30% { transform: translateX(0); }
-  40%, 55% { transform: translateX(1.4px); }
-  65%, 100% { transform: translateX(0); }
-}
-/* Khi suy nghi: mat nhin len tren, giong nguoi dang nghiet ngh. */
-.ai-mascot--thinking .ai-mascot__pupils {
-  animation: ai-look-up 3.2s ease-in-out infinite;
-}
-@keyframes ai-look-up {
-  0%, 100% { transform: translate(0.4px, -1.5px); }
-  50% { transform: translate(-0.6px, -1.9px); }
-}
-/* Khi canh bao: dong tu gom lai, khong dao. */
-.ai-mascot--alert .ai-mascot__pupils {
-  animation: ai-look-alert 4.4s ease-in-out infinite;
-}
-@keyframes ai-look-alert {
-  0%, 100% { transform: scaleX(0.82); }
-  50% { transform: scaleX(1); }
-}
-
-/* ---------------- Anten va LED ---------------- */
-.ai-mascot__antenna {
-  transform-origin: 32px 11px;
-  animation: ai-antenna 3.6s ease-in-out infinite;
-}
-@keyframes ai-antenna {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(6deg); }
-}
-.ai-mascot__antenna-halo {
-  transform-origin: 37.6px 3.6px;
-  animation: ai-halo 2.4s ease-out infinite;
-}
-@keyframes ai-halo {
-  0% { transform: scale(0.6); opacity: 0.6; }
-  100% { transform: scale(1.5); opacity: 0; }
-}
-
-/* ---------------- Ma ---------------------- */
-.ai-mascot__blush {
-  opacity: 0;
-  transition: opacity 300ms ease;
-}
-
-/* ---------------- Mieng ---------------- */
-.ai-mascot__mouth {
-  opacity: 0;
-  transition: opacity 180ms ease;
-}
-.ai-mascot--idle .ai-mascot__mouth--idle,
-.ai-mascot--speaking .ai-mascot__mouth--idle,
-.ai-mascot--happy .ai-mascot__mouth--idle {
-  opacity: 1;
-}
-.ai-mascot--happy .ai-mascot__mouth--happy {
-  opacity: 1;
-}
-.ai-mascot--thinking .ai-mascot__mouth--thinking {
-  opacity: 1;
-}
-.ai-mascot--alert .ai-mascot__mouth--alert {
-  opacity: 1;
-}
-
-/* Dang noi: mieng dao dong lien tuc theo nhip giong noi. */
-.ai-mascot--speaking .ai-mascot__mouth--speaking {
-  opacity: 1;
-  transform-origin: 32px 35.8px;
-  animation: ai-talk 620ms ease-in-out infinite alternate;
-}
-@keyframes ai-talk {
-  0% { transform: scaleY(0.42) scaleX(1); }
-  35% { transform: scaleY(1.25) scaleX(0.88); }
-  70% { transform: scaleY(0.72) scaleX(1.06); }
-  100% { transform: scaleY(1.1) scaleX(0.94); }
-}
-.ai-mascot--speaking .ai-mascot__mouth--idle {
-  opacity: 0;
-}
-
-/* ---------------- Cham suy nghi ---------------- */
-.ai-mascot__thoughts {
-  opacity: 0;
-  transition: opacity 240ms ease;
-}
-.ai-mascot__thought {
-  transform-origin: center;
-  opacity: 0;
-}
-.ai-mascot--thinking .ai-mascot__thoughts {
-  opacity: 1;
-}
-.ai-mascot--thinking .ai-mascot__thought--1 {
-  animation: ai-thought 1.5s ease-in-out infinite;
-}
-.ai-mascot--thinking .ai-mascot__thought--2 {
-  animation: ai-thought 1.5s ease-in-out infinite 0.2s;
-}
-.ai-mascot--thinking .ai-mascot__thought--3 {
-  animation: ai-thought 1.5s ease-in-out infinite 0.4s;
-}
-@keyframes ai-thought {
-  0% { opacity: 0; transform: translate(0, 4px) scale(0.6); }
-  40% { opacity: 1; transform: translate(0, 0) scale(1); }
-  100% { opacity: 0; transform: translate(3px, -4px) scale(0.8); }
-}
-
-/* ---------------- Huy hieu canh bao ---------------- */
-.ai-mascot__badge {
-  opacity: 0;
-  transform-origin: 50.5px 14px;
-  transform: scale(0.4);
-  transition: opacity 260ms var(--pd-ease-out),
-    transform 260ms var(--pd-ease-spring);
-}
-.ai-mascot--alert .ai-mascot__badge {
-  opacity: 1;
-  transform: scale(1);
-  animation: ai-badge-pop 2.4s ease-in-out infinite;
-}
-@keyframes ai-badge-pop {
-  0%, 80%, 100% { transform: scale(1); }
-  88% { transform: scale(1.18); }
-}
-
-/* ---------------- Trang thai canh bao ---------------- */
-.ai-mascot--alert .ai-mascot__shell {
-  filter: drop-shadow(0 0 8px var(--pd-danger-line));
-}
-.ai-mascot--alert .ai-mascot__blush {
-  opacity: 0.85;
-}
-.ai-mascot--thinking .ai-mascot__shell {
-  animation: ai-focus 1.6s ease-in-out infinite;
-}
-@keyframes ai-focus {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.1); }
-}
-.ai-mascot--happy .ai-mascot__blush {
-  opacity: 1;
-}
-
-/* ---------------- Nhan vat no ---------------- */
+/* Launcher remains a real button. Only its child pose is moved, never the fixed root. */
 .ai-assistant__mascot {
   position: relative;
   display: grid;
   place-items: center;
-  padding: var(--pd-s-2);
-  border: 1px solid var(--pd-border);
-  border-radius: var(--pd-r-pill);
-  background: var(--pd-mascot-button-surface);
-  box-shadow: var(--pd-shadow-pop);
+  width: var(--pd-assistant-launcher-size, 88px);
+  height: var(--pd-assistant-launcher-size, 88px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--pd-r-lg);
+  background: transparent;
+  color: var(--pd-ink);
   cursor: pointer;
-  transition: transform 220ms var(--pd-ease-spring),
-    box-shadow 220ms var(--pd-ease-out),
-    border-color 220ms ease;
+  flex-shrink: 0;
+  transition: transform 380ms var(--pd-ease-spring);
+  -webkit-tap-highlight-color: transparent;
 }
-.ai-assistant__mascot::before {
-  content: "";
+.ai-assistant__mascot .ai-mascot { width: 100%; height: 100%; transition: transform 200ms var(--pd-ease-out); }
+.ai-assistant__mascot:focus-visible { outline: 3px solid var(--pd-focus); outline-offset: 2px; }
+.ai-assistant__tooltip {
   position: absolute;
-  inset: -4px;
-  border-radius: inherit;
-  background: var(--pd-ring-gradient);
-  opacity: 0;
-  filter: blur(12px);
-  transition: opacity 260ms ease;
-  pointer-events: none;
-  z-index: -1;
-}
-.ai-assistant__mascot:hover {
-  transform: translateY(-3px);
-  border-color: var(--pd-brand-violet);
-  box-shadow: var(--pd-shadow-violet);
-}
-.ai-assistant__mascot:hover::before {
-  opacity: 0.55;
-}
-.ai-assistant__mascot:active {
-  transform: translateY(-1px) scale(0.96);
-}
-.ai-assistant__mascot:focus-visible {
-  outline: 2px solid var(--pd-focus);
-  outline-offset: 3px;
-}
-
-/* ---------------- Ban tin chuc nang ---------------- */
-.ai-assistant__badge {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: var(--pd-r-pill);
-  background: var(--pd-danger);
-  color: var(--pd-on-primary);
+  right: calc(100% + 8px);
+  top: 50%;
+  width: max-content;
+  max-width: min(210px, calc(100vw - 110px));
+  padding: 8px 12px;
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-md);
+  background: var(--pd-surface);
+  box-shadow: var(--pd-shadow-md);
+  color: var(--pd-ink-2);
   font-size: var(--pd-fs-xs);
-  font-weight: 700;
-  line-height: 20px;
-  text-align: center;
-  box-shadow: var(--pd-shadow-sm);
-  animation: ai-badge-in 320ms var(--pd-ease-spring) both;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(4px, -50%);
+  transition: transform 180ms ease, opacity 180ms ease;
 }
-@keyframes ai-badge-in {
-  from { transform: scale(0.2); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+.ai-assistant__mascot:focus-visible .ai-assistant__tooltip { visibility: visible; opacity: 1; transform: translate(0, -50%); }
+.ai-assistant--open .ai-assistant__tooltip { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .ai-assistant__mascot:hover .ai-assistant__tooltip { visibility: visible; opacity: 1; transform: translate(0, -50%); }
+  .ai-assistant__mascot:hover .ai-mascot { transform: translateY(-3px); }
+  .ai-assistant__mascot:hover .ai-mascot__aura { opacity: 1; }
+  .ai-assistant__mascot:active .ai-mascot { transform: translateY(1px) scale(0.96); }
 }
-
-/* ---------------- Chat bubble ---------------- */
-.ai-assistant__bubble {
-  animation: pd-msg-pop 280ms var(--pd-ease-out) both;
-}
-
-/* ---------------- Tat toan bo chuyen dong ---------------- */
 @media (prefers-reduced-motion: reduce) {
-  .ai-mascot__body,
-  .ai-mascot__aura,
-  .ai-mascot__shadow,
-  .ai-mascot__shell,
-  .ai-mascot__ears,
-  .ai-mascot__chest-bar,
-  .ai-mascot__scan,
-  .ai-mascot__sparkle,
-  .ai-mascot__lids,
-  .ai-mascot__pupils,
-  .ai-mascot__antenna,
-  .ai-mascot__antenna-halo,
-  .ai-mascot__thought,
-  .ai-mascot__badge,
-  .ai-assistant__mascot,
-  .ai-assistant__mascot::before,
-  .ai-assistant__badge {
+  .ai-mascot, .ai-mascot *, .ai-assistant__mascot, .ai-assistant__tooltip {
     animation: none !important;
     transition: none !important;
   }
-  .ai-mascot__lids {
-    transform: none;
-  }
-  .ai-mascot__scan,
-  .ai-mascot__sparkle {
-    opacity: 0;
-  }
-  .ai-mascot__aura {
-    opacity: 0.4;
-  }
-  .ai-assistant__mascot:hover,
-  .ai-assistant__mascot:active {
-    transform: none;
-  }
+  .ai-mascot__head, .ai-mascot__gaze, .ai-mascot__blink,
+  .ai-assistant__mascot:hover .ai-mascot, .ai-assistant__mascot:active .ai-mascot { transform: none !important; }
+}
+@media (forced-colors: active) {
+  .ai-assistant__mascot:focus-visible { outline-color: Highlight; }
+  .ai-mascot { forced-color-adjust: none; }
+  .ai-assistant__tooltip { border-color: CanvasText; color: CanvasText; background: Canvas; }
 }

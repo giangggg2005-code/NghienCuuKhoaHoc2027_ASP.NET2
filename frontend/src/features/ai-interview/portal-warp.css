@@ -1,0 +1,57 @@
+.ai-cinematic { position: fixed; inset: 0; z-index: 1400; pointer-events: none; }
+.ai-portal__effects { position: absolute; inset: 0; pointer-events: none; }
+.ai-portal__gate { position: absolute; left: 0; top: 0; width: 112px; height: 112px; opacity: 0; transform-origin: center; pointer-events: none; }
+.ai-portal__energy { width: 100%; height: 100%; overflow: visible; transform: rotate(var(--pd-portal-spin, 0deg)); }
+.ai-portal__energy circle { fill: none; }
+.ai-portal__halo { stroke: var(--pd-primary); stroke-width: 12; opacity: .12; }
+.ai-portal__rim { stroke: var(--pd-primary); stroke-width: 3; }
+.ai-portal__gold { stroke: var(--pd-warning-ink); stroke-width: 3; }
+.ai-portal__core { stroke: var(--pd-primary); stroke-width: 2; opacity: .75; }
+.ai-portal__energy .ai-portal__particle { fill: var(--pd-warning-ink); }
+.ai-portal__impact { position: absolute; left: 0; top: 0; width: 120px; height: 72px; pointer-events: none; opacity: var(--pd-impact-alpha, 0); transform: translate(var(--pd-impact-x, -200px), var(--pd-impact-y, -200px)); }
+.ai-portal__shockwave { position: absolute; left: 10%; bottom: 0; width: 80%; height: 22%; border: 2px solid var(--pd-primary); border-radius: 50%; box-shadow: 0 0 10px var(--pd-warning-line); transform: scale(var(--pd-impact-scale, 0)); }
+.ai-portal__sparks { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--pd-warning-ink); stroke-width: 2; stroke-linecap: round; transform: translateY(calc(var(--pd-impact-scale, 0) * -10px)) scale(var(--pd-impact-scale, 0)); }
+.ai-portal__smoke { position: absolute; bottom: 3%; left: 35%; width: 24px; height: 7px; background: var(--pd-ink-3); border-radius: 50%; opacity: .3; }
+.ai-portal__smoke--left { transform: translateX(calc(var(--pd-impact-scale, 0) * -35px)) scale(var(--pd-impact-scale, 0)); }
+.ai-portal__smoke--right { transform: translateX(calc(var(--pd-impact-scale, 0) * 35px)) scale(var(--pd-impact-scale, 0)); }
+.ai-cinematic .ai-assistant__mascot {
+  position: absolute; left: 0; top: 0; right: auto; bottom: auto; margin: 0; padding: 0; border: 0; background: transparent;
+  width: var(--pd-cinematic-size, 88px); height: var(--pd-cinematic-size, 88px); border-radius: var(--pd-r-lg);
+  transform: translate3d(var(--pd-pet-x, 0px), var(--pd-pet-y, 0px), 0) rotate(var(--pd-pet-angle, 0deg)) scale(var(--pd-warp-scale, 1));
+  opacity: var(--pd-warp-alpha, 1); transform-origin: center; transition: none !important; pointer-events: none; touch-action: none; user-select: none; cursor: pointer;
+}
+.ai-cinematic .ai-assistant__mascot:focus-visible { outline: 3px solid var(--pd-focus); outline-offset: 3px; }
+.ai-cinematic .ai-mascot { width: 100%; height: 100%; }
+.ai-cinematic .ai-mascot__shadow { opacity: 0; }
+.ai-cinematic .ai-pet__shadow { pointer-events: none; }
+.ai-cinematic .ai-mascot *, .ai-cinematic .ai-pet__affection *, .ai-cinematic .ai-pet__sleep * { animation: none !important; transition: none !important; }
+.ai-cinematic .ai-assistant__mascot[data-front="true"] .ai-mascot { visibility: visible; }
+.ai-cinematic .ai-assistant__mascot[data-front="true"] .ai-pet__game { visibility: hidden; }
+.ai-cinematic .ai-pet__game, .ai-cinematic .ai-mascot { transform: rotate(var(--pd-pet-tilt, 0deg)); }
+.ai-cinematic[data-motion="off"] .ai-pet__affection { display: none; }
+.ai-cinematic .ai-pet__sleep i { transform: translateY(var(--pd-pet-social-rise, 0px)); }
+.ai-cinematic .ai-pet__affection i { transform: translateY(var(--pd-pet-social-rise, 0px)); }
+.ai-cinematic .ai-assistant__mascot[data-minimized="true"] { width: 44px; height: 44px; }
+.ai-cinematic [data-minimized="true"] .ai-pet__game, .ai-cinematic [data-minimized="true"] .ai-mascot { visibility: hidden !important; }
+.ai-cinematic [data-minimized="true"] .ai-pet__mini-icon { display: grid; place-items: center; position: absolute; inset: 0; border-radius: 50%; background: var(--pd-surface); color: var(--pd-primary); border: 1px solid var(--pd-border); box-shadow: var(--pd-shadow-pop); }
+.ai-cinematic [data-pet-editing="true"] { visibility: hidden; }
+.ai-cinematic .ai-assistant__badge { pointer-events: none; }
+.ai-pet__jets { position: absolute; left: 33%; right: 25%; top: 84%; height: 45%; opacity: 0; pointer-events: none; transform: scaleY(var(--pd-pet-jet-pulse, 1)); transform-origin: top; }
+.ai-pet__jets svg { width: 100%; height: 100%; overflow: visible; }
+.ai-pet__flame { fill: var(--pd-primary); opacity: .8; }
+.ai-pet__flame-core { fill: var(--pd-warning-line); }
+.ai-pet__trail { fill: var(--pd-primary); opacity: .35; transform: translateY(calc(var(--pd-pet-jet-pulse, 1) * 8px)); }
+[data-jets="true"] .ai-pet__jets { opacity: 1; }
+.ai-pet__chin { position: absolute; width: 66%; height: 26%; left: 17%; bottom: 4%; opacity: 0; color: var(--pd-warning-line); pointer-events: none; }
+.ai-pet__chin path { stroke: var(--pd-ink); stroke-width: 2.5; stroke-linejoin: round; fill: var(--pd-primary); }
+.ai-pet__chin ellipse { fill: var(--pd-warning-line); stroke: var(--pd-ink); stroke-width: 2; }
+[data-chin-rest="true"] .ai-mascot { visibility: visible !important; clip-path: inset(0 0 40% 0); transform: translateY(28%) scale(.96); transform-origin: center; }
+[data-chin-rest="true"] .ai-pet__game { visibility: hidden !important; }
+[data-chin-rest="true"] .ai-pet__chin { opacity: 1; }
+[data-companion-inset="true"] { padding-top: calc(var(--pd-cinematic-size, 64px) + 12px) !important; }
+.ai-assistant--cinematic.ai-assistant--open:not(.ai-assistant--embedded) .ai-assistant__title { padding-left: 0; }
+.ai-pet__chin { bottom: 3%; width: 58%; left: 21%; height: 23%; filter: drop-shadow(0 2px 1px var(--pd-primary-line)); }
+.ai-pet__chin ellipse { fill: var(--pd-fox-fur-light); stroke: var(--pd-fox-outline); }
+.ai-pet__chin path { stroke: var(--pd-fox-outline); }
+@media (prefers-reduced-motion: reduce) { .ai-portal__effects, .ai-pet__jets { display: none !important; } .ai-cinematic * { animation: none !important; transition: none !important; } }
+@media (forced-colors: active) { .ai-portal__rim, .ai-portal__core { stroke: Highlight; } .ai-portal__gold { stroke: CanvasText; } }

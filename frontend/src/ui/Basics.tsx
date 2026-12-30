@@ -177,27 +177,59 @@ export function Card({
   );
 }
 
+export interface PageCrumb {
+  label: string;
+  href?: string;
+}
+
 export function PageHeader({
   title,
   subtitle,
   actions,
   status,
+  crumbs,
+  kicker,
 }: {
   title: ReactNode;
   subtitle?: ReactNode;
   actions?: ReactNode;
   status?: ReactNode;
+  /** Breadcrumb của màn hình; chỉ trình bày, không đổi route hiện tại. */
+  crumbs?: PageCrumb[];
+  /** Cụm ngữ cảnh ngắn phía trên tiêu đề (phân hệ/vai trò). */
+  kicker?: ReactNode;
 }) {
   return (
-    <div className="pd-page-head">
+    <div className="pd-page-head pd-page-head--screen">
       <div className="pd-page-head__text">
+        {crumbs && crumbs.length > 0 && (
+          <nav aria-label="Vị trí" className="pd-page-crumbs">
+            <ol>
+              {crumbs.map((crumb, index) => (
+                <li key={crumb.label}>
+                  {index > 0 && (
+                    <span aria-hidden="true" className="pd-page-crumbs__sep">
+                      /
+                    </span>
+                  )}
+                  {crumb.href ? (
+                    <Link to={crumb.href}>{crumb.label}</Link>
+                  ) : (
+                    <span aria-current="page">{crumb.label}</span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+        {kicker && <span className="pd-page-head__kicker">{kicker}</span>}
         <div className="pd-row">
           <h1 className="pd-h1">{title}</h1>
           {status}
         </div>
         {subtitle && <p className="pd-lead">{subtitle}</p>}
       </div>
-      {actions && <div className="pd-row">{actions}</div>}
+      {actions && <div className="pd-page-head__actions">{actions}</div>}
     </div>
   );
 }
@@ -235,6 +267,7 @@ export function KpiCard({
   icon,
   tone = "info",
   to,
+  cta,
 }: {
   label: string;
   value: ReactNode;
@@ -243,6 +276,8 @@ export function KpiCard({
   icon: IconName;
   tone?: Tone;
   to?: string;
+  /** Dòng gợi ý hành động ở đáy thẻ khi thẻ là liên kết. */
+  cta?: string;
 }) {
   const numeric = typeof value === "number";
   const body = (
@@ -266,15 +301,16 @@ export function KpiCard({
             {sub}
           </span>
         )}
+        {cta && to && <span className="pd-kpi__cta">{cta}</span>}
       </span>
     </>
   );
   return to ? (
-    <Link to={to} className="pd-kpi pd-hover-glow">
+    <Link to={to} className="pd-kpi pd-hover-glow pd-tilt">
       {body}
     </Link>
   ) : (
-    <div className="pd-kpi pd-hover-glow">{body}</div>
+    <div className="pd-kpi pd-hover-glow pd-tilt">{body}</div>
   );
 }
 

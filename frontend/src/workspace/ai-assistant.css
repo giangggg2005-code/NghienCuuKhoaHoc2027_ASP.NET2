@@ -37,10 +37,8 @@
 
 /* Mascot bám vào khung chat: cùng viền và bóng để thành một khối. */
 .ai-assistant--open .ai-assistant__mascot {
-  border-bottom-left-radius: var(--pd-r-md);
-  border-bottom-right-radius: var(--pd-r-md);
-  box-shadow: none;
-  margin-top: -1px;
+  /* Pose is coordinated with the measured panel below. */
+  margin-top: 0;
 }
 
 .ai-assistant__panel {
@@ -712,6 +710,53 @@
 }
 .ai-assistant > .ai-dock__bubbles {
   max-width: min(320px, calc(100vw - 2 * var(--pd-s-5)));
+}
+
+/* Interactive mascot: the fixed dock stays still; the button moves to the panel header. */
+.ai-assistant:not(.ai-assistant--embedded) {
+  --pd-assistant-launcher-size: 88px;
+  right: max(var(--pd-s-4), env(safe-area-inset-right));
+  bottom: calc(max(var(--pd-s-4), env(safe-area-inset-bottom)) + var(--pd-assistant-keyboard-inset, 0px));
+}
+.ai-assistant:not(.ai-assistant--embedded) .ai-assistant__panel {
+  max-height: max(160px, calc(var(--pd-assistant-viewport-height, 100dvh) - var(--pd-assistant-launcher-size) - 2 * var(--pd-s-4) - var(--pd-s-2)));
+}
+.ai-assistant--open:not(.ai-assistant--embedded) .ai-assistant__mascot {
+  transform: translate(
+    calc(var(--pd-assistant-launcher-size) - var(--pd-assistant-panel-width, 380px)),
+    calc(-1 * var(--pd-assistant-panel-height, 480px) - var(--pd-s-2))
+  );
+}
+.ai-assistant--open:not(.ai-assistant--embedded) .ai-assistant__title,
+.ai-assistant--closing:not(.ai-assistant--embedded) .ai-assistant__title {
+  padding-left: calc(var(--pd-assistant-launcher-size) - var(--pd-s-4));
+}
+.ai-assistant--open:not(.ai-assistant--embedded) .ai-assistant__head,
+.ai-assistant--closing:not(.ai-assistant--embedded) .ai-assistant__head {
+  min-height: var(--pd-assistant-launcher-size);
+}
+.ai-assistant--closing .ai-assistant__panel {
+  pointer-events: none;
+  animation: pd-assistant-panel-out 220ms var(--pd-ease-out) both;
+}
+.ai-assistant__panel { min-height: 0; }
+@keyframes pd-assistant-panel-out {
+  to { transform: translateY(12px) scale(0.97); opacity: 0; }
+}
+@media (max-width: 600px) {
+  .ai-assistant:not(.ai-assistant--embedded) { --pd-assistant-launcher-size: 64px; }
+  .ai-assistant--open:not(.ai-assistant--embedded) .ai-assistant__title,
+  .ai-assistant--closing:not(.ai-assistant--embedded) .ai-assistant__title {
+    padding-left: calc(var(--pd-assistant-launcher-size) - var(--pd-s-4));
+  }
+  .ai-assistant:not(.ai-assistant--embedded) .ai-assistant__panel {
+    width: calc(100vw - 2 * var(--pd-s-4));
+    max-width: calc(100vw - 2 * var(--pd-s-4));
+  }
+  .workspace-messaging .ai-assistant:not(.ai-assistant--open):not(.ai-assistant--embedded) {
+    --pd-assistant-launcher-size: var(--pd-hit);
+    bottom: calc(var(--pd-composer-space, 76px) + var(--pd-s-3));
+  }
 }
 @media (max-width: 900px) {
   .workspace-messaging .ai-assistant > .ai-dock__bubbles {

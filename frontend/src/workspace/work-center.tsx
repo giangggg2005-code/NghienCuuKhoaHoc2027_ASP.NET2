@@ -156,6 +156,7 @@ export function WorkCenter() {
                 />
                 <Card
                   title="Công việc cần làm"
+                  icon="kanban"
                   meta="Ưu tiên việc quá hạn, tiếp theo là các hạn gần nhất."
                 >
                   <nav className="work-tabs" aria-label="Lọc việc cần làm">
@@ -177,28 +178,29 @@ export function WorkCenter() {
                     ))}
                   </nav>
                   {list.length ? (
-                    <ul className="live-list">
+                    <ul className="module-records">
                       {list.map((t) => (
-                        <li key={t.id}>
-                          <Link to={"/lam-viec/nhiem-vu/" + t.id}>
-                            {t.title}
-                          </Link>
-                          <small>
-                            {t.groupName} · {when(t.dueAt)}
-                          </small>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            icon="flag"
-                            onClick={() => void pin(t.id, true)}
-                          >
-                            Ghim việc
-                          </Button>
+                        <li key={t.id} className="screen-record-card">
+                          <h3>
+                            <Link to={"/lam-viec/nhiem-vu/" + t.id}>{t.title}</Link>
+                          </h3>
+                          <div className="module-record-meta">
+                            {t.overdue && <span className="pd-chip pd-tone-danger">Quá hạn</span>}
+                            <span className="pd-chip pd-tone-neutral">{LABELS[t.status] ?? t.status}</span>
+                          </div>
+                          <dl className="screen-record-facts">
+                            <div><dt>Nhóm</dt><dd>{t.groupName}</dd></div>
+                            <div><dt>Hạn nhiệm vụ</dt><dd>{when(t.dueAt)}</dd></div>
+                          </dl>
+                          <div className="screen-record-actions">
+                            <LinkButton to={"/lam-viec/nhiem-vu/" + t.id}>Mở nhiệm vụ</LinkButton>
+                            <Button variant="secondary" size="sm" icon="flag" onClick={() => void pin(t.id, true)}>Ghim việc</Button>
+                          </div>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <Empty>Chưa có việc trong mục này.</Empty>
+                    <Empty icon="checkSquare" title="Không có việc trong mục này">Chọn tab khác hoặc mở rộng khoảng theo dõi để xem thêm nhiệm vụ.</Empty>
                   )}
                   <small className="pd-muted">
                     Hiển thị tối đa 12 việc ưu tiên trong khoảng đã chọn.
@@ -211,32 +213,27 @@ export function WorkCenter() {
               <div className="work-dashboard-grid">
                 <Card
                   title="Công việc được ghim"
+                  icon="flag"
                   meta="Tối đa 20 việc của riêng bạn."
                 >
                   {d.pinned.length ? (
-                    <ul className="live-list">
+                    <ul className="module-records">
                       {d.pinned.map((t) => (
-                        <li key={t.id}>
-                          <Link to={"/lam-viec/nhiem-vu/" + t.id}>
-                            {t.title}
-                          </Link>
-                          <small>
-                            {LABELS[t.status]} · {when(t.dueAt)}
-                          </small>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => void pin(t.id, false)}
-                          >
-                            Bỏ ghim
-                          </Button>
+                        <li key={t.id} className="screen-record-card">
+                          <h3><Link to={"/lam-viec/nhiem-vu/" + t.id}>{t.title}</Link></h3>
+                          <dl className="screen-record-facts">
+                            <div><dt>Trạng thái</dt><dd>{LABELS[t.status] ?? t.status}</dd></div>
+                            <div><dt>Hạn nhiệm vụ</dt><dd>{when(t.dueAt)}</dd></div>
+                          </dl>
+                          <div className="screen-record-actions">
+                            <LinkButton to={"/lam-viec/nhiem-vu/" + t.id}>Mở nhiệm vụ</LinkButton>
+                            <Button variant="secondary" size="sm" onClick={() => void pin(t.id, false)}>Bỏ ghim</Button>
+                          </div>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <Empty>
-                      Ghim công việc cần theo dõi để mở nhanh tại đây.
-                    </Empty>
+                    <Empty icon="flag" title="Chưa có việc được ghim">Ghim công việc cần theo dõi để mở nhanh tại đây.</Empty>
                   )}
                 </Card>
                 <section

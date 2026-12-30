@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { announceCompanionSuccess } from "./companion-signals";
 import type { Tone } from "../domain/status";
 import { Button } from "./Basics";
 import { Icon, type IconName } from "./Icon";
@@ -33,6 +34,8 @@ export function Banner({ tone, title, children, action }: { tone: BannerTone; ti
 }
 
 export function Toast({ children }: { children: ReactNode }) {
+  const id = useId();
+  useEffect(() => { announceCompanionSuccess(typeof children === "string" ? children : undefined, id + ":" + String(children)); }, [id, children]);
   return (
     <div className="pd-toast" role="status" aria-live="polite">
       <Icon name="check" size={18} strokeWidth={2.4} />
@@ -52,6 +55,15 @@ export function ToastStack({
   items: { id: string; message: ReactNode; tone?: Tone }[];
   onDismiss?: (id: string) => void;
 }) {
+  const sourceId = useId(), announced = useRef(new Set<string>());
+  useEffect(() => {
+    for (const item of items) {
+      if (item.tone !== "success" || announced.current.has(item.id)) continue;
+      announced.current.add(item.id);
+      announceCompanionSuccess(typeof item.message === "string" ? item.message : undefined, sourceId + ":" + item.id);
+    }
+    if (announced.current.size > 100) announced.current = new Set(items.map(item => item.id));
+  }, [items, sourceId]);
   if (!items.length) return null;
   return (
     <div className="pd-toast-stack" aria-live="polite">

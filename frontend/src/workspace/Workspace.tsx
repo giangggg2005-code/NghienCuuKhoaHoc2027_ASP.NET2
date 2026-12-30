@@ -101,6 +101,7 @@ import "../styles/workspace-layout.css";
 import "../styles/workspace-modules.css";
 import "../styles/workspace-insights.css";
 import "../styles/workspace-visual.css";
+import "../styles/screens-batch1.css";
 export function Workspace() {
   const session = useData<LiveUser>("/auth/me");
   const notices = useData<Inbox>(
@@ -532,11 +533,13 @@ export function Workspace() {
             />
           </Routes>
         </div>
-        {/* Một nút trợ lý nổi duy nhất (nhân vật) cho mọi vai trò trừ quản trị; sinh viên/giảng viên có thêm
+        {/* Một nhân vật đồng hành cho mọi vai trò; quản trị chỉ có tương tác frontend, sinh viên/giảng viên có thêm
             chế độ Hỏi đáp học phần + cảnh báo AI. Ở chế độ Trợ lý tổng hợp của /lam-viec/tro-ly-ai, khung chat
             nhúng vào cột phải của trang thay vì nổi. */}
-        {routeRole !== "admin" && (
+        {(
           <AiAssistant
+            companionRole={routeRole}
+            companionOnly={routeRole === "admin"}
             embedded={
               location.pathname === "/lam-viec/tro-ly-ai" &&
               isCombinedAiWorkspace(location.search, routeRole)

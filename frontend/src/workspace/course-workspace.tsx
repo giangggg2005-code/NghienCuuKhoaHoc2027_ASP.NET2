@@ -1,6 +1,6 @@
 import type { FilterField } from "./filters";
 import { Link } from "react-router-dom";
-import { Card, Chip } from "../ui";
+import { Card, Chip, LinkButton } from "../ui";
 import { LocalCollection } from "./local-collection";
 import { matchesText, sortByName } from "./collection-utils";
 import { when, State } from "./shared";
@@ -31,6 +31,7 @@ export function MyCourseCards({ items }: { items: MyCourseRow[] }) {
   return (
     <Card
       title="Lớp học phần của tôi"
+      icon="cap"
       meta={enrolled.length + " lớp học phần đã ghi danh"}
     >
       <LocalCollection
@@ -84,13 +85,15 @@ export function MyCourseCards({ items }: { items: MyCourseRow[] }) {
         {(rows) => (
           <ul className="module-records module-course-grid">
             {rows.map((c) => (
-              <li key={c.id}>
-                <small>{c.code}</small>
-                <h3>
-                  <Link to={"/lam-viec/hoc-vu/lop-hoc-phan/" + c.id}>
-                    {c.name}
-                  </Link>
-                </h3>
+              <li key={c.id} className="screen-record-card">
+                <div>
+                  <small className="pd-muted">{c.code}</small>
+                  <h3>
+                    <Link to={"/lam-viec/hoc-vu/lop-hoc-phan/" + c.id}>
+                      {c.name}
+                    </Link>
+                  </h3>
+                </div>
                 <div className="module-record-meta">
                   {c.roles.map((role) => (
                     <Chip key={role} tone="info">
@@ -99,9 +102,15 @@ export function MyCourseCards({ items }: { items: MyCourseRow[] }) {
                   ))}
                   {!c.active && <Chip tone="warning">Đang khóa</Chip>}
                 </div>
-                <p className="section-note">
-                  {when(c.startsAt)} — {when(c.endsAt)}
-                </p>
+                <dl className="screen-record-facts">
+                  <div><dt>Bắt đầu</dt><dd>{when(c.startsAt)}</dd></div>
+                  <div><dt>Kết thúc</dt><dd>{when(c.endsAt)}</dd></div>
+                </dl>
+                <div className="screen-record-actions">
+                  <LinkButton to={"/lam-viec/hoc-vu/lop-hoc-phan/" + c.id}>
+                    Mở lớp học phần
+                  </LinkButton>
+                </div>
               </li>
             ))}
           </ul>
@@ -119,7 +128,7 @@ export interface CourseGroupRow {
 }
 export function CourseGroups({ items }: { items: CourseGroupRow[] }) {
   return (
-    <Card title="Nhóm trong lớp học phần">
+    <Card title="Nhóm trong lớp học phần" icon="users">
       <LocalCollection
         items={items}
         label="Tìm kiếm & lọc nhóm lớp học phần"
@@ -168,17 +177,26 @@ export function CourseGroups({ items }: { items: CourseGroupRow[] }) {
         {(rows) => (
           <ul className="module-records module-course-grid">
             {rows.map((g) => (
-              <li key={g.id}>
+              <li key={g.id} className="screen-record-card">
                 <h3>
                   <Link to={"/lam-viec/hoc-vu/nhom/" + g.id}>{g.name}</Link>
                 </h3>
-                <State value={g.status} />
-                <p>{g.topicName || "Chưa chọn đề tài"}</p>
-                {g.topicStatus && (
-                  <small>
-                    Đề tài: <State value={g.topicStatus} />
-                  </small>
-                )}
+                <div><State value={g.status} /></div>
+                <dl className="screen-record-facts">
+                  <div>
+                    <dt>Đề tài</dt>
+                    <dd>{g.topicName || "Chưa chọn đề tài"}</dd>
+                  </div>
+                  <div>
+                    <dt>Duyệt đề tài</dt>
+                    <dd>{g.topicStatus ? <State value={g.topicStatus} /> : "Chưa gửi duyệt"}</dd>
+                  </div>
+                </dl>
+                <div className="screen-record-actions">
+                  <LinkButton variant="secondary" to={"/lam-viec/hoc-vu/nhom/" + g.id}>
+                    Hồ sơ nhóm
+                  </LinkButton>
+                </div>
               </li>
             ))}
           </ul>
@@ -195,7 +213,7 @@ export interface CourseStudentRow {
 }
 export function CourseStudents({ items }: { items: CourseStudentRow[] }) {
   return (
-    <Card title="Sinh viên lớp học phần">
+    <Card title="Sinh viên lớp học phần" icon="users" meta="Bảng cuộn trong khung ở màn hình hẹp, không tràn trang.">
       <LocalCollection
         items={items}
         label="Tìm kiếm & lọc sinh viên"
@@ -228,12 +246,13 @@ export function CourseStudents({ items }: { items: CourseStudentRow[] }) {
       >
         {(rows) => (
           <div
-            className="academic-table"
+            className="screen-table-wrap"
             role="region"
             aria-label="Danh sách sinh viên lớp học phần"
             tabIndex={0}
           >
             <table>
+              <caption>Sinh viên trong lớp học phần</caption>
               <thead>
                 <tr>
                   <th scope="col">Họ tên</th>

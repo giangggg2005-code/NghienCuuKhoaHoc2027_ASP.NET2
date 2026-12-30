@@ -200,6 +200,8 @@ export function GroupTasks({ group }: { group: Group }) {
     <>
       <Card
         title="Nhiệm vụ nhóm"
+        icon="checkSquare"
+        meta="Nhiệm vụ của nhóm trong lớp học phần. Nhấn một nhiệm vụ để xem chi tiết, tiến độ và nộp kết quả."
         action={
           group.isLeader &&
           group.status === "Active" && (
@@ -230,22 +232,83 @@ export function GroupTasks({ group }: { group: Group }) {
     </>
   );
 }
+const priorityLabels: Record<string, string> = {
+  Low: "Thấp",
+  Normal: "Bình thường",
+  High: "Cao",
+  Urgent: "Khẩn",
+};
 function TaskList({ items }: { items: (Task | MyTask)[] }) {
   return items.length ? (
-    <ul className="live-list">
-      {items.map((t) => (
-        <li key={t.id}>
-          <h3>
-            <Link to={"/lam-viec/nhiem-vu/" + t.id}>{t.title}</Link>
-          </h3>
-          <State value={t.status} />
-          {t.overdue && <span className="live-error">Quá hạn</span>}
-          <small>
-            {t.groupName} · Hạn {when(t.dueAt)}
-          </small>
-          <p>{t.assignees?.map((a) => a.name).join(", ")}</p>
-        </li>
-      ))}
+    <ul className="module-records module-course-grid">
+      {items.map((t) => {
+        const progress = "progress" in t ? t.progress : undefined;
+        const assigneeNames = t.assignees?.map((a) => a.name).join(", ");
+        return (
+          <li key={t.id} className="screen-record-card">
+            <div>
+              <h3>
+                <Link to={"/lam-viec/nhiem-vu/" + t.id}>{t.title}</Link>
+              </h3>
+              <p className="section-note">
+                {t.description || "Chưa có mô tả nhiệm vụ."}
+              </p>
+            </div>
+            <div className="module-record-meta">
+              <State value={t.status} />
+              {t.overdue && (
+                <span className="pd-chip pd-tone-danger">Quá hạn</span>
+              )}
+              {t.priority && (
+                <span className="pd-chip pd-tone-neutral">
+                  Ưu tiên {priorityLabels[t.priority] ?? t.priority}
+                </span>
+              )}
+            </div>
+            <dl className="screen-record-facts">
+              <div>
+                <dt>Nhóm</dt>
+                <dd>{t.groupName}</dd>
+              </div>
+              <div>
+                <dt>Hạn nhiệm vụ</dt>
+                <dd>{when(t.dueAt)}</dd>
+              </div>
+              <div>
+                <dt>Người được giao</dt>
+                <dd>{assigneeNames || "Chưa phân công"}</dd>
+              </div>
+              <div>
+                <dt>Tiến độ của tôi</dt>
+                <dd>{progress != null ? `${progress}/100` : "—"}</dd>
+              </div>
+            </dl>
+            {progress != null && (
+              <div
+                className="screen-progress"
+                role="img"
+                aria-label={`Tiến độ nhiệm vụ ${progress} trên 100`}
+              >
+                <span
+                  className="screen-progress__fill"
+                  style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+                />
+              </div>
+            )}
+            <div className="screen-record-actions">
+              <LinkButton to={"/lam-viec/nhiem-vu/" + t.id}>
+                Mở nhiệm vụ
+              </LinkButton>
+              <LinkButton
+                variant="secondary"
+                to={"/lam-viec/bai-nop/nhom/" + t.id}
+              >
+                Bài nộp & phản hồi
+              </LinkButton>
+            </div>
+          </li>
+        );
+      })}
     </ul>
   ) : (
     <Empty>Chưa có nhiệm vụ phù hợp.</Empty>
@@ -291,11 +354,14 @@ export function MyTasks() {
     <>
       <PageHeader
         title="Việc của tôi"
-        subtitle="Lịch, tiến độ và nộp kết quả."
+        kicker="Công việc · Lịch"
+        crumbs={[{ label: "Tổng quan", href: "/lam-viec" }, { label: "Việc của tôi" }]}
+        subtitle="Lịch theo hạn, tiến độ cá nhân và nộp kết quả — lọc theo lớp học phần trước khi xem danh sách."
       />
       <TaskCalendar now={now} />
       <Card
         title="Danh sách nhiệm vụ"
+        icon="kanban"
         titleId="my-task-list-title"
         meta="Việc sắp tới: gần nhất trước. Sau đó là việc đã qua hạn, gần đây trước."
       >
@@ -366,26 +432,37 @@ export function MyTasks() {
             <Load state={state}>
               {(d) => (
                 <>
-                  <div className="live-grid">
+                  <div className="screen-kpi-grid">
                     <KpiCard
                       label="Đang thực hiện"
                       value={d.summary.inProgress}
                       icon="kanban"
+                      sub="Việc đang mở trong lớp đã chọn"
                     />
                     <KpiCard
                       label="Chờ duyệt"
                       value={d.summary.pendingReview}
                       icon="inbox"
+                      tone="warning"
+                      sub="Đã nộp, chờ trưởng nhóm/giảng viên xử lý"
                     />
                     <KpiCard
                       label="Quá hạn"
                       value={d.summary.overdue}
                       icon="clock"
+                      tone={d.summary.overdue ? "danger" : "info"}
+                      subTone={d.summary.overdue ? "danger" : undefined}
+                      sub={
+                        d.summary.overdue
+                          ? "Cần xử lý trước các việc khác"
+                          : "Không có việc quá hạn"
+                      }
                     />
                     <KpiCard
                       label="Đã hoàn thành"
                       value={d.summary.completed}
                       icon="checkSquare"
+                      tone="success"
                     />
                   </div>
                   <p className="my-tasks-list-count" role="status">
@@ -448,7 +525,13 @@ function TaskBody({ task: t, reload }: { task: Task; reload: () => void }) {
     <>
       <PageHeader
         title={t.title}
-        subtitle={t.description}
+        kicker="Nhiệm vụ · Nhóm"
+        crumbs={[
+          { label: "Việc của tôi", href: "/lam-viec/nhiem-vu" },
+          { label: t.groupName, href: "/lam-viec/nhom/" + t.groupId + "/nhiem-vu" },
+          { label: t.title },
+        ]}
+        subtitle={t.description || "Chưa có mô tả nhiệm vụ."}
         status={<State value={t.status} />}
         actions={
           <div className="pd-row">
@@ -464,6 +547,12 @@ function TaskBody({ task: t, reload }: { task: Task; reload: () => void }) {
           </div>
         }
       />
+      <div className="screen-kpi-grid" aria-label={`Chỉ số nhiệm vụ ${t.title}`}>
+        <KpiCard label="Hạn nhiệm vụ" value={when(t.dueAt)} icon="clock" tone={t.overdue ? "danger" : "info"} sub={t.overdue ? "Đã quá hạn" : "Theo múi giờ thiết bị"} />
+        <KpiCard label="Ưu tiên" value={priorityLabels[t.priority] ?? t.priority} icon="flag" tone={t.priority === "Urgent" ? "danger" : t.priority === "High" ? "warning" : "info"} />
+        <KpiCard label="Khối lượng" value={t.workload} icon="box" sub="Đơn vị khối lượng của nhiệm vụ" />
+        <KpiCard label="Yêu cầu sửa" value={t.revisionCount} icon="refresh" tone={t.revisionCount ? "warning" : "success"} sub={t.revisionCount ? "Số lần đã trả sửa" : "Chưa bị yêu cầu sửa"} />
+      </div>
       <ModuleSections
         label="Các phần nhiệm vụ"
         parameter="taskSection"
@@ -474,16 +563,13 @@ function TaskBody({ task: t, reload }: { task: Task; reload: () => void }) {
             label: "Nội dung & thực hiện",
             content: (
               <>
-                <Card title="Thông tin nhiệm vụ">
-                  <p>
-                    Khối lượng: {t.workload} · Số lần yêu cầu sửa:{" "}
-                    {t.revisionCount}
-                  </p>
-                  <p>Kết quả cần có: {t.expectedOutput || "Chưa ghi"}</p>
-                  <p>
-                    Ưu tiên: <State value={t.priority} /> · Hạn {when(t.dueAt)}{" "}
-                    {t.overdue ? "· Quá hạn" : ""}
-                  </p>
+                <Card title="Thông tin nhiệm vụ" icon="file">
+                  <dl className="screen-record-facts">
+                    <div><dt>Nhóm thực hiện</dt><dd>{t.groupName}</dd></div>
+                    <div><dt>Kết quả cần có</dt><dd>{t.expectedOutput || "Chưa ghi"}</dd></div>
+                    <div><dt>Ưu tiên</dt><dd>{priorityLabels[t.priority] ?? t.priority}</dd></div>
+                    <div><dt>Hạn nhiệm vụ</dt><dd>{when(t.dueAt)}{t.overdue ? " · Quá hạn" : ""}</dd></div>
+                  </dl>
                   {t.decision && (
                     <p className="live-note">
                       Từ quyết định:{" "}
@@ -495,22 +581,23 @@ function TaskBody({ task: t, reload }: { task: Task; reload: () => void }) {
                     </p>
                   )}
                   <Files items={t.attachments} />
-                  <ul className="live-list">
+                  <div className="module-course-grid">
                     {t.assignees.map((a) => (
-                      <li key={a.id}>
+                      <div key={a.id} className="screen-record-card">
                         <strong>{a.name}</strong>
-                        <p>
-                          Tiến độ cá nhân: {a.progress}/100 ·{" "}
-                          {a.acceptedAt ? "Đã nhận" : "Chưa nhận"} ·{" "}
-                          {a.submittedAt ? "Đã nộp kết quả" : "Chưa nộp"}
-                        </p>
-                        {a.progressInsight && (
-                          <ProgressInsightCard insight={a.progressInsight} />
-                        )}
+                        <div className="module-record-meta">
+                          <span className="pd-chip pd-tone-neutral">{a.acceptedAt ? "Đã nhận" : "Chưa nhận"}</span>
+                          <span className={`pd-chip ${a.submittedAt ? "pd-tone-success" : "pd-tone-warning"}`}>{a.submittedAt ? "Đã nộp kết quả" : "Chưa nộp"}</span>
+                        </div>
+                        <div className="screen-progress" role="img" aria-label={`Tiến độ của ${a.name}: ${a.progress} trên 100`}>
+                          <span className="screen-progress__fill" style={{ width: `${Math.min(100, Math.max(0, a.progress))}%` }} />
+                        </div>
+                        <p className="section-note">Tiến độ cá nhân: {a.progress}/100</p>
+                        {a.progressInsight && <ProgressInsightCard insight={a.progressInsight} />}
                         {a.resultNote && <p>{a.resultNote}</p>}
-                      </li>
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                   {leader && open && t.status !== "PendingReview" && (
                     <Button
                       variant="secondary"
@@ -547,6 +634,7 @@ function TaskBody({ task: t, reload }: { task: Task; reload: () => void }) {
                 )}
                 {open && (
                   <Card
+                    icon="kanban"
                     title={
                       t.status === "PendingReview"
                         ? "Duyệt kết quả"
@@ -668,7 +756,7 @@ function TaskBody({ task: t, reload }: { task: Task; reload: () => void }) {
             label: "Trao đổi",
             count: t.comments.length,
             content: (
-              <Card title="Trao đổi công việc">
+              <Card title="Trao đổi công việc" icon="message">
                 <ul className="live-list">
                   {t.comments.map((c) => (
                     <li key={c.id}>

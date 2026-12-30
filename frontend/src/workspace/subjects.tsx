@@ -8,7 +8,7 @@ import {
   useLocation,
 } from "react-router-dom";
 import { api } from "../adapters/platform";
-import { Card, Chip, LinkButton, PageHeader } from "../ui";
+import { Button, Card, Chip, LinkButton, PageHeader } from "../ui";
 import {
   ActionForm,
   Command,
@@ -102,6 +102,8 @@ export function SubjectDirectory() {
                 {d.items.map((s) => (
                   <Card
                     key={s.id}
+                    className="screen-record-card"
+                    icon="book"
                     title={
                       <Link
                         to={
@@ -116,31 +118,44 @@ export function SubjectDirectory() {
                     }
                     meta={s.code}
                   >
-                    <p>{s.description}</p>
-                    <p>
-                      {s.classCount} lớp học phần{" "}
-                      {filter.mode === "open"
-                        ? "đang mở"
-                        : "trong phạm vi ghi danh"}
-                    </p>
-                    <LinkButton
-                      variant="secondary"
-                      to={
-                        "/lam-viec/hoc-vu/hoc-phan/" +
-                        s.id +
-                        "?mode=" +
-                        (filter.mode || "mine")
-                      }
-                    >
-                      Xem lớp học phần
-                    </LinkButton>
+                    <p className="section-note">{s.description || "Chưa có mô tả học phần."}</p>
+                    <dl className="screen-record-facts">
+                      <div>
+                        <dt>Mã học phần</dt>
+                        <dd>{s.code}</dd>
+                      </div>
+                      <div>
+                        <dt>Lớp học phần</dt>
+                        <dd>
+                          {s.classCount}{" "}
+                          {filter.mode === "open" ? "lớp đang mở" : "lớp đã ghi danh"}
+                        </dd>
+                      </div>
+                    </dl>
+                    <div className="screen-record-actions">
+                      <LinkButton
+                        to={
+                          "/lam-viec/hoc-vu/hoc-phan/" +
+                          s.id +
+                          "?mode=" +
+                          (filter.mode || "mine")
+                        }
+                      >
+                        Xem lớp học phần
+                      </LinkButton>
+                    </div>
                   </Card>
                 ))}
               </div>
             ) : (
-              <Empty>
-                Chưa có học phần phù hợp. Bạn có thể tìm lớp đang mở để xin ghi
-                danh.
+              <Empty
+                action={
+                  <Button variant="secondary" onClick={() => { setFilter({ mode: "open" }); setPage(1); }}>
+                    Xem học phần có lớp đang mở
+                  </Button>
+                }
+              >
+                Chưa có học phần phù hợp. Bạn có thể tìm lớp đang mở để xin ghi danh.
               </Empty>
             )}
             <Pager
@@ -244,8 +259,19 @@ export function SubjectDetails({ admin = false }: { admin?: boolean }) {
           <>
             <PageHeader
               title={s.name}
+              kicker={admin ? "Quản trị học vụ · Học phần" : "Học vụ · Học phần"}
+              crumbs={[
+                { label: "Tổng quan", href: "/lam-viec" },
+                { label: "Học vụ", href: "/lam-viec/hoc-vu" },
+                { label: s.code },
+              ]}
               subtitle={
                 s.code + (s.credits ? " · " + s.credits + " tín chỉ" : "")
+              }
+              status={
+                <Chip tone={s.active ? "success" : "neutral"}>
+                  {s.active ? "Đang mở cho lớp mới" : "Đã ngừng mở lớp mới"}
+                </Chip>
               }
               actions={
                 admin ? (
@@ -269,19 +295,65 @@ export function SubjectDetails({ admin = false }: { admin?: boolean }) {
                 )
               }
             />
-            <Card title="Thông tin học phần">
+            <div className="course-detail-layout">
+              <div>
+            <Card title="Thông tin học phần" icon="book">
               <p>{s.description || "Chưa có mô tả học phần."}</p>
+              <dl className="screen-record-facts">
+                <div><dt>Mã học phần</dt><dd>{s.code}</dd></div>
+                <div><dt>Tổng lớp học phần</dt><dd>{s.classCount} lớp</dd></div>
+                <div><dt>Tín chỉ</dt><dd>{s.credits ?? "Chưa cấu hình"}</dd></div>
+                <div><dt>Trạng thái danh mục</dt><dd>{s.active ? "Cho phép mở lớp mới" : "Ngừng mở lớp mới"}</dd></div>
+              </dl>
               {admin && (
-                <p>
+                <p className="section-note">
                   {s.active
                     ? "Cho phép mở lớp mới"
                     : "Đã ngừng mở lớp mới; hồ sơ lớp hiện có được giữ lại."}
                 </p>
               )}
             </Card>
+              </div>
+              <div className="course-detail-layout__side">
+            <Card
+              title="Điều kiện học trước"
+              icon="checkSquare"
+              meta="Sinh viên phải có điểm cá nhân đã công bố đạt ngưỡng trước khi xin ghi danh."
+            >
+              {s.prerequisites?.length ? (
+                <ul className="module-records">
+                  {s.prerequisites.map((p) => (
+                    <li key={p.subjectId}>
+                      <strong>{p.code}</strong> · {p.name}
+                      <span>Điểm tối thiểu {Number(p.minimumScore)}/10</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>Học phần này không yêu cầu học phần tiên quyết.</p>
+              )}
+            </Card>
+            {admin && (
+              <Card title="Vòng đời học phần" icon="warn">
+                <Command
+                  label="Xóa học phần chưa mở lớp"
+                  variant="danger"
+                  confirm="Xóa học phần này khỏi danh mục? Học phần đã có lớp sẽ được giữ lại."
+                  run={() =>
+                    api("/academic/admin/subjects/" + s.id, "DELETE", {
+                      version: s.version,
+                    })
+                  }
+                  onDone={() => navigate(adminBase + "?tab=subjects")}
+                />
+              </Card>
+            )}
+              </div>
+            </div>
             <Card
               title="Các lớp học phần"
-              meta="Mỗi lớp được tổ chức trong một học kỳ cụ thể."
+              icon="cap"
+              meta="Mỗi lớp được tổ chức trong một học kỳ cụ thể. Lọc trước khi xem danh sách."
             >
               {admin && (
                 <LinkButton
@@ -306,20 +378,25 @@ export function SubjectDetails({ admin = false }: { admin?: boolean }) {
               {visible.length ? (
                 <ul className="module-records module-course-grid">
                   {visible.map((c) => (
-                    <li key={c.id}>
-                      <h3>{c.code}</h3>
-                      <p>{c.name}</p>
-                      <p>
-                        <strong>
-                          {c.semesterName} · {c.schoolYear}
-                        </strong>
-                      </p>
-                      <p>
-                        {when(c.startsAt)} — {when(c.endsAt)}
-                      </p>
+                    <li key={c.id} className="screen-record-card">
+                      <div>
+                        <small className="pd-muted">{c.code}</small>
+                        <h3>{c.name}</h3>
+                        <p>
+                          <strong>
+                            {c.semesterName} · {c.schoolYear}
+                          </strong>
+                        </p>
+                      </div>
+                      <dl className="screen-record-facts">
+                        <div><dt>Bắt đầu</dt><dd>{when(c.startsAt)}</dd></div>
+                        <div><dt>Kết thúc</dt><dd>{when(c.endsAt)}</dd></div>
+                        <div><dt>Trạng thái</dt><dd>{c.active ? "Không khóa" : "Đang khóa"}</dd></div>
+                        <div><dt>Ghi danh của tôi</dt><dd>{c.enrolled ? "Đã ghi danh" : "Chưa ghi danh"}</dd></div>
+                      </dl>
                       {!c.active && <Chip tone="warning">Đang khóa</Chip>}
+                      <div className="screen-record-actions">
                       <LinkButton
-                        variant="secondary"
                         to={
                           admin
                             ? adminBase + "/lop-hoc-phan/" + c.id
@@ -335,45 +412,22 @@ export function SubjectDetails({ admin = false }: { admin?: boolean }) {
                             ? "Mở lớp của tôi"
                             : "Xin ghi danh lớp"}
                       </LinkButton>
+                      </div>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <Empty>Chưa có lớp phù hợp với bộ lọc.</Empty>
-              )}
-            </Card>
-            <Card
-              title="Điều kiện học trước"
-              meta="Sinh viên phải có điểm cá nhân đã công bố đạt ngưỡng trước khi xin ghi danh."
-            >
-              {s.prerequisites?.length ? (
-                <ul className="module-records">
-                  {s.prerequisites.map((p) => (
-                    <li key={p.subjectId}>
-                      <strong>{p.code}</strong> · {p.name}
-                      <span>Điểm tối thiểu {Number(p.minimumScore)}/10</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p>Học phần này không yêu cầu học phần tiên quyết.</p>
-              )}
-            </Card>
-            {admin && (
-              <Card title="Vòng đời học phần">
-                <Command
-                  label="Xóa học phần chưa mở lớp"
-                  variant="danger"
-                  confirm="Xóa học phần này khỏi danh mục? Học phần đã có lớp sẽ được giữ lại."
-                  run={() =>
-                    api("/academic/admin/subjects/" + s.id, "DELETE", {
-                      version: s.version,
-                    })
+                <Empty
+                  action={
+                    <Button variant="secondary" onClick={() => setFilter({})}>
+                      Xóa bộ lọc lớp
+                    </Button>
                   }
-                  onDone={() => navigate(adminBase + "?tab=subjects")}
-                />
-              </Card>
-            )}
+                >
+                  Chưa có lớp phù hợp với bộ lọc. Hãy đổi học kỳ, năm học hoặc trạng thái lớp.
+                </Empty>
+              )}
+            </Card>
           </>
         );
       }}
@@ -393,14 +447,20 @@ export function SubjectAdministration() {
     <>
       <PageHeader
         title="Quản lý học phần"
-        subtitle="Dùng chung cho nhiều lớp."
+        kicker="Quản trị học vụ"
+        crumbs={[
+          { label: "Tổng quan", href: "/lam-viec" },
+          { label: "Quản trị học vụ", href: adminBase },
+          { label: "Học phần" },
+        ]}
+        subtitle="Danh mục học phần dùng chung cho nhiều lớp học phần. Thêm học phần mới từ nút hành động chính."
         actions={
-          <LinkButton to={adminBase + "/hoc-phan/moi"}>
+          <LinkButton icon="plus" to={adminBase + "/hoc-phan/moi"}>
             Thêm học phần
           </LinkButton>
         }
       />
-      <Card title="Danh mục học phần">
+      <Card title="Danh mục học phần" icon="book">
         <FilterPanel
           label="Tìm kiếm & lọc học phần"
           fields={[
@@ -499,7 +559,13 @@ function SubjectForm({ initial: s }: { initial?: Subject }) {
     <>
       <PageHeader
         title={s ? "Sửa học phần" : "Thêm học phần"}
-        subtitle="Gắn học kỳ khi tạo lớp."
+        kicker="Quản trị học vụ · Học phần"
+        crumbs={[
+          { label: "Tổng quan", href: "/lam-viec" },
+          { label: "Quản trị học vụ", href: adminBase },
+          { label: s ? "Sửa học phần" : "Thêm học phần" },
+        ]}
+        subtitle="Thông tin danh mục; học kỳ được gắn khi tạo lớp học phần, không sửa hồ sơ lớp đã có."
       />
       <Card title="Thông tin học phần">
         <ActionForm

@@ -33,8 +33,10 @@
 
 /* Footer học vụ 4 tầng */
 .pd-academic-footer {
+  position: relative;
+  flex: 0 0 auto;
   margin-top: var(--pd-s-6);
-  background: var(--pd-surface);
+  background: var(--pd-footer-surface, var(--pd-surface));
   color: var(--pd-ink);
   border-top: 1px solid var(--pd-border);
   border-radius: var(--pd-r-lg);
@@ -42,6 +44,25 @@
   font-size: 13.5px;
   line-height: 1.55;
 }
+.pd-academic-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--pd-footer-accent);
+  pointer-events: none;
+}
+.pd-academic-footer__link:focus-visible,
+.pd-academic-footer__bottom-link:focus-visible,
+.pd-academic-footer__action:focus-visible,
+.pd-academic-footer__social:focus-visible,
+.pd-academic-footer__copy:focus-visible,
+.pd-academic-footer__theme-btn:focus-visible {
+  outline: 2px solid var(--pd-primary);
+  outline-offset: 2px;
+}
+.pd-academic-footer__link { transition: color var(--pd-dur-fast) var(--pd-ease-soft), transform var(--pd-dur-fast) var(--pd-ease-soft); }
+.pd-academic-footer__link:hover { transform: translateX(2px); }
 .pd-academic-footer__container { max-width: 1360px; margin: 0 auto; padding-inline: 24px; }
 .pd-academic-footer__status { background: var(--pd-surface2); border-bottom: 1px solid var(--pd-border); padding: 12px 0; }
 .pd-academic-footer__status-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }

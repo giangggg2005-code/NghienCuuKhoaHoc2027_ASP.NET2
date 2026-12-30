@@ -105,7 +105,9 @@ export function Groups() {
     <>
       <PageHeader
         title="Nhóm trong lớp học phần"
-        subtitle="Mỗi nhóm có thành viên, trưởng nhóm và hoạt động riêng."
+        kicker="Nhóm"
+        crumbs={[{ label: "Tổng quan", href: "/lam-viec" }, { label: "Nhóm" }]}
+        subtitle="Tìm nhóm theo lớp học phần, xem lời mời đã đến và mở không gian làm việc của nhóm."
         actions={
           <LinkButton
             icon="plus"
@@ -118,7 +120,7 @@ export function Groups() {
           </LinkButton>
         }
       />
-      <Card title="Lời mời tham gia">
+      <Card title="Lời mời tham gia" icon="inbox" meta="Hiệu lực được hiển thị ngay trên từng lời mời.">
         <Load state={invites}>
           {(d) =>
             d.items.length ? (
@@ -177,18 +179,37 @@ export function Groups() {
                   <Card
                     title={<Link to={"/lam-viec/nhom/" + g.id}>{g.name}</Link>}
                     meta={g.courseCode}
-                    className="pd-hover-lift"
+                    className="pd-hover-lift screen-record-card"
                   >
-                    <State value={g.status} />
-                    <p>{g.description}</p>
-                    <LinkButton to={"/lam-viec/nhom/" + g.id}>Mở nhóm</LinkButton>
+                    <div><State value={g.status} /></div>
+                    <p className="section-note">{g.description || "Chưa có mô tả nhóm."}</p>
+                    <dl className="screen-record-facts">
+                      <div><dt>Lớp học phần</dt><dd>{g.courseCode || "Chưa rõ lớp"}</dd></div>
+                      <div><dt>Thành viên</dt><dd>{g.members?.length ?? 0} người</dd></div>
+                    </dl>
+                    <div className="screen-record-actions">
+                      <LinkButton to={"/lam-viec/nhom/" + g.id}>Mở nhóm</LinkButton>
+                      <LinkButton variant="secondary" to={"/lam-viec/hoc-vu/nhom/" + g.id}>Hồ sơ nhóm</LinkButton>
+                    </div>
                   </Card>
                 </Reveal>
               ))}
             </div>
           ) : (
-            <Empty>
-              Chưa có nhóm phù hợp. Chọn lớp học phần để tìm hoặc tạo nhóm.
+            <Empty
+              action={
+                <LinkButton
+                  icon="plus"
+                  to={
+                    "/lam-viec/nhom/tao-moi" +
+                    (filter.courseId ? "?courseId=" + filter.courseId : "")
+                  }
+                >
+                  Tạo nhóm mới
+                </LinkButton>
+              }
+            >
+              Chưa có nhóm phù hợp. Hãy đổi lớp/trạng thái ở bộ lọc, hoặc tạo nhóm mới trong lớp bạn đang tham gia.
             </Empty>
           )
         }
@@ -209,7 +230,13 @@ export function CreateGroupPage() {
     <>
       <PageHeader
         title="Tạo nhóm trong lớp học phần"
-        subtitle="Đặt tên theo mục đích, thiết lập sĩ số và mời thành viên trước khi gửi giảng viên xét duyệt."
+        kicker="Nhóm · Tạo mới"
+        crumbs={[
+          { label: "Tổng quan", href: "/lam-viec" },
+          { label: "Nhóm", href: "/lam-viec/nhom" },
+          { label: "Tạo nhóm mới" },
+        ]}
+        subtitle="Ba bước: khởi tạo nhóm, gom thành viên, gửi giảng viên xét duyệt. Form bên dưới giữ nguyên hợp đồng hiện tại."
         actions={
           <LinkButton variant="secondary" to="/lam-viec/nhom">
             Về danh sách nhóm
@@ -262,13 +289,17 @@ export function GroupWorkspace() {
     <Load state={state}>
       {(g) => (
         <>
-          <LinkButton to={"/lam-viec/hoc-vu/lop-hoc-phan/" + g.courseId}>
-            Về lớp học phần của nhóm
-          </LinkButton>
           <PageHeader
             title={g.name}
+            kicker="Không gian nhóm"
+            crumbs={[
+              { label: "Tổng quan", href: "/lam-viec" },
+              { label: "Nhóm", href: "/lam-viec/nhom" },
+              { label: g.name },
+            ]}
             subtitle={[g.courseCode, g.description].filter(Boolean).join(" · ")}
             status={<State value={g.status} />}
+            actions=<LinkButton variant="secondary" to={"/lam-viec/hoc-vu/lop-hoc-phan/" + g.courseId}>Lớp học phần của nhóm</LinkButton>
           />
           <nav className="live-tabs" aria-label="Khu vực nhóm">
             <NavLink end to={"/lam-viec/nhom/" + g.id}>

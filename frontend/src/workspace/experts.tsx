@@ -18,7 +18,7 @@ import {
   type FileItem,
   type Page,
 } from "../adapters/platform";
-import { Button, Card, Chip, Countdown, Icon, LinkButton, PageHeader } from "../ui";
+import { Button, Card, Chip, Countdown, Icon, KpiCard, LinkButton, PageHeader } from "../ui";
 import "../styles/expert-requests.css";
 import { aiFeaturePath } from "../features/ai";
 import {
@@ -143,8 +143,10 @@ export function ExpertDirectory() {
   return (
     <>
       <PageHeader
+        kicker="Chuyên gia · Góp ý"
+        crumbs={[{ label: "Tổng quan", href: "/lam-viec" }, { label: "Tìm chuyên gia" }]}
         title="Tìm chuyên gia"
-        subtitle="Chọn chuyên gia theo lĩnh vực."
+        subtitle="Chọn chuyên gia theo lĩnh vực và hồ sơ tiếp nhận — chỉ chuyên gia đang tiếp nhận mới hiện để gửi yêu cầu."
       />
       <FilterPanel
         label="Tìm kiếm & lọc chuyên gia"
@@ -160,43 +162,36 @@ export function ExpertDirectory() {
         {(d) => (
           <>
             {d.items.length ? (
-              <div className="live-grid">
+              <div className="module-records module-course-grid">
                 {d.items.map((e) => (
-                  <Card
-                    key={e.id}
-                    title={
-                      <Link to={"/lam-viec/chuyen-gia/" + e.id}>{e.name}</Link>
-                    }
-                  >
-                    {e.avatarId && (
-                      <img
-                        className="live-avatar"
-                        src={fileUrl(e.avatarId, true)}
-                        alt={"Ảnh " + e.name}
-                      />
-                    )}
-                    <p>
-                      {e.title} · {e.organization}
-                    </p>
-                    <p>{e.categories.map((c) => c.name).join(" · ")}</p>
-                    <p>
-                      {e.completedCount ?? 0} góp ý hoàn thành · Mức hữu ích:{" "}
-                      {e.usefulnessAverage == null
-                        ? "Chưa có đánh giá"
-                        : e.usefulnessAverage.toFixed(2) + " / 5"}
-                    </p>
-                    <p className="live-pre">{e.biography}</p>
-                    <LinkButton
-                      variant="secondary"
-                      to={"/lam-viec/chuyen-gia/" + e.id}
-                    >
-                      Xem hồ sơ và gửi yêu cầu
-                    </LinkButton>
-                  </Card>
+                  <article key={e.id} className="screen-record-card">
+                    <div className="module-record-meta">
+                      {e.avatarId && (
+                        <img
+                          className="live-avatar"
+                          src={fileUrl(e.avatarId, true)}
+                          alt={"Ảnh " + e.name}
+                        />
+                      )}
+                      <h3>
+                        <Link to={"/lam-viec/chuyen-gia/" + e.id}>{e.name}</Link>
+                      </h3>
+                    </div>
+                    <p className="section-note">{e.biography || "Chưa có giới thiệu."}</p>
+                    <dl className="screen-record-facts">
+                      <div><dt>Chức danh · Đơn vị</dt><dd>{e.title} · {e.organization}</dd></div>
+                      <div><dt>Lĩnh vực</dt><dd>{e.categories.map((c) => c.name).join(" · ") || "Chưa ghi"}</dd></div>
+                      <div><dt>Góp ý hoàn thành</dt><dd>{e.completedCount ?? 0} yêu cầu</dd></div>
+                      <div><dt>Mức hữu ích</dt><dd>{e.usefulnessAverage == null ? "Chưa có đánh giá" : e.usefulnessAverage.toFixed(2) + " / 5"}</dd></div>
+                    </dl>
+                    <div className="screen-record-actions">
+                      <LinkButton to={"/lam-viec/chuyen-gia/" + e.id}>Xem hồ sơ và gửi yêu cầu</LinkButton>
+                    </div>
+                  </article>
                 ))}
               </div>
             ) : (
-              <Empty>Chưa có chuyên gia tiếp nhận trong lĩnh vực này.</Empty>
+              <Empty icon="users" title="Chưa có chuyên gia tiếp nhận">Đổi lĩnh vực hoặc từ khóa tìm kiếm để xem thêm chuyên gia.</Empty>
             )}
             <Pager page={page} total={d.total} onChange={setPage} />
           </>
@@ -215,10 +210,22 @@ export function ExpertDetail() {
       {(e) => (
         <>
           <PageHeader
+            kicker="Chuyên gia · Hồ sơ"
+            crumbs={[{ label: "Tìm chuyên gia", href: "/lam-viec/chuyen-gia" }, { label: e.name }]}
             title={e.name}
             subtitle={e.title + " · " + e.organization}
+            status={
+              <Chip tone={e.accepting ? "success" : "warning"} icon="check">
+                {e.accepting ? "Đang tiếp nhận yêu cầu" : "Tạm ngừng tiếp nhận"}
+              </Chip>
+            }
           />
-          <Card title="Hồ sơ chuyên gia">
+          <div className="screen-kpi-grid" aria-label={`Chỉ số chuyên gia ${e.name}`}>
+            <KpiCard label="Góp ý hoàn thành" value={e.completedCount ?? 0} icon="checkSquare" tone="success" />
+            <KpiCard label="Mức hữu ích" value={e.usefulnessAverage == null ? "Chưa đánh giá" : e.usefulnessAverage.toFixed(2) + " / 5"} icon="award" tone="info" />
+            <KpiCard label="Lĩnh vực" value={e.categories.length || "Chưa ghi"} icon="survey" sub={e.categories.map((c) => c.name).join(" · ") || "Chưa có lĩnh vực"} />
+          </div>
+          <Card title="Hồ sơ chuyên gia" icon="users" meta="Thông tin liên hệ chỉ dùng để trao đổi trong yêu cầu góp ý.">
             {e.avatarId && (
               <img
                 className="live-avatar"
@@ -246,7 +253,7 @@ export function ExpertDetail() {
               )}
           </Card>
           {request && (
-            <Card title="Yêu cầu góp ý mới">
+            <Card title="Yêu cầu góp ý mới" icon="inbox" meta="Nêu rõ bối cảnh, câu hỏi trọng tâm và kết quả mong muốn trước khi gửi.">
               <RequestEditor expertId={e.id} categories={e.categories} />
             </Card>
           )}
@@ -272,10 +279,12 @@ export function ExpertProfile() {
   return (
     <>
       <PageHeader
+        kicker="Chuyên gia · Hồ sơ của tôi"
+        crumbs={[{ label: "Tổng quan", href: "/lam-viec" }, { label: "Hồ sơ chuyên gia" }]}
         title="Hồ sơ chuyên gia"
-        subtitle="Quản lý yêu cầu đã tiếp nhận."
+        subtitle="Quản lý hồ sơ và các yêu cầu đã tiếp nhận để phản hồi."
       />
-      <Card title="Thông tin hồ sơ chuyên gia">
+      <Card title="Thông tin hồ sơ chuyên gia" icon="users" meta="Hồ sơ này quyết định chuyên gia có xuất hiện trong danh sách Tìm chuyên gia hay không.">
         <Load state={categories}>
           {(d) => (
             <ProfileEditor
@@ -779,7 +788,9 @@ export function Requests() {
   return (
     <div className="expert-requests">
       <PageHeader
-        title="Yêu cầu góp ý"
+        kicker="Chuyên gia · Yêu cầu góp ý"
+        crumbs={[{ label: "Tổng quan", href: "/lam-viec" }, { label: "Yêu cầu góp ý" }]}
+        title={effectiveView === "incoming" ? "Yêu cầu được giao cho tôi" : "Yêu cầu góp ý của tôi"}
         subtitle={
           effectiveView === "incoming"
             ? "Các yêu cầu được gửi đến bạn để tiếp nhận và phản hồi."
@@ -925,7 +936,9 @@ export function Requests() {
                 })}
               </ul>
             ) : (
-              <Empty>Chưa có yêu cầu phù hợp.</Empty>
+              <Empty icon="inbox" title="Chưa có yêu cầu phù hợp" action={user.roles.includes("student") ? <LinkButton to="/lam-viec/chuyen-gia">Tìm chuyên gia</LinkButton> : undefined}>
+                Đổi bộ lọc trạng thái/hình thức hoặc mở hộp yêu cầu còn lại để xem tiếp.
+              </Empty>
             )}
             <Pager page={page} total={d.total} onChange={setPage} />
           </section>
@@ -976,6 +989,11 @@ function RequestBody({
   return (
     <div className="expert-request-detail">
       <PageHeader
+        kicker={`Yêu cầu góp ý · ${modes[r.mode]}`}
+        crumbs={[
+          { label: "Yêu cầu góp ý", href: "/lam-viec/yeu-cau" },
+          { label: r.title },
+        ]}
         title={r.title}
         subtitle={[modes[r.mode], r.subjectName, r.classCode, r.semesterName]
           .filter(Boolean)
@@ -987,6 +1005,12 @@ function RequestBody({
           </LinkButton>
         }
       />
+      <div className="screen-kpi-grid" aria-label={`Chỉ số yêu cầu ${r.title}`}>
+        <KpiCard label="Người gửi" value={r.studentName} icon="users" sub={context || "Chưa ghi phạm vi lớp/nhóm"} />
+        <KpiCard label="Chuyên gia" value={r.expertName} icon="award" sub={r.categoryName} />
+        <KpiCard label="Hạn phản hồi" value={requestDate(r.dueAt)} icon="clock" tone={finished ? "success" : requestDeadlineClass(r) ? "danger" : "warning"} sub={finished ? requestLabels[r.status] : "Theo dõi đếm ngược trong hồ sơ"} />
+        <KpiCard label="Câu hỏi trọng tâm" value={r.questions.length} icon="question" sub={r.attachments.length ? `${r.attachments.length} tệp tài liệu` : "Chưa kèm tài liệu"} />
+      </div>
       <section className="request-overview" aria-label="Tóm tắt yêu cầu">
         <div className="request-overview__primary">
           <span className="request-overview__icon" aria-hidden="true">

@@ -1,4 +1,7 @@
 import { GroupApproval, GroupConfiguration } from "./group-configuration";
+import { useContext } from "react";
+import { UserContext } from "./session";
+import { useCompanionCompletion } from "../ui/companion-signals";
 import { ModuleSections } from "./module-sections";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -34,24 +37,36 @@ export function AcademicGroupPage() {
     <Load state={state}>
       {(g) => (
         <>
-          <LinkButton to={"/lam-viec/hoc-vu/lop-hoc-phan/" + g.courseId}>
-            Về lớp học phần của nhóm
-          </LinkButton>
           <PageHeader
             title={g.name}
+            kicker="Hồ sơ học vụ · Nhóm"
+            crumbs={[
+              { label: "Tổng quan", href: "/lam-viec" },
+              { label: "Học vụ", href: "/lam-viec/hoc-vu" },
+              {
+                label: "Lớp học phần",
+                href: "/lam-viec/hoc-vu/lop-hoc-phan/" + g.courseId,
+              },
+              { label: g.name },
+            ]}
             subtitle={
               g.status === "Draft"
-                ? "Nhóm đang chờ duyệt"
+                ? "Nhóm đang chờ duyệt — hồ sơ vẫn xem được trong phạm vi được cấp."
                 : g.status === "Archived"
                   ? "Lớp học phần đã kết thúc — xem lại hồ sơ"
-                  : "Hồ sơ học vụ của nhóm"
+                  : "Kế hoạch, đề tài, báo cáo, góp ý, đóng góp và điểm của nhóm trong lớp học phần."
             }
             actions={
-              g.isMember ? (
-                <LinkButton to={"/lam-viec/nhom/" + g.id}>
-                  Không gian nhóm
+              <>
+                <LinkButton variant="secondary" to={"/lam-viec/hoc-vu/lop-hoc-phan/" + g.courseId}>
+                  Lớp học phần
                 </LinkButton>
-              ) : undefined
+                {g.isMember ? (
+                  <LinkButton to={"/lam-viec/nhom/" + g.id}>
+                    Không gian nhóm
+                  </LinkButton>
+                ) : undefined}
+              </>
             }
           />
           <GroupApproval group={g} reload={state.reload} />
@@ -141,6 +156,9 @@ function GroupPlan({ group: g }: { group: Group }) {
   const state = useData<{ milestones: Milestone[]; tasks: PlanTask[] }>(
     "/academic/groups/" + g.id + "/plan",
   );
+  const user = useContext(UserContext);
+  const tasks = state.data?.tasks.filter(t => t.status !== "Cancelled");
+  useCompanionCompletion(tasks?.length && tasks.every(t => t.progress === 100) ? 100 : null, user?.id);
   return (
     <Load state={state}>
       {(d) => (

@@ -2,6 +2,8 @@
 @import "./tokens.css";
 @import "./shell-layout.css";
 @import "./motion-interactive.css";
+@import "./uef-brand.css";
+@import "./layout-system.css";
 
 *,
 *::before,
@@ -12,7 +14,7 @@ body {
   margin: 0;
   font-family: var(--pd-font);
   font-size: var(--pd-fs-md);
-  line-height: 1.5;
+  line-height: var(--pd-body-leading);
   color: var(--pd-ink);
   background: var(--pd-bg);
   font-variant-numeric: tabular-nums;
@@ -91,7 +93,7 @@ button.pd-user { cursor: pointer; }
   border: 1px solid var(--pd-border); background: var(--pd-surface); display: flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .pd-icon-btn__dot { position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border-radius: 5px; background: var(--pd-chart-blocked); border: 2px solid var(--pd-surface); }
-.pd-content { padding: 28px 32px 48px; width: 100%; max-width: 1260px; display: flex; flex-direction: column; gap: 24px; }
+.pd-content { flex: 1 0 auto; padding: 28px 32px 48px; width: 100%; max-width: 1260px; display: flex; flex-direction: column; gap: 24px; }
 .pd-content--wide { max-width: none; }
 @media (max-width: 640px) {
   .pd-content { padding: 20px 16px 40px; }

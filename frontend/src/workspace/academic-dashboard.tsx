@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { query } from "../adapters/platform";
-import { Button, Card, KpiCard } from "../ui";
+import { Button, Card, KpiCard, LinkButton } from "../ui";
 import { ChartPanel } from "./analytics";
 import { FilterPanel, type FilterField } from "./filters";
 import { listingQuery, type FilterValues } from "./filter-utils";
@@ -168,21 +168,27 @@ export function AcademicDashboard() {
                     </p>
                   </div>
                 </div>
-                <div className="live-grid">
+                <div className="screen-kpi-grid">
                   <KpiCard
                     icon="users"
                     label="Tài khoản hoạt động"
                     value={d.admin.users}
+                    to="/lam-viec/quan-tri"
+                    cta="Mở quản lý tài khoản"
                   />
                   <KpiCard
                     icon="book"
                     label="Học phần"
                     value={d.admin.subjects}
+                    to="/lam-viec/quan-tri-hoc-vu"
+                    cta="Mở danh mục học phần"
                   />
                   <KpiCard
                     icon="cap"
                     label="Lớp học phần"
                     value={d.admin.courses}
+                    to="/lam-viec/quan-tri-hoc-vu"
+                    cta="Xem lớp học phần"
                   />
                   <KpiCard
                     icon="calendar"
@@ -193,6 +199,14 @@ export function AcademicDashboard() {
                     icon="inbox"
                     label="Chờ ghi danh"
                     value={d.admin.enrollmentRequests}
+                    tone={d.admin.enrollmentRequests ? "warning" : "info"}
+                    sub={
+                      d.admin.enrollmentRequests
+                        ? "Cần xử lý trong quản trị học vụ"
+                        : "Không có yêu cầu đang chờ"
+                    }
+                    to="/lam-viec/quan-tri-hoc-vu"
+                    cta="Xử lý yêu cầu ghi danh"
                   />
                 </div>
                 <div className="analytics-grid">
@@ -317,20 +331,23 @@ export function AcademicDashboard() {
                           />
                         </div>
                         <div
-                          className="account-table-wrap"
+                          className="screen-table-wrap"
                           role="region"
                           aria-label="Chi tiết tiến độ các nhóm"
                           tabIndex={0}
                         >
-                          <table className="account-table">
+                          <table>
+                            <caption>
+                              Tiến độ của từng nhóm trong phạm vi đang lọc
+                            </caption>
                             <thead>
                               <tr>
-                                <th>Nhóm / lớp học phần</th>
-                                <th>Đề tài</th>
-                                <th>Nhiệm vụ</th>
-                                <th>Bản báo cáo</th>
-                                <th>Khảo sát</th>
-                                <th>Điểm đã công bố</th>
+                                <th scope="col">Nhóm / lớp học phần</th>
+                                <th scope="col">Đề tài</th>
+                                <th scope="col">Nhiệm vụ</th>
+                                <th scope="col">Bản báo cáo</th>
+                                <th scope="col">Khảo sát</th>
+                                <th scope="col">Điểm đã công bố</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -391,22 +408,29 @@ export function AcademicDashboard() {
                     </p>
                   </div>
                 </div>
-                <div className="live-grid">
+                <div className="screen-kpi-grid">
                   <KpiCard
                     label="Tổng yêu cầu"
                     icon="inbox"
                     value={incoming.reduce((s, x) => s + x.count, 0)}
+                    to="/lam-viec/yeu-cau"
+                    cta="Mở hộp yêu cầu"
                   />
                   <KpiCard
                     label="Chờ tiếp nhận"
                     icon="clock"
+                    tone="warning"
                     value={
                       incoming.find((x) => x.status === "Pending")?.count ?? 0
                     }
+                    sub="Cần phản hồi tiếp nhận"
+                    to="/lam-viec/yeu-cau"
+                    cta="Xử lý yêu cầu chờ"
                   />
                   <KpiCard
                     label="Đã hoàn tất"
                     icon="check"
+                    tone="success"
                     value={
                       incoming.find((x) => x.status === "Completed")?.count ?? 0
                     }
@@ -422,15 +446,35 @@ export function AcademicDashboard() {
                     kinds={["donut", "bar", "column"]}
                     unit="yêu cầu"
                   />
-                  <Card title="Xử lý yêu cầu">
+                  <Card title="Xử lý yêu cầu" icon="inbox">
                     <p className="section-note">
                       Mở hộp yêu cầu để tiếp nhận, đề nghị bổ sung, gửi phản hồi
                       hoặc sắp lịch trao đổi.
                     </p>
-                    <Link to="/lam-viec/yeu-cau">Mở yêu cầu gửi đến tôi</Link>
-                    <Link to="/lam-viec/ho-so">
-                      Cập nhật lĩnh vực và thời gian tiếp nhận
-                    </Link>
+                    <dl className="screen-record-facts">
+                      <div>
+                        <dt>Chờ tiếp nhận</dt>
+                        <dd>
+                          {incoming.find((x) => x.status === "Pending")
+                            ?.count ?? 0}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>Đã hoàn tất</dt>
+                        <dd>
+                          {incoming.find((x) => x.status === "Completed")
+                            ?.count ?? 0}
+                        </dd>
+                      </div>
+                    </dl>
+                    <div className="screen-record-actions">
+                      <LinkButton to="/lam-viec/yeu-cau">
+                        Mở yêu cầu gửi đến tôi
+                      </LinkButton>
+                      <Link to="/lam-viec/ho-so">
+                        Cập nhật lĩnh vực và thời gian tiếp nhận
+                      </Link>
+                    </div>
                   </Card>
                 </div>
               </section>

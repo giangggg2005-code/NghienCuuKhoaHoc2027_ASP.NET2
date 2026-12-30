@@ -1,0 +1,227 @@
+/* Đợt 1 — Tổng quan 4 vai trò + Học vụ/Lớp/Nhóm/Đề tài.
+   Chỉ trình bày: bố cục lại header màn, thẻ bản ghi, lưới chi tiết,
+   trạng thái rỗng và nhịp responsive. Không đổi hợp đồng dữ liệu. */
+
+/* ===== Page header từng màn hình ===== */
+.pd-page-head--screen {
+  align-items: flex-start;
+  padding: 20px 22px;
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-xl);
+  background: var(--pd-surface);
+  box-shadow: var(--pd-shadow-xs);
+}
+.pd-page-crumbs ol {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: var(--pd-fs-xs);
+  color: var(--pd-ink-3);
+}
+.pd-page-crumbs a {
+  color: var(--pd-primary-strong);
+  text-decoration: none;
+  font-weight: 600;
+}
+.pd-page-crumbs a:hover,
+.pd-page-crumbs a:focus-visible {
+  text-decoration: underline;
+  outline: none;
+}
+.pd-page-crumbs__sep { color: var(--pd-ink-3); }
+.pd-page-head__kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--pd-primary-strong);
+}
+.pd-page-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pd-s-2);
+  align-items: center;
+  flex: 0 0 auto;
+}
+.pd-page-head__actions .pd-btn { min-height: var(--pd-hit); }
+
+/* ===== Hero tổng quan ===== */
+.workspace-overview__hero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.workspace-overview__hero-facts .pd-chip { background: var(--pd-surface); }
+.workspace-overview__hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pd-s-2);
+  align-items: center;
+}
+.workspace-welcome .pd-page-head--screen {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+}
+
+/* ===== Lưới KPI / chỉ số màn hình ===== */
+.screen-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: var(--pd-s-4);
+}
+.screen-kpi-grid .pd-kpi { height: 100%; min-width: 0; }
+.overview-metric-cta {
+  margin-top: auto;
+  font-size: var(--pd-fs-xs);
+  font-weight: 700;
+  color: var(--pd-primary-strong);
+}
+
+/* ===== Thẻ bản ghi (học phần / lớp / nhóm / đề tài) ===== */
+.screen-record-card {
+  display: grid;
+  gap: var(--pd-s-3);
+  align-content: start;
+  min-width: 0;
+}
+.screen-record-card h3 { overflow-wrap: anywhere; }
+.screen-record-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pd-s-3);
+  margin: 0;
+}
+.screen-record-facts > div {
+  padding: var(--pd-s-3);
+  border-radius: var(--pd-r-md);
+  background: var(--pd-surface-2);
+  border: 1px solid var(--pd-border);
+  min-width: 0;
+}
+.screen-record-facts dt {
+  font-size: var(--pd-fs-xs);
+  color: var(--pd-ink-3);
+  margin-bottom: 2px;
+}
+.screen-record-facts dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.screen-record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pd-s-2);
+  align-items: center;
+  margin-top: auto;
+}
+.screen-progress {
+  height: 8px;
+  border-radius: var(--pd-r-pill);
+  background: var(--pd-track);
+  overflow: hidden;
+}
+.screen-progress__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--pd-chart-done);
+}
+
+/* ===== Chi tiết: nội dung chính + cột phụ ===== */
+.course-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr);
+  gap: var(--pd-layout-gap, 24px);
+  align-items: start;
+  min-width: 0;
+}
+.course-detail-layout__side {
+  display: grid;
+  gap: var(--pd-layout-gap, 24px);
+  min-width: 0;
+}
+.course-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--pd-layout-gap, 24px);
+  align-items: start;
+}
+
+/* ===== Bảng màn hình ===== */
+.screen-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--pd-border);
+  border-radius: var(--pd-r-lg);
+  background: var(--pd-surface);
+}
+.screen-table-wrap table { width: 100%; border-collapse: collapse; }
+.screen-table-wrap caption {
+  text-align: left;
+  padding: var(--pd-s-3) var(--pd-s-4);
+  font-weight: 700;
+  color: var(--pd-ink-2);
+}
+.screen-table-wrap th,
+.screen-table-wrap td {
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.screen-table-wrap tbody tr:hover { background: var(--pd-primary-tint); }
+.screen-table-wrap a:focus-visible { outline: 2px solid var(--pd-focus); outline-offset: 2px; }
+
+/* ===== Nhóm: bước tạo nhóm ===== */
+.group-create-guide .pd-card { border-top: 3px solid var(--pd-primary); }
+
+/* ===== Trạng thái rỗng dùng chung trong màn hình thật ===== */
+.screen-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--pd-s-3);
+  padding: var(--pd-s-6);
+  text-align: center;
+}
+.screen-empty__icon {
+  width: 52px;
+  height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--pd-primary-soft);
+  color: var(--pd-primary-strong);
+}
+.screen-empty__text { max-width: 560px; line-height: 1.65; }
+
+.pd-kpi__cta {
+  margin-top: auto;
+  font-size: var(--pd-fs-xs);
+  font-weight: 700;
+  color: var(--pd-primary-strong);
+}
+.screen-loading { padding: var(--pd-s-2) 0; }
+
+/* ===== Responsive ===== */
+@media (max-width: 900px) {
+  .course-detail-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .pd-page-head--screen { padding: 16px; }
+  .pd-page-head__actions { width: 100%; }
+  .pd-page-head__actions .pd-btn { flex: 1 1 auto; justify-content: center; }
+  .screen-record-facts { grid-template-columns: minmax(0, 1fr); }
+  .workspace-overview__hero-actions .pd-btn { flex: 1 1 auto; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen-record-card,
+  .pd-page-head__actions .pd-btn { transition: none !important; }
+}

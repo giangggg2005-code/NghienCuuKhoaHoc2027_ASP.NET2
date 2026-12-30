@@ -1,0 +1,47 @@
+.ai-assistant .ai-assistant__mascot[data-pet-ready] {
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+}
+.ai-pet__hitbox {
+  position: absolute;
+  inset: 6% 12% 3%;
+  border-radius: 35%;
+  pointer-events: auto;
+}
+.ai-pet__game { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
+.ai-assistant__mascot[data-pet-render="game"] .ai-pet__game { visibility: visible; }
+.ai-assistant__mascot[data-pet-render="game"] .ai-mascot { visibility: hidden; }
+.ai-assistant__mascot[data-pet-render="game"] .ai-mascot * { animation-play-state: paused; }
+.ai-assistant__mascot[data-pet-editing="true"][data-pet-render="game"] { visibility: hidden; }
+.ai-assistant .ai-assistant__mascot[data-roaming="true"] {
+  transform: translate3d(var(--pd-pet-offset-x, 0px), var(--pd-pet-offset-y, 0px), 0);
+  transition: none;
+  will-change: transform;
+}
+.ai-pet__pose { position: absolute; inset: 0; transform-origin: 50% 95%; transform: translateX(var(--pd-pet-wall-reach, 0px)) scale(var(--pd-pet-scale-x, 1), var(--pd-pet-scale-y, 1)); }
+.ai-pet__sprite {
+  display: block;
+  width: 100%; height: 100%;
+  background-image: var(--pd-pet-locomotion-image);
+  background-size: 400% 200%;
+  background-repeat: no-repeat;
+  background-position: var(--pd-pet-frame-x, 0%) var(--pd-pet-frame-y, 0%);
+  transform: scaleX(var(--pd-pet-facing, 1));
+}
+.ai-assistant__mascot[data-pet-sheet="acrobatics"] .ai-pet__sprite { background-image: var(--pd-pet-acrobatics-image); }
+.ai-pet__shadow {
+  position: absolute;
+  left: 26%; width: 48%; bottom: 1%; height: 5%;
+  border-radius: 50%; background: var(--pd-brand-violet-dark);
+  filter: blur(2px);
+  opacity: var(--pd-pet-shadow-alpha, 0.2);
+  transform: translateY(var(--pd-pet-ground-gap, 0px)) scaleX(var(--pd-pet-shadow-scale, 1));
+}
+.ai-pet__dust { position: absolute; left: 35%; right: 35%; bottom: 3%; opacity: var(--pd-pet-dust-alpha, 0); }
+.ai-pet__dust i { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: var(--pd-warning-line); transform: translate(calc(-1 * var(--pd-pet-dust-x, 0px)), -4px); }
+.ai-pet__dust i:nth-child(2) { right: 0; width: 3px; height: 3px; transform: translate(var(--pd-pet-dust-x, 0px), -8px); }
+.ai-pet__dust i:nth-child(3) { left: 50%; width: 3px; height: 3px; transform: translate(0, calc(-0.7 * var(--pd-pet-dust-x, 0px))); }
+@media (prefers-reduced-motion: reduce) {
+  .ai-pet__game, .ai-pet__game * { animation: none !important; transition: none !important; }
+}

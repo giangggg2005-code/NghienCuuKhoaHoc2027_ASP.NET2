@@ -62,6 +62,7 @@ export function TaskCalendar({ now }: { now: Date }) {
   }, [expanded]);
   return (
     <Card
+      icon="calendar"
       className={
         "task-calendar-card" + (expanded ? " task-calendar-card--expanded" : "")
       }
@@ -244,9 +245,9 @@ function CalendarGrid({
   return (
     <>
       {!items.length && (
-        <Empty>
+        <Empty icon="calendar" title="Khoảng thời gian trống">
           Không có nhiệm vụ đến hạn trong {days.length === 7 ? "tuần" : "ngày"}{" "}
-          này. Bạn có thể chọn thời gian khác.
+          này. Chọn Tuần trước/Sau hoặc một ngày khác để xem lịch.
         </Empty>
       )}
       <div

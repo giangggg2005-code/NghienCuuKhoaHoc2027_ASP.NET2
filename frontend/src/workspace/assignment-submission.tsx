@@ -95,7 +95,12 @@ export function AssignmentSubmission() {
           ? "report"
           : null,
     state = useData<Context>(kind ? "/submissions/" + kind + "/" + id : null);
-  if (!kind) return <Empty>Không tìm thấy loại bài nộp.</Empty>;
+  if (!kind)
+    return (
+      <Empty icon="upload" title="Không tìm thấy loại bài nộp">
+        Mở bài nộp từ danh sách nhiệm vụ hoặc báo cáo nhóm để nhập đúng vị trí.
+      </Empty>
+    );
   return (
     <Load state={state}>
       {(d) => <SubmissionPage data={d} reload={state.reload} />}
@@ -201,6 +206,7 @@ function SubmissionPage({
         </strong>
       </nav>
       <PageHeader
+        kicker={d.kind === "task" ? "Bài nộp · Công việc nhóm" : "Bài nộp · Giảng viên giao"}
         title={d.assignment.title}
         subtitle={
           d.kind === "task"
@@ -239,13 +245,16 @@ function SubmissionPage({
       </div>
       <Card
         title="Yêu cầu và tài liệu được giao"
+        icon="file"
+        meta="Đọc kỹ kết quả cần có và tài liệu kèm theo trước khi soạn bài."
         className="submission-assignment"
       >
-        <p className="submission-assigned-by">
-          Người giao:{" "}
-          <strong>{d.assignment.assignedBy || "Chưa ghi nhận"}</strong> ·{" "}
-          {d.course.name}
-        </p>
+        <dl className="screen-record-facts">
+          <div><dt>Người giao</dt><dd>{d.assignment.assignedBy || "Chưa ghi nhận"}</dd></div>
+          <div><dt>Lớp học phần</dt><dd>{d.course.code} · {d.course.name}</dd></div>
+          <div><dt>Hạn nộp</dt><dd>{when(d.assignment.dueAt)}</dd></div>
+          <div><dt>Trạng thái bài nộp</dt><dd>{status}</dd></div>
+        </dl>
         {d.assignment.description && (
           <p className="live-pre">{d.assignment.description}</p>
         )}
@@ -260,7 +269,7 @@ function SubmissionPage({
         />
       </Card>
       {d.kind === "task" && d.assignees.length > 1 && (
-        <Card title="Phần việc của từng thành viên">
+        <Card title="Phần việc của từng thành viên" icon="users">
           <div className="submission-assignees">
             {d.assignees.map((a) => (
               <Button
@@ -282,6 +291,8 @@ function SubmissionPage({
       )}
       <Card
         title="Trạng thái bài nộp"
+        icon="upload"
+        meta="Bản soạn chỉ gửi duyệt khi bạn chọn Nộp bài; bài đã nộp giữ nguyên trong lịch sử."
         className="submission-status-card"
         action={<Icon name="upload" />}
       >
@@ -474,6 +485,7 @@ function SubmissionPage({
       </Card>
       {d.permissions.canReview && (
         <Card
+          icon="checkSquare"
           title={
             d.kind === "task" ? "Duyệt bài làm của nhóm" : "Đánh giá bài nộp"
           }
@@ -524,7 +536,7 @@ function SubmissionPage({
         </Card>
       )}
       {history.length > 0 && (
-        <Card title="Lịch sử bài nộp">
+        <Card title="Lịch sử bài nộp" icon="log">
           <div className="submission-history">
             {history.map((h) => (
               <details key={h.id}>

@@ -20,7 +20,9 @@
 
 # Private runtime uploads; never public or versioned.
 /backend-dotnet/storage/
+/backend-dotnet/src/ProjectDesign.Api/storage/
 /backend-dotnet/models/
+/Tai_Khoan_Dang_Nhap_UEF_Project_Design.docx
 
 # Generated artifacts and personal editor settings; never versioned.
 /output/

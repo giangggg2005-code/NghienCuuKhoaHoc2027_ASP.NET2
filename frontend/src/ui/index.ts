@@ -2,7 +2,7 @@ export { Icon, ICONS, type IconName } from "./Icon";
 export { ThemeToggle, useThemeMode, applyInitialTheme, type ThemeMode } from "./ThemeToggle";
 export { Avatar, AvatarStack } from "./Avatar";
 export { AppShell, type AppShellProps, type NavItem, type ShellUser, type Crumb } from "./AppShell";
-export { Button, LinkButton, Chip, StatusChip, Card, PageHeader, SectionHeading, KpiCard, SegmentedTabs, FilterChips, type ButtonVariant } from "./Basics";
+export { Button, LinkButton, Chip, StatusChip, Card, PageHeader, SectionHeading, KpiCard, SegmentedTabs, FilterChips, type ButtonVariant, type PageCrumb } from "./Basics";
 export { DemoBadge, Banner, Toast, ToastStack, useToasts, EmptyState, ErrorState, Skeleton, NotConfigured, PolicyNote, type BannerTone, type ErrorKind } from "./Feedback";
 export { ConfirmDialog, ReasonField } from "./Dialogs";
 export {
@@ -17,3 +17,4 @@ export { Podium, type PodiumItem } from "./Podium";
 export { BackToTop } from "./BackToTop";
 export { RouteStepper } from "./RouteStepper";
 export { InteractiveProcessMap, type ProcessStep, type ProcessStepState } from "./ProcessMap";
+export { StudioPhoto } from "./StudioPhoto";

@@ -47,13 +47,22 @@ export function AcademicHome() {
     <>
       <PageHeader
         title="Học phần Project Design"
-        subtitle="Chọn học phần và lớp trong học kỳ."
+        kicker="Học vụ"
+        crumbs={[
+          { label: "Tổng quan", href: "/lam-viec" },
+          { label: "Học vụ" },
+        ]}
+        subtitle="Chọn học phần và lớp trong học kỳ, xin ghi danh khi cần hoặc theo dõi khiếu nại học vụ của bạn."
         actions={
           user.roles.includes("admin") ? (
             <LinkButton to="/lam-viec/quan-tri-hoc-vu">
               Quản trị học vụ
             </LinkButton>
-          ) : undefined
+          ) : (
+            <LinkButton icon="plus" to="/lam-viec/hoc-vu?studySection=enrollment">
+              Xin ghi danh lớp
+            </LinkButton>
+          )
         }
       />
       <ModuleSections
@@ -223,21 +232,37 @@ export function AcademicCoursePage() {
     <Load state={state}>
       {(d) => (
         <>
-          <LinkButton to="/lam-viec/hoc-vu">Tất cả lớp học phần</LinkButton>
-          <LinkButton
-            variant="secondary"
-            to={"/lam-viec/hoc-vu/hoc-phan/" + d.course.subjectId}
-          >
-            Học phần: {d.course.subjectName}
-          </LinkButton>
           <PageHeader
             title={d.course.code + " · " + d.course.name}
+            kicker={
+              "Lớp học phần · " +
+              (d.course.semesterName || "Chưa cấu hình học kỳ")
+            }
+            crumbs={[
+              { label: "Tổng quan", href: "/lam-viec" },
+              { label: "Học vụ", href: "/lam-viec/hoc-vu" },
+              {
+                label: d.course.subjectName || "Học phần",
+                href: "/lam-viec/hoc-vu/hoc-phan/" + d.course.subjectId,
+              },
+              { label: d.course.code },
+            ]}
             subtitle={
               (d.course.semesterName || "Chưa cấu hình học kỳ") +
               " · " +
               when(d.course.starts_at) +
               " — " +
               when(d.course.ends_at)
+            }
+            actions={
+              <>
+                <LinkButton variant="secondary" to="/lam-viec/hoc-vu">
+                  Tất cả lớp học phần
+                </LinkButton>
+                <LinkButton to={"/lam-viec/nhom?courseId=" + d.course.id} icon="users">
+                  Nhóm trong lớp
+                </LinkButton>
+              </>
             }
           />
           {d.course.planningOpen === false && (
@@ -257,8 +282,8 @@ export function AcademicCoursePage() {
                 count: d.groups.length,
                 content: (
                   <>
-                    <Card title="Thông tin lớp học phần">
-                      <dl className="module-facts">
+                    <Card title="Thông tin lớp học phần" icon="cap">
+                      <dl className="screen-record-facts module-facts">
                         <div>
                           <dt>Học kỳ</dt>
                           <dd>{d.course.semesterName || "Chưa cấu hình"}</dd>
@@ -283,7 +308,10 @@ export function AcademicCoursePage() {
                         </div>
                       </dl>
                     </Card>
-                    <Card title="Các thành phần của lớp học phần">
+                    <Card title="Các thành phần của lớp học phần" icon="kanban">
+                      <p className="section-note">
+                        Chọn một khu vực để xem nhóm, duyệt đề tài hoặc tiến độ dự án của lớp.
+                      </p>
                       <div className="live-grid">
                         {(["groups", "approvals", "projects"] as const).map(
                           (section) => (
@@ -484,6 +512,7 @@ export function TopicCatalog({
     <>
       <Card
         title="Danh mục đề tài"
+        icon="bulb"
         meta={
           group && state.data?.planningOpen === false
             ? state.data.planningBlockReason
@@ -628,15 +657,32 @@ export function TopicCatalog({
             >
               {(rows) =>
                 rows.length ? (
-                  <ul className="live-list">
+                  <ul className="module-records module-course-grid">
                     {rows.map((t) => (
-                      <li key={t.id}>
-                        <h3>{t.name}</h3>
-                        <p>{t.goal}</p>
-                        <p>Kỹ năng: {t.skills || "Chưa ghi"}</p>
-                        <p>
-                          {t.approvedGroups} / {t.max_groups} nhóm đã duyệt
-                        </p>
+                      <li key={t.id} className="screen-record-card">
+                        <div>
+                          <h3>{t.name}</h3>
+                          <p className="section-note">{t.goal || "Chưa ghi mục tiêu."}</p>
+                        </div>
+                        <dl className="screen-record-facts">
+                          <div><dt>Kỹ năng cần có</dt><dd>{t.skills || "Chưa ghi"}</dd></div>
+                          <div><dt>Sức chứa</dt><dd>{t.approvedGroups} / {t.max_groups} nhóm đã duyệt</dd></div>
+                          <div><dt>Công nghệ dự kiến</dt><dd>{t.technology || "Chưa ghi"}</dd></div>
+                          <div><dt>Vấn đề thực tế</dt><dd>{t.problem || "Chưa ghi"}</dd></div>
+                        </dl>
+                        <div
+                          className="screen-progress"
+                          role="img"
+                          aria-label={`${t.approvedGroups} trong ${t.max_groups} nhóm đã duyệt`}
+                        >
+                          <span
+                            className="screen-progress__fill"
+                            style={{
+                              width: `${t.max_groups ? Math.min(100, (t.approvedGroups / t.max_groups) * 100) : 0}%`,
+                            }}
+                          />
+                        </div>
+                        <div className="screen-record-actions">
                         <LinkButton
                           size="sm"
                           variant="ghost"
@@ -648,6 +694,7 @@ export function TopicCatalog({
                         >
                           Thẩm định bằng AI
                         </LinkButton>
+                        </div>
                         {teacher && d.planningOpen && (
                           <div className="live-row">
                             <Button

@@ -2,12 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 
 export type ThemeMode = "light" | "dark";
 
-/** Khóa lưu lựa chọn sáng/tối (giữ cả khóa cũ pd.theme để không mất lựa chọn trước đây). */
-const STORAGE_KEYS = ["uef-project-design-theme", "pd.theme"];
+/** Khóa lưu lựa chọn sáng/tối (giữ cả khóa cũ để không mất lựa chọn trước đây). */
+const THEME_PREF_KEYS = ["uef-project-design-theme", "pd.theme"];
 
 function savedTheme(): ThemeMode | null {
   try {
-    for (const key of STORAGE_KEYS) {
+    for (const key of THEME_PREF_KEYS) {
       const value = localStorage.getItem(key);
       if (value === "dark" || value === "light") return value;
     }
@@ -31,7 +31,7 @@ function applyTheme(theme: ThemeMode) {
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
   try {
-    for (const key of STORAGE_KEYS) localStorage.setItem(key, theme);
+    for (const key of THEME_PREF_KEYS) localStorage.setItem(key, theme);
   } catch {}
 }
 

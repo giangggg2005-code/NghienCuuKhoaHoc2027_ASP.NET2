@@ -4,7 +4,7 @@
 // - CourseAlertBubbles: tối đa 2 cảnh báo mới nhất chưa đọc cạnh nhân vật khi khung đóng.
 // - CourseAssistantBody: ghim 1 cảnh báo mới nhất (bấm để xem tất cả) + hội thoại theo ngữ cảnh trang.
 // - CourseAssistantOverlay: mở rộng toàn màn hình 2 khung (trò chuyện + Canvas), Esc thu gọn, giữ focus trong khung.
-// Ở màn Trợ lý hỏi đáp (chuc-nang=context-assistant) đã có khung đầy đủ nên chế độ này không mở thêm khung thứ hai.
+// Nhân vật và màn Trợ lý hỏi đáp dùng cùng API/store nên tiếp tục cùng hội thoại khi mở ở hai nơi.
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button, Icon } from "../../../ui";
@@ -23,7 +23,7 @@ export { useAiAlerts };
 const FOCUSABLE =
   'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
-/** Màn Trợ lý hỏi đáp đầy đủ: không mở thêm khung hỏi đáp nổi (tránh hai khung chat cùng hội thoại). */
+/** Nhận diện màn hỏi đáp đầy đủ để không lặp bong bóng cảnh báo chủ động. */
 export function isCourseAssistantPage(pathname: string, search: string) {
   return (
     pathname === "/lam-viec/tro-ly-ai" &&
@@ -154,7 +154,7 @@ export function CourseAssistantOverlay({
   useEffect(() => {
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    panelRef.current?.querySelector<HTMLElement>("textarea, button")?.focus();
+    (panelRef.current?.querySelector<HTMLElement>("textarea") ?? panelRef.current?.querySelector<HTMLElement>("button"))?.focus();
     return () => {
       document.body.style.overflow = previous;
     };
