@@ -1,0 +1,30 @@
+@import "./tokens.css";
+/* Isolated from login and every workspace screen; no timeline or camera controls. */
+html:has(.pd-login-orbit) { overflow: hidden; scrollbar-gutter: auto; }
+body:has(.pd-login-orbit) { overflow: hidden; }
+.pd-login-orbit { position: fixed; inset: 0; height: 100dvh; overflow: hidden; isolation: isolate; color: var(--pd-orbit-ink); background: var(--pd-orbit-bg); font-family: var(--pd-font); line-height: 1.5; outline: none; transition: opacity .32s ease; }
+.pd-login-orbit[data-fading="true"] { opacity: 0; }
+.pd-login-orbit *, .pd-login-orbit *::before, .pd-login-orbit *::after { box-sizing: border-box; }
+.pd-login-orbit__canvas, .pd-login-orbit__galaxy { position: absolute; inset: 0; pointer-events: none; }
+.pd-login-orbit__canvas canvas { display: block; width: 100%; height: 100%; }
+.pd-login-orbit__galaxy { overflow: hidden; background: var(--pd-orbit-sky); }
+.pd-login-orbit__galaxy > i { position: absolute; width: min(90vw,1000px); height: min(42vw,400px); top: 35%; left: 50%; transform: translate(-50%,-50%) rotate(-24deg); border: 1px solid var(--pd-orbit-line); border-radius: 50%; box-shadow: var(--pd-orbit-earth-glow); opacity: .45; }
+.pd-login-orbit__galaxy > i:nth-child(2) { transform: translate(-50%,-50%) rotate(-24deg) scale(.66); opacity: .65; }
+.pd-login-orbit__galaxy > i:nth-child(3) { transform: translate(-50%,-50%) rotate(-24deg) scale(.3); }
+.pd-login-orbit__galaxy > strong { position: absolute; top: 28%; left: 50%; transform: translateX(-50%); font-size: clamp(72px,13vw,160px); font-weight: 900; letter-spacing: .1em; text-shadow: 0 0 28px var(--pd-orbit-cyan); }
+.pd-login-orbit__welcome { position: absolute; top: 58%; left: 50%; width: min(750px,calc(100% - 32px)); transform: translateX(-50%); text-align: center; pointer-events: none; text-shadow: 0 3px 18px var(--pd-orbit-bg); }
+.pd-login-orbit__welcome > * { animation: pd-orbit-caption .4s ease-out both; }
+.pd-login-orbit[data-hidden="true"] .pd-login-orbit__welcome > * { animation-play-state: paused; }
+.pd-login-orbit__welcome > span { display: block; font-size: 10px; letter-spacing: .22em; font-weight: 650; color: var(--pd-orbit-cyan); }
+.pd-login-orbit__welcome h1 { font-size: clamp(22px,3.5vw,42px); line-height: 1.3; font-weight: 800; letter-spacing: .04em; margin: 10px 0 8px; animation-delay: .12s; }
+.pd-login-orbit__welcome p { margin: 6px 0 0; font-size: 13px; color: var(--pd-orbit-muted); animation-delay: .24s; }
+.pd-login-orbit__welcome .pd-login-orbit__greeting { animation-delay: .36s; overflow-wrap: anywhere; }
+.pd-login-orbit__greeting strong { color: var(--pd-orbit-ink); }
+.pd-login-orbit__welcome[data-static="true"] > * { animation: none; }
+.pd-login-orbit__skip-corner { position: absolute; right: max(24px,env(safe-area-inset-right)); bottom: max(22px,env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px; border: 1px solid var(--pd-orbit-gold); border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; background: var(--pd-orbit-gold); color: var(--pd-orbit-bg); box-shadow: var(--pd-orbit-panel-shadow); cursor: pointer; }
+.pd-login-orbit__skip-corner:hover { background: var(--pd-orbit-ink); border-color: var(--pd-orbit-ink); }
+.pd-login-orbit__skip-corner:focus-visible { outline: 3px solid var(--pd-orbit-cyan); outline-offset: 4px; }
+@keyframes pd-orbit-caption { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media(max-width:600px) { .pd-login-orbit__welcome { top: 54%; } .pd-login-orbit__welcome > span { font-size: 8px; letter-spacing: .14em; } .pd-login-orbit__welcome p { font-size: 12px; } .pd-login-orbit__skip-corner { right: max(16px,env(safe-area-inset-right)); bottom: max(16px,env(safe-area-inset-bottom)); } }
+@media(max-height:520px) { .pd-login-orbit__welcome { top: 48%; } .pd-login-orbit__welcome h1 { font-size: 20px; margin-block: 4px; } .pd-login-orbit__welcome p { font-size: 11px; margin-top: 3px; } .pd-login-orbit__welcome > span { font-size: 8px; } .pd-login-orbit__galaxy > strong { top: 8%; } }
+@media(prefers-reduced-motion:reduce) { .pd-login-orbit, .pd-login-orbit * { animation: none !important; transition: none !important; } }

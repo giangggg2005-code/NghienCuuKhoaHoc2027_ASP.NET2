@@ -208,11 +208,12 @@ export function Workspace() {
   if (!session.data)
     return (
       <LoginPortal
-        onLogin={(user, portal) => {
+        onLogin={(user, portal, overviewRole) => {
           setWebRoles(user.roles);
           session.replaceData(user);
           const next = new URLSearchParams(location.search).get("returnTo");
-          replaceWebUrl(loginDestination(user, portal, next));
+          replaceWebUrl(overviewRole && user.roles.includes(overviewRole) && (portal === "admin" ? overviewRole === "admin" : overviewRole !== "admin")
+            ? roleHome(overviewRole) : loginDestination(user, portal, next));
         }}
         error={session.error}
       />

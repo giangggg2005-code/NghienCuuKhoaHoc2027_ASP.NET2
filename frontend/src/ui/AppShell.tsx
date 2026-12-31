@@ -15,11 +15,12 @@ import type { Tone } from "../domain/status";
 import { Avatar } from "./Avatar";
 import { Icon, type IconName } from "./Icon";
 import { DemoBadge } from "./Feedback";
-import { SecondaryMenuButton, SecondaryMenuProvider } from "./SecondaryMenu";
+import { SecondaryMenuButton, SecondaryMenuProvider, SecondaryPanelLayout } from "./SecondaryMenu";
 import { ThemeToggle } from "./ThemeToggle";
 import { FullscreenToggle } from "./FullscreenToggle";
 import { BackToTop } from "./BackToTop";
 import "../styles/shell.css";
+import "../styles/secondary-panel.css";
 
 export interface NavItem {
   label: string;
@@ -721,7 +722,7 @@ export function AppShell({
           <SecondaryMenuButton />
           </div>
         </header>
-        <main
+        <SecondaryPanelLayout><main
           id={contentId}
           ref={mainRef}
           tabIndex={-1}
@@ -731,6 +732,7 @@ export function AppShell({
         </main>
         <AppFooter role={visualRole} />
         <BackToTop />
+        </SecondaryPanelLayout>
       </div>
     </div>
     </SecondaryMenuProvider>

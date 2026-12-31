@@ -237,6 +237,7 @@ export function AdminMonitoring() {
         }
       />
       <SegmentedTabs
+        navigation
         label="Nội dung giám sát"
         value={section}
         onChange={setSection}

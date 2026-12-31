@@ -84,6 +84,7 @@ export function CourseAssistantBody({
   onShowCanvas,
   onNavigate,
   autoFocus = false,
+  hidePinned = false,
 }: {
   role: CourseAssistantRole;
   alerts: CourseAlerts;
@@ -95,6 +96,7 @@ export function CourseAssistantBody({
   /** Gọi trước khi điều hướng (ví dụ thu gọn khung toàn màn hình). */
   onNavigate?: () => void;
   autoFocus?: boolean;
+  hidePinned?: boolean;
 }) {
   const location = useLocation();
   const page = assistantPageContext(location.pathname, location.search);
@@ -102,7 +104,7 @@ export function CourseAssistantBody({
   const openAlert = useOpenAlert(alerts, onNavigate);
   return (
     <>
-      <PinnedAlert alert={latest} onClick={() => onViewChange(view === "alerts" ? "chat" : "alerts")} />
+      {!hidePinned && <PinnedAlert alert={latest} onClick={() => onViewChange(view === "alerts" ? "chat" : "alerts")} />}
       <div className="ai-dock__body">
         <div className="ai-dock__chat">
           {view === "alerts" ? (

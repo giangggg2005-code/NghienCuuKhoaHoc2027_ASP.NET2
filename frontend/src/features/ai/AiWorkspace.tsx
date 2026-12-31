@@ -19,6 +19,7 @@ import { SlideReviewPanel } from "./panels/SlideReviewPanel";
 import { SurveyInsightsPanel } from "./panels/SurveyInsightsPanel";
 import { TopicAdvisorPanel } from "./panels/TopicAdvisorPanel";
 import "../../styles/ai.css";
+import { SecondaryNavigation, useHasSecondaryMenuProvider } from "../../ui/SecondaryMenu";
 
 const PANELS: Record<AiFeatureKey, ComponentType<AiPanelProps>> = {
   "report-review": ReportReviewPanel,
@@ -68,6 +69,7 @@ export function AiWorkspace({ headerActions }: { headerActions?: ReactNode } = {
 }
 
 function AiWorkspaceBody({ status, groups }: { status: AiStatus; groups: Group[] }) {
+  const hasHeaderMenu = useHasSecondaryMenuProvider();
   const [params, setParams] = useSearchParams();
   const role = (currentPlatformRole() === "lecturer" ? "lecturer" : "student") as
     | "student"
@@ -103,21 +105,10 @@ function AiWorkspaceBody({ status, groups }: { status: AiStatus; groups: Group[]
   return (
     <>
       <AiStatusBanner status={status} />
-      <div className="ai-layout">
-        <nav className="ai-nav" aria-label="Chức năng trợ lý AI">
-          {status.features.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              className={"ai-nav__item" + (f.key === feature ? " is-active" : "")}
-              aria-current={f.key === feature ? "page" : undefined}
-              onClick={() => select("chuc-nang", f.key)}
-            >
-              <span className="ai-nav__code">{f.code}</span>
-              <span>{f.label}</span>
-            </button>
-          ))}
-        </nav>
+      <div className={"ai-layout" + (hasHeaderMenu ? " ai-layout--header-menu" : "")}>
+        <SecondaryNavigation label="Chức năng trợ lý AI" className="ai-nav" order={20}
+          activeId={feature} onSelect={key => select("chuc-nang", key)}
+          items={status.features.map(f => ({ id: f.key, label: f.label }))} />
         <div className="ai-main">
           <div className="ai-context">
             <label className="ai-context__field">

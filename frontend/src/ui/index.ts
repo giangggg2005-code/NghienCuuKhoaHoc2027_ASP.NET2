@@ -18,3 +18,4 @@ export { BackToTop } from "./BackToTop";
 export { RouteStepper } from "./RouteStepper";
 export { InteractiveProcessMap, type ProcessStep, type ProcessStepState } from "./ProcessMap";
 export { StudioPhoto } from "./StudioPhoto";
+export { SecondaryNavigation } from "./SecondaryMenu";

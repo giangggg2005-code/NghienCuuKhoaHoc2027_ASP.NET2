@@ -1,13 +1,26 @@
 .ai-cinematic { position: fixed; inset: 0; z-index: 1400; pointer-events: none; }
+.ai-cinematic[data-surface="border"][data-perching="top"] { z-index: 44; }
 .ai-portal__effects { position: absolute; inset: 0; pointer-events: none; }
 .ai-portal__gate { position: absolute; left: 0; top: 0; width: 112px; height: 112px; opacity: 0; transform-origin: center; pointer-events: none; }
-.ai-portal__energy { width: 100%; height: 100%; overflow: visible; transform: rotate(var(--pd-portal-spin, 0deg)); }
-.ai-portal__energy circle { fill: none; }
-.ai-portal__halo { stroke: var(--pd-primary); stroke-width: 12; opacity: .12; }
-.ai-portal__rim { stroke: var(--pd-primary); stroke-width: 3; }
-.ai-portal__gold { stroke: var(--pd-warning-ink); stroke-width: 3; }
-.ai-portal__core { stroke: var(--pd-primary); stroke-width: 2; opacity: .75; }
-.ai-portal__energy .ai-portal__particle { fill: var(--pd-warning-ink); }
+.ai-portal__energy { width: 100%; height: 100%; overflow: visible; shape-rendering: geometricPrecision; }
+.ai-portal__halo, .ai-portal__rim, .ai-portal__gold, .ai-portal__core, .ai-portal__extra-ring { fill: none; }
+.ai-portal__halo { stroke: var(--pd-primary); stroke-width: 14; opacity: .16; }
+.ai-portal__rim { stroke: var(--pd-primary); stroke-width: 2.5; }
+.ai-portal__gold { stroke: var(--pd-energy-gold-core); stroke-width: 2; }
+.ai-portal__core { stroke: var(--pd-primary); stroke-width: 1.2; opacity: .7; }
+.ai-portal__throat { opacity: .28; }
+.ai-portal__spin { transform-origin: 0 0; }
+.ai-portal__spin--outer { transform: rotate(var(--pd-portal-spin,0deg)); }
+.ai-portal__spin--inner { transform: rotate(var(--pd-portal-reverse-spin,0deg)); }
+.ai-portal__bloom { opacity: var(--pd-portal-pulse,1); transform-origin: center; transform: scale(var(--pd-portal-bloom,1)); }
+.ai-portal__vortex { fill: none; stroke: var(--pd-energy-primary); stroke-width: 1.4; opacity: .55; }
+.ai-portal__runes { fill: none; stroke: var(--pd-energy-gold-core); stroke-width: 2; stroke-linecap: round; }
+.ai-portal__glint { fill: none; stroke: var(--pd-on-cta); stroke-width: 2; stroke-linecap: round; opacity: .85; }
+.ai-portal__spark-stream { transform-origin: 0 0; }
+.ai-portal__spark-stream--a { transform: scale(var(--pd-portal-spark-a,1)); opacity: var(--pd-portal-spark-alpha-a,0); }
+.ai-portal__spark-stream--b { transform: scale(var(--pd-portal-spark-b,1)); opacity: var(--pd-portal-spark-alpha-b,0); }
+.ai-portal__spark-stream--c { transform: scale(var(--pd-portal-spark-c,1)); opacity: var(--pd-portal-spark-alpha-c,0); }
+.ai-portal__energy .ai-portal__particle { fill: var(--pd-energy-gold-core); stroke: none; }
 .ai-portal__impact { position: absolute; left: 0; top: 0; width: 120px; height: 72px; pointer-events: none; opacity: var(--pd-impact-alpha, 0); transform: translate(var(--pd-impact-x, -200px), var(--pd-impact-y, -200px)); }
 .ai-portal__shockwave { position: absolute; left: 10%; bottom: 0; width: 80%; height: 22%; border: 2px solid var(--pd-primary); border-radius: 50%; box-shadow: 0 0 10px var(--pd-warning-line); transform: scale(var(--pd-impact-scale, 0)); }
 .ai-portal__sparks { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--pd-warning-ink); stroke-width: 2; stroke-linecap: round; transform: translateY(calc(var(--pd-impact-scale, 0) * -10px)) scale(var(--pd-impact-scale, 0)); }
@@ -21,7 +34,9 @@
   opacity: var(--pd-warp-alpha, 1); transform-origin: center; transition: none !important; pointer-events: none; touch-action: none; user-select: none; cursor: pointer;
 }
 .ai-cinematic .ai-assistant__mascot:focus-visible { outline: 3px solid var(--pd-focus); outline-offset: 3px; }
-.ai-cinematic .ai-mascot { width: 100%; height: 100%; }
+.ai-cinematic .ai-mascot { width: 100%; height: 100%; animation: none !important; transition: none !important; }
+/* Chat controls remain reachable above the secondary column, below the main header. */
+.ai-assistant.ai-assistant--cinematic:not(.ai-assistant--embedded) { z-index: 45; }
 .ai-cinematic .ai-mascot__shadow { opacity: 0; }
 .ai-cinematic .ai-pet__shadow { pointer-events: none; }
 .ai-cinematic .ai-mascot *, .ai-cinematic .ai-pet__affection *, .ai-cinematic .ai-pet__sleep * { animation: none !important; transition: none !important; }
@@ -42,16 +57,12 @@
 .ai-pet__flame-core { fill: var(--pd-warning-line); }
 .ai-pet__trail { fill: var(--pd-primary); opacity: .35; transform: translateY(calc(var(--pd-pet-jet-pulse, 1) * 8px)); }
 [data-jets="true"] .ai-pet__jets { opacity: 1; }
-.ai-pet__chin { position: absolute; width: 66%; height: 26%; left: 17%; bottom: 4%; opacity: 0; color: var(--pd-warning-line); pointer-events: none; }
-.ai-pet__chin path { stroke: var(--pd-ink); stroke-width: 2.5; stroke-linejoin: round; fill: var(--pd-primary); }
-.ai-pet__chin ellipse { fill: var(--pd-warning-line); stroke: var(--pd-ink); stroke-width: 2; }
-[data-chin-rest="true"] .ai-mascot { visibility: visible !important; clip-path: inset(0 0 40% 0); transform: translateY(28%) scale(.96); transform-origin: center; }
-[data-chin-rest="true"] .ai-pet__game { visibility: hidden !important; }
-[data-chin-rest="true"] .ai-pet__chin { opacity: 1; }
 [data-companion-inset="true"] { padding-top: calc(var(--pd-cinematic-size, 64px) + 12px) !important; }
 .ai-assistant--cinematic.ai-assistant--open:not(.ai-assistant--embedded) .ai-assistant__title { padding-left: 0; }
-.ai-pet__chin { bottom: 3%; width: 58%; left: 21%; height: 23%; filter: drop-shadow(0 2px 1px var(--pd-primary-line)); }
-.ai-pet__chin ellipse { fill: var(--pd-fox-fur-light); stroke: var(--pd-fox-outline); }
-.ai-pet__chin path { stroke: var(--pd-fox-outline); }
 @media (prefers-reduced-motion: reduce) { .ai-portal__effects, .ai-pet__jets { display: none !important; } .ai-cinematic * { animation: none !important; transition: none !important; } }
 @media (forced-colors: active) { .ai-portal__rim, .ai-portal__core { stroke: Highlight; } .ai-portal__gold { stroke: CanvasText; } }
+/* A short visual viewport must keep close/expand controls visible when the composer receives focus. */
+@media (max-width: 600px) and (max-height: 520px) {
+  .ai-assistant.ai-assistant--cinematic:not(.ai-assistant--embedded) .ai-assistant__panel { overflow: auto; overscroll-behavior: contain; }
+  .ai-assistant.ai-assistant--cinematic:not(.ai-assistant--embedded) .ai-assistant__head { position: sticky; top: 0; z-index: 2; flex-shrink: 0; }
+}

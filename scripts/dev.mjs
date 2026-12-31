@@ -1,7 +1,9 @@
 import { spawn, execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { resolveDotnet } from "./dotnet.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const children = [];
+const sdk = resolveDotnet();
 let stopping = false;
 function stop(code = 0) {
   if (stopping) return;
@@ -22,7 +24,7 @@ function stop(code = 0) {
 for (const [folder, command, args] of [
   [
     "backend-dotnet",
-    "dotnet",
+    sdk.command,
     ["watch", "run", "--project", "src/ProjectDesign.Api", "--no-launch-profile"],
   ],
   ["frontend", process.execPath, ["node_modules/vite/bin/vite.js"]],
@@ -31,6 +33,7 @@ for (const [folder, command, args] of [
     cwd: root + folder,
     stdio: "inherit",
     windowsHide: true,
+    env: folder === "backend-dotnet" ? sdk.env : process.env,
   });
   children.push(child);
   child.on("error", (error) => {

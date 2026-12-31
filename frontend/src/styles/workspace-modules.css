@@ -60,6 +60,8 @@
   overflow-wrap: anywhere;
 }
 .module-form-section {
+  /* Native file inputs must not enlarge an implicit auto-sized grid track. */
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: var(--pd-s-4);
   padding: var(--pd-s-5);

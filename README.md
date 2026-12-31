@@ -74,6 +74,12 @@ Nguồn nghiệp vụ hiện có là phần chép lại đề bài trong [file h
 
 **Stack hiện hành: ReactJS + ASP.NET Core (ADR-032).** Cần .NET SDK 10 cho backend và Node.js cho frontend, MCP và client kiểm thử tích hợp. Cấu hình backend ở backend-dotnet/.env (mẫu .env.example).
 
+Các lệnh npm tự chọn SDK tương thích từ môi trường hiện hành hoặc `~/.dotnet`;
+không đổi PATH hệ thống. Build/kiểm tra backend dùng cấu hình Release để tránh
+file Debug bị server phát triển đang chạy khóa trên Windows. Kiểm thử tích hợp
+dùng DLL Release và thêm thư mục `FFMPEG_PATH` đã cấu hình vào PATH của tiến
+trình kiểm thử để tạo âm thanh thử; database vẫn là `ProjectDesign2027_Test`.
+
 ```powershell
 # Cài dependency theo lockfile của từng phần
 npm.cmd run setup

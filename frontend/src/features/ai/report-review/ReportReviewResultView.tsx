@@ -87,6 +87,7 @@ export function ReportReviewResultView({
         <KpiCard label="Số từ đọc được" value={result.stats.words} icon="file" tone="info" />
       </div>
       <SegmentedTabs<View>
+        navigation
         label="Góc nhìn kết quả"
         value={view}
         onChange={setView}

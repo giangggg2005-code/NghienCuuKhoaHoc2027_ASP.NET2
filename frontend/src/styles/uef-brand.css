@@ -79,7 +79,7 @@ body:has(.ai-cinematic) .pd-ai-detail { inset: max(16px, env(safe-area-inset-top
   .pd-shell.pd-shell.pd-shell .pd-topbar--single .pd-topbar__actions { flex: 1 1 100%; width: 100%; justify-content: space-between; gap: 2px; }
   .pd-topbar--single .pd-topbar__actions .pd-header-clock { display: none; }
   .pd-topbar--single .pd-theme-switch__btn { min-width: 36px; min-height: 36px; justify-content: center; padding: 4px; }
-  .pd-topbar--single .pd-theme-switch__btn span, .pd-topbar--single .pd-secondary-menu__label, .pd-topbar--single .pd-secondary-menu__button > svg:last-child { display: none; }
+  .pd-topbar--single .pd-theme-switch__btn span, .pd-topbar--single .pd-secondary-menu__label { display: none; }
   .pd-topbar--single .pd-secondary-menu__button { width: var(--pd-hit); padding: 0; justify-content: center; }
   .pd-topbar--single .pd-topbar-brand :is(strong,small) { display: none; }
   .ai-assistant.ai-assistant--cinematic:not(.ai-assistant--embedded) { --pd-chat-fox-clearance: 64px; right: max(12px, env(safe-area-inset-right)); bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--pd-assistant-keyboard-inset, 0px)); }

@@ -138,6 +138,7 @@ export function TopicAdvisorPanel({ role, groupId, courseId, params, modelReady 
         </Banner>
       )}
       <SegmentedTabs
+        navigation
         label="Nguồn đề tài"
         value={mode}
         onChange={setMode}

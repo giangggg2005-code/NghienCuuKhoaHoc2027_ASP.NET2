@@ -5,6 +5,7 @@ import { useSlidingPill } from "../hooks/useSlidingPill";
 import {
   useHasSecondaryMenuProvider,
   useSecondaryMenuRegistration,
+  SecondaryMenuScope,
 } from "../ui/SecondaryMenu";
 
 export interface ModuleSection {
@@ -16,9 +17,9 @@ export interface ModuleSection {
 }
 
 /**
- * Các mục con của một trang. Thanh chuyển mục nay nằm cố định ở đầu trái
- * header (nút ⋮ trong AppShell) thông qua SecondaryMenu; trang tự ẩn nút
- * khi không render ModuleSections. Ngoài AppShell (gallery) giữ thanh tab
+ * Các mục con của một trang được gom vào nút ⋮ trên header trong AppShell.
+ * Nhiều nhóm điều hướng có thể cùng đăng ký; panel ẩn không đưa mục lên menu.
+ * Ngoài AppShell (gallery) giữ thanh tab
  * cũ tại chỗ làm phương án dự phòng. Lazy sections stay mounted after
  * first visit so switching sections retains form drafts.
  */
@@ -57,7 +58,7 @@ export function ModuleSections({
     () =>
       hasHeaderMenu && active
         ? {
-            menuId: parameter,
+            menuId: id,
             groupLabel: label,
             items: sections.map((s) => ({
               id: s.id,
@@ -70,7 +71,7 @@ export function ModuleSections({
         : null,
     // select đóng gói params hiện tại; items/active/parameter đổi là đủ để đăng ký lại.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hasHeaderMenu, label, parameter, active, sections],
+    [hasHeaderMenu, id, label, parameter, active, sections],
   );
   useSecondaryMenuRegistration(registration);
 
@@ -109,7 +110,7 @@ export function ModuleSections({
           {(visited.has(s.id) || active === s.id) && (
             <>
               {s.description && <p className="section-note">{s.description}</p>}
-              {s.content}
+              <SecondaryMenuScope active={active === s.id}>{s.content}</SecondaryMenuScope>
             </>
           )}
         </div>

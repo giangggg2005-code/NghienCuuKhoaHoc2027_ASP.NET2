@@ -1,4 +1,4 @@
-.ai-cinematic { --pd-energy-primary: var(--pd-primary); --pd-energy-secondary: var(--pd-uef-red); }
+.ai-cinematic { --pd-energy-primary: var(--pd-primary); --pd-energy-secondary: var(--pd-energy-gold-core); }
 .ai-cinematic[data-energy="gold"] { --pd-energy-primary: var(--pd-energy-gold); --pd-energy-secondary: var(--pd-energy-gold-core); }
 .ai-cinematic[data-energy="cyber"] { --pd-energy-primary: var(--pd-energy-cyber); --pd-energy-secondary: var(--pd-energy-cyber-core); }
 .ai-cinematic .ai-portal__rim, .ai-cinematic .ai-portal__core, .ai-cinematic .ai-portal__halo { stroke: var(--pd-energy-primary); }
@@ -9,17 +9,15 @@
 .ai-portal__extra-ring { stroke: var(--pd-energy-secondary); stroke-width: 1.5; opacity: 0; }
 .ai-cinematic[data-level="3"] .ai-portal__extra-ring { opacity: .8; }
 .ai-cinematic[data-level="3"] .ai-pet__jets { filter: drop-shadow(0 0 4px var(--pd-energy-primary)); }
-.ai-cinematic .ai-pet__accessories, .ai-pet__accessory { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.ai-pet__accessory { stroke: var(--pd-fox-outline); stroke-width: 2; stroke-linejoin: round; }
+.ai-pet__accessory { pointer-events: none; stroke: var(--pd-fox-outline); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.ai-pet__hat-contact { fill: var(--pd-fox-outline); stroke: none; opacity: .2; }
+.ai-pet__hat-fold { fill: none; stroke: var(--pd-on-cta); stroke-width: 1; opacity: .5; }
 .ai-pet__glasses { fill: none; }
 .ai-pet__sunglasses { fill: var(--pd-uef-navy); }
 .ai-pet__hat { fill: var(--pd-uef-navy); stroke: var(--pd-energy-gold); }
 .ai-pet__santa { fill: var(--pd-uef-red); }
-.ai-pet__santa .ai-pet__hat-trim { fill: var(--pd-surface); }
+.ai-pet__santa .ai-pet__hat-trim { fill: var(--pd-fox-fur-light); }
 .ai-pet__blossom { fill: var(--pd-energy-gold-core); stroke: var(--pd-uef-red); }
-.ai-cinematic [data-front="false"] .ai-pet__accessories { opacity: 0; }
-.ai-cinematic [data-chin-rest="true"] .ai-pet__accessories { opacity: 1; transform: translateY(28%) scale(.96); }
-.ai-cinematic [data-chin-rest="true"] .ai-pet__chin { bottom: 3%; }
 .ai-pet__envelope { position: absolute; left: 4%; top: 48%; pointer-events: none; color: var(--pd-primary-strong); background: var(--pd-surface); border-radius: 5px; opacity: 0; }
 [data-courier="true"] .ai-pet__envelope { opacity: 1; transform: rotate(-12deg); }
 .ai-pet__evolution { position: absolute; left: 18%; right: 10%; top: 90%; display: flex; justify-content: space-between; color: var(--pd-energy-secondary); opacity: 0; pointer-events: none; transform: translateY(var(--pd-pet-social-rise, 0px)); }

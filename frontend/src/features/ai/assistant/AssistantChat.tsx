@@ -144,6 +144,7 @@ export function AssistantChat({
           Câu hỏi cho trợ lý
         </label>
         <textarea
+          data-ai-composer="true"
           id={inputId}
           ref={inputRef}
           value={state.draft}

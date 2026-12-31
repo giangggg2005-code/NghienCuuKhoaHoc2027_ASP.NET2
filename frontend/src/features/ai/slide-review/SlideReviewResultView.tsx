@@ -36,6 +36,7 @@ export function SlideReviewResultView({ result }: { result: SlideReviewResult })
         />
       </div>
       <SegmentedTabs<View>
+        navigation
         label="Phần kết quả"
         value={view}
         onChange={setView}

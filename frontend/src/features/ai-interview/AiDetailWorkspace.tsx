@@ -241,6 +241,7 @@ export function AiDetailWorkspace({
           >
             <label className="pd-sr-only" htmlFor="pd-ai-detail-input">Nhập câu hỏi cho trợ lý AI</label>
             <textarea
+              data-ai-composer="true"
               id="pd-ai-detail-input"
               rows={2}
               maxLength={4000}

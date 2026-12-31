@@ -134,6 +134,7 @@ export function AccountManagement() {
   return (
     <>
       <SegmentedTabs
+        navigation
         label="Nhóm tài khoản quản lý"
         value={group}
         onChange={(g) => change({ ...filter, role: "" }, 1, g)}

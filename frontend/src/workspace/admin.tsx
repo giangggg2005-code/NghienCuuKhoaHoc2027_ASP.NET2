@@ -325,6 +325,8 @@ export function Administration() {
         subtitle="Tài khoản và phân quyền."
       />
       <SegmentedTabs
+        navigation
+        menuOrder={10}
         label="Chức năng quản trị hệ thống"
         value={section}
         onChange={setSection}

@@ -1,0 +1,72 @@
+/* In-flow right column. No transform/filter on ancestors of fixed chat/calendar. */
+/* Share the body's stacking context with the portalled actor, retaining the photo underneath. */
+body:has(.pd-secondary-layout) { isolation: isolate; background: var(--pd-workspace-canvas); }
+.pd-shell.pd-shell.pd-shell:has(.pd-secondary-layout) { isolation: auto; background: transparent; }
+.pd-secondary-layout { display: grid; grid-template-columns: minmax(0,1fr); align-items: start; flex: 1; min-width: 0; }
+.pd-secondary-layout[data-open="true"] { grid-template-columns: minmax(0,1fr) clamp(252px,22vw,304px); column-gap: var(--pd-space-6); }
+.pd-secondary-body { min-width: 0; display: flex; flex-direction: column; align-self: stretch; }
+.pd-shell .pd-secondary-panel {
+  position: sticky; top: var(--pd-topbar-height,72px); z-index: 43; align-self: start;
+  height: calc(100dvh - var(--pd-topbar-height,72px)); min-height: 0; min-width: 0;
+  display: flex; flex-direction: column; background: var(--pd-surface); color: var(--pd-ink);
+  border-left: var(--pd-panel-line-width) solid var(--pd-panel-line); box-shadow: var(--pd-shadow-sm);
+  isolation: isolate;
+}
+.pd-shell .pd-secondary-panel[hidden] { display: none; }
+.pd-secondary-panel__head { display: flex; align-items: center; justify-content: space-between; gap: var(--pd-space-2); padding: var(--pd-space-4); border-bottom: 1px solid var(--pd-divider-line); flex: 0 0 auto; }
+.pd-secondary-panel__head > div { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pd-secondary-panel__head strong { font-size: 17px; color: var(--pd-primary-strong); }
+.pd-secondary-panel__eyebrow { font-size: 10px; letter-spacing: .07em; color: var(--pd-ink-3); font-weight: 650; }
+.pd-secondary-panel .pd-secondary-menu__list { position: static; flex: 1 1 auto; width: auto; min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; padding: var(--pd-space-3); border: 0; border-radius: 0; box-shadow: none; background: transparent; scrollbar-gutter: stable; }
+.pd-secondary-panel .pd-secondary-menu__group + .pd-secondary-menu__group { margin-top: var(--pd-space-4); padding-top: var(--pd-space-3); }
+.pd-secondary-panel .pd-secondary-menu__title { margin: 0 0 var(--pd-space-2); padding: var(--pd-space-2); color: var(--pd-ink-2); font-size: 12px; line-height: 1.5; }
+.pd-secondary-panel .pd-secondary-menu__item { min-height: 44px; margin-block: 2px; padding: var(--pd-space-3) var(--pd-space-2); line-height: 1.5; border: 1px solid transparent; }
+.pd-secondary-panel .pd-secondary-menu__item.is-active { border-color: var(--pd-primary-line); }
+.pd-secondary-panel .pd-secondary-menu__item:focus-visible { outline: 2px solid var(--pd-focus); outline-offset: -2px; }
+.pd-secondary-menu__marker { width: 18px; display: inline-flex; flex: 0 0 auto; justify-content: center; }
+.pd-secondary-panel__notifications { margin-top: auto; min-height: 0; max-height: min(43%,320px); overflow: auto; overscroll-behavior: contain; border-top: 1px solid var(--pd-divider-line); padding: var(--pd-space-3); background: var(--pd-surface-2); flex: 0 1 auto; }
+.pd-secondary-panel__notifications[hidden], .pd-secondary-panel__notifications:empty { display: none; }
+.pd-secondary-panel:not(:has(.pd-secondary-menu__list)) .pd-secondary-panel__notifications { max-height: calc(100% - 84px); }
+@media (min-width: 761px) {
+  .pd-shell.pd-shell.pd-shell:has(.pd-secondary-layout[data-open="true"]) .ai-assistant.ai-assistant--cinematic:not(.ai-assistant--embedded) {
+    right: calc(clamp(252px,22vw,304px) + var(--pd-space-6));
+  }
+}
+.pd-ai-notices > header { display: flex; align-items: center; gap: 6px; padding: 0 0 var(--pd-space-3); font-size: 12px; color: var(--pd-primary-strong); }
+.pd-ai-notices > header > span { margin-left: auto; border-radius: var(--pd-r-pill); background: var(--pd-primary-soft); padding: 2px 7px; }
+.pd-ai-notices__list { display: flex; flex-direction: column; gap: var(--pd-space-3); }
+.pd-ai-notices-floating { position: fixed; z-index: 1401; right: 12px; bottom: 104px; width: min(320px,calc(100vw - 24px)); max-height: 280px; display: flex; flex-direction: column; pointer-events: none; }
+.pd-ai-notices-floating__content { min-height: 0; max-height: inherit; display: flex; flex-direction: column; }
+.pd-ai-notices-toggle { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 8px 12px; border: var(--pd-panel-line-width) solid var(--pd-panel-line); border-radius: var(--pd-r-lg); background: var(--pd-surface); color: var(--pd-primary-strong); box-shadow: var(--pd-shadow-pop); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; pointer-events: auto; flex: 0 0 auto; }
+.pd-ai-notices-toggle:hover { background: var(--pd-primary-soft); }
+.pd-ai-notices-toggle:focus-visible { outline: 2px solid var(--pd-focus); outline-offset: 2px; }
+.pd-ai-notices-toggle--collapse { min-height: 36px; margin-bottom: 6px; border-radius: var(--pd-r-sm); }
+.pd-ai-notices-floating .pd-ai-notices { display: flex; flex-direction: column; min-height: 0; max-height: inherit; padding: 12px; border: var(--pd-panel-line-width) solid var(--pd-panel-line); border-radius: var(--pd-r-lg); background: var(--pd-surface); box-shadow: var(--pd-shadow-pop); pointer-events: auto; }
+.pd-ai-notices-floating .pd-ai-notices > header { flex: 0 0 auto; }
+.pd-ai-notices-floating .pd-ai-notices__list { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.pd-ai-notice { position: relative; padding: 14px 34px 12px 12px; border: 1px solid var(--pd-panel-line); border-left: 3px solid var(--pd-primary); border-radius: var(--pd-r-md); background: var(--pd-surface); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.pd-ai-notice[data-kind="warning"] { border-left-color: var(--pd-warning-ink); }
+.pd-ai-notice[data-kind="success"] { border-left-color: var(--pd-success); }
+.pd-ai-notice strong { color: var(--pd-ink); font-weight: 700; }
+.pd-ai-notice p { margin: 6px 0 0; color: var(--pd-ink-2); }
+.pd-ai-notice__close { position: absolute; right: 0; top: 0; min-height: 36px; width: 36px; display: grid; place-items: center; border: 0; background: transparent; color: var(--pd-ink-2); cursor: pointer; border-radius: var(--pd-r-sm); }
+.pd-ai-notice__action { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-top: 6px; padding: 4px 0; border: 0; color: var(--pd-primary-strong); background: transparent; font: inherit; font-weight: 650; cursor: pointer; text-align: left; }
+.pd-ai-notice button:hover { color: var(--pd-primary); background: var(--pd-primary-tint); }
+.pd-ai-notice button:focus-visible { outline: 2px solid var(--pd-focus); outline-offset: 1px; }
+/* This is a layout change, so only its contents fade/slide, never the grid width. */
+@media (prefers-reduced-motion: no-preference) {
+  .pd-secondary-panel__head, .pd-secondary-panel .pd-secondary-menu__group { animation: pd-secondary-reveal .18s ease-out both; }
+  .pd-ai-notice { animation: pd-secondary-reveal .2s ease-out both; }
+  .pd-ai-notices-floating { animation: pd-notices-float-in .18s ease-out both; }
+}
+@keyframes pd-notices-float-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pd-secondary-reveal { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: translateX(0); } }
+@media (max-width: 760px) {
+  .pd-secondary-layout[data-open="true"] { grid-template-columns: minmax(0,1fr); column-gap: 0; }
+  .pd-secondary-layout > .pd-secondary-panel { grid-row: 1; position: relative; top: auto; width: 100%; margin-left: 0; height: calc(100dvh - var(--pd-topbar-height,112px)); border-bottom: var(--pd-panel-line-width) solid var(--pd-panel-line); }
+  .pd-secondary-panel__head { padding: var(--pd-space-3); }
+  .pd-secondary-panel .pd-secondary-menu__list { padding: var(--pd-space-2); }
+  .pd-secondary-panel__notifications { max-height: 43%; }
+}
+@media (prefers-reduced-motion: reduce) { .pd-secondary-panel *, .pd-ai-notice, .pd-ai-notices-floating { animation: none !important; transition: none !important; } }
+@media (forced-colors: active) { .pd-secondary-panel, .pd-ai-notice { border-color: CanvasText; background: Canvas; } }

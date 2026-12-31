@@ -113,9 +113,7 @@ body { line-height: var(--pd-body-leading); }
 /* Keep the page shortcut away from the resting fox and the chat send button. */
 body:has(.ai-assistant--cinematic) .pd-back-to-top { right: calc(var(--pd-page-inset) + 72px + var(--pd-space-3)); }
 body:has(.ai-assistant--open.ai-assistant--cinematic:not(.ai-assistant--embedded)):not(:has(.ai-dock--expanded,.pd-ai-detail)) .pd-back-to-top { right: var(--pd-page-inset); bottom: calc(min(440px,max(160px,100dvh - var(--pd-companion-header-height,72px) - 92px)) + var(--pd-space-8) + env(safe-area-inset-bottom,0px)); }
-@media (min-width: 1280px) {
-  body:has(.ai-assistant--open.ai-assistant--cinematic:not(.ai-assistant--embedded)):not(:has(.ai-dock--expanded,.pd-ai-detail)) .pd-shell--workspace { --pd-companion-gutter: calc(360px + 14px + var(--pd-grid-gap)); }
-}
+/* Compact AI chat overlays the body. Only the real secondary column reserves horizontal space. */
 @media (max-width: 1279px) {
   body:has(.ai-assistant--open.ai-assistant--cinematic:not(.ai-assistant--embedded)):not(:has(.ai-dock--expanded,.pd-ai-detail)) .pd-shell--workspace { --pd-footer-safe-bottom: calc(min(440px,max(160px,100dvh - var(--pd-companion-header-height,72px) - 92px)) + var(--pd-space-8)); }
 }

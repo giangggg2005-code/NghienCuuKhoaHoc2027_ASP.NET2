@@ -8,6 +8,7 @@ import type { StatusMeta, Tone } from "../domain/status";
 import { Icon, type IconName } from "./Icon";
 import { CountUp } from "./Motion";
 import { useSlidingPill } from "../hooks/useSlidingPill";
+import { SecondaryNavigation, useHasSecondaryMenuProvider } from "./SecondaryMenu";
 
 export type ButtonVariant =
   | "primary"
@@ -320,13 +321,21 @@ export function SegmentedTabs<T extends string>({
   value,
   options,
   onChange,
+  navigation = false,
+  menuOrder = 30,
 }: {
   label: string;
   value: T;
   options: { value: T; label: string; count?: number }[];
   onChange: (value: T) => void;
+  navigation?: boolean;
+  menuOrder?: number;
 }) {
-  const pill = useSlidingPill(value);
+  const hosted = useHasSecondaryMenuProvider();
+  const pill = useSlidingPill(navigation && hosted ? undefined : value);
+  if (navigation && hosted) return <SecondaryNavigation label={label} activeId={value}
+    items={options.map(option => ({ id: option.value, label: option.label, count: option.count }))}
+    onSelect={id => onChange(id as T)} order={menuOrder} />;
   return (
     <div
       ref={pill}

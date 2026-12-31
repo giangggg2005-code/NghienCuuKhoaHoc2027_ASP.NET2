@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../adapters/platform";
 import { useAiCompanion } from "../features/ai-interview";
-import { Button, Card } from "../ui";
+import { Button, Card, SecondaryNavigation } from "../ui";
 import {
   SelectiveDiffViewer,
   InterviewAnalysis,
@@ -102,14 +102,9 @@ export function InterviewPanel({ requestId, onSelect }: { requestId: string | nu
     </Card>}</Load>
     {!requestId ? <Card title="Không gian bằng chứng"><Empty>Chọn buổi phỏng vấn để xem biên bản và video, đối chiếu đề tài hoặc hỏi trợ lý.</Empty></Card> : <Load state={transcript}>{d => <>
       <Card title={d.title} meta="Biên bản và video gốc được giữ nguyên khi phân tích">
-        <div role="tablist" aria-label="Góc nhìn bằng chứng" className="ai-workspace-switch">
-          {VIEWS.map((v, i) => <button key={v.key} id={"evidence-tab-" + v.key} type="button" role="tab" aria-selected={view === v.key} aria-controls="evidence-panel" tabIndex={view === v.key ? 0 : -1} className="pd-segmented__btn" onClick={() => setView(v.key)} onKeyDown={e => {
-            if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
-            e.preventDefault(); const next = e.key === "Home" ? 0 : e.key === "End" ? 2 : (i + (e.key === "ArrowRight" ? 1 : 2)) % 3;
-            setView(VIEWS[next].key); window.document.getElementById("evidence-tab-" + VIEWS[next].key)?.focus();
-          }}>{v.label}</button>)}
-        </div>
-        <div id="evidence-panel" role="tabpanel" aria-labelledby={"evidence-tab-" + view} className={"ai-evidence ai-evidence--" + view}>
+        <SecondaryNavigation label="Góc nhìn bằng chứng" order={30} activeId={view}
+          items={VIEWS.map(item => ({ id: item.key, label: item.label }))} onSelect={key => setView(key as View)} />
+        <div id="evidence-panel" role="region" aria-label="Bằng chứng phỏng vấn" className={"ai-evidence ai-evidence--" + view}>
           {view !== "transcript" && <div>{d.recording ? <>
             <video ref={video} aria-label="Video phỏng vấn gốc" className="ai-interview-video" controls preload="metadata" src={"/api/v1/ai/interviews/" + requestId + "/recordings/" + d.recording.attachmentId + "/download"} />
             <small>Mốc thời gian chỉ xuất hiện khi có trong nội dung đã lưu.</small>

@@ -24,7 +24,7 @@ export function ContextAssistantPanel({ role, groupId, courseId, modelReady }: A
   ];
   return (
     <div className="ai-assistant-panel">
-      <SegmentedTabs label="Trợ lý hỏi đáp" value={tab} options={options} onChange={setTab} />
+      <SegmentedTabs navigation label="Trợ lý hỏi đáp" value={tab} options={options} onChange={setTab} />
       {!modelReady && tab === "chat" && (
         <p className="section-note">
           Mô hình ngôn ngữ chưa sẵn sàng: trợ lý vẫn trả về đoạn tài liệu liên quan và thao tác gợi ý theo quy tắc.

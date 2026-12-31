@@ -1,0 +1,87 @@
+/* Resting portrait uses the user's symmetric SVG rig; study poses retain the source artwork. */
+.ai-mascot__perch { display: none; stroke: var(--pd-fox-outline); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; shape-rendering: geometricPrecision; }
+.ai-mascot__perch-greeting-arm { display: none; }
+.ai-mascot__perch-coat { stroke-width: 1.6; }
+.ai-mascot__perch-paw { fill: var(--pd-fox-fur); }
+.ai-mascot__perch-shirt { fill: var(--pd-uef-navy); }
+.ai-mascot__perch-trim { fill: none; stroke: var(--pd-energy-gold-core); stroke-width: 2.5; }
+.ai-mascot__perch-pin { fill: var(--pd-energy-gold-core); stroke-width: 1; }
+.ai-mascot__perch-detail { fill: none; stroke-width: 1; opacity: .6; }
+.ai-mascot__perch-contact { fill: none; stroke: none; }
+.ai-mascot__perch-cuff { fill: var(--pd-energy-gold-core); stroke-width: 1; }
+.ai-mascot__perch-full-body { display: none; }
+.ai-mascot__perch-wave-arm { transform-origin: 75px 93px; }
+.ai-mascot__perch-greeting-arm { transform-origin: 74px 93px; transform: rotate(calc(-1 * var(--pd-pet-perch-wave,0deg))); }
+.ai-cinematic [data-perching="top"][data-peek-state="wave"] .ai-mascot__perch-wave-arm { opacity: 0; }
+.ai-cinematic [data-perching="top"][data-peek-state="wave"] .ai-mascot__perch-greeting-arm { display: inline; }
+.ai-cinematic [data-perching]:not([data-perching="none"]) .ai-mascot { visibility: visible !important; clip-path: none; transform: translate(var(--pd-pet-perch-x,0px),var(--pd-pet-perch-y,0px)) !important; transform-origin: center; }
+.ai-cinematic [data-perching]:not([data-perching="none"]) :is(.ai-mascot__full-body,.ai-mascot__aura,.ai-mascot__shadow) { display: none; }
+.ai-cinematic [data-perching]:not([data-perching="none"]) .ai-mascot__perch { display: inline; }
+.ai-cinematic [data-perching]:not([data-perching="none"]) .ai-pet__game { visibility: hidden !important; }
+.ai-cinematic .ai-mascot__perch-head { transform-origin: 64px 100px; transform: translate(var(--pd-pet-perch-head-x,0px),var(--pd-pet-perch-head-y,0px)) rotate(var(--pd-pet-perch-head-angle,0deg)); }
+.ai-mascot__perch-holo-body { display: none; }
+.ai-cinematic [data-perching="top"][data-study="hologram"] .ai-mascot__perch-holo-body { display: inline; }
+.ai-mascot__aligned-perch { stroke-width: 2.1; }
+.ai-mascot__aligned-breathe { transform: translate(var(--pd-pet-gaze-x,0px),calc(var(--pd-pet-perch-breathe,0px) + var(--pd-pet-gaze-y,0px) * .25)); }
+.ai-mascot__chibi-sleeve { stroke-width: 1.3; }
+.ai-mascot__chibi-sleeve-trim { fill: none; stroke: var(--pd-energy-gold-core); stroke-width: 1.6; }
+.ai-mascot__chibi-paw { fill: var(--pd-fox-fur); stroke-width: 1.1; }
+.ai-mascot__chibi-paw-light { fill: var(--pd-fox-fur-light); stroke: none; opacity: .5; }
+.ai-mascot__chibi-fingers { fill: none; stroke-width: .65; opacity: .7; }
+.ai-mascot__aligned-uniform { fill: var(--pd-uef-navy); }
+.ai-mascot__aligned-white, .ai-mascot__aligned-eye-white { fill: var(--pd-on-cta); stroke-width: 1.6; }
+.ai-mascot__aligned-fur { fill: var(--pd-fox-fur); }
+.ai-mascot__aligned-cheeks { fill: var(--pd-on-cta); stroke: none; }
+.ai-mascot__aligned-ear-inner { fill: var(--pd-fox-fur-light); stroke: none; }
+.ai-mascot__aligned-hair { fill: var(--pd-fox-fur); stroke-width: 1.6; }
+.ai-mascot__aligned-trim { fill: none; stroke: var(--pd-energy-gold-core); stroke-width: 2.5; }
+.ai-mascot__aligned-gem, .ai-mascot__aligned-iris { fill: var(--pd-primary); stroke-width: 1.1; }
+.ai-mascot__aligned-pupil, .ai-mascot__aligned-nose { fill: var(--pd-fox-outline); stroke: none; }
+.ai-mascot__aligned-highlight { fill: var(--pd-on-cta); stroke: none; }
+.ai-mascot__aligned-eyes { transform-origin: 60px 58px; transform: scaleY(var(--pd-pet-perch-blink,1)); }
+.ai-mascot__aligned-gaze { transform: translate(var(--pd-pet-gaze-x,0px),var(--pd-pet-gaze-y,0px)); }
+.ai-mascot__aligned-happy-eyes, .ai-mascot__aligned-smile { fill: none; stroke-width: 2; }
+.ai-mascot__aligned-mouth { fill: var(--pd-uef-red); stroke-width: 1.4; }
+.ai-mascot__aligned-blush { fill: var(--pd-uef-red); opacity: .3; stroke: none; }
+.ai-mascot__aligned-hat { fill: var(--pd-uef-red); }
+.ai-mascot__aligned-hat-light { fill: none; stroke: var(--pd-on-cta); stroke-width: 2.2; opacity: .6; }
+.ai-mascot__aligned-hat-band { fill: var(--pd-energy-gold-core); }
+.ai-mascot__aligned-glasses { fill: none; stroke: var(--pd-uef-navy); stroke-width: 1.5; }
+.ai-mascot__aligned-glasses--sun rect { fill: var(--pd-uef-navy); fill-opacity: .7; }
+.ai-mascot__aligned-blossom { fill: var(--pd-energy-gold-core); stroke: var(--pd-uef-red); stroke-width: 1.2; }
+.ai-mascot__aligned-ear--left { transform-origin: 38px 48px; transform: rotate(var(--pd-pet-perch-ear,0deg)); }
+.ai-mascot__aligned-ear--right { transform-origin: 82px 48px; transform: rotate(calc(-1 * var(--pd-pet-perch-ear,0deg))); }
+.ai-cinematic [data-peek-state="sleepy"] .ai-mascot__aligned-eyes { transform: scaleY(.18); }
+.ai-pet__sprite-accessories { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ai-pet__sprite-head { transform: translate(var(--pd-pet-head-x,0px),var(--pd-pet-head-y,0px)) rotate(var(--pd-pet-head-angle,0deg)); transform-origin: 64px 26px; }
+.ai-mascot__study { display: none; transform-origin: 62px 95px; }
+.ai-mascot__book, .ai-mascot__hologram { display: none; }
+.ai-cinematic [data-study="book"] .ai-mascot__study, .ai-cinematic [data-study="hologram"] .ai-mascot__study { display: inline; }
+.ai-cinematic [data-study="book"] .ai-mascot__book, .ai-cinematic [data-study="hologram"] .ai-mascot__hologram { display: inline; }
+.ai-cinematic [data-study="book"] .ai-mascot__perch-rest-arms, .ai-cinematic [data-study="hologram"] .ai-mascot__perch-rest-arms { opacity: 0; }
+.ai-cinematic :is([data-study="book"],[data-study="hologram"]) .ai-mascot__perch-rest-rig { display: none; }
+.ai-mascot__book-full { display: none; }
+.ai-cinematic [data-perching="study"] .ai-mascot__book-perched { display: none; }
+.ai-cinematic [data-perching="study"] .ai-mascot__book-full { display: inline; }
+.ai-cinematic [data-perching="study"] .ai-mascot__perch-rest-rig { display: none; }
+.ai-cinematic [data-perching="study"][data-study="hologram"] .ai-mascot__perch-full-body { display: inline; }
+.ai-cinematic [data-perching="study"] .ai-mascot__hologram { transform: translateY(-17px); }
+.ai-mascot__book-page { transform-origin: 55px 90px; transform: scaleX(var(--pd-pet-page-turn,1)); opacity: var(--pd-pet-page-alpha,1); }
+.ai-mascot__book-leaf { fill: var(--pd-primary); fill-opacity: .45; stroke: var(--pd-on-cta); stroke-width: .6; }
+.ai-mascot__book-glyph { fill: none; stroke: var(--pd-on-cta); stroke-width: 1; }
+.ai-mascot__book-runes { transform: translateY(var(--pd-pet-holo-float,0px)); opacity: var(--pd-pet-holo-touch,.5); }
+.ai-mascot__holo-base { fill: var(--pd-primary); stroke: var(--pd-energy-gold-core); }
+.ai-mascot__holo-beam { fill: var(--pd-primary); opacity: .15; stroke: none; }
+.ai-mascot__holo-halo { fill: none; stroke: var(--pd-primary); stroke-width: 4; opacity: .2; }
+.ai-mascot__holo-display { transform: translateY(var(--pd-pet-holo-float,0px)); }
+.ai-mascot__holo-depth { fill: var(--pd-primary); fill-opacity: .15; stroke: var(--pd-primary); stroke-width: 1; }
+.ai-mascot__holo-braces { fill: none; stroke: var(--pd-primary); stroke-width: .9; opacity: .65; }
+.ai-mascot__holo-pane { fill: var(--pd-uef-navy); fill-opacity: .62; stroke: var(--pd-energy-gold-core); }
+.ai-mascot__holo-grid { fill: none; stroke: var(--pd-on-cta); stroke-width: .6; opacity: .3; }
+.ai-mascot__holo-chart { fill: none; stroke: var(--pd-energy-gold-core); stroke-width: 1.2; }
+.ai-mascot__holo-orbit { fill: none; stroke: var(--pd-on-cta); stroke-width: .8; opacity: .65; transform-origin: 62px 86px; transform: rotate(var(--pd-pet-holo-spin,0deg)); }
+.ai-mascot__holo-scan { fill: none; stroke: var(--pd-on-cta); stroke-width: 1; opacity: .7; transform: translateY(var(--pd-pet-holo-scan,0px)); }
+.ai-mascot__holo-data { fill: none; stroke: var(--pd-energy-gold-core); stroke-width: 2.4; transform-origin: 85px 95px; transform: scaleY(var(--pd-pet-holo-data,.8)); opacity: .8; }
+.ai-mascot__holo-hand { transform-origin: 85px 91px; transform: rotate(var(--pd-pet-holo-hand,0deg)); }
+.ai-mascot__holo-touch { fill: none; stroke: var(--pd-energy-gold-core); stroke-width: .8; opacity: var(--pd-pet-holo-touch,.4); }
+@media(prefers-reduced-motion:reduce) { .ai-mascot__book-page, .ai-mascot__book-runes, .ai-mascot__holo-orbit, .ai-mascot__holo-scan, .ai-mascot__holo-hand, .ai-mascot__perch-greeting-arm { transform: none; } }

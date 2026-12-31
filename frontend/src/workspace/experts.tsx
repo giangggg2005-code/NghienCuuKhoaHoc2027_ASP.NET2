@@ -18,7 +18,7 @@ import {
   type FileItem,
   type Page,
 } from "../adapters/platform";
-import { Button, Card, Chip, Countdown, Icon, KpiCard, LinkButton, PageHeader } from "../ui";
+import { Button, Card, Chip, Countdown, Icon, KpiCard, LinkButton, PageHeader, SecondaryNavigation } from "../ui";
 import "../styles/expert-requests.css";
 import { aiFeaturePath } from "../features/ai";
 import {
@@ -805,25 +805,13 @@ export function Requests() {
         }
       />
       {views.length > 1 && (
-        <nav
-          className="live-row request-view-switcher"
-          aria-label="Hộp yêu cầu của tôi"
-        >
-          {views.map((v) => (
-            <Button
-              key={v.value}
-              aria-pressed={effectiveView === v.value}
-              variant={effectiveView === v.value ? "primary" : "secondary"}
-              onClick={() => {
-                setView(v.value);
-                setFilter({});
-                setPage(1);
-              }}
-            >
-              {v.label}
-            </Button>
-          ))}
-        </nav>
+        <SecondaryNavigation label="Hộp yêu cầu của tôi" activeId={effectiveView}
+          items={views.map(view => ({ id: view.value, label: view.label }))}
+          onSelect={value => {
+            const view = views.find(option => option.value === value);
+            if (!view) return;
+            setView(view.value); setFilter({}); setPage(1);
+          }} />
       )}
       <FilterPanel
         label="Tìm kiếm & lọc yêu cầu"

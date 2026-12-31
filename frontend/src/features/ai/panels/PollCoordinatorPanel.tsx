@@ -58,6 +58,7 @@ export function PollCoordinatorPanel({ groupId, params, modelReady }: AiPanelPro
             )}
           </div>
           <SegmentedTabs
+            navigation
             label="Chức năng điều phối"
             value={tab}
             onChange={setTab}

@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api, resetCsrf, type LiveUser } from "../../adapters/platform";
 import { setWebRoles } from "../../navigation/WebRouter";
@@ -7,13 +7,16 @@ import { UniversityLogo } from "../../ui/WorkspaceIdentity";
 import { Button, Card, Icon, StudioPhoto } from "../../ui";
 import { ActionForm, Field, text } from "../../workspace/shared";
 import { LoginBackdrop } from "./LoginBackdrop";
+import { PostLoginTransition } from "./transition/PostLoginTransition";
+import { postLoginRole } from "./transition/post-login-role";
+import type { WebRole } from "../../contracts/navigation";
 import "./login-portal.css";
 
 export function LoginPortal({
   onLogin,
   error,
 }: {
-  onLogin: (user: LiveUser, portal: "user" | "admin") => void;
+  onLogin: (user: LiveUser, portal: "user" | "admin", overviewRole?: WebRole) => void;
   error: string;
 }) {
   const location = useLocation();
@@ -24,6 +27,11 @@ export function LoginPortal({
   const adminPortal = mode === "admin";
   const portal = adminPortal ? "admin" : "user";
   const sceneRef = useRef<HTMLElement>(null), storyRef = useRef<HTMLElement>(null);
+  const [handoff, setHandoff] = useState<{ user: LiveUser; portal: "user" | "admin"; role: WebRole; source: string } | null>(null);
+  const source = location.pathname + location.search + location.hash;
+
+  if (handoff && handoff.source === source) return <PostLoginTransition user={handoff.user} role={handoff.role}
+    onComplete={() => onLogin(handoff.user, handoff.portal, handoff.role)} />;
 
   return (
     <main
@@ -86,7 +94,9 @@ export function LoginPortal({
             setWebRoles(authenticated.user.roles);
             resetCsrf();
             try { sessionStorage.removeItem("pd.ai.greeted." + authenticated.user.id); } catch {}
-            onLogin(authenticated.user, portal);
+            const role = postLoginRole(authenticated.user.roles, portal, params.get("returnTo"));
+            if (!register && role) setHandoff({ user: authenticated.user, portal, role, source });
+            else onLogin(authenticated.user, portal);
           }}
         >
           {register && (

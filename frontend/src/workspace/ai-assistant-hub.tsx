@@ -3,7 +3,8 @@
 // - "Trợ lý tổng hợp" (báo cáo/phỏng vấn/nhiệm vụ/khối lượng, workspace/ai-workspace): chọn khi URL có tham số
 //   `workspace`, `tab=phong-van`, `session`/`requestId`, `reportId`, `taskId`, `groupId`; chuyên gia luôn ở chế độ này
 //   vì danh mục BT-AI chỉ dành cho sinh viên/giảng viên.
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
+import { SecondaryNavigation } from "../ui/SecondaryMenu";
 import { AiWorkspace as GroupAiFeatures } from "../features/ai";
 import { AiWorkspace as CombinedAiWorkspace } from "./ai-workspace";
 import { useLiveUser } from "./session";
@@ -45,22 +46,8 @@ function AiModeSwitch({ combined, params }: { combined: boolean; params: URLSear
     { key: "combined", label: "Trợ lý tổng hợp", to: toCombined, active: combined },
   ];
   return (
-    <nav className="pd-segmented ai-mode-switch" aria-label="Chế độ Trợ lý AI">
-      {items.map((item) => (
-        <Link
-          key={item.key}
-          className="pd-segmented__btn"
-          to={pathname + (item.to.toString() ? "?" + item.to.toString() : "")}
-          aria-current={item.active ? "page" : undefined}
-          title={
-            item.key === "combined"
-              ? "Báo cáo, phỏng vấn, nhiệm vụ và khối lượng công việc trong khung hai cột"
-              : "Các chức năng AI BT-AI-01..11 theo nhóm làm ngữ cảnh"
-          }
-        >
-          {item.label}
-        </Link>
-      ))}
-    </nav>
+    <SecondaryNavigation label="Chế độ Trợ lý AI" order={10} className="pd-segmented ai-mode-switch"
+      activeId={combined ? "combined" : "group"}
+      items={items.map(item => ({ id: item.key, label: item.label, to: pathname + (item.to.toString() ? "?" + item.to.toString() : "") }))} />
   );
 }

@@ -1,0 +1,13 @@
+/* Feature-only design tokens from the supplied solar-orbit reference. */
+.pd-login-orbit {
+  --pd-orbit-bg: #010205; --pd-orbit-ink: #f1f5f9; --pd-orbit-muted: #c3d3e8;
+  --pd-orbit-cyan: #7dd3fc; --pd-orbit-gold: #fde68a; --pd-orbit-line: rgba(226,238,255,.25);
+  --pd-orbit-glass: rgba(4,11,25,.82); --pd-orbit-hover: rgba(125,211,252,.16);
+  --pd-orbit-sheen: linear-gradient(90deg,var(--pd-orbit-gold),var(--pd-orbit-cyan),var(--pd-orbit-ink));
+  --pd-orbit-hud: linear-gradient(0deg,rgba(1,2,5,.96),rgba(1,2,5,.72) 65%,transparent);
+  --pd-orbit-sky: radial-gradient(ellipse at 78% 18%,rgba(56,100,170,.2),transparent 45%),radial-gradient(ellipse at 10% 90%,rgba(105,35,92,.18),transparent 42%);
+  --pd-orbit-earth: radial-gradient(circle at 34% 24%,#7197ad 0%,#235e8d 27%,#103050 57%,#030e21 77%);
+  --pd-orbit-earth-glow: 0 -8px 35px rgba(125,211,252,.4);
+  --pd-orbit-panel-shadow: 0 18px 60px rgba(0,0,0,.45);
+  --pd-orbit-action: rgba(17,76,108,.72);
+}

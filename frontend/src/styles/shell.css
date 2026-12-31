@@ -360,11 +360,11 @@
   }
 }
 
-/* Menu phu cua trang: nut ba cham co dinh dau trai header, danh sach do xuong */
+/* Menu phụ theo ngữ cảnh: một nút ba chấm ở cuối Header, gom các nhóm mục con. */
 .pd-secondary-menu { position: relative; flex: 0 0 auto; }
 .pd-secondary-menu__button {
-  display: inline-flex; align-items: center; gap: 2px; width: auto; min-width: var(--pd-hit);
-  min-height: var(--pd-hit); padding: 0 var(--pd-s-2); border-radius: var(--pd-r-md);
+  display: inline-flex; align-items: center; justify-content: center; width: var(--pd-hit); min-width: var(--pd-hit);
+  min-height: var(--pd-hit); padding: 0; border-radius: var(--pd-r-md);
 }
 .pd-secondary-menu__label {
   max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -372,8 +372,9 @@
 }
 .pd-secondary-menu__list {
   position: absolute; top: calc(100% + var(--pd-s-2)); right: 0; z-index: 60;
-  width: min(320px, calc(100vw - 2 * var(--pd-s-4))); max-height: min(70dvh, 520px); overflow-y: auto;
-  padding: var(--pd-s-2); background: var(--pd-surface); border: 1px solid var(--pd-border);
+  width: min(320px, calc(100vw - 2 * var(--pd-s-4)));
+  max-height: min(70dvh, 520px, calc(100dvh - var(--pd-topbar-height, 113px) - var(--pd-space-4))); overflow-y: auto;
+  padding: var(--pd-s-2); background: var(--pd-surface); border: var(--pd-panel-line-width) solid var(--pd-panel-line);
   border-radius: var(--pd-r-lg); box-shadow: var(--pd-shadow-pop);
 }
 .pd-secondary-menu__title { margin: var(--pd-s-1) var(--pd-s-2) var(--pd-s-2); font-size: var(--pd-fs-xs); font-weight: 700; color: var(--pd-ink-3); }
@@ -385,6 +386,12 @@
 .pd-secondary-menu__item:hover, .pd-secondary-menu__item:focus-visible { background: var(--pd-primary-tint); }
 .pd-secondary-menu__item.is-active { background: var(--pd-primary-soft); color: var(--pd-primary-strong); font-weight: 700; }
 .pd-secondary-menu__item-main { display: inline-flex; align-items: center; gap: var(--pd-s-2); min-width: 0; }
+.pd-secondary-menu__group + .pd-secondary-menu__group { margin-top: var(--pd-space-2); padding-top: var(--pd-space-3); border-top: 1px solid var(--pd-divider-line); }
+.pd-secondary-menu__title { padding: var(--pd-space-2) var(--pd-space-1); }
+.pd-secondary-menu__item-main > svg { flex: 0 0 auto; }
+.pd-secondary-menu__item:disabled { opacity: .55; cursor: not-allowed; }
+.pd-page-head__actions:empty { display: none; }
+.pd-shell .ai-layout.ai-layout--header-menu { grid-template-columns: minmax(0,1fr); }
 @media (max-width: 640px) {
   .pd-secondary-menu__button { padding: 0 var(--pd-s-1); }
 }

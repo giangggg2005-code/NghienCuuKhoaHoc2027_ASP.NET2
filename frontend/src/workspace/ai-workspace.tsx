@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useAiCompanion, useAiWorkspaceActions, ProactiveAlertFab } from "../features/ai-interview";
 import { useSearchParams } from "react-router-dom";
-import { Button, Card, InteractiveProcessMap, PageHeader, Skeleton } from "../ui";
+import { Button, Card, InteractiveProcessMap, PageHeader, SecondaryNavigation, Skeleton } from "../ui";
 import { Empty, Load, useData } from "./shared";
 import { type AssistantContext } from "./ai-assistant";
 import { InterviewPanel } from "./ai-interview-panel";
@@ -119,59 +119,18 @@ export function AiWorkspace({ headerActions }: { headerActions?: ReactNode } = {
         }
       />
 
-      <div
-        className="ai-workspace-switch pd-segmented-track"
-        role="tablist"
-        aria-label="Nội dung cần phân tích"
-      >
-        {(
-          [
-            { key: "report", label: "Báo cáo" },
-            { key: "interview", label: "Phỏng vấn" },
-            { key: "task", label: "Nhiệm vụ" },
-            { key: "workload", label: "Khối lượng công việc" },
-          ] as { key: Workspace; label: string }[]
-        ).map((t, index) => (
-          <button
-            key={t.key}
-            type="button"
-            role="tab"
-            id={"ai-workspace-tab-" + t.key}
-            aria-selected={workspace === t.key}
-            aria-controls="ai-workspace-panel"
-            tabIndex={workspace === t.key ? 0 : -1}
-            className="pd-segmented__btn"
-            onClick={() => select(t.key)}
-            onKeyDown={(event) => {
-              // Điều hướng bằng phím mũi tên giữa các tab, theo mẫu
-              // tablist chuẩn của trình duyệt.
-              if (event.key !== "ArrowRight" && event.key !== "ArrowLeft")
-                return;
-              event.preventDefault();
-              const keys: Workspace[] = [
-                "report",
-                "interview",
-                "task",
-                "workload",
-              ];
-              const next =
-                event.key === "ArrowRight"
-                  ? (index + 1) % keys.length
-                  : (index - 1 + keys.length) % keys.length;
-              select(keys[next]);
-              document
-                .getElementById("ai-workspace-tab-" + keys[next])
-                ?.focus();
-            }}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <SecondaryNavigation label="Nội dung cần phân tích" order={20} activeId={workspace}
+        onSelect={key => select(key as Workspace)} className="ai-workspace-switch pd-segmented-track"
+        items={[
+          { id: "report", label: "Báo cáo" },
+          { id: "interview", label: "Phỏng vấn" },
+          { id: "task", label: "Nhiệm vụ" },
+          { id: "workload", label: "Khối lượng công việc" },
+        ]} />
 
       <div
         id="ai-workspace-panel"
-        role="tabpanel"
+        role="region"
         aria-label="Nội dung đang phân tích"
         tabIndex={0}
         className={

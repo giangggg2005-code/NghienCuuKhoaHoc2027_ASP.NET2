@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Link,
-  NavLink,
+  useLocation,
   Route,
   Routes,
   useNavigate,
@@ -17,6 +17,7 @@ import {
   Reveal,
   ToastStack,
   useToasts,
+  SecondaryNavigation,
 } from "../ui";
 import {
   ActionForm,
@@ -284,7 +285,8 @@ export function CreateGroupPage() {
 }
 export function GroupWorkspace() {
   const { id } = useParams(),
-    state = useData<Group>("/groups/" + id);
+    state = useData<Group>("/groups/" + id),
+    location = useLocation();
   return (
     <Load state={state}>
       {(g) => (
@@ -301,27 +303,15 @@ export function GroupWorkspace() {
             status={<State value={g.status} />}
             actions=<LinkButton variant="secondary" to={"/lam-viec/hoc-vu/lop-hoc-phan/" + g.courseId}>Lớp học phần của nhóm</LinkButton>
           />
-          <nav className="live-tabs" aria-label="Khu vực nhóm">
-            <NavLink end to={"/lam-viec/nhom/" + g.id}>
-              Thành viên
-            </NavLink>
-            {g.isMember && g.activities.chat && (
-              <NavLink to={"/lam-viec/tin-nhan/" + g.id}>Trò chuyện</NavLink>
-            )}
-            {g.isMember && g.activities.polls && g.status !== "Draft" && (
-              <NavLink to={"/lam-viec/nhom/" + g.id + "/binh-chon"}>
-                Bình chọn
-              </NavLink>
-            )}
-            {g.activities.tasks && g.status !== "Draft" && (
-              <NavLink to={"/lam-viec/nhom/" + g.id + "/nhiem-vu"}>
-                Nhiệm vụ
-              </NavLink>
-            )}
-            <NavLink to={"/lam-viec/hoc-vu/nhom/" + g.id}>
-              Hồ sơ hoạt động
-            </NavLink>
-          </nav>
+          <SecondaryNavigation label="Khu vực nhóm" order={10}
+            activeId={location.pathname.endsWith("/nhiem-vu") ? "tasks" : location.pathname.endsWith("/binh-chon") ? "polls" : "members"}
+            items={[
+              { id: "members", label: "Thành viên", to: "/lam-viec/nhom/" + g.id },
+              ...(g.isMember && g.activities.chat ? [{ id: "chat", label: "Trò chuyện", to: "/lam-viec/tin-nhan/" + g.id }] : []),
+              ...(g.isMember && g.activities.polls && g.status !== "Draft" ? [{ id: "polls", label: "Bình chọn", to: "/lam-viec/nhom/" + g.id + "/binh-chon" }] : []),
+              ...(g.activities.tasks && g.status !== "Draft" ? [{ id: "tasks", label: "Nhiệm vụ", to: "/lam-viec/nhom/" + g.id + "/nhiem-vu" }] : []),
+              { id: "profile", label: "Hồ sơ hoạt động", to: "/lam-viec/hoc-vu/nhom/" + g.id },
+            ]} />
           <Routes>
             <Route
               index

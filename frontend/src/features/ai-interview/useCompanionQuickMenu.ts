@@ -129,7 +129,7 @@ export function useCompanionQuickMenu(options: Options) {
       raf = 0;
       if (document.hidden) return;
       update();
-      if (!reduced.matches && (time < until || anchor.dataset.roaming === "true" && anchor.dataset.petPaused === "false")) raf = requestAnimationFrame(tick);
+      if (!reduced.matches && (time < until || anchor.dataset.roaming === "true" && (anchor.dataset.petPaused === "false" || !!anchor.dataset.peekState && anchor.dataset.peekState !== "none"))) raf = requestAnimationFrame(tick);
     };
     const wake = () => {
       until = performance.now() + 450;
@@ -142,12 +142,12 @@ export function useCompanionQuickMenu(options: Options) {
     observer.observe(anchor, { attributes: true, attributeFilter: ["data-roaming", "data-pet-paused", "aria-expanded"] });
     const resize = new ResizeObserver(wake); resize.observe(anchor);
     wakeRef.current = wake; wake();
-    window.addEventListener("resize", wake); window.visualViewport?.addEventListener("resize", wake);
+    window.addEventListener("resize", wake); window.addEventListener("scroll", wake, true); window.visualViewport?.addEventListener("resize", wake);
     window.visualViewport?.addEventListener("scroll", wake);
     document.addEventListener("visibilitychange", visibility); reduced.addEventListener("change", media);
     return () => {
       cancelAnimationFrame(raf); wakeRef.current = null; observer.disconnect(); resize.disconnect();
-      window.removeEventListener("resize", wake); window.visualViewport?.removeEventListener("resize", wake);
+      window.removeEventListener("resize", wake); window.removeEventListener("scroll", wake, true); window.visualViewport?.removeEventListener("resize", wake);
       window.visualViewport?.removeEventListener("scroll", wake);
       document.removeEventListener("visibilitychange", visibility); reduced.removeEventListener("change", media);
     };

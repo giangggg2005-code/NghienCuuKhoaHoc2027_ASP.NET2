@@ -19,7 +19,7 @@ import {
   type LiveUser,
   type Page,
 } from "../adapters/platform";
-import { Button, Card, Chip, Icon, PageHeader, SegmentedTabs, ToastStack, useToasts } from "../ui";
+import { Button, Card, Chip, Icon, PageHeader, SegmentedTabs, SecondaryNavigation, ToastStack, useToasts } from "../ui";
 import {
   ActionForm,
   Command,
@@ -58,8 +58,8 @@ function AcademicAdminHome() {
         }
         subtitle="Danh mục học vụ."
       />
-      <nav className="live-row" aria-label="Phân hệ quản trị học vụ">
-        {[
+      <SecondaryNavigation label="Phân hệ quản trị học vụ" order={10} activeId={tab} onSelect={setTab}
+        items={[
           ["semesters", "Học kỳ"],
           ["subjects", "Học phần"],
           ["courses", "Lớp học phần"],
@@ -67,17 +67,7 @@ function AcademicAdminHome() {
           ["rubrics", "Tiêu chí"],
           ["appeals", "Khiếu nại"],
           ["email", "Gửi thư"],
-        ].map(([v, l]) => (
-          <Button
-            key={v}
-            aria-pressed={tab === v}
-            variant={tab === v ? "primary" : "secondary"}
-            onClick={() => setTab(v)}
-          >
-            {l}
-          </Button>
-        ))}
-      </nav>
+        ].map(([id, label]) => ({ id, label }))} />
       {tab === "semesters" ? (
         <SemesterCatalog />
       ) : tab === "subjects" ? (
@@ -338,25 +328,8 @@ function Enrollment() {
             <p>Mỗi phương thức dùng cùng quy tắc trùng lớp, học kỳ và học phần tiên quyết.</p>
           </div>
         </div>
-        <div className="enrollment-method-grid">
-          {[
-            { value: "single", icon: "users", title: "Thêm từng tài khoản", description: "Tìm đúng sinh viên hoặc giảng viên rồi ghi danh trực tiếp." },
-            { value: "file", icon: "upload", title: "Nhập danh sách", description: "Đối chiếu XLSX, DOCX, CSV hoặc TXT trước khi xác nhận." },
-            { value: "requests", icon: "inbox", title: "Duyệt yêu cầu", description: "Xem xét yêu cầu do sinh viên hoặc giảng viên gửi lên." },
-          ].map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              className={`enrollment-method-card${method === item.value ? " is-active" : ""}`}
-              aria-pressed={method === item.value}
-              onClick={() => setMethod(item.value as EnrollmentMethod)}
-            >
-              <span className="enrollment-method-card__icon"><Icon name={item.icon as "users" | "upload" | "inbox"} /></span>
-              <span><strong>{item.title}</strong><small>{item.description}</small></span>
-            </button>
-          ))}
-        </div>
         <SegmentedTabs
+          navigation
           label="Phương thức ghi danh"
           value={method}
           onChange={setMethod}

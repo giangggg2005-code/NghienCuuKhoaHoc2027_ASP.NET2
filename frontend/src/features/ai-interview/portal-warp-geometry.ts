@@ -16,7 +16,7 @@ export function portalDockBox(panel: WarpBox, view: WarpViewport, size: number) 
 }
 
 export function portalGate(box: WarpBox, view: WarpViewport, forward = 0) {
-  const size = Math.min(PORTAL_WARP.gateSize, view.width - 16, view.height - 16);
-  return containWarpBox({ x: box.x + box.width / 2 + forward - size / 2,
-    y: box.y + box.height / 2 - size / 2, width: size, height: size }, view);
+  const height = Math.min(PORTAL_WARP.gateSize * 1.25, view.width - 16, view.height - 16), width = height * .8;
+  return containWarpBox({ x: box.x + box.width / 2 + forward - width / 2,
+    y: box.y + box.height / 2 - height / 2, width, height }, view);
 }

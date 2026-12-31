@@ -15,18 +15,15 @@ import { useAssistantSnapshot } from "../features/ai/assistant/store";
 import { GameCompanionLayers } from "../features/ai-interview/GameCompanion";
 import { useGameCompanion } from "../features/ai-interview/useGameCompanion";
 import { CompanionQuickMenu } from "../features/ai-interview/CompanionQuickMenu";
-import { CompanionSpeechBubble } from "../features/ai-interview/CompanionSpeechBubble";
+import { SecondaryAiNotices, useSecondaryPanel, type SecondaryAiNotice } from "../ui/SecondaryMenu";
 import { useContextCompanion } from "../features/ai-interview/useContextCompanion";
 import type { CompanionReaction, CompanionRole } from "../features/ai-interview/companion-context";
 import { PortalWarp } from "../features/ai-interview/PortalWarp";
 import { useCompanionLife } from "../features/ai-interview/useCompanionLife";
 import { useCompanionAudio, type CompanionSound } from "../features/ai-interview/useCompanionAudio";
-import { CompanionAccessories } from "../features/ai-interview/CompanionAccessories";
 import {
-  CourseAlertBubbles,
   CourseAssistantBody,
   CourseAssistantOverlay,
-  isCourseAssistantPage,
   useAiAlerts,
   type CourseAssistantRole,
   type CourseAssistantView,
@@ -87,6 +84,7 @@ export function AiAssistant({
   companionOnly?: boolean;
 }) {
   const user = useContext(UserContext);
+  const secondary = useSecondaryPanel();
   const role = companionRole ?? courseRole ?? user?.roles[0] ?? "expert";
   const passive = companionOnly || role === "admin";
   const companion = useAiCompanion();
@@ -113,7 +111,6 @@ export function AiAssistant({
   const [expanded] = useState(false);
   /** Giao diện chi tiết hai khung: Word xem trực tiếp bên trái, chat bên phải. */
   const [detail, setDetail] = useState(false);
-  const [showAllNotices, setShowAllNotices] = useState(false);
   const [notices, setNotices] = useState<Notice[]>([]);
   const [input, setInput] = useState("");
   const [unread, setUnread] = useState(0);
@@ -130,10 +127,6 @@ export function AiAssistant({
   const [hiddenBubbles, setHiddenBubbles] = useState<string[]>([]);
   const mode = courseAvailable ? panelMode : "general";
   const courseUnread = courseRole ? courseAlerts.unread.length : 0;
-  const messaging = location.pathname.startsWith("/lam-viec/tin-nhan");
-  const courseBubbles = courseAvailable && !messaging && !isCourseAssistantPage(location.pathname, location.search)
-    ? courseAlerts.unread.filter((a) => !hiddenBubbles.includes(a.id)).slice(0, 2)
-    : [];
   useEffect(() => {
     if (!courseAvailable) setCourseExpanded(false);
   }, [courseAvailable]);
@@ -278,9 +271,10 @@ export function AiAssistant({
     onDragStart: () => cancelClicks.current(),
     onWarpChange: setWarping,
     play: life.play, onSound: sound => soundRef.current(sound),
+    secondaryPanel: secondary?.open ? secondary.panel : null, noticeKey: secondary?.noticeKey ?? "", aiState: responseState,
     preferenceId: `pd.ai.pet:${user?.id ?? "anonymous"}:${role}`,
   });
-  const socialVisible = !petMinimized && !warping;
+  const socialVisible = !petMinimized;
   const social = useContextCompanion({
     user, role, path: location.pathname + location.search, available: true,
     visible: socialVisible, enabled: pet.enabled, onSleepChange: setSleeping, onReaction: setSocialReaction,
@@ -306,10 +300,26 @@ export function AiAssistant({
         ? { key: "loading", label: "Đang kết nối" }
         : { key: "ready", label: "Sẵn sàng" };
 
-  /** Thông báo ghi hình chưa đọc: ưu tiên cảnh báo chất lượng. */
-  const alertNotices = notices.filter((n) => !n.readAt && n.topic === "recording-quality");
+  const revealAssistant = () => { if (open) focusComposer(); else toggle(); };
 
-  const proactive = [signal, ...alertNotices].find(n => n && !dismissed.includes(n.id));
+  const aiNotices: SecondaryAiNotice[] = [
+    ...(social.bubble && socialVisible ? [{ id: `social:${social.bubble.id}`, title: social.bubble.title,
+      text: social.bubble.text, kind: social.bubble.kind === "success" ? "success" as const : "info" as const,
+      onDismiss: social.dismiss }] : []),
+    ...(!passive && signal && !dismissed.includes(signal.id) ? [{ id: `signal:${signal.id}`, title: signal.title,
+      text: signal.body, kind: "warning" as const, onDismiss: () => setDismissed(ids => [...ids, signal.id]), onOpen: revealAssistant }] : []),
+    ...notices.filter(n => !dismissed.includes(n.id)).map(n => ({ id: `notice:${n.id}`, title: n.title, text: n.body,
+      kind: n.topic === "recording-quality" ? "warning" as const : "info" as const,
+      onDismiss: () => setDismissed(ids => [...ids, n.id]),
+      onOpen: n.link ? () => { window.location.href = n.link; } : revealAssistant, actionLabel: n.link ? "Mở hồ sơ" : undefined })),
+    ...courseAlerts.items.filter(a => courseAvailable && !hiddenBubbles.includes(a.id)).map(a => ({
+      id: `course:${a.id}`, title: a.title, text: a.body, kind: a.severity === "info" ? "info" as const : "warning" as const,
+      onDismiss: () => { setHiddenBubbles(ids => [...ids, a.id]); void courseAlerts.markRead(a.id); },
+      onOpen: () => openCourse("alerts"), actionLabel: "Xem cảnh báo",
+    })),
+    ...(activity.error && !dismissed.includes(`error:${activity.error}`) ? [{ id: `error:${activity.error}`, title: "Trợ lý cần kiểm tra",
+      text: activity.error, kind: "warning" as const, onDismiss: () => setDismissed(ids => [...ids, `error:${activity.error}`]), onOpen: revealAssistant }] : []),
+  ];
   /** Gợi ý nhanh chỉ hiện khi chưa có hội thoại nào. */
   const showSuggestions = !loading && !loadError && messages.length === 0;
 
@@ -331,11 +341,12 @@ export function AiAssistant({
           onClick={social.onClick}
           onFocus={event => { if (event.currentTarget.matches(":focus-visible") && !open) social.hint(); }}
         >
-          <AiCompanionAvatar size={88} state={mascotState} decorative motionEnabled={false} />
-          <CompanionAccessories path={location.pathname + location.search} month={life.month} graduate={life.life.graduate} />
+          <AiCompanionAvatar size={88} state={mascotState} decorative motionEnabled={false}
+            accessories={{ path: location.pathname + location.search, month: life.month, graduate: life.life.graduate }} />
           <span className="ai-pet__envelope" aria-hidden="true"><svg width="24" height="20" viewBox="0 0 24 20" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="2" y="3" width="20" height="14" rx="3" /><path d="m3 5 9 7 9-7" /></svg></span>
           <span className="ai-pet__evolution" aria-hidden="true"><Icon name="spark" size={13} /><Icon name="spark" size={11} /></span>
           <GameCompanionLayers sleeping={sleeping && responseState === "idle"}
+            accessories={{ path: location.pathname + location.search, month: life.month, graduate: life.life.graduate }}
             reaction={responseState === "idle" ? socialReaction : null} />
           <span className="ai-pet__mini-icon" aria-hidden="true"><Icon name="spark" size={21} /></span>
           <span className="ai-assistant__tooltip" role="tooltip" id={tooltipId}>
@@ -360,30 +371,6 @@ export function AiAssistant({
           "ai-assistant ai-assistant--cinematic" + (embedded ? " ai-assistant--embedded" : "") + (expanded ? " ai-assistant--expanded" : "") + (open || embedded ? " ai-assistant--open" : "") + (dock.closing ? " ai-assistant--closing" : "") + (petMinimized ? " ai-assistant--pet-minimized" : "")
         }
       >
-        {!open && !embedded && !social.bubble && !warping && (
-          <CourseAlertBubbles
-            items={courseBubbles}
-            onOpen={() => openCourse("alerts")}
-            onHide={(a) => {
-              setHiddenBubbles((list) => [...list, a.id]);
-              void courseAlerts.markRead(a.id);
-            }}
-          />
-        )}
-        {!open && !embedded && !passive && proactive && !social.bubble && !warping && (
-          <aside className={"ai-assistant__peek" + (proactive ? " ai-assistant__peek--warning" : "")} aria-label="Lời nhắn trợ lý AI">
-            <button className="ai-assistant__peek-close" type="button" aria-label="Ẩn lời nhắn" onClick={() => {
-              if (proactive) setDismissed(ids => [...ids, proactive.id]);
-            }}><Icon name="x" size={16} /></button>
-            <div role="status">
-              <strong>{proactive.title}</strong>
-              <p>{proactive.body}</p>
-            </div>
-            <button type="button" className="ai-assistant__peek-action" onClick={toggle}>
-              Xem cùng trợ lý <Icon name="arrowRight" size={14} />
-            </button>
-          </aside>
-        )}
         {dock.present && !passive && (
           <section
             ref={dock.panelRef}
@@ -467,44 +454,10 @@ export function AiAssistant({
                 onViewChange={setCourseView}
                 autoFocus
                 onShowCanvas={() => setCourseExpanded(true)}
+                hidePinned={!!secondary}
               />
             ) : (
             <>
-            {signal && <div className="ai-assistant__bubble ai-assistant__bubble--warning" role="status"><strong>{signal.title}</strong><p>{signal.body}</p><small>Hãy kiểm tra lại tệp gốc trước khi sử dụng.</small></div>}
-            {notices.length > 0 && (
-              <div className="ai-assistant__pinned">
-                <button
-                  type="button"
-                  className="ai-assistant__pinned-head"
-                  aria-label={showAllNotices ? "Thu gọn thông báo mới" : "Xem tất cả thông báo mới"}
-                  aria-expanded={showAllNotices}
-                  onClick={() => setShowAllNotices((value) => !value)}
-                >
-                  <Icon name="pin" size={14} />
-                  <strong>{notices[0].title}</strong>
-                  <span className="ai-assistant__pinned-count">
-                    {notices.length > 1 ? `+${notices.length - 1} mục` : "mục mới nhất"}
-                  </span>
-                  <Icon name={showAllNotices ? "chevronDown" : "chevronRight"} size={14} />
-                </button>
-                {showAllNotices && (
-                  <ul className="ai-assistant__notices">
-                    {notices.map((n) => (
-                      <li key={n.id}>
-                        <strong>{n.title}</strong>
-                        <span>{n.body}</span>
-                        {n.link && (
-                          <Button size="sm" variant="ghost" onClick={() => { window.location.href = n.link; }}>
-                            Mở hồ sơ
-                          </Button>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
-
             <div
               className="ai-assistant__messages"
               ref={listRef}
@@ -530,25 +483,6 @@ export function AiAssistant({
                   trùng với đề tài cũ, kiểm tra nội dung phỏng vấn, đánh giá
                   chất lượng ghi hình và dự báo tiến độ theo kế hoạch.
                 </p>
-              )}
-
-              {/* Cảnh báo chủ động: chất lượng ghi hình có dấu hiệu không thật. */}
-              {alertNotices.length > 0 && (
-                <div className="ai-assistant__bubble ai-assistant__bubble--warning">
-                  <p>{alertNotices[0].title}</p>
-                  <span>{alertNotices[0].body}</span>
-                  {alertNotices[0].link && (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => {
-                        window.location.href = alertNotices[0].link;
-                      }}
-                    >
-                      Mở hồ sơ
-                    </Button>
-                  )}
-                </div>
               )}
 
               {/* Gợi ý nhanh trước câu hỏi đầu tiên. */}
@@ -584,6 +518,7 @@ export function AiAssistant({
                 Nhập câu hỏi cho trợ lý AI
               </label>
               <input
+                data-ai-composer="true"
                 id={inputId}
                 ref={inputRef}
                 value={input}
@@ -602,10 +537,9 @@ export function AiAssistant({
 
 
       </div>
-      <CompanionSpeechBubble mascotRef={mascotRef} speech={social.bubble} visible={socialVisible && !quickMenuActive}
-        motionAllowed={social.motionAllowed} onClose={social.dismiss} />
+      <SecondaryAiNotices items={aiNotices} />
       <CompanionQuickMenu mascotRef={mascotRef} state={mascotState}
-        visible={!warping} enabled={pet.enabled} minimized={petMinimized}
+                visible={!warping} enabled={pet.enabled} minimized={petMinimized}
         canMinimize={!open && !externalDock} canHome onActiveChange={setQuickMenuActive}
         primaryLabel={passive ? "Gợi ý cho trang này" : undefined} hint={social.routeHint}
         onToggleMovement={pet.toggle} onHome={() => { setOpen(false); setCourseExpanded(false); setDetail(false); pet.home(); }} onMinimize={() => setPetMinimized(value => !value)}
